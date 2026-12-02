@@ -142,3 +142,6 @@ test('natural rolling reference',()=>{for(const overlap of [.25,.5,.75]){const r
 import {pyramidLayout,exerciseAim} from './physics-russian.js';
 test('pyramid: 16 balls and correct home spots',()=>{const r=pyramidLayout(['cue',...Array.from({length:15},(_,i)=>'b'+i)]);assert.equal(r.length,16);assert.equal(r[0].x,.875);assert.equal(r[1].x,2.625);assert.ok(r.every((b,i)=>r.slice(i+1).every(q=>Math.hypot(b.x-q.x,b.y-q.y)>=.068-1e-9)));});
 test('exercise aim stops if target is gone',()=>assert.equal(exerciseAim({cue:[100,100]},{cue:[100,100],one:[150,100]},{ball:'cue',aim:[150,100]},6),null));
+
+import {tangentGuide} from './physics-russian.js';
+test('tangent guide does not extend past cushion',()=>{const t=tangentGuide({initialSpeed:1,points:[[.1,.5],[1,.5]],bendDistance:.8},[.1,.5],[-1,0]);assert.ok(Math.abs(t.end[0]-.034)<1e-9);});

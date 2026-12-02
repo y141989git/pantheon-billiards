@@ -1,10 +1,10 @@
-import {renderEngineGuide} from './engine-guide.js?v=049';
-import {mountLab} from './lab.js?v=049';
-import {mountPool} from './pool.js?v=049';
-import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=049';
-import {tableMarkup,scale,ballRadius} from './table.js?v=049';
-import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile,shotPower,shotIndicator} from './motion.js?v=049';
-import {drawPlayer} from './player.js?v=049';
+import {renderEngineGuide} from './engine-guide.js?v=050';
+import {mountLab} from './lab.js?v=050';
+import {mountPool} from './pool.js?v=050';
+import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=050';
+import {tableMarkup,scale,ballRadius} from './table.js?v=050';
+import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile,shotPower,shotIndicator} from './motion.js?v=050';
+import {drawPlayer} from './player.js?v=050';
 const $=id=>document.getElementById(id);let library=mergeLibrary();try{const v=JSON.parse(localStorage.getItem('pantheon-billiards-v1')||'null');if(Array.isArray(v)&&v.length)library=mergeLibrary(v)}catch(e){console.warn(e)}
 let exercise=library[0],playback=playbackTimeline(exercise),time=0,playing=false,last=null,raf=0,autoRaf=0,edit=false,drag=null;
 const svg=$('table');svg.innerHTML=tableMarkup(keys);
