@@ -117,7 +117,7 @@ test('physical mass, rolling transition and contact energy',()=>{const w=makeWor
 test('near cushion limits low tip only if assist enabled',()=>{assert.ok(accessibleTip({x:.034,y:.8},0,0,-.6).vertical>=.4);assert.equal(accessibleTip({x:1,y:.8},0,0,-.6).vertical,-.6);});
 
 import {pocketRuler} from './physics.js';
-test('pocket ruler snaps in 68mm increments and respects occupied positions',()=>{const p=pocketGeometry().find(p=>p.id==='TM'),r=pocketRuler(p,[1.75,.274]);assert.equal(r.n,4);assert.ok(Math.abs(r.snap[1]-.272)<1e-10);assert.equal(pocketRuler(p,[1.75,.274],{cue:[1.75,.272]}).snap,null);});
+test('pocket ruler snaps in 68mm increments and respects occupied positions',()=>{const p=pocketGeometry().find(p=>p.id==='TM'),r=pocketRuler(p,[1.75,.274]);assert.equal(r.n,5);assert.ok(Math.abs(r.snap[1]-(MODEL.radius/3+4*.068))<1e-10);assert.equal(pocketRuler(p,[1.75,.274],{cue:r.snap}).snap,null);});
 test('harder rolling half-ball shot curves later',()=>{const l=[{id:'cue',x:1.75,y:1.1},{id:'one',x:1.95,y:1.1}],a=cutAim([1.75,1.1],[1.95,1.1],.034,.5).angle,g1=exitGuide(l,'cue','one',a,1,.4),g3=exitGuide(l,'cue','one',a,3,.4);assert.ok(g3.bendDistance>g1.bendDistance&&g3.rollDistance>g1.rollDistance);});
 
 test('hard rail rebound does not accelerate during subsequent cloth slip',()=>{for(const spin of [-1.6,-1,0,1,1.6]){const r=cushionResponse({vx:1.5,vy:-2,rx:1.5*spin,ry:-2*spin,wz:.3},0,1),w=makeWorld([{id:'cue',x:1,y:.0341}]);Object.assign(w.balls[0],{vx:r.vx,vy:r.vy,rx:r.rx,ry:r.ry,wz:r.wz});w.running=true;let prev=Math.hypot(r.vx,r.vy);assert.ok(prev<=2.25+1e-9);for(let i=0;i<100&&!w.rails;i++){step(w);const b=w.balls[0],v=Math.hypot(b.vx,b.vy);assert.ok(v<=prev+1e-9);prev=v;}}});
@@ -187,3 +187,9 @@ import {impactProfile,synthesizeImpact} from './impact-audio.js';
 import {chalkPattern} from './chalk-effects.js';
 test('impact audio: stronger ball hit is louder, less bright, bounded and finite',()=>{const a=impactProfile('ball',.2),b=impactProfile('ball',3.5);assert.ok(b.gain>a.gain);assert.ok(b.cutoff<a.cutoff);assert.ok(b.rate<a.rate);for(const kind of ['ball','cue','rail','jaw','pocket'])for(const level of [0,5]){const s=synthesizeImpact(kind,level,44100);assert.ok(s.length>0);assert.ok(s.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.ok(s.some(x=>Math.abs(x)>.1));}});
 test('chalk dust has deterministic bounded count and lifetime',()=>{const a=chalkPattern(1,2,.3,.2,12),b=chalkPattern(1,2,.3,4,12);assert.ok(a.length<b.length&&b.length<=14);assert.deepEqual(b,chalkPattern(1,2,.3,4,12));assert.ok(b.every(p=>p.life<=450&&p.r<.57&&Number.isFinite(p.dx)));});
+
+import {strokePlan,strokeDistance} from './cue-stroke.js';
+import {masseGuide,choosePocketTarget} from './physics-russian.js';
+test('cue stroke retracts then accelerates into exact contact',()=>{const p=strokePlan(3,2);assert.ok(strokeDistance(p,0)<strokeDistance(p,p.backMs));assert.equal(strokeDistance(p,p.backMs),p.travel);assert.equal(strokeDistance(p,p.backMs+p.forwardMs),0);const h=strokePlan(3,2,p.travel);assert.equal(h.backMs,0);assert.equal(strokeDistance(h,0),p.travel);});
+test('hanging ruler starts one third diameter over throat and retains ball spacing',()=>{const p=pocketGeometry().find(p=>p.id==='TM'),r=pocketRuler(p,[1.75,.25]);assert.ok(Math.abs(r.ghosts[0][1]-MODEL.radius/3)<1e-9);assert.ok(Math.abs(r.ghosts[1][1]-r.ghosts[0][1]-.068)<1e-9);});
+test('elevated side spin bends in mirrored directions, no side spin stays straight',()=>{const l=[{id:'cue',x:1,y:.875}],g=s=>masseGuide(l,'cue',0,1.5,0,s,{cueElevation:35}).points.at(-1);assert.ok(g(.4)[1]>.875+.05);assert.ok(g(-.4)[1]<.875-.05);assert.ok(Math.abs(g(0)[1]-.875)<1e-8);});

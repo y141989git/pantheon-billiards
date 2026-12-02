@@ -314,6 +314,11 @@ export const releases=[
     "version": "0.63",
     "title": "Звук, намелённая наклейка и реалистичные материалы",
     "body": "По замечанию тренера заменён статический звук контакта: отдельные тембры шаров, кия, борта, губки и лузы, шесть уровней силы и три детерминированных варианта шума; при увеличении силы звук плотнее, мягче по высоким частотам и громче. Панорама зависит от координаты, ограничены одновременные голоса и пики. Намелённая наклейка, мелкая пыль при ударе (до 14 частиц), до 28 декоративных следов на сукне. Улучшены блики, градиенты, тени шаров и профиль обтянутой сукном резины. Геометрия и физическое ядро сохранены. Звук синтетический, не натурная запись. Карта допустимых ударов отложена."
+  },
+  {
+    "version": "0.64",
+    "title": "Замах кия, подставка и экспериментальный массэ",
+    "body": "Плавный отвод и ускорение к контакту при коротком пробеле; удержание отводит кий по силе, отпускание запускает разгон. Физический удар, звук и мел запускаются в конце анимации. Линейка начинается с подставки, примерно треть диаметра над устьем, с шагом 68 мм; проверяется свободное место. Автоприцел выбирает ближайший по направлению доступный прямой удар. Курсор захвата кия. Подъём 0–45° добавляет наклон оси вращения и искривление пути, облегчает доступ к нижней точке при зазоре от борта. Нулевой подъём сохраняет физику. Массэ — 2D-приближение, не прыжок. Карта допустимых ударов отложена."
   }
 ];
 export function renderHistoryPage(){const $=id=>document.getElementById(id),root=$('historyEntries'),search=$('historySearch');function show(){const q=search.value.trim().toLowerCase(),items=releases.filter(r=>[r.version,r.title,r.body].join(' ').toLowerCase().includes(q)).reverse();$('historyCount').textContent='Версий: '+items.length+' из '+releases.length;root.replaceChildren(...items.map((r,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),v=document.createElement('span'),t=document.createElement('strong'),b=document.createElement('p');v.className='historyVersion';v.textContent=r.version;t.textContent=r.title;b.textContent=r.body;d.open=!!q||i===0;s.append(v,t);d.append(s,b);return d;}));}search.oninput=show;show();}
