@@ -72,3 +72,6 @@ header{padding:10px clamp(12px,3vw,32px) 12px;gap:7px}.brand{font-size:clamp(20p
 
 /* 0.18: illustrated athlete instead of dashed hands. */
 .playerAthlete{filter:drop-shadow(1px 2px 2px #09253755)}
+
+/* 0.21: clean, unfilled dashed athlete silhouette, readable on blue cloth and light surroundings. */
+.playerOutline{filter:drop-shadow(0 0 1px #163a53) drop-shadow(0 0 1px #163a53)}

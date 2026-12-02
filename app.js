@@ -1,8 +1,8 @@
-import {mountPool} from './pool.js?v=020';
-import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf} from './exercises.js?v=020';
-import {tableMarkup,scale} from './table.js?v=020';
-import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile} from './motion.js?v=020';
-import {drawPlayer} from './player.js?v=020';
+import {mountPool} from './pool.js?v=021';
+import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf} from './exercises.js?v=021';
+import {tableMarkup,scale} from './table.js?v=021';
+import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile} from './motion.js?v=021';
+import {drawPlayer} from './player.js?v=021';
 const $=id=>document.getElementById(id);let library=mergeLibrary();try{const v=JSON.parse(localStorage.getItem('pantheon-billiards-v1')||'null');if(Array.isArray(v)&&v.length)library=mergeLibrary(v)}catch(e){console.warn(e)}
 let exercise=library[0],playback=playbackTimeline(exercise),time=0,playing=false,last=null,raf=0,autoRaf=0,edit=false,drag=null;
 const svg=$('table');svg.innerHTML=tableMarkup(keys);
