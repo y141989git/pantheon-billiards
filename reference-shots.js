@@ -8,7 +8,8 @@ const potAngle=id=>{const p=pocketGeometry().find(x=>x.id===id);return Math.atan
 const spec=(id,title,group,layout,angle,power,vertical,side,criteria,extra={})=>({id,title,group,layout,angle,power,vertical,side,criteria,params:{...REFERENCE_PROFILE,...extra.params},...extra,params:{...REFERENCE_PROFILE,...extra.params}});
 export const REFERENCE_SHOTS=[
 spec('R01','Прямой прокат 0,5','Сукно',[ball('cue',.2,.875)],0,.5,0,0,'Путь 1,716 м ± 2 см; остановка; без контактов.'),
-spec('R02','Прямой прокат 1,0','Сукно',[ball('cue',MODEL.radius+1e-6,.875)],0,1,0,0,'Путь 3,432 м ± 2 см; остановка.'),
+spec('R02','Прямой прокат 1,0 · без ограничения кия','Сукно',[ball('cue',MODEL.radius+1e-6,.875)],0,1,0,0,'Путь 3,432 м ± 2 см; остановка; ограничитель наклейки отключён.',{params:{railCueAssist:false},autoOnly:true}),
+spec('R03','Удар от борта · ограничение точки','Сукно',[ball('cue',MODEL.radius+1e-6,.875)],0,1,0,0,'Модель автоматически поднимает точку удара при близком заднем борте; измерить путь, сравнить с R02.',{observational:true}),
 spec('C01','Лобовое соударение · идеальное','Соударения',pair,0,1,0,0,'Равные массы: биток останавливается, второй шар получает скорость; энергия сохраняется.',{params:ideal,until:'contact',ideal:true}),
 spec('C02','Клапштос · 50% · идеальное','Соударения',pair,cut(.5),1,0,0,'Угол между скоростями 90° ± 0,1°; энергия сохраняется.',{params:ideal,until:'contact',ideal:true}),
 spec('C03','Резка 25%','Соударения',pair,cut(.25),1.5,0,0,'Первый контакт с прицельным шаром; энергия соударения не возрастает.'),
@@ -30,7 +31,7 @@ spec('M01','Разбой · 16 шаров','Много шаров',pyramidLayout
 export function runReference(id){const s=REFERENCE_SHOTS.find(x=>x.id===id);if(!s)throw Error('Неизвестный эталон');const w=makeWorld(s.layout,{...s.params,recordTrails:false});const launch=strike(w,'cue',s.angle,s.power,s.vertical,s.side),energy=()=>w.balls.reduce((n,b)=>n+ballEnergy(b,w.c),0);let previous=energy(),initialEnergy=previous,maxRise=0,finite=true,iterations=0;
 while(w.running&&iterations++<26000){step(w);const e=energy();maxRise=Math.max(maxRise,e-previous);previous=e;if(!Number.isFinite(e)||w.balls.some(b=>!Number.isFinite(b.x)||!Number.isFinite(b.y))){finite=false;break;}if(s.until==='contact'&&w.contacts)break;}
 const first=w.events.find(e=>e.kind==='ball'),rail=w.events.find(e=>e.kind==='rail'||e.kind==='jaw'),pocket=w.events.find(e=>e.kind==='pocket'),cue=w.balls[0],other=w.balls.filter(b=>!b.potted);let penetration=0;for(let i=0;i<other.length;i++)for(let j=i+1;j<other.length;j++)penetration=Math.max(penetration,2*w.c.radius-Math.hypot(other[i].x-other[j].x,other[i].y-other[j].y));
-const sep=first&&angleBetween([first.after.cue.vx,first.after.cue.vy],[first.after.one.vx,first.after.one.vy]),ratio=rail?rail.speedAfter/rail.speedBefore:null,checks=[];const check=(label,actual,expected,pass,unit='')=>checks.push({label,actual,expected,pass,unit});
+const sep=first&&angleBetween([first.after[first.ids[0]].vx,first.after[first.ids[0]].vy],[first.after[first.ids[1]].vx,first.after[first.ids[1]].vy]),ratio=rail?rail.speedAfter/rail.speedBefore:null,checks=[];const check=(label,actual,expected,pass,unit='')=>checks.push({label,actual,expected,pass,unit});
 check('Численная устойчивость',finite?'да':'нет','да',finite);
 check('Макс. прирост энергии за шаг',maxRise,'≤ 0,00001 Дж',maxRise<=1e-5,'Дж');
 if(!s.until){check('Остановка',w.termination??'не завершён','rest',w.termination==='rest');check('Перекрытие шаров',penetration*1000,'≤ 0,1 мм',penetration<=.0001,'мм');}
