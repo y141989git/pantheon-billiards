@@ -129,3 +129,7 @@ test('running and reverse side spin differ from neutral at the same cushion',()=
 import {releasePower} from './physics.js';
 test('short space uses selected power, long space charges',()=>{assert.equal(releasePower(2.5,100),2.5);assert.equal(releasePower(2.5,900),2);assert.equal(releasePower(2.5,1800),4);});
 test('successive ordinary rails lose speed',()=>{const w=makeWorld([{id:'cue',x:1.52,y:.875}]);strike(w,'cue',-.73,3);run(w);const r=w.events.filter(e=>e.kind==='rail');assert.ok(r.length>=2);r.forEach((e,i)=>{assert.ok(e.speedAfter<=e.speedBefore*(e.english==='running'?1:.82)+1e-8);if(i)assert.ok(e.speedBefore<r[i-1].speedAfter);});});
+
+import {restGeometry,nextWhiteBall} from './physics.js';
+test('automatic rest uses rear rail and fixed length',()=>{assert.equal(restGeometry({x:.9,y:.875},Math.PI).needed,true);assert.equal(restGeometry({x:.9,y:.875},0).needed,false);assert.equal(restGeometry({x:2.6,y:.875},0).length,1.45);assert.equal(restGeometry({x:1.75,y:.875},0).needed,false);});
+test('double click chooses next unused white',()=>{assert.equal(nextWhiteBall(['cue','one','two'],{one:[0,0]}),'two');assert.equal(nextWhiteBall(['cue','one'],{one:[0,0]}),null);});

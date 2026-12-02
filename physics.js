@@ -118,3 +118,9 @@ export function spinMetrics(speed,side,vertical,c=MODEL){const [h,v]=tipOffset(s
 
 export const TAP_MS=160;
 export function releasePower(previous,elapsed){return elapsed<TAP_MS?clamp(Number(previous)||0,0,MAX_POWER):chargedPower(elapsed);}
+
+// Mechanical bridge is a geometric accessibility aid, not a dynamic collider.
+// Rear ray identifies the rail from which the player approaches the shot.
+export const REST_LENGTH=1.45,REST_SUPPORT=.27;
+export function restGeometry(ball,angle,c=MODEL){const ux=Math.cos(angle),uy=Math.sin(angle);function edge(dx,dy){return Math.min(...[[ball.x,dx,c.width],[ball.y,dy,c.height]].filter(([v,d])=>Math.abs(d)>1e-10).map(([v,d,max])=>((d>0?max:0)-v)/d));}const rear=edge(-ux,-uy),front=edge(ux,uy),chord=rear+front,needed=rear>=2*chord/3&&rear>=.90;return {needed,rear,front,chord,length:REST_LENGTH,head:[ball.x-ux*REST_SUPPORT,ball.y-uy*REST_SUPPORT]};}
+export function nextWhiteBall(keys,layout){return keys.find(k=>k!=='cue'&&!Object.hasOwn(layout,k))??null;}
