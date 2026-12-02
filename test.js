@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=100');
+  assert.equal(entry,'app.js?v=101');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -438,4 +438,39 @@ test('100 all indexed overhead windows have one review row, not one purported sh
  assert.equal(new Set(items.map(x=>x.id)).size,items.length);
  assert.equal(counts.shot,58);
  assert.ok(counts.setup+counts.lag+counts.replay>0);
+});
+
+import {runMasterShot,equivalentPower,suggestMasterSpin} from './masters-engine.js';
+test('101 masters catalog has ten unique real reference scenes, with comparable tracks and playable engine frames',()=>{
+ const {sourceUrl,shots}=readMatch('masters-shots-101.json');
+ assert.equal(new URL(sourceUrl).hostname,'rutube.ru');
+ assert.equal(shots.length,10);assert.equal(new Set(shots.map(s=>s.id)).size,10);
+ for(const s of shots){
+  assert.ok(Number.isFinite(s.chapterS)&&s.chapterS>0&&s.chapterS<5457);
+  assert.ok(s.observedOutcome&&s.evidence&&s.spinHint);
+  assert.ok(['segment','launch'].includes(s.sampleKind));
+  for(const points of Object.values(s.track)){
+   assert.ok(points.every((p,i)=>p.every(Number.isFinite)&&(!i||points[i-1][0]<p[0])));
+  }
+  const r=runMasterShot(s);
+  assert.ok(r.frames.length>20&&r.initialSpeed>=.1);
+  assert.ok(r.frames.every(f=>f.balls.every(b=>Number.isFinite(b.x)&&Number.isFinite(b.y))));
+  assert.ok(r.comparison.samples>0&&r.comparison.samples<=r.comparison.available);
+  assert.deepEqual(s.recommendedSpin,suggestMasterSpin(s));
+ }
+ const corner=shots.find(s=>s.id==='corner-in-off');
+ assert.match(runMasterShot(corner).outcome,/Совпало забитие/);
+ const hard=shots.find(s=>s.id==='fast-corner-object');
+ assert.equal(runMasterShot(hard).beyondScale,true);
+ assert.match(runMasterShot(hard).outcome,/не упал/);
+});
+test('101 measured launch speed above training scale is not forced down; conversion is invertible up to the ceiling',()=>{
+ assert.equal(equivalentPower(0).powerPercent,0);
+ assert.equal(equivalentPower(speedForPower(2)).powerPercent,50);
+ assert.equal(equivalentPower(speedForPower(4)).beyondScale,false);
+ assert.equal(equivalentPower(6.53).beyondScale,true);
+ const shot=readMatch('masters-shots-101.json').shots.find(s=>s.id==='early-rails-24');
+ const r=runMasterShot(shot);
+ assert.ok(r.initialSpeed>6.4);
+ assert.ok(r.events.some(e=>e.kind==='ball'));
 });
