@@ -137,3 +137,5 @@ body.labActive #labPanel:not([hidden]),#labPanel:fullscreen{--lab-rotated:0;padd
 @media (pointer:coarse) and (orientation:portrait) and (max-width:1000px){
 body.labActive #labPanel:not([hidden]),#labPanel:fullscreen{--lab-rotated:1;inset:0 auto auto 0!important;width:100dvh!important;height:100dvw!important;max-width:none!important;max-height:none!important;transform-origin:top left;transform:translateX(100dvw) rotate(90deg)!important}
 }
+
+/* 0.38 — enlarged scaled tip picker */ .labTipPopup{position:absolute;z-index:20;top:50%;left:50%;transform:translate(-50%,-50%);width:min(270px,85%);max-height:92%;overflow:auto;background:#f8fcff;border:1px solid #a9c5d6;border-radius:12px;padding:12px;box-shadow:0 10px 40px #102e5480;text-align:center}.labTipPopup[hidden]{display:none}#labTipLarge{display:block;width:min(180px,100%);height:auto;margin:5px auto;touch-action:none;cursor:crosshair}.labTipPopup p{font-size:.77em;margin:4px 0}.labTipPopup small{font-size:.75em}#labTip{cursor:zoom-in}@media(max-height:500px){#labTipLarge{width:125px}.labTipPopup{padding:5px}}
