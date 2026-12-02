@@ -35,3 +35,6 @@ export function step(w,dt=w.c.dt){if(!w.running)return;const c=w.c,balls=w.balls
 export function run(w){while(w.running)step(w);return w;}
 
 export function predict(layout,id,angle,power,vertical=0,side=0,params={}){const w=makeWorld(layout,params),speed=strike(w,id,angle,power,vertical,side),paths=Object.fromEntries(w.balls.map(b=>[b.id,[[b.x,b.y]]]));let i=0;while(w.running){step(w);if(++i%40===0||!w.running)for(const b of w.balls){const a=paths[b.id],last=a.at(-1);if(Math.hypot(b.x-last[0],b.y-last[1])>1e-5)a.push([b.x,b.y]);}}return {world:w,speed,paths};}
+
+// First forward intersection of the moving ball's center ray with expanded target circles.
+export function firstAimContact(layout,striker,angle,r){const p=layout[striker];if(!p)return null;const ux=Math.cos(angle),uy=Math.sin(angle);let best=null;for(const [id,q] of Object.entries(layout)){if(id===striker)continue;const dx=q[0]-p[0],dy=q[1]-p[1],along=dx*ux+dy*uy,off=ux*dy-uy*dx,D=2*r;if(along<=0||Math.abs(off)>=D)continue;const t=along-Math.sqrt(Math.max(0,D*D-off*off));if(t< -1e-8||best&&t>=best.distance)continue;const distance=Math.max(0,t),offset=-off/D;best={id,distance,offset,overlap:1-Math.abs(offset),angle,ghost:[p[0]+ux*distance,p[1]+uy*distance],cutAngle:Math.asin(Math.abs(offset))*180/Math.PI};}return best;}

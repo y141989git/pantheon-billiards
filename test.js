@@ -83,3 +83,6 @@ test('sphere orientation follows angular velocity',()=>{const w=makeWorld([{id:'
 import {snapCut,pocketGeometry,MAX_POWER} from './physics.js';
 test('free table power and cut limits',()=>{assert.equal(MAX_POWER,3.5);assert.equal(speedForPower(4),speedForPower(3.5));assert.equal(snapCut(.54),.5);assert.equal(snapCut(-.66),-.7);assert.equal(snapCut(1),.9);});
 test('pockets use independent throats and ball must cross them',()=>{const c=pocketGeometry();assert.equal(c.length,6);const w=makeWorld([{id:'cue',x:1.75,y:.25}]);strike(w,'cue',-Math.PI/2,2.5);run(w);assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='TM'));});
+
+import {firstAimContact} from './physics.js';
+test('aim detects first forward sphere and exact geometric cut',()=>{const l={cue:[0,0],one:[1,0],two:[2,0],behind:[-1,0]};assert.equal(firstAimContact(l,'cue',0,.034).id,'one');assert.equal(firstAimContact(l,'cue',Math.PI/2,.034),null);const a=cutAim(l.cue,l.one,.034,.5),g=firstAimContact(l,'cue',a.angle,.034);assert.ok(Math.abs(g.overlap-.5)<1e-9);assert.ok(Math.abs(g.offset-.5)<1e-9);});
