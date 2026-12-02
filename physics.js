@@ -1,6 +1,6 @@
 // SI units. Fixed 1 ms integration; no scripted ball paths.
 // Equal-mass spheres: normal and bounded tangential impulse; slip/roll and axial spin.
-export const MODEL=Object.freeze({width:3.5,height:1.75,radius:.034,corner:.072,middle:.082,gravity:9.81,slide:.20,roll:.014,restitution:.94,railRestitution:.78,ballFriction:.045,railFriction:.14,jawRestitution:.64,jawFriction:.22,jawDepth:.075,jawFlare:.018,spinDecay:.20,speedScale:1,dt:.001,maxTime:25});
+export const MODEL=Object.freeze({width:3.5,height:1.75,radius:.034,corner:.072,middle:.082,gravity:9.81,slide:.20,roll:.014,restitution:.94,railRestitution:.78,ballFriction:.045,railFriction:.14,railSpinAngle:.045,railSpinCurve:.16,jawRestitution:.64,jawFriction:.22,jawDepth:.075,jawFlare:.018,spinDecay:.20,speedScale:1,dt:.001,maxTime:25});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const MAX_POWER=4;
 export const CHARGE_MS=3200;
@@ -36,7 +36,30 @@ export function pocketGeometry(c=MODEL){const W=c.width,H=c.height,a=c.corner/Ma
 {id:'BM',x:W/2,y:H,nx:0,ny:1,tx:-1,ty:0,m:c.middle/2}
 ].map(p=>({...p,depth:c.jawDepth,flare:c.jawFlare}));}
 function segments(c){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,m=c.middle/2,C=W/2,rails=[[a,0,C-m,0],[C+m,0,W-a,0],[a,H,C-m,H],[C+m,H,W-a,H],[0,a,0,H-a],[W,a,W,H-a]].map(s=>({s,kind:'rail'}));for(const p of pocketGeometry(c))for(const sign of [-1,1])rails.push({kind:'jaw',pocket:p.id,s:[p.x+sign*p.m*p.tx,p.y+sign*p.m*p.ty,p.x+p.depth*p.nx+sign*(p.m+p.flare)*p.tx,p.y+p.depth*p.ny+sign*(p.m+p.flare)*p.ty]});return rails;}
-function rail(b,w){const c=w.c,r=c.radius;for(const {s:[x,y,X,Y],kind,pocket} of w.railsGeometry){const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z;b.x+=a*(r-d+1e-8);b.y+=z*(r-d+1e-8);if(v<0){const before=Math.hypot(b.vx,b.vy),j=-(1+(kind==='jaw'?c.jawRestitution:c.railRestitution))*v,tx=-z,ty=a,slip=b.vx*tx+b.vy*ty-b.wz,mu=kind==='jaw'?c.jawFriction:c.railFriction,jt=clamp(-slip/3.5,-mu*j,mu*j);b.vx+=j*a+jt*tx;b.vy+=j*z+jt*ty;/* Empirical cushion coupling of horizontal rolling spin: reflect its normal component with the same restitution. */const vn=b.rx*a+b.ry*z,rest=kind==='jaw'?c.jawRestitution:c.railRestitution;b.rx-=(1+rest)*vn*a;b.ry-=(1+rest)*vn*z;b.wz-=2.5*jt;w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),nx:a,ny:z});}}}
+// Empirical planar cushion response. rx,ry are R*omega projected into rolling velocity.
+// Angles are measured from the inward normal (0 = head-on). The longitudinal
+// spin ratio is 1 for natural roll, 0 for stun, negative for draw.
+// Calibrate coefficients on the physical table; no claim of full 3D Mathavan model.
+export function cushionResponse(b,nx,ny,c=MODEL){const tx=-ny,ty=nx,vi=Math.hypot(b.vx,b.vy),vn=b.vx*nx+b.vy*ny,vt=b.vx*tx+b.vy*ty,e=c.railRestitution;
+if(vn>=0||vi<1e-10)return null;
+const spin=clamp((b.rx*b.vx+b.ry*b.vy)/(vi*vi),-1.6,1.6),theta=Math.atan2(Math.abs(vt),-vn),sideSign=Math.sign(vt),shape=Math.sin(2*theta);
+// Symmetric mirror angle for stun, small relative correction for follow/draw.
+const outTheta=clamp(theta*(1+c.railSpinAngle*spin*shape),0,Math.PI/2-.0001),speed=e*vi;
+let an=speed*Math.cos(outTheta),at=sideSign*speed*Math.sin(outTheta);
+const j=-(1+e)*vn,sideImpulse=clamp(b.wz/3.5,-c.railFriction*j,c.railFriction*j);
+at+=sideImpulse;
+let wz=b.wz-2.5*sideImpulse;
+const rn=b.rx*nx+b.ry*ny,rt=b.rx*tx+b.ry*ty;
+let outRn=-e*rn,outRt=e*rt;
+// Preserve the incoming rotation state and add small transverse slip;
+// cloth friction then resolves it over time, creating the post-cushion curve.
+const vOut=Math.hypot(an,at),curve=c.railSpinCurve*spin*shape*vOut;
+if(vOut>1e-10&&sideSign){outRn-=curve*Math.abs(at)/vOut;outRt+=curve*sideSign*an/vOut;}
+const kineticBefore=vi*vi+.4*(b.rx*b.rx+b.ry*b.ry+b.wz*b.wz),kineticAfter=an*an+at*at+.4*(outRn*outRn+outRt*outRt+wz*wz);
+const lossCap=Math.min(1,vi*.98/Math.max(1e-10,vOut),Math.sqrt(kineticBefore/Math.max(1e-10,kineticAfter)));
+an*=lossCap;at*=lossCap;outRn*=lossCap;outRt*=lossCap;wz*=lossCap;
+return {vx:an*nx+at*tx,vy:an*ny+at*ty,rx:outRn*nx+outRt*tx,ry:outRn*ny+outRt*ty,wz,spin,inAngle:theta*180/Math.PI,outAngle:Math.atan2(Math.abs(at),an)*180/Math.PI};}
+function rail(b,w){const c=w.c,r=c.radius;for(const {s:[x,y,X,Y],kind,pocket} of w.railsGeometry){const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z;b.x+=a*(r-d+1e-8);b.y+=z*(r-d+1e-8);if(v<0){const before=Math.hypot(b.vx,b.vy);let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz'])b[k]=response[k];}}else{const rest=c.jawRestitution,j=-(1+rest)*v,tx=-z,ty=a,slip=b.vx*tx+b.vy*ty-b.wz,jt=clamp(-slip/3.5,-c.jawFriction*j,c.jawFriction*j);b.vx+=j*a+jt*tx;b.vy+=j*z+jt*ty;const vn=b.rx*a+b.ry*z;b.rx-=(1+rest)*vn*a;b.ry-=(1+rest)*vn*z;b.wz-=2.5*jt;}w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),nx:a,ny:z,spin:response?.spin,inAngle:response?.inAngle,outAngle:response?.outAngle});}}}
 function pocket(b,w){const c=w.c,W=c.width,H=c.height,r=c.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);if(d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r)corridor=true; // capture only after the entire sphere passes the throat plane
 if(d>=r+.002&&d<=p.depth+r&&Math.abs(t)<=width-r+1e-5&&b.vx*p.nx+b.vy*p.ny>0){b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);if(w.events.length<500)w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y});return;}}
 if(corridor)return; // Prevent numerical escape outside the modelled pocket corridors.
