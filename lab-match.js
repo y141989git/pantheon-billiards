@@ -14,7 +14,7 @@ const read=async path=>{const response=await fetch(new URL(path,import.meta.url)
 export function mountMatchLab(){
   const $=id=>document.getElementById(id), root=$('labMatch');
   if(!root)return;
-  const select=$('labMatchPick'), profile=$('labMatchProfile'), spin=$('labMatchSpin'),
+  const select=$('labMatchPick'), profile=$('labMatchCompareProfile'), spin=$('labMatchSpin'),
     range=$('labMatchTime'), graph=$('labMatchGraph'), note=$('labMatchResult'), clock=$('labMatchClock'), compare=$('labMatchCompare');
   let ready=null, tracks=null, cases=null, report=null, recheck=null;
   const setClock=f=>clock.textContent=`${timestamp(f.t)} · +${format(f.elapsed,3)} с`;

@@ -2,7 +2,7 @@ import {mountTheme} from './theme.js?v=066';
 mountTheme();
 let historyReady=false,engineReady=false;
 
-import {mountLab} from './lab.js?v=099';
+import {mountLab} from './lab.js?v=0991';
 import {mountPool} from './pool.js?v=058';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=098';
 import {tableMarkup,scale,ballRadius} from './table.js?v=083';
