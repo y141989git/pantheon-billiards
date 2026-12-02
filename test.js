@@ -71,3 +71,7 @@ test('blank constructor layout and optional colored zones',()=>{const e=newLayou
 import {makeWorld,strike,step,run,speedForPower} from './physics.js';
 test('physics: central collision transfers momentum',()=>{const w=makeWorld([{id:'cue',x:1,y:.8},{id:'one',x:1.3,y:.8}]);strike(w,'cue',0,2.5);while(!w.contacts&&w.running)step(w);assert.ok(w.contacts);assert.ok(w.balls[1].vx>w.balls[0].vx);assert.equal(w.balls[1].vy,0);});
 test('physics: rolling resistance eventually stops motion',()=>{const w=makeWorld([{id:'cue',x:1,y:.8}]);strike(w,'cue',0,.5);run(w);assert.equal(w.running,false);assert.equal(w.balls[0].vx,0);assert.ok(w.balls[0].x>1);assert.ok(speedForPower(4)>speedForPower(1));});
+
+import {predict,tipOffset} from './physics.js';
+test('physics: mirrored side spin produces mirrored rail exit',()=>{function bounce(side){const w=makeWorld([{id:'cue',x:1.75,y:.8}]);strike(w,'cue',-Math.PI/2,3,0,side);while(!w.rails&&w.running)step(w);return w.balls[0].vx;}const a=bounce(.5),b=bounce(-.5);assert.ok(Math.abs(a)>0.01);assert.ok(Math.abs(a+b)<1e-6);});
+test('physics: combined tip displacement bounded; prediction repeatable',()=>{assert.ok(Math.abs(Math.hypot(...tipOffset(.65,.65))-.65)<1e-9);const l=[{id:'cue',x:1,y:.8},{id:'one',x:1.3,y:.8}];const a=predict(l,'cue',0,2.5),b=predict(l,'cue',0,2.5);assert.deepEqual(a.paths,b.paths);assert.ok(a.world.events.some(e=>e.kind==='ball'));});
