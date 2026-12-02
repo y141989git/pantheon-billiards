@@ -1,5 +1,5 @@
-import {stancePose} from './player.js?v=019';
-import {ballRadius,scale,cueLength} from './table.js?v=019';
+import {stancePose} from './player.js?v=020';
+import {ballRadius,scale,cueLength} from './table.js?v=020';
 export const unit=(x,y)=>{const d=Math.hypot(x,y);if(d<1e-9)throw Error('Нулевой вектор');return [x/d,y/d]};
 export function impactCenter(object,target){const [x,y]=unit(target[0]-object[0],target[1]-object[1]);return [object[0]-2*ballRadius*x,object[1]-2*ballRadius*y]}
 export function collision(incoming,cue,object){const n=unit(object[0]-cue[0],object[1]-cue[1]),d=incoming[0]*n[0]+incoming[1]*n[1];if(d<=0)throw Error('Шары не сближаются');return {normal:n,object:[d*n[0],d*n[1]],cue:[incoming[0]-d*n[0],incoming[1]-d*n[1]]}}

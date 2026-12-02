@@ -1,11 +1,11 @@
-import {playerMarkup} from './player.js?v=019';
+import {playerMarkup} from './player.js?v=020';
 // SVG coordinates remain compatible with v1.0 exercise files.
 export const equipment=Object.freeze({tableLength:3500,tableWidth:1750,ballDiameter:68,ballRadius:34,cueLength:1550,cueTipDiameter:12.5,cueButtDiameter:28,cornerPocket:72,middlePocket:82,cornerJawRadius:5,middleJawRadius:11});
 export const field=Object.freeze({x:52,y:53,w:684,h:342});
 export const scale=field.w/equipment.tableLength;
 export const ballRadius=equipment.ballRadius*scale;
 export const cueLength=equipment.cueLength*scale;
-export function cueMarkup(){const L=equipment.cueLength,tip=equipment.cueTipDiameter/2,butt=equipment.cueButtDiameter/2;const w=x=>tip+(butt-tip)*(-x/L);const clip=(a,b)=>'M'+a+' '+(-w(a))+'L'+b+' '+(-w(b))+'L'+b+' '+w(b)+'L'+a+' '+w(a)+'Z';return `<g id="stick" style="display:none" pointer-events="none"><g transform="scale(${scale})"><path d="${clip(-L,0)}" fill="#d7ac72" stroke="#81542e" stroke-width="1.5"/><path d="${clip(-L,-970)}" fill="#573426"/>${[0,1,2,3,4].map(i=>{const a=-1430+i*105,b=a+235;return `<path d="M${a} ${-w(a)} L${b} 0 L${a} ${w(a)} L${a+45} 0Z" fill="${i%2?'#9c623b':'#eac58e'}" stroke="#583624" stroke-width=".8"/>`;}).join('')}<path d="${clip(-L,-L+19)}" fill="#312b27"/><path d="${clip(-L+19,-L+25)}" fill="#e8d3a0"/><path d="${clip(-25,-4)}" fill="#f4e9d6"/><path d="${clip(-4,0)}" fill="#7aafc3"/></g></g>`;}
+export function cueMarkup(){const L=equipment.cueLength,tip=equipment.cueTipDiameter/2,butt=equipment.cueButtDiameter/2;const w=x=>tip+(butt-tip)*(-x/L);const clip=(a,b)=>'M'+a+' '+(-w(a))+'L'+b+' '+(-w(b))+'L'+b+' '+w(b)+'L'+a+' '+w(a)+'Z';return `<g id="stick" style="display:none" pointer-events="none"><g transform="scale(${scale})"><defs><clipPath id="athleteCueClip" clipPathUnits="userSpaceOnUse"><rect id="cueRearVisible" x="-1550" y="-25" width="110" height="50"/><rect id="cueFrontVisible" x="-680" y="-25" width="680" height="50"/></clipPath></defs><g id="cueWood"><path d="${clip(-L,0)}" fill="#d7ac72" stroke="#81542e" stroke-width="1.5"/><path d="${clip(-L,-970)}" fill="#573426"/>${[0,1,2,3,4].map(i=>{const a=-1430+i*105,b=a+235;return `<path d="M${a} ${-w(a)} L${b} 0 L${a} ${w(a)} L${a+45} 0Z" fill="${i%2?'#9c623b':'#eac58e'}" stroke="#583624" stroke-width=".8"/>`;}).join('')}<path d="${clip(-L,-L+19)}" fill="#312b27"/><path d="${clip(-L+19,-L+25)}" fill="#e8d3a0"/><path d="${clip(-25,-4)}" fill="#f4e9d6"/><path d="${clip(-4,0)}" fill="#7aafc3"/></g></g></g>`;}
 export const cornerGap=equipment.cornerPocket*scale;
 export const middleGap=equipment.middlePocket*scale;
 export const cornerOffset=cornerGap/Math.SQRT2;

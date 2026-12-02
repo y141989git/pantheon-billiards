@@ -56,3 +56,6 @@ test('right sleeve tracks grip without moving the bridge',()=>{assert.notEqual(a
 
 import {bridgeFingers} from './player.js';
 test('three bridge fingertips lie left of cue; cue is above bridge and below head and grip',()=>{assert.equal(bridgeFingers.length,3);assert.ok(bridgeFingers.every(p=>p[1]<0));const s=playerMarkup(cueMarkup());assert.ok(s.indexOf('id="playerBridge"')<s.indexOf('id="stick"'));assert.ok(s.indexOf('id="stick"')<s.indexOf('id="playerHead"'));assert.ok(s.includes('id="playerPelvis"'));});
+
+import {cueVisibility} from './player.js';
+test('cue is hidden under athlete while rear and front windows follow stroke',()=>{const a=cueVisibility({gap:0},scale),b=cueVisibility({gap:300*scale},scale),c=cueVisibility({gap:-170*scale},scale);assert.equal(a.rearWidth,110);assert.equal(a.frontX,-680);assert.equal(b.frontX,-380);assert.equal(c.frontX,-850);for(const [v,g] of [[a,0],[b,300],[c,-170]]){assert.equal(v.frontX-g,-680);assert.equal(v.rearX,-1550);assert.ok(v.frontWidth>=0);}assert.ok(cueMarkup().includes('id="athleteCueClip"'));});
