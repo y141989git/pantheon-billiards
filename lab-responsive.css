@@ -207,3 +207,10 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom .labShelfW
 #labPanel[data-keyboard-mode="power"] #labPullKnob{box-shadow:0 0 0 3px #e7ab4266!important}
 #labPanel[data-keyboard-mode="tip"] #labTipLargeDot{stroke:#fff;stroke-width:1.5}
 @media(max-height:550px) and (orientation:landscape){#labPanel .labKeyboardHint{font-size:9px;padding:2px 3px}}
+
+/* 087: compact two-/three-ball random practice generator above the board. */
+#labPanel .labAimToolbar>.labRandomControls{display:inline-flex;align-items:center;flex:0 0 auto;min-width:0;gap:3px}
+#labPanel #labRandom{white-space:nowrap;font-weight:650;border-color:#3b9780}
+#labPanel #labRandomCount{width:auto;min-width:65px;max-width:86px;font-size:11px;padding:3px}
+@media(max-width:1000px){#labPanel .labAimToolbar{flex-wrap:wrap!important}#labPanel .labAimToolbar>.labRandomControls{flex:0 0 auto}}
+#labPanel.labLandscape .labAimToolbar>.labRandomControls{flex:1 1 100%;flex-wrap:wrap}
