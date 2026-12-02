@@ -138,3 +138,7 @@ import {referenceShot,fractionGeometry,lineTemplate,triangleTemplate,targetError
 test('Russian reference cut geometry',()=>assert.ok(Math.abs(fractionGeometry(.5).cutAngle-30)<1e-9));
 test('ideal tangent benchmark',()=>assert.ok(Math.abs(referenceShot({vertical:0,params:{slide:0,roll:0,ballFriction:0,restitution:1}}).initialSeparation-90)<1e-6));
 test('natural rolling reference',()=>{for(const overlap of [.25,.5,.75]){const r=referenceShot({overlap});assert.ok(r.rollingAngle>20&&r.rollingAngle<42&&r.energyRatio<=1.000001);}});
+
+import {pyramidLayout,exerciseAim} from './physics-russian.js';
+test('pyramid: 16 balls and correct home spots',()=>{const r=pyramidLayout(['cue',...Array.from({length:15},(_,i)=>'b'+i)]);assert.equal(r.length,16);assert.equal(r[0].x,.875);assert.equal(r[1].x,2.625);assert.ok(r.every((b,i)=>r.slice(i+1).every(q=>Math.hypot(b.x-q.x,b.y-q.y)>=.068-1e-9)));});
+test('exercise aim stops if target is gone',()=>assert.equal(exerciseAim({cue:[100,100]},{cue:[100,100],one:[150,100]},{ball:'cue',aim:[150,100]},6),null));
