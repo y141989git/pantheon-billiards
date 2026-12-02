@@ -1,0 +1,3 @@
+// A group remains visible until three further completed shots. Playback is not a new shot.
+export function recordTrainingMarks(history,layout,striker,target){const points=[...new Set([striker,target].filter(Boolean))].filter(k=>Array.isArray(layout?.[k])&&layout[k].length===2&&layout[k].every(Number.isFinite)).map(k=>({id:k,point:layout[k].slice()}));return [...history,points].slice(-3);}
+export function validTrainingMarks(value){return Array.isArray(value)?value.slice(-3).filter(Array.isArray).map(group=>group.filter(p=>p&&typeof p.id==='string'&&Array.isArray(p.point)&&p.point.length===2&&p.point.every(Number.isFinite)).slice(0,2)):[];}
