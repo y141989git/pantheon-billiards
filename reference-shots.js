@@ -1,5 +1,5 @@
 // Fixed independent test criteria; never derive expected values from the current result.
-import {MODEL,makeWorld,strike,step,cutAim,pyramidLayout,pocketGeometry,ballEnergy,angleBetween} from './physics-russian.js?v=071';
+import {MODEL,makeWorld,strike,step,cutAim,pyramidLayout,pocketGeometry,ballEnergy,angleBetween} from './physics-russian.js?v=076';
 export const REFERENCE_PROFILE=Object.freeze({rubberCompression:.002,railCueAssist:true,squirtDegrees:1.8,swerveElevation:3.2,cueElevation:0});
 const ball=(id,x,y)=>({id,x,y}),pair=[ball('cue',1.45,.875),ball('one',1.65,.875)],deg=x=>x*Math.PI/180,cut=f=>cutAim([1.45,.875],[1.65,.875],MODEL.radius,1-f).angle,keys=['cue','one','two',...Array.from({length:13},(_,i)=>'ball'+(i+3))];
 const ideal={slide:0,roll:0,ballFriction:0,restitution:1,squirtDegrees:0,spinDecay:0};
@@ -17,6 +17,8 @@ spec('C04','Резка 75%','Соударения',pair,cut(.75),1.5,0,0,'Пер
 spec('S01','Накат · полшара','Вращение',pair,cut(.5),2,.4,0,'Измерение фактического угла выхода и пути; натурного допуска пока нет.',{observational:true}),
 spec('S02','Оттяжка · 80%','Вращение',pair,cut(.8),2.5,-.6,0,'Измерение движения и вращения после контакта; требуется натурная проверка.',{observational:true}),
 spec('S03','Глубокая оттяжка · свояк','Вращение',[ball('cue',2.365,1.56),ball('one',1.77,1.365),ball('two',.76,.85)],cutAim([2.365,1.56],[1.77,1.365],MODEL.radius,-.31).angle,3.45,-.6,.25,'Тренерская расстановка: измерить результат, не считать попадание доказанным эталоном.',{observational:true,params:{squirtDegrees:0}}),
+spec('S04','Дальняя оттяжка · 90 см · сила 2,5','Вращение',[ball('cue',1.44525,1.189815),ball('one',1.71768,.333333)],cutAim([1.44525,1.189815],[1.71768,.333333],MODEL.radius,.24).angle,2.5,-18.8/34,2.6/34,'Наблюдение тренера: оттяжка при силе 2,5 слабее, чем при 3. Натурная калибровка не завершена.',{observational:true,params:{squirtDegrees:1.8}}),
+spec('S05','Дальняя оттяжка · 90 см · сила 3','Вращение',[ball('cue',1.44525,1.189815),ball('one',1.71768,.333333)],cutAim([1.44525,1.189815],[1.71768,.333333],MODEL.radius,.24).angle,3,-18.8/34,2.6/34,'Сравнить остаток обратного вращения и путь с S04. Натурная калибровка не завершена.',{observational:true,params:{squirtDegrees:1.8}}),
 spec('B01','Борт · перпендикулярно','Борта',[ball('cue',1,.4)],-Math.PI/2,2,0,0,'Отношение скоростей 0,82 ± 0,01; угол отражения около 0°.'),
 spec('B02','Борт · вход 30°','Борта',[ball('cue',1,.4)],-Math.PI/2+deg(30),2,0,0,'Отскок без ускорения; конечный угол измеряется.'),
 spec('B03','Борт · вход 60°','Борта',[ball('cue',1,.4)],-Math.PI/2+deg(60),2,0,0,'Отскок без ускорения; конечный угол измеряется.'),
