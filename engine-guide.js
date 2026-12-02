@@ -1,6 +1,6 @@
 import {MODEL,CHARGE_MS,REST_LENGTH,referenceShot,fractionGeometry,triangleTemplate,lineTemplate,targetError} from './physics-russian.js?v=077';
 import {POOL_PROFILE} from './physics-pool-profile.js?v=058';
-export const ENGINE_RELEASE='0.83 · Russian Pyramid Physics Alpha 32';
+export const ENGINE_RELEASE='0.84 · Russian Pyramid Physics Alpha 32';
 const diagram=(body,label)=>'<svg viewBox="0 0 320 140" role="img" aria-label="'+label+'"><rect width="320" height="140" rx="8" fill="#116b59"/>'+body+'</svg>';
 const ball=(x,y,color='#ffe071')=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+color+'" stroke="#253e37" stroke-width="1"/>';
 const line=(d,col='#fff',dash='')=>'<path d="'+d+'" stroke="'+col+'" stroke-width="2.3" fill="none" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';

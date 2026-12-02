@@ -254,3 +254,6 @@ test('082 object route extends with force, includes rail and final rest zone',()
 
 import {recordTrainingMarks,validTrainingMarks} from './training-marks.js';
 test('083 training dots expire after three subsequent completed shots and snapshot is immutable',()=>{let h=[],layout={cue:[100,200],one:[300,220]};h=recordTrainingMarks(h,layout,'cue','one');const first=JSON.stringify(h[0]);for(let i=0;i<2;i++){layout.cue[0]+=5;h=recordTrainingMarks(h,layout,'cue','one');}assert.equal(JSON.stringify(h[0]),first);h=recordTrainingMarks(h,{cue:[120,200],one:[300,220]},'cue','one');assert.equal(h.length,3);assert.notEqual(JSON.stringify(h[0]),first);assert.deepEqual(validTrainingMarks(h),h);});
+
+import {trailSegments,TRAIL_MS} from './motion-trail.js';
+test('084 motion trail bounded, fades, speed sensitive, stationary does not render',()=>{const h=[{x:0,y:0,t:0},{x:20,y:0,t:16},{x:40,y:0,t:32}],a=trailSegments(h,32,6),b=trailSegments(h,80,6);assert.ok(a.length&&b.length);assert.ok(b[0].opacity<a[0].opacity);assert.ok(a.reduce((s,p)=>s+Math.hypot(p.x2-p.x1,p.y2-p.y1),0)<=27.000001);assert.equal(trailSegments(h,32+TRAIL_MS,6).length,0);assert.equal(trailSegments([{x:0,y:0,t:0},{x:0,y:0,t:16}],16,6).length,0);assert.ok(trailSegments([{x:0,y:0,t:0},{x:1,y:0,t:16}],16,6)[0].opacity<a[0].opacity);});
