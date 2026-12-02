@@ -1,4 +1,4 @@
-import {ballTelemetry,describeContact} from './shot-analysis.js?v=060';
+import {ballTelemetry,describeContact} from './shot-analysis.js?v=061';
 export function mountShotAnalysis({svg,clock,coords,label,radius,field,onPause,onStep,onRate}){
  const $=id=>document.getElementById(id),toggle=$('labAnalysisToggle'),body=$('labAnalysisBody'),rate=$('labAnalysisRate'),pause=$('labAnalysisPause'),step=$('labAnalysisStep'),ball=$('labAnalysisBall'),events=$('labAnalysisEvents'),summary=$('labAnalysisMetrics'),detail=$('labAnalysisContact'),state=$('labAnalysisState'),ns='http://www.w3.org/2000/svg';
  const overlay=document.createElementNS(ns,'text');for(const [k,v] of Object.entries({'font-size':9,'font-weight':700,'text-anchor':'middle',fill:'#fff',stroke:'#18372f','stroke-width':1.6,'paint-order':'stroke','pointer-events':'none'}))overlay.setAttribute(k,v);overlay.style.display='none';svg.append(overlay);let current=null,live=false,previous=undefined,count=-1,selectedStriker=null,stamp='';

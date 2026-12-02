@@ -299,6 +299,11 @@ export const releases=[
     "version": "0.60",
     "title": "Лаборатория удара: замедление и телеметрия",
     "body": "Отключаемая панель анализа: темп ×1, ×0,5, ×0,25, ×0,1, пауза, шаг на 10 мс модельного времени (10 базовых шагов). Скорость и вращение выбранного шара, скольжение, путь и режим движения отображаются из действительного состояния интегратора; над шаром выводятся скорость и боковые обороты. Журнал позволяет выбрать контакт и изучить скорости и вращение до/после, потери энергии пары шаров, углы отражения и попадания. Физическое ядро не изменено; дополнительный прогноз не запускается. Иллюстрированный паспорт и история дополнены."
+  },
+  {
+    "version": "0.61",
+    "title": "Лаборатория луз и экспериментальная упругость",
+    "body": "Добавлены карта входа 54 вариантов (6 скоростей × 9 углов), выбор шести луз, смещения и бокового вращения, анализ попаданий и контактов губок в отдельном Worker. Журнал удара фиксирует скорость, угол и винт при захвате, а также параметры отражения от губок. Экспериментальное эффективное сжатие контакта 0–3 мм зависит от нормальной скорости; по умолчанию 0 мм, изменение действует в сеансе. Жёсткая геометрическая направляющая сохраняется. Модель не является натурно откалиброванной 3D-упругостью. Иллюстрированный паспорт и история обновлены."
   }
 ];
 export function renderHistoryPage(){const $=id=>document.getElementById(id),root=$('historyEntries'),search=$('historySearch');function show(){const q=search.value.trim().toLowerCase(),items=releases.filter(r=>[r.version,r.title,r.body].join(' ').toLowerCase().includes(q)).reverse();$('historyCount').textContent='Версий: '+items.length+' из '+releases.length;root.replaceChildren(...items.map((r,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),v=document.createElement('span'),t=document.createElement('strong'),b=document.createElement('p');v.className='historyVersion';v.textContent=r.version;t.textContent=r.title;b.textContent=r.body;d.open=!!q||i===0;s.append(v,t);d.append(s,b);return d;}));}search.oninput=show;show();}
