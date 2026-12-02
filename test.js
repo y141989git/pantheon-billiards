@@ -45,7 +45,7 @@ test('strength retiming preserves original collision geometry',()=>{const e=play
 test('right toe on cue axis, left toe ahead and left',()=>{for(const e of builtIns)for(const s of e.shots){const p=stancePose(shotAt(e,s.start),scale);assert.equal(p.right[1],0);assert.ok(p.left[1]<0&&p.left[0]>p.right[0]);for(const [x,y] of [p.leftWorld,p.rightWorld])assert.ok(x<12-28||x>776+28||y<13-28||y>435+28);}});
 
 import {handPose} from './player.js';import {difficultyOf} from './exercises.js';
-test('athlete has bridge and grip; grip tracks cue and bridge stays fixed',()=>{const markup=playerMarkup();assert.ok(markup.includes('id="playerBridge"')&&markup.includes('id="playerGrip"'));assert.ok(markup.includes('id="playerBody"')&&markup.includes('id="playerHead"'));assert.ok(!markup.includes('id="playerLegs"'));const e=playbackTimeline(sample),s=e.shots[0],a=shotAt(e,s.start),b=shotAt(e,s.hit),x=handPose(a,scale),y=handPose(b,scale);assert.equal(x.bridgeX,y.bridgeX);assert.ok(Math.abs((y.gripX-x.gripX)*scale-a.gap)<1e-8)});
+test('athlete has bridge and grip; grip tracks cue and bridge stays fixed',()=>{const markup=playerMarkup();assert.ok(markup.includes('id="playerBridge"')&&markup.includes('id="playerGrip"'));assert.ok(markup.includes('id="playerBody"')&&markup.includes('id="playerHead"'));assert.ok(markup.includes('id="playerLegs"'));const e=playbackTimeline(sample),s=e.shots[0],a=shotAt(e,s.start),b=shotAt(e,s.hit),x=handPose(a,scale),y=handPose(b,scale);assert.equal(x.bridgeX,y.bridgeX);assert.ok(Math.abs((y.gripX-x.gripX)*scale-a.gap)<1e-8)});
 test('difficulty filtering, legacy levels and validation',()=>{assert.equal(difficultyOf(basicInOff),1);assert.equal(difficultyOf(sample),2);assert.ok(matches(basicInOff,'','свояк',1));assert.ok(!matches(basicInOff,'','свояк',2));const e=structuredClone(sample);delete e.difficulty;assert.equal(difficultyOf(e),2);e.difficulty=4;assert.throws(()=>validate(e));});
 
 import {poolEquipment,poolField,poolScale,poolRadius,poolKeys,poolBall,poolTableMarkup,poolLayoutPreview} from './pool.js';
@@ -53,3 +53,6 @@ test('WPA pool scale, diamonds and complete ball set',()=>{assert.equal(poolFiel
 
 import {athleteGripPaths} from './player.js';
 test('right sleeve tracks grip without moving the bridge',()=>{assert.notEqual(athleteGripPaths(-1250).sleeve,athleteGripPaths(-1550).sleeve);assert.ok(athleteGripPaths(-1250).sleeve.includes('-1197'));});
+
+import {bridgeFingers} from './player.js';
+test('three bridge fingertips lie left of cue; cue is above bridge and below head and grip',()=>{assert.equal(bridgeFingers.length,3);assert.ok(bridgeFingers.every(p=>p[1]<0));const s=playerMarkup(cueMarkup());assert.ok(s.indexOf('id="playerBridge"')<s.indexOf('id="stick"'));assert.ok(s.indexOf('id="stick"')<s.indexOf('id="playerHead"'));assert.ok(s.includes('id="playerPelvis"'));});

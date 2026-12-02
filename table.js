@@ -1,4 +1,4 @@
-import {playerMarkup} from './player.js?v=018';
+import {playerMarkup} from './player.js?v=019';
 // SVG coordinates remain compatible with v1.0 exercise files.
 export const equipment=Object.freeze({tableLength:3500,tableWidth:1750,ballDiameter:68,ballRadius:34,cueLength:1550,cueTipDiameter:12.5,cueButtDiameter:28,cornerPocket:72,middlePocket:82,cornerJawRadius:5,middleJawRadius:11});
 export const field=Object.freeze({x:52,y:53,w:684,h:342});
@@ -23,7 +23,6 @@ return defs+`<rect x="12" y="13" width="764" height="422" rx="28" fill="url(#woo
 +`<g transform="translate(${C} ${y})">${middle}</g><g transform="translate(${C} ${Y}) scale(1 -1)">${middle}</g>`+longRails+`<g transform="translate(0 ${y+Y}) scale(1 -1)">${longRails}</g>`+shortRail+`<g transform="translate(${x+X} 0) scale(-1 1)">${shortRail}</g>`
 +[1,2,3,5,6,7].flatMap(i=>[28,420].map(py=>`<circle cx="${x+w*i/8}" cy="${py}" r="2.7" fill="#e1cfb1"/>`)).join('')+[1,2,3].flatMap(i=>[26,762].map(px=>`<circle cx="${px}" cy="${y+h*i/4}" r="2.7" fill="#e1cfb1"/>`)).join('')
 +`<rect id="zone" fill="#b3df79" fill-opacity=".2" stroke="#def5a9" stroke-dasharray="5 4"/><polyline id="path" stroke="#dcf8ba" opacity=".65" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>`
-+cueMarkup()
-+playerMarkup()
++playerMarkup(cueMarkup())
 +keys.map((k,i)=>`<g id="${k}" data-ball="${k}"><circle r="15" fill="transparent"/><circle r="${ballRadius}" fill="url(#${i?'white':'yellow'})"/>${i?`<text y="${i===1?-16:24}" fill="#e4f2ff" font-size="18" text-anchor="middle">${i}</text>`:''}</g>`).join('');
 }
