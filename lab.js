@@ -236,7 +236,7 @@ $('labPyramid').onclick=rack;
 let lastPracticeSignature='';
 function newPractice(kind){
  if(world||strokeRun||spaceCharge||replaying||demoRunning)return;
- let position;try{position=targetedPracticeLayout(kind,config(),pocketGeometry(),Math.random,{exclude:lastPracticeSignature});}catch(e){$('labStatus').textContent=e.message;return;}const balls=position.balls;lastPracticeSignature=position.signature;
+ let position;try{position=targetedPracticeLayout(kind,{...MODEL,...config()},pocketGeometry(),Math.random,{exclude:lastPracticeSignature});}catch(e){$('labStatus').textContent=e.message;return;}const balls=position.balls;lastPracticeSignature=position.signature;
  stop();mode='free';source=null;sourceLayout=null;trainingMarks=[];marks=[];markMode='';markSelected=-1;markStart=markDrag=null;lastShot=lastResult=null;orientations={};goalPocket=goalTarget=null;goalKind=kind;pocketMode=fineOpen=false;selected=chosenBall=null;world=null;trace={};drag=aimDrag=shelfDrag=null;lastBallTap=null;layout=Object.fromEntries(balls.map(b=>[b.id,coords(b)]));initial=structuredClone(layout);side=vertical=cut=0;
  // Aim initially at the nearest object. If another ball intercepts, make that ball the selected target.
  const p=layout.cue,k=balls.slice(1).sort((a,b)=>Math.hypot(layout[a.id][0]-p[0],layout[a.id][1]-p[1])-Math.hypot(layout[b.id][0]-p[0],layout[b.id][1]-p[1]))[0].id;
