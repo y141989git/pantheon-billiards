@@ -268,3 +268,6 @@ import {strokeAdvance,powerForCueSpeed} from './mouse-stroke.js';
 import {matchImpact} from './match-impact-sample.js';
 test('088 practice swings are non-contact until tip crosses surface; slow touches use tiny power',()=>{let a={gap:.065,time:0,speed:0};a=strokeAdvance(a,.08,100);assert.equal(a.contact,false);a=strokeAdvance(a,-.10,200);assert.equal(a.contact,false);a=strokeAdvance(a,-.05,300);assert.equal(a.contact,true);const p=powerForCueSpeed(.05,speedForPower);assert.ok(p>0&&p<.01);assert.ok(Math.abs(speedForPower(p)-.055)<1e-6);});
 test('088 match contact and pocket samples distinct, bounded and finite',()=>{const a=matchImpact('ball'),b=matchImpact('pocket');assert.ok(a.length<b.length);for(const x of [a,b])assert.ok(x.every(v=>Number.isFinite(v)&&Math.abs(v)<=.841)&&x.some(v=>Math.abs(v)>.1));});
+
+import {followThrough,FOLLOW_MS} from './mouse-stroke.js';
+test('089 follow through is zero at contact, monotone, bounded and speed sensitive',()=>{assert.equal(followThrough(3,0),0);assert.ok(followThrough(3,.05)>followThrough(.1,.05));assert.ok(followThrough(3,.1)>followThrough(3,.05));assert.ok(followThrough(6,FOLLOW_MS/1000)<=.135);assert.equal(followThrough(6,1),followThrough(6,FOLLOW_MS/1000));});
