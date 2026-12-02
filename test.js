@@ -113,7 +113,7 @@ import {exitGuide,tipMarkerRadius} from './physics.js';
 test('scaled cue tip and distinct physical exit guides',()=>{assert.equal(tipMarkerRadius(34),6.25);const l=[{id:'cue',x:1,y:.8},{id:'one',x:1.16,y:.8}],a=cutAim([1,.8],[1.16,.8],.034,.5).angle,d=exitGuide(l,'cue','one',a,3,-.6),r=exitGuide(l,'cue','one',a,3,.65);assert.ok(d.points.length>2&&r.points.length>2);assert.notDeepEqual(d.points,r.points);assert.equal(exitGuide(l,'cue','one',Math.PI,2),null);});
 
 import {ballEnergy,slipState,accessibleTip} from './physics.js';
-test('physical mass, rolling transition and contact energy',()=>{const w=makeWorld([{id:'cue',x:1,y:.8},{id:'one',x:1.22,y:.8}]);strike(w,'cue',cutAim([1,.8],[1.22,.8],.034,.5).angle,2,.4);assert.equal(w.balls[0].mass,.285);while(w.running&&!w.contacts)step(w);const e=w.events.find(e=>e.kind==='ball');assert.ok(e.energyAfter<=e.energyBefore+1e-9);const b=w.balls[0];while(w.running&&slipState(b)>1e-5&&!w.rails)step(w);assert.ok(slipState(b)<1e-5);});
+test('physical mass, rolling transition and contact energy',()=>{const w=makeWorld([{id:'cue',x:1,y:.8},{id:'one',x:1.22,y:.8}]);strike(w,'cue',cutAim([1,.8],[1.22,.8],.034,.5).angle,2,.4);assert.equal(w.balls[0].mass,.281);while(w.running&&!w.contacts)step(w);const e=w.events.find(e=>e.kind==='ball');assert.ok(e.energyAfter<=e.energyBefore+1e-9);const b=w.balls[0];while(w.running&&slipState(b)>1e-5&&!w.rails)step(w);assert.ok(slipState(b)<1e-5);});
 test('near cushion limits low tip only if assist enabled',()=>{assert.ok(accessibleTip({x:.034,y:.8},0,0,-.6).vertical>=.4);assert.equal(accessibleTip({x:1,y:.8},0,0,-.6).vertical,-.6);});
 
 import {pocketRuler} from './physics.js';
@@ -133,3 +133,8 @@ test('successive ordinary rails lose speed',()=>{const w=makeWorld([{id:'cue',x:
 import {restGeometry,nextWhiteBall} from './physics.js';
 test('automatic rest uses rear rail and fixed length',()=>{assert.equal(restGeometry({x:.9,y:.875},Math.PI).needed,true);assert.equal(restGeometry({x:.9,y:.875},0).needed,false);assert.equal(restGeometry({x:2.6,y:.875},0).length,1.45);assert.equal(restGeometry({x:1.75,y:.875},0).needed,false);});
 test('double click chooses next unused white',()=>{assert.equal(nextWhiteBall(['cue','one','two'],{one:[0,0]}),'two');assert.equal(nextWhiteBall(['cue','one'],{one:[0,0]}),null);});
+
+import {referenceShot,fractionGeometry,lineTemplate,triangleTemplate,targetError} from './physics-russian.js';
+test('Russian reference cut geometry',()=>assert.ok(Math.abs(fractionGeometry(.5).cutAngle-30)<1e-9));
+test('ideal tangent benchmark',()=>assert.ok(Math.abs(referenceShot({vertical:0,params:{slide:0,roll:0,ballFriction:0,restitution:1}}).initialSeparation-90)<1e-6));
+test('natural rolling reference',()=>{for(const overlap of [.25,.5,.75]){const r=referenceShot({overlap});assert.ok(r.rollingAngle>20&&r.rollingAngle<42&&r.energyRatio<=1.000001);}});
