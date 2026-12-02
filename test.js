@@ -299,3 +299,65 @@ test('096 targeted layouts are physically bounded, nonoverlapping and have varie
 
 import {readFileSync as readDesktopSource} from 'node:fs';
 test('097 simulator desktop never requests browser fullscreen; pocket gestures separated',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(!s.includes('requestFullscreen'));assert.ok(!h.includes('id="labNativeFullscreen"'));assert.ok(s.includes("svg.addEventListener('contextmenu',e=>{const id=pocketHit(e)"));assert.ok(s.includes("choosePocket(id,$('labPocketKind').value,k,true)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(immersive"));});
+
+import {strikeAtSpeed} from './physics.js';
+
+test('measured SI replay preserves legacy launch state at the same speed',()=>{
+  const layout=[{id:'cue',x:1.5,y:.9}],params={cueElevation:18,speedScale:1.1,squirtDegrees:1.8};
+  const legacy=makeWorld(layout,params),measured=makeWorld(layout,params);
+  const speed=strike(legacy,'cue',.4,2,.2,.3);
+  assert.ok(Math.abs(strikeAtSpeed(measured,'cue',.4,speed,.2,.3)-speed)<1e-12);
+  for(const key of ['vx','vy','rx','ry','wz'])assert.ok(Math.abs(legacy.balls[0][key]-measured.balls[0][key])<1e-12);
+});
+
+test('measured SI replay accepts match speed above the training scale',()=>{
+  const w=makeWorld([{id:'cue',x:1,y:.8}],{speedScale:.8});
+  const speed=4.8;
+  assert.ok(speed>speedForPower(4));
+  assert.equal(strikeAtSpeed(w,'cue',0,speed),speed);
+  assert.ok(Math.abs(w.balls[0].vx-speed)<1e-12);
+  assert.throws(()=>strikeAtSpeed(w,'cue',0,-1));
+  assert.throws(()=>strikeAtSpeed(w,'cue',0,Infinity));
+  while(w.running&&!w.rails)step(w);
+  const rail=w.events.find(event=>event.kind==='rail');
+  assert.ok(rail.before.cue.vx>0&&rail.after.cue.vx<0);
+  assert.equal(Math.hypot(rail.before.cue.vx,rail.before.cue.vy),rail.speedBefore);
+  assert.equal(Math.hypot(rail.after.cue.vx,rail.after.cue.vy),rail.speedAfter);
+  assert.ok(Number.isFinite(rail.after.cue.rx));
+});
+
+test('pocket telemetry keeps the entry motion after the ball stops',()=>{
+  const w=makeWorld([{id:'cue',x:1.75,y:.20}]);
+  strikeAtSpeed(w,'cue',-Math.PI/2,1.4);
+  run(w);
+  const event=w.events.find(value=>value.kind==='pocket');
+  assert.equal(event.pocket,'TM');
+  assert.equal(Math.hypot(event.before.cue.vx,event.before.cue.vy),event.entrySpeed);
+  assert.ok(event.before.cue.vy<0);
+  assert.equal(w.balls[0].vy,0);
+});
+
+import {MATCH_TABLE_PROFILE} from './match-table-profile.js';
+import {execFileSync} from 'node:child_process';
+
+test('match cushion preserves speed at impact and retains longitudinal slip',()=>{
+  const incoming={vx:-1.2,vy:0,rx:-1.2,ry:0,wz:0};
+  const baseline=cushionResponse(incoming,1,0);
+  const measured=cushionResponse(incoming,1,0,{...MODEL,...MATCH_TABLE_PROFILE});
+  assert.equal(measured.vx,baseline.vx);
+  assert.ok(measured.rx<0&&measured.vx-measured.rx>.8);
+  for(const ball of [{...incoming,vx:-2,rx:-2},{...incoming,vy:.55,ry:.55},{...incoming,rx:0}]){
+    assert.deepEqual(cushionResponse(ball,1,0,{...MODEL,...MATCH_TABLE_PROFILE}),cushionResponse(ball,1,0));
+  }
+});
+
+test('published table profile regenerates and improves each held-out rail trajectory',()=>{
+  const directory=new URL('.',import.meta.url);
+  const report=JSON.parse(execFileSync(process.execPath,['tools/match_calibrate.mjs',
+    'docs/match-analysis/trajectories.json','docs/match-analysis/annotations.json'],{cwd:directory,encoding:'utf8'}));
+  assert.deepEqual(report.profile,MATCH_TABLE_PROFILE);
+  assert.equal(report.eligible,true);
+  const heldOut=report.results.filter(r=>r.role==='holdout');
+  assert.equal(heldOut.length,4);
+  for(const row of heldOut)assert.ok(row.calibrated.rmseM<row.baseline.rmseM/3);
+});

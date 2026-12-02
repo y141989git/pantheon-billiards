@@ -1,0 +1,751 @@
+{
+  "table_size_m": [
+    3.5,
+    1.75
+  ],
+  "calibration_frame_s": 480,
+  "cushion_corners_px": [
+    [
+      312.0,
+      211.44
+    ],
+    [
+      1611.06,
+      217.73
+    ],
+    [
+      1609.58,
+      863.3
+    ],
+    [
+      312.0,
+      863.2
+    ]
+  ],
+  "clips": [
+    {
+      "id": "lag",
+      "start_s": 32.9,
+      "end_s": 44.733,
+      "balls": {
+        "top": {
+          "seed_px": [
+            1034,
+            362
+          ],
+          "gate_px": 46,
+          "fits": {
+            "incoming": {
+              "window_s": [
+                33.65,
+                34.367
+              ],
+              "epoch_s": 34.38,
+              "order": 2
+            },
+            "initial_rebound": {
+              "window_s": [
+                34.433,
+                34.633
+              ],
+              "epoch_s": 34.38,
+              "order": 2
+            },
+            "settled_roll": {
+              "window_s": [
+                34.8,
+                42.65
+              ],
+              "epoch_s": 34.8,
+              "order": 2
+            }
+          }
+        },
+        "bottom": {
+          "seed_px": [
+            965,
+            748
+          ],
+          "gate_px": 46,
+          "fits": {
+            "incoming": {
+              "window_s": [
+                33.5,
+                34.1
+              ],
+              "epoch_s": 34.12,
+              "order": 2
+            },
+            "initial_rebound": {
+              "window_s": [
+                34.167,
+                34.367
+              ],
+              "epoch_s": 34.12,
+              "order": 2
+            },
+            "settled_roll": {
+              "window_s": [
+                34.47,
+                40.9
+              ],
+              "epoch_s": 34.47,
+              "order": 2
+            }
+          }
+        }
+      },
+      "source_cadence_hz": 50,
+      "playback": "live"
+    },
+    {
+      "id": "corner_in_off",
+      "start_s": 2781.4,
+      "end_s": 2784.3,
+      "source_cadence_hz": 50,
+      "balls": {
+        "striker": {
+          "seed_px": [
+            1259,
+            464
+          ],
+          "gate_px": 30,
+          "end_s": 2783.467,
+          "reseed_px": {
+            "2783.200": [
+              1554,
+              829
+            ]
+          },
+          "fits": {
+            "launch": {
+              "window_s": [
+                2782.367,
+                2782.633
+              ],
+              "epoch_s": 2782.34,
+              "order": 2
+            },
+            "before_ball": {
+              "window_s": [
+                2782.867,
+                2783.067
+              ],
+              "epoch_s": 2783.12,
+              "order": 1
+            },
+            "before_mouth": {
+              "window_s": [
+                2783.2,
+                2783.367
+              ],
+              "epoch_s": 2783.36,
+              "order": 1
+            }
+          }
+        },
+        "object": {
+          "seed_px": [
+            1516,
+            848
+          ],
+          "gate_px": 20,
+          "reseed_px": {
+            "2783.200": [
+              1516,
+              832
+            ]
+          },
+          "fits": {
+            "after_rail": {
+              "window_s": [
+                2783.233,
+                2783.5
+              ],
+              "epoch_s": 2783.2,
+              "order": 1
+            }
+          }
+        }
+      },
+      "playback": "live"
+    },
+    {
+      "id": "middle_object",
+      "start_s": 3268.8,
+      "end_s": 3272.8,
+      "source_cadence_hz": 50,
+      "balls": {
+        "striker": {
+          "seed_px": [
+            1137,
+            434
+          ],
+          "gate_px": 25,
+          "reseed_px": {
+            "3271.100": [
+              984,
+              246
+            ]
+          },
+          "fits": {
+            "launch": {
+              "window_s": [
+                3269.967,
+                3270.2
+              ],
+              "epoch_s": 3269.96,
+              "order": 2
+            },
+            "before_ball": {
+              "window_s": [
+                3270.733,
+                3271.0
+              ],
+              "epoch_s": 3271.02,
+              "order": 1
+            },
+            "after_ball": {
+              "window_s": [
+                3271.1,
+                3271.333
+              ],
+              "epoch_s": 3271.02,
+              "order": 1
+            }
+          }
+        },
+        "object": {
+          "seed_px": [
+            972,
+            227
+          ],
+          "gate_px": 18,
+          "end_s": 3271.466,
+          "reseed_px": {
+            "3271.100": [
+              966,
+              219
+            ]
+          },
+          "fits": {
+            "before_mouth": {
+              "window_s": [
+                3271.1,
+                3271.3
+              ],
+              "epoch_s": 3271.2,
+              "order": 1
+            }
+          }
+        }
+      },
+      "playback": "live"
+    },
+    {
+      "id": "fast_corner_object",
+      "start_s": 2980.6,
+      "end_s": 2983.2,
+      "source_cadence_hz": 50,
+      "balls": {
+        "striker": {
+          "seed_px": [
+            325,
+            584
+          ],
+          "gate_px": 84,
+          "allow_blur": true,
+          "reseed_px": {
+            "2981.567": [
+              1565,
+              852
+            ],
+            "2981.700": [
+              1578,
+              833
+            ]
+          },
+          "fits": {
+            "launch_observed": {
+              "window_s": [
+                2980.9,
+                2981.233
+              ],
+              "epoch_s": 2981.04,
+              "order": 1
+            },
+            "before_ball": {
+              "window_s": [
+                2981.267,
+                2981.467
+              ],
+              "epoch_s": 2981.52,
+              "order": 1
+            }
+          }
+        },
+        "object": {
+          "seed_px": [
+            1586,
+            851
+          ],
+          "gate_px": 18,
+          "end_s": 2981.733,
+          "fits": {}
+        }
+      },
+      "playback": "live"
+    },
+    {
+      "id": "left_rail_holdout",
+      "start_s": 1278.867,
+      "end_s": 1282.467,
+      "source_cadence_hz": 50,
+      "balls": {
+        "ball": {
+          "seed_px": [
+            566,
+            500
+          ],
+          "gate_px": 29,
+          "fits": {
+            "incoming": {
+              "window_s": [
+                1278.867,
+                1279.683
+              ],
+              "epoch_s": 1279.733,
+              "order": 2
+            },
+            "initial_rebound": {
+              "window_s": [
+                1279.798,
+                1279.998
+              ],
+              "epoch_s": 1279.733,
+              "order": 2
+            },
+            "settled_roll": {
+              "window_s": [
+                1280.153,
+                1282.467
+              ],
+              "epoch_s": 1280.153,
+              "order": 2
+            }
+          }
+        }
+      },
+      "playback": "live"
+    },
+    {
+      "id": "right_rail_holdout",
+      "start_s": 601.367,
+      "end_s": 604.167,
+      "source_cadence_hz": 50,
+      "balls": {
+        "ball": {
+          "seed_px": [
+            1447,
+            418
+          ],
+          "gate_px": 29,
+          "fits": {
+            "incoming": {
+              "window_s": [
+                601.367,
+                601.95
+              ],
+              "epoch_s": 602.0,
+              "order": 2
+            },
+            "initial_rebound": {
+              "window_s": [
+                602.065,
+                602.265
+              ],
+              "epoch_s": 602.0,
+              "order": 2
+            },
+            "settled_roll": {
+              "window_s": [
+                602.42,
+                604.167
+              ],
+              "epoch_s": 602.42,
+              "order": 2
+            }
+          }
+        }
+      },
+      "playback": "live"
+    },
+    {
+      "id": "rail_4493",
+      "start_s": 4492.9,
+      "end_s": 4495.5,
+      "source_cadence_hz": 50,
+      "balls": {
+        "ball": {
+          "seed_px": [
+            1398,
+            399
+          ],
+          "gate_px": 28,
+          "fits": {
+            "incoming": {
+              "window_s": [
+                4492.9,
+                4493.483
+              ],
+              "epoch_s": 4493.533,
+              "order": 2
+            },
+            "initial_rebound": {
+              "window_s": [
+                4493.598,
+                4493.798000000001
+              ],
+              "epoch_s": 4493.533,
+              "order": 2
+            },
+            "settled_roll": {
+              "window_s": [
+                4493.953,
+                4495.5
+              ],
+              "epoch_s": 4493.953,
+              "order": 2
+            }
+          }
+        }
+      },
+      "playback": "live"
+    },
+    {
+      "id": "rail_446",
+      "start_s": 445.7,
+      "end_s": 448.267,
+      "source_cadence_hz": 50,
+      "balls": {
+        "ball": {
+          "seed_px": [
+            1388,
+            618
+          ],
+          "gate_px": 28,
+          "fits": {
+            "incoming": {
+              "window_s": [
+                445.7,
+                446.183
+              ],
+              "epoch_s": 446.233,
+              "order": 2
+            },
+            "initial_rebound": {
+              "window_s": [
+                446.298,
+                446.498
+              ],
+              "epoch_s": 446.233,
+              "order": 2
+            },
+            "settled_roll": {
+              "window_s": [
+                446.653,
+                448.267
+              ],
+              "epoch_s": 446.653,
+              "order": 2
+            }
+          }
+        }
+      },
+      "playback": "live"
+    }
+  ],
+  "rail_calibration": [
+    {
+      "clip": "lag",
+      "ball": "top",
+      "impactS": 34.38,
+      "endS": 42.65,
+      "nx": 1,
+      "role": "train"
+    },
+    {
+      "clip": "lag",
+      "ball": "bottom",
+      "impactS": 34.12,
+      "endS": 40.9,
+      "nx": 1,
+      "role": "holdout"
+    },
+    {
+      "clip": "left_rail_holdout",
+      "ball": "ball",
+      "impactS": 1279.74,
+      "endS": 1282.467,
+      "nx": 1,
+      "role": "holdout"
+    },
+    {
+      "clip": "right_rail_holdout",
+      "ball": "ball",
+      "impactS": 602.02,
+      "endS": 604.167,
+      "nx": -1,
+      "role": "development"
+    },
+    {
+      "clip": "rail_4493",
+      "ball": "ball",
+      "impactS": 4493.54,
+      "endS": 4495.5,
+      "nx": -1,
+      "role": "holdout"
+    },
+    {
+      "clip": "rail_446",
+      "ball": "ball",
+      "impactS": 446.24,
+      "endS": 448.267,
+      "nx": -1,
+      "role": "holdout"
+    }
+  ],
+  "shot_comparison": [
+    {
+      "clip": "corner_in_off",
+      "fit": "launch",
+      "t_s": 2782.34,
+      "strike_s": [
+        2782.3,
+        2782.367
+      ],
+      "ball_contact_s": [
+        2783.1,
+        2783.167
+      ],
+      "pocket": "BR",
+      "potted_ball": "striker",
+      "first_occlusion_s": [
+        2783.4,
+        2783.467
+      ],
+      "disappearance_s": [
+        2783.567,
+        2783.6
+      ]
+    },
+    {
+      "clip": "middle_object",
+      "fit": "launch",
+      "t_s": 3269.96,
+      "strike_s": [
+        3269.933,
+        3269.967
+      ],
+      "ball_contact_s": [
+        3271.0,
+        3271.067
+      ],
+      "pocket": "TM",
+      "potted_ball": "object",
+      "first_occlusion_s": [
+        3271.233,
+        3271.3
+      ],
+      "disappearance_s": [
+        3271.467,
+        3271.6
+      ]
+    },
+    {
+      "clip": "fast_corner_object",
+      "fit": "launch_observed",
+      "t_s": 2981.04,
+      "strike_s": [
+        2980.8,
+        2980.833
+      ],
+      "ball_contact_s": [
+        2981.5,
+        2981.567
+      ],
+      "pocket": "BR",
+      "potted_ball": "object",
+      "first_occlusion_s": [
+        2981.6,
+        2981.667
+      ],
+      "disappearance_s": [
+        2981.8,
+        2981.834
+      ]
+    }
+  ],
+  "cue_review": [
+    {
+      "clip": "corner_in_off",
+      "name": "visible_backswing",
+      "tips": [
+        [
+          2780.6,
+          1243,
+          454
+        ],
+        [
+          2781.667,
+          1200,
+          394
+        ]
+      ],
+      "pixel_marking_tolerance": 3,
+      "window_note": "Complete visible retraction; first forward preparation begins off-camera"
+    },
+    {
+      "clip": "corner_in_off",
+      "name": "final_forward",
+      "tips": [
+        [
+          2782.267,
+          1219,
+          417
+        ],
+        [
+          2782.3,
+          1233,
+          438
+        ]
+      ],
+      "pixel_marking_tolerance": 3,
+      "window_note": "Last interval with a clear unobstructed tip"
+    },
+    {
+      "clip": "middle_object",
+      "name": "final_forward",
+      "tips": [
+        [
+          3269.867,
+          1156,
+          460
+        ],
+        [
+          3269.9,
+          1150,
+          453
+        ]
+      ],
+      "pixel_marking_tolerance": 3,
+      "window_note": "Timing is limited by the 30 fps transfer from the 50 Hz capture cadence"
+    },
+    {
+      "clip": "fast_corner_object",
+      "name": "last_visible_gap_lower_bound",
+      "tips": [
+        [
+          2980.8,
+          292,
+          576
+        ],
+        [
+          2980.833,
+          312,
+          579
+        ]
+      ],
+      "pixel_marking_tolerance": 4,
+      "window_note": "Second point is estimated contact position, not a resolved moving tip; timing gives a lower bound on interval mean"
+    }
+  ],
+  "audio_review": [
+    {
+      "name": "cue_in_off",
+      "window_s": [
+        2782.3,
+        2782.38
+      ]
+    },
+    {
+      "name": "ball_in_off",
+      "window_s": [
+        2783.1,
+        2783.17
+      ]
+    },
+    {
+      "name": "rail_in_off",
+      "window_s": [
+        2783.13,
+        2783.2
+      ]
+    },
+    {
+      "name": "pocket_in_off",
+      "window_s": [
+        2783.43,
+        2783.65
+      ]
+    },
+    {
+      "name": "cue_middle",
+      "window_s": [
+        3269.9,
+        3269.99
+      ]
+    },
+    {
+      "name": "ball_middle",
+      "window_s": [
+        3270.99,
+        3271.1
+      ]
+    },
+    {
+      "name": "pocket_middle",
+      "window_s": [
+        3271.33,
+        3271.6
+      ]
+    },
+    {
+      "name": "cue_fast",
+      "window_s": [
+        2980.78,
+        2980.86
+      ]
+    },
+    {
+      "name": "ball_fast",
+      "window_s": [
+        2981.49,
+        2981.59
+      ]
+    },
+    {
+      "name": "pocket_fast",
+      "window_s": [
+        2981.6,
+        2981.87
+      ]
+    }
+  ],
+  "review_notes": {
+    "motion_candidates_reviewed_as_thumbnails": 109,
+    "whole_record_preview_stride_s": 90,
+    "excluded_from_calibration": [
+      {
+        "start_s": 5390.0,
+        "end_s": 5455.048,
+        "reason": "Post-match replay montage and graphics"
+      },
+      {
+        "start_s": 4588.0,
+        "end_s": 4591.0,
+        "reason": "Pocket close-up with unverified perspective and replay rate; qualitative only"
+      }
+    ]
+  }
+}

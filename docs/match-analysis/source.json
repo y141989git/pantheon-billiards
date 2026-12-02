@@ -1,0 +1,22 @@
+{
+  "title": "BETBOOM Лига чемпионов 2026, 3-й этап. Никита Володин — Диана Миронова. Свободная пирамида",
+  "drive_size_bytes": 619578477,
+  "drive_md5": "028a6fc5b6a3cf9879c9a353aad0dd97",
+  "local_md5": "028a6fc5b6a3cf9879c9a353aad0dd97",
+  "local_sha256": "704a762d447862c160e32e60587e655d50872733d1608ff50f5317d5c2590bc5",
+  "duration_s": 5455.048,
+  "video": {
+    "codec": "AV1",
+    "width_px": 1920,
+    "height_px": 1080,
+    "fps": 30,
+    "time_base": "1/1000",
+    "frames": 163650
+  },
+  "audio": {
+    "codec": "Opus",
+    "sample_rate_hz": 48000,
+    "channels": 2
+  },
+  "baseline_git": "321ad3829f617e5b2c0962649fbe7a24984ad8c7"
+}

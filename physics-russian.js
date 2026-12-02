@@ -22,7 +22,44 @@ export function accessibleTip(ball,angle,side,vertical,c=MODEL){c={...MODEL,...c
 // Experimental shaft deflection: initial squirt opposite the applied spin; swerve from tilted rotation and cloth friction.
 // Coefficient is max degrees at 0.65 radius. Zero preserves the legacy model. The implicit elevation is a calibration hypothesis.
 export function cueDeflection(side,params={}){const max=clamp(Number(params.squirtDegrees)||0,0,5);return max===0||side===0?0:-clamp(side/.65,-1,1)*max*Math.PI/180;}
-export function strike(w,id,angle,power,vertical=0,side=0){const b=w.balls.find(b=>b.id===id&&!b.potted);if(!b)throw Error('Выберите шар');if(!Number.isFinite(angle)||!Number.isFinite(power)||!Number.isFinite(vertical)||!Number.isFinite(side))throw Error('Некорректный удар');const s=speedForPower(power,w.c.speedScale),x=Math.cos(angle),y=Math.sin(angle),tip=w.c.railCueAssist?accessibleTip(b,angle,side,vertical,w.c):null,[h,v]=tip?[tip.side,tip.vertical]:tipOffset(side,vertical);const impulse=b.mass*s,k=b.mass*w.c.radius*w.c.radius/b.inertia;b.vx=impulse*x/b.mass;b.vy=impulse*y/b.mass;b.rx=b.vx*k*v;b.ry=b.vy*k*v;b.wz=-k*h*s;const elevation=clamp(Number(w.c.cueElevation)||0,0,45)*Math.PI/180;if(elevation>0){const lateral=k*h*s*Math.sin(elevation),forward=Math.cos(elevation);b.vx*=forward;b.vy*=forward;b.rx=b.rx*forward-y*lateral;b.ry=b.ry*forward+x*lateral;b.wz*=forward;}const delta=cueDeflection(h,w.c);if(delta!==0){const cs=Math.cos(delta),sn=Math.sin(delta),vx=b.vx,vy=b.vy;b.vx=vx*cs-vy*sn;b.vy=vx*sn+vy*cs;const implicit=Math.max(elevation,clamp(Number(w.c.swerveElevation??3.2),0,10)*Math.PI/180),extra=k*h*s*(Math.sin(implicit)-Math.sin(elevation));b.rx-=y*extra;b.ry+=x*extra;}w.running=s>0;return elevation>0?Math.hypot(b.vx,b.vy):s;}
+function strikeBall(w,id){
+  const ball=w.balls.find(b=>b.id===id&&!b.potted);
+  if(!ball)throw Error('Выберите шар');
+  return ball;
+}
+function applyStrike(w,b,angle,s,vertical,side,elevation){
+  const x=Math.cos(angle),y=Math.sin(angle);
+  const tip=w.c.railCueAssist?accessibleTip(b,angle,side,vertical,w.c):null;
+  const [h,v]=tip?[tip.side,tip.vertical]:tipOffset(side,vertical);
+  const impulse=b.mass*s,k=b.mass*w.c.radius*w.c.radius/b.inertia;
+  b.vx=impulse*x/b.mass;b.vy=impulse*y/b.mass;b.rx=b.vx*k*v;b.ry=b.vy*k*v;b.wz=-k*h*s;
+  if(elevation>0){
+    const lateral=k*h*s*Math.sin(elevation),forward=Math.cos(elevation);
+    b.vx*=forward;b.vy*=forward;b.rx=b.rx*forward-y*lateral;b.ry=b.ry*forward+x*lateral;b.wz*=forward;
+  }
+  const delta=cueDeflection(h,w.c);
+  if(delta!==0){
+    const cs=Math.cos(delta),sn=Math.sin(delta),vx=b.vx,vy=b.vy;
+    b.vx=vx*cs-vy*sn;b.vy=vx*sn+vy*cs;
+    const implicit=Math.max(elevation,clamp(Number(w.c.swerveElevation??3.2),0,10)*Math.PI/180);
+    const extra=k*h*s*(Math.sin(implicit)-Math.sin(elevation));
+    b.rx-=y*extra;b.ry+=x*extra;
+  }
+  w.running=s>0;
+  return elevation>0?Math.hypot(b.vx,b.vy):s;
+}
+function cueElevation(c){return clamp(Number(c.cueElevation)||0,0,45)*Math.PI/180;}
+export function strike(w,id,angle,power,vertical=0,side=0){
+  const ball=strikeBall(w,id);
+  if(![angle,power,vertical,side].every(Number.isFinite))throw Error('Некорректный удар');
+  return applyStrike(w,ball,angle,speedForPower(power,w.c.speedScale),vertical,side,cueElevation(w.c));
+}
+// Physical replay uses the measured initial ball speed in the table plane (m/s).
+export function strikeAtSpeed(w,id,angle,speed,vertical=0,side=0){
+  const ball=strikeBall(w,id),elevation=cueElevation(w.c);
+  if(![angle,speed,vertical,side].every(Number.isFinite)||speed<0)throw Error('Некорректный удар');
+  return applyStrike(w,ball,angle,speed/Math.cos(elevation),vertical,side,elevation);
+}
 // Surface orientation uses the angular velocity of the simulated sphere, not its screen displacement.
 export function rotateSurface(q,v){const [w,x,y,z]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);return [a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx];}
 function advanceOrientation(b,c,dt){if(b.rx===0&&b.ry===0&&b.wz===0)return;const wx=-b.ry/c.radius,wy=b.rx/c.radius,wz=b.wz/c.radius,[w,x,y,z]=b.q,d=.5*dt;const q=[w-d*(wx*x+wy*y+wz*z),x+d*(wx*w+wy*z-wz*y),y+d*(wy*w+wz*x-wx*z),z+d*(wz*w+wx*y-wy*x)],n=Math.hypot(...q);b.q=q.map(v=>v/n);}
@@ -32,12 +69,13 @@ function friction(b,c,dt){b.wz=Math.sign(b.wz)*Math.max(0,Math.abs(b.wz)-c.spinD
 // SI impulse, plane-constrained translation and two-component tangential friction.
 export function ballEnergy(b,c=MODEL){return .5*b.mass*(b.vx*b.vx+b.vy*b.vy)+.5*b.inertia*(b.rx*b.rx+b.ry*b.ry+b.wz*b.wz)/(c.radius*c.radius);}
 export function slipState(b){return Math.hypot(b.vx-b.rx,b.vy-b.ry);}
+function ballMotion({vx,vy,rx,ry,wz}){return {vx,vy,rx,ry,wz};}
 function collide(a,b,w){const c=w.c,dx=b.x-a.x,dy=b.y-a.y,D=2*c.radius;if(Math.abs(dx)>=D||Math.abs(dy)>=D)return;const d=Math.hypot(dx,dy);if(d>=D)return;const nx=d>1e-10?dx/d:1,ny=d>1e-10?dy/d:0,ia=1/a.mass,ib=1/b.mass,inv=ia+ib,pen=(D-d+1e-8)/inv;a.x-=nx*pen*ia;a.y-=ny*pen*ia;b.x+=nx*pen*ib;b.y+=ny*pen*ib;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel>=0)return;
-const tx=-ny,ty=nx,preEnergy=ballEnergy(a,c)+ballEnergy(b,c),before=Object.fromEntries([a,b].map(q=>[q.id,{vx:q.vx,vy:q.vy,rx:q.rx,ry:q.ry,wz:q.wz}])),j=-(1+c.restitution)*rel/inv,ka=c.radius*c.radius/a.inertia,kb=c.radius*c.radius/b.inertia;
+const tx=-ny,ty=nx,preEnergy=ballEnergy(a,c)+ballEnergy(b,c),before=Object.fromEntries([a,b].map(q=>[q.id,ballMotion(q)])),j=-(1+c.restitution)*rel/inv,ka=c.radius*c.radius/a.inertia,kb=c.radius*c.radius/b.inertia;
 const slipT=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty-a.wz-b.wz,slipZ=(a.rx+b.rx)*nx+(a.ry+b.ry)*ny;
 let jt=-slipT/(inv+ka+kb),jz=-slipZ/(ka+kb);const limit=c.ballFriction*j,mag=Math.hypot(jt,jz);if(mag>limit&&mag>0){jt*=limit/mag;jz*=limit/mag;}
 const ix=j*nx+jt*tx,iy=j*ny+jt*ty;a.vx-=ix*ia;a.vy-=iy*ia;b.vx+=ix*ib;b.vy+=iy*ib;a.wz-=ka*jt;b.wz-=kb*jt;a.rx+=ka*jz*nx;a.ry+=ka*jz*ny;b.rx+=kb*jz*nx;b.ry+=kb*jz*ny;
-w.contacts++;if(w.trails)for(const q of [a,b])w.trails[q.id].at(-1).points.push([q.x,q.y]);if(w.events.length<500)w.events.push({kind:'ball',time:w.time,ids:[a.id,b.id],x:(a.x+b.x)/2,y:(a.y+b.y)/2,impact:-rel,impulse:j,normal:[nx,ny],centers:{[a.id]:[a.x,a.y],[b.id]:[b.x,b.y]},before,after:Object.fromEntries([a,b].map(q=>[q.id,{vx:q.vx,vy:q.vy,rx:q.rx,ry:q.ry,wz:q.wz}])),energyBefore:preEnergy,energyAfter:ballEnergy(a,c)+ballEnergy(b,c)});}
+w.contacts++;if(w.trails)for(const q of [a,b])w.trails[q.id].at(-1).points.push([q.x,q.y]);if(w.events.length<500)w.events.push({kind:'ball',time:w.time,ids:[a.id,b.id],x:(a.x+b.x)/2,y:(a.y+b.y)/2,impact:-rel,impulse:j,normal:[nx,ny],centers:{[a.id]:[a.x,a.y],[b.id]:[b.x,b.y]},before,after:Object.fromEntries([a,b].map(q=>[q.id,ballMotion(q)])),energyBefore:preEnergy,energyAfter:ballEnergy(a,c)+ballEnergy(b,c)});}
 // Each pocket is a throat plane with two flared jaws and a capture plane.
 // Units are meters. This is a planar approximation, not a 3D drop simulation.
 export function pocketGeometry(c=MODEL){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,k=Math.SQRT1_2;return [
@@ -49,13 +87,22 @@ export function pocketGeometry(c=MODEL){const W=c.width,H=c.height,a=c.corner/Ma
 {id:'BM',x:W/2,y:H,nx:0,ny:1,tx:-1,ty:0,m:c.middle/2}
 ].map(p=>({...p,depth:c.jawDepth,flare:c.jawFlare}));}
 function segments(c){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,m=c.middle/2,C=W/2,rails=[[a,0,C-m,0],[C+m,0,W-a,0],[a,H,C-m,H],[C+m,H,W-a,H],[0,a,0,H-a],[W,a,W,H-a]].map(s=>({s,kind:'rail'}));for(const p of pocketGeometry(c))for(const sign of [-1,1])rails.push({kind:'jaw',pocket:p.id,s:[p.x+sign*p.m*p.tx,p.y+sign*p.m*p.ty,p.x+p.depth*p.nx+sign*(p.m+p.flare)*p.tx,p.y+p.depth*p.ny+sign*(p.m+p.flare)*p.ty]});return rails;}
+function cushionCalibrationWeight(speed,angle,relativeSlip){
+  const headOn=clamp((14-angle*180/Math.PI)/5,0,1);
+  const measuredSpeed=Math.min(clamp((speed-.35)/.25,0,1),clamp((1.65-speed)/.25,0,1));
+  return headOn*measuredSpeed*clamp((.12-relativeSlip)/.06,0,1);
+}
 // Empirical planar cushion response. rx,ry are R*omega projected into rolling velocity.
 // Angles are measured from the inward normal (0 = head-on). The longitudinal
 // spin ratio is 1 for natural roll, 0 for stun, negative for draw.
 // Calibrate coefficients on the physical table; no claim of full 3D Mathavan model.
-export function cushionResponse(b,nx,ny,c=MODEL){const tx=-ny,ty=nx,vi=Math.hypot(b.vx,b.vy),vn=b.vx*nx+b.vy*ny,vt=b.vx*tx+b.vy*ty,e=c.railRestitution;
+export function cushionResponse(b,nx,ny,c=MODEL){const tx=-ny,ty=nx,vi=Math.hypot(b.vx,b.vy),vn=b.vx*nx+b.vy*ny,vt=b.vx*tx+b.vy*ty;
 if(vn>=0||vi<1e-10)return null;
 const spin=clamp((b.rx*b.vx+b.ry*b.vy)/(vi*vi),-1.6,1.6),theta=Math.atan2(Math.abs(vt),-vn),sideSign=Math.sign(vt),shape=Math.sin(2*theta);
+// The match data covers nearly head-on, slowly rolling arrivals. Fade to the
+// general cushion response as angle, speed or unobserved slip/english increase.
+const retention=clamp(Number(c.railRollRetention)||0,0,1),e=c.railRestitution;
+const observed=retention?cushionCalibrationWeight(vi,theta,(slipState(b)+Math.abs(b.wz))/vi):0;
 // Symmetric mirror angle for stun, small relative correction for follow/draw.
 const outTheta=clamp(theta*(1+c.railSpinAngle*spin*shape),0,Math.PI/2-.0001),speed=e*vi;
 let an=speed*Math.cos(outTheta),at=sideSign*speed*Math.sin(outTheta);
@@ -65,6 +112,7 @@ at+=sideImpulse;
 let wz=b.wz-2.5*sideImpulse;
 const rn=b.rx*nx+b.ry*ny,rt=b.rx*tx+b.ry*ty;
 let outRn=-e*rn,outRt=e*rt;
+if(observed>0)outRn+=(rn-outRn)*retention*observed;
 // Preserve the incoming rotation state and add small transverse slip;
 // cloth friction then resolves it over time, creating the post-cushion curve.
 const vOut=Math.hypot(an,at),curve=c.railSpinCurve*spin*shape*vOut;
@@ -83,11 +131,11 @@ return {vx:an*nx+at*tx,vy:an*ny+at*ty,rx:outRn*nx+outRt*tx,ry:outRn*ny+outRt*ty,
 export function rubberIndentation(normalSpeed,max=0){return clamp(Number.isFinite(max)?max:0,0,.003)*clamp(Math.max(0,normalSpeed)/2,0,1);}
 // Pocket tips are rounded ends of the same rubber, not straight rail faces. Effective compliance is experimental.
 export function jawIndentation(normalSpeed,max=0){const base=rubberIndentation(normalSpeed,max);return max>0?Math.min(.005,base+.003*clamp((normalSpeed-.35)/1.65,0,1)):0;}
-function rail(b,w){const c=w.c,r=c.radius;for(const {s:[x,y,X,Y],kind:segmentKind,pocket:segmentPocket,minX,maxX,minY,maxY} of w.railsGeometry){if(b.x<minX||b.x>maxX||b.y<minY||b.y>maxY)continue;const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const tip=segmentKind==='rail'&&(u<=1e-8||u>=1-1e-8),kind=tip?'jaw':segmentKind,pocket=tip?w.pockets.reduce((best,p)=>Math.hypot(p.x-qx,p.y-qy)<Math.hypot(best.x-qx,best.y-qy)?p:best).id:segmentPocket;const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz'])b[k]=response[k];}}else{const energyBefore=ballEnergy(b,c),rest=c.jawRestitution*(1-.12*clamp((-v-1)/3,0,1)),j=-(1+rest)*v,tx=-z,ty=a,slip=b.vx*tx+b.vy*ty-b.wz,jt=clamp(-slip/3.5,-c.jawFriction*j,c.jawFriction*j);b.vx+=j*a+jt*tx;b.vy+=j*z+jt*ty;const vn=b.rx*a+b.ry*z;b.rx-=(1+rest)*vn*a;b.ry-=(1+rest)*vn*z;b.wz-=2.5*jt;const cap=Math.min(1,Math.sqrt(.96*energyBefore/Math.max(1e-12,ballEnergy(b,c))),.90*before/Math.max(1e-12,Math.hypot(b.vx,b.vy)));for(const key of ['vx','vy','rx','ry','wz'])b[key]*=cap;const rim=Math.hypot(b.rx,b.ry),speed=Math.hypot(b.vx,b.vy);if(rim>speed){b.rx*=speed/rim;b.ry*=speed/rim;}}w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)});}}}
+function rail(b,w){const c=w.c,r=c.radius;for(const {s:[x,y,X,Y],kind:segmentKind,pocket:segmentPocket,minX,maxX,minY,maxY} of w.railsGeometry){if(b.x<minX||b.x>maxX||b.y<minY||b.y>maxY)continue;const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const tip=segmentKind==='rail'&&(u<=1e-8||u>=1-1e-8),kind=tip?'jaw':segmentKind,pocket=tip?w.pockets.reduce((best,p)=>Math.hypot(p.x-qx,p.y-qy)<Math.hypot(best.x-qx,best.y-qy)?p:best).id:segmentPocket;const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){const beforeMotion=w.events.length<500?ballMotion(b):null;const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz'])b[k]=response[k];}}else{const energyBefore=ballEnergy(b,c),rest=c.jawRestitution*(1-.12*clamp((-v-1)/3,0,1)),j=-(1+rest)*v,tx=-z,ty=a,slip=b.vx*tx+b.vy*ty-b.wz,jt=clamp(-slip/3.5,-c.jawFriction*j,c.jawFriction*j);b.vx+=j*a+jt*tx;b.vy+=j*z+jt*ty;const vn=b.rx*a+b.ry*z;b.rx-=(1+rest)*vn*a;b.ry-=(1+rest)*vn*z;b.wz-=2.5*jt;const cap=Math.min(1,Math.sqrt(.96*energyBefore/Math.max(1e-12,ballEnergy(b,c))),.90*before/Math.max(1e-12,Math.hypot(b.vx,b.vy)));for(const key of ['vx','vy','rx','ry','wz'])b[key]*=cap;const rim=Math.hypot(b.rx,b.ry),speed=Math.hypot(b.vx,b.vy);if(rim>speed){b.rx*=speed/rim;b.ry*=speed/rim;}}w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),before:{[b.id]:beforeMotion},after:{[b.id]:ballMotion(b)},sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)});}}}
 function pocket(b,w){const c=w.c,W=c.width,H=c.height,r=c.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);if(d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r)corridor=true; // corridor is not itself a capture condition
 // Speed-dependent unsupported travel: the center cannot pass the rear wall minus its radius.
 
-const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=.012&&d<=p.depth+r&&clear&&forward>=-1e-8){const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:.012+(backDepth-.012)*clamp((forward-.55)/.90,0,.93);if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz;b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,entrySpeed,entryAngle,entrySpin,entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}
+const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=.012&&d<=p.depth+r&&clear&&forward>=-1e-8){const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:.012+(backDepth-.012)*clamp((forward-.55)/.90,0,.93);if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz,before=ballMotion(b);b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,entrySpeed,entryAngle,entrySpin,before:{[b.id]:before},entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}
 if(corridor)return; // Prevent numerical escape outside the modelled pocket corridors.
 if(b.x<0||b.x>W){b.x=clamp(b.x,r,W-r);b.vx=b.x<=r?Math.abs(b.vx)*c.railRestitution:-Math.abs(b.vx)*c.railRestitution;}if(b.y<0||b.y>H){b.y=clamp(b.y,r,H-r);b.vy=b.y<=r?Math.abs(b.vy)*c.railRestitution:-Math.abs(b.vy)*c.railRestitution;}}
 // Subdivide fast contacts to limit penetration to about 2 mm; preserve the external 1 ms clock.

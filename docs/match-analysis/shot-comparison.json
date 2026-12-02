@@ -1,0 +1,669 @@
+[
+  {
+    "observed": {
+      "clip": "corner_in_off",
+      "fit": "launch",
+      "t_s": 2782.34,
+      "strike_s": [
+        2782.3,
+        2782.367
+      ],
+      "ball_contact_s": [
+        2783.1,
+        2783.167
+      ],
+      "pocket": "BR",
+      "potted_ball": "striker",
+      "first_occlusion_s": [
+        2783.4,
+        2783.467
+      ],
+      "disappearance_s": [
+        2783.567,
+        2783.6
+      ]
+    },
+    "initial_plane_speed_m_s": 2.1247093811862894,
+    "predictions": [
+      {
+        "profile": "baseline",
+        "hypothesis": "center",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2783.096,
+            "normal_impact_speed_m_s": 0.45937154831782595
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2783.126,
+            "normal_impact_speed_m_s": 0.33397414517958307
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2783.177,
+            "normal_impact_speed_m_s": 0.8675170824051306
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2783.336,
+            "normal_impact_speed_m_s": 0.5996691756584676
+          }
+        ]
+      },
+      {
+        "profile": "baseline",
+        "hypothesis": "rolling",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2782.93,
+            "normal_impact_speed_m_s": 0.6445078858283723
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2782.951,
+            "normal_impact_speed_m_s": 0.5035219937964138
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2782.99,
+            "normal_impact_speed_m_s": 1.174740062322612
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2783.097,
+            "normal_impact_speed_m_s": 0.8520494199165507
+          }
+        ]
+      },
+      {
+        "profile": "match",
+        "hypothesis": "center",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2783.089,
+            "normal_impact_speed_m_s": 0.4810205744124876
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2783.118,
+            "normal_impact_speed_m_s": 0.35482177227481804
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2783.169,
+            "normal_impact_speed_m_s": 0.8908660528266348
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2783.32,
+            "normal_impact_speed_m_s": 0.6300048007809134
+          }
+        ]
+      },
+      {
+        "profile": "match",
+        "hypothesis": "rolling",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2782.922,
+            "normal_impact_speed_m_s": 0.6395204370820137
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2782.943,
+            "normal_impact_speed_m_s": 0.4956167926024014
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2782.979,
+            "normal_impact_speed_m_s": 1.2249175221982553
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2783.085,
+            "normal_impact_speed_m_s": 0.8815870383833098
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2785.456,
+            "normal_impact_speed_m_s": 0.5982583387655125
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "observed": {
+      "clip": "middle_object",
+      "fit": "launch",
+      "t_s": 3269.96,
+      "strike_s": [
+        3269.933,
+        3269.967
+      ],
+      "ball_contact_s": [
+        3271,
+        3271.067
+      ],
+      "pocket": "TM",
+      "potted_ball": "object",
+      "first_occlusion_s": [
+        3271.233,
+        3271.3
+      ],
+      "disappearance_s": [
+        3271.467,
+        3271.6
+      ]
+    },
+    "initial_plane_speed_m_s": 1.0572086675566077,
+    "predictions": [
+      {
+        "profile": "baseline",
+        "hypothesis": "center",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 3270.806,
+            "normal_impact_speed_m_s": 0.6296276426228355
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.891,
+            "pocket": "TM",
+            "normal_impact_speed_m_s": 0.20077043347469128
+          },
+          {
+            "kind": "pocket",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.914,
+            "pocket": "TM",
+            "entry_speed_m_s": 0.3458226345191402
+          }
+        ]
+      },
+      {
+        "profile": "baseline",
+        "hypothesis": "rolling",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 3270.578,
+            "normal_impact_speed_m_s": 0.9431455979553038
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.63,
+            "pocket": "TM",
+            "normal_impact_speed_m_s": 0.3616589661797775
+          },
+          {
+            "kind": "pocket",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.646,
+            "pocket": "TM",
+            "entry_speed_m_s": 0.6233011738670041
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 3271.062,
+            "pocket": "TM",
+            "normal_impact_speed_m_s": 0.15956163921727956
+          }
+        ]
+      },
+      {
+        "profile": "match",
+        "hypothesis": "center",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 3270.771,
+            "normal_impact_speed_m_s": 0.7013472589276404
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.845,
+            "pocket": "TM",
+            "normal_impact_speed_m_s": 0.24408370548246272
+          },
+          {
+            "kind": "pocket",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.866,
+            "pocket": "TM",
+            "entry_speed_m_s": 0.3878382916996675
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 3271.379,
+            "pocket": "TM",
+            "normal_impact_speed_m_s": 0.13314718446285873
+          }
+        ]
+      },
+      {
+        "profile": "match",
+        "hypothesis": "rolling",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 3270.559,
+            "normal_impact_speed_m_s": 1.0062193673939295
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.607,
+            "pocket": "TM",
+            "normal_impact_speed_m_s": 0.3994234847085745
+          },
+          {
+            "kind": "pocket",
+            "ids": [
+              "object"
+            ],
+            "t_s": 3270.624,
+            "pocket": "TM",
+            "entry_speed_m_s": 0.6726845834459535
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 3270.992,
+            "pocket": "TM",
+            "normal_impact_speed_m_s": 0.20204649026195137
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "observed": {
+      "clip": "fast_corner_object",
+      "fit": "launch_observed",
+      "t_s": 2981.04,
+      "strike_s": [
+        2980.8,
+        2980.833
+      ],
+      "ball_contact_s": [
+        2981.5,
+        2981.567
+      ],
+      "pocket": "BR",
+      "potted_ball": "object",
+      "first_occlusion_s": [
+        2981.6,
+        2981.667
+      ],
+      "disappearance_s": [
+        2981.8,
+        2981.834
+      ]
+    },
+    "initial_plane_speed_m_s": 4.882200660573137,
+    "predictions": [
+      {
+        "profile": "baseline",
+        "hypothesis": "center",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2981.573,
+            "normal_impact_speed_m_s": 3.803666657460134
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.573,
+            "normal_impact_speed_m_s": 0.332731223974094
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.584,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 2.7598123568181308
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2981.585,
+            "normal_impact_speed_m_s": 0.47385660275744723
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.589,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 1.6466842530933175
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2982.93,
+            "normal_impact_speed_m_s": 0.03257345942516361
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2984.29,
+            "normal_impact_speed_m_s": 0.3756649017346897
+          }
+        ]
+      },
+      {
+        "profile": "baseline",
+        "hypothesis": "rolling",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2981.52,
+            "normal_impact_speed_m_s": 4.758219684737777
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.52,
+            "normal_impact_speed_m_s": 0.4119634725022633
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.528,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 3.4717846296218196
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2981.53,
+            "normal_impact_speed_m_s": 0.5980331245441166
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.532,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 2.0094698735211054
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2982.384,
+            "normal_impact_speed_m_s": 0.09332960511692569
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2983.452,
+            "normal_impact_speed_m_s": 0.6856713613012166
+          }
+        ]
+      },
+      {
+        "profile": "match",
+        "hypothesis": "center",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2981.573,
+            "normal_impact_speed_m_s": 3.803666657460134
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.573,
+            "normal_impact_speed_m_s": 0.332731223974094
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.584,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 2.7598123568181308
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2981.585,
+            "normal_impact_speed_m_s": 0.47385660275744723
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.589,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 1.6466842530933175
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2982.582,
+            "normal_impact_speed_m_s": 0.08667293775324807
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2983.803,
+            "normal_impact_speed_m_s": 0.6624984864505219
+          }
+        ]
+      },
+      {
+        "profile": "match",
+        "hypothesis": "rolling",
+        "events": [
+          {
+            "kind": "ball",
+            "ids": [
+              "striker",
+              "object"
+            ],
+            "t_s": 2981.518,
+            "normal_impact_speed_m_s": 4.805780588780555
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.518,
+            "normal_impact_speed_m_s": 0.41396694565767544
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.526,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 3.483567775674195
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2981.527,
+            "normal_impact_speed_m_s": 0.606132826149002
+          },
+          {
+            "kind": "jaw",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2981.53,
+            "pocket": "BR",
+            "normal_impact_speed_m_s": 2.0761642396750837
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "striker"
+            ],
+            "t_s": 2982.286,
+            "normal_impact_speed_m_s": 0.12460028990854292
+          },
+          {
+            "kind": "rail",
+            "ids": [
+              "object"
+            ],
+            "t_s": 2983.275,
+            "normal_impact_speed_m_s": 0.8715985524912795
+          }
+        ]
+      }
+    ]
+  }
+]

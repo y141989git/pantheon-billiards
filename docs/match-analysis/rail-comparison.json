@@ -1,0 +1,165 @@
+{
+  "profile": {
+    "roll": 0.0078,
+    "railRollRetention": 0.5
+  },
+  "eligible": true,
+  "results": [
+    {
+      "clip": "lag",
+      "ball": "top",
+      "impactS": 34.38,
+      "endS": 42.65,
+      "nx": 1,
+      "role": "train",
+      "baseline": {
+        "sampleFrames": 247,
+        "outgoingSpeed": 0.9922139061996496,
+        "rmseM": 0.2828846231371891,
+        "finalErrorM": -0.2883307206340735
+      },
+      "clothOnly": {
+        "sampleFrames": 247,
+        "outgoingSpeed": 0.9922139061996496,
+        "rmseM": 0.7361846018992166,
+        "finalErrorM": -1.2834844260024114
+      },
+      "calibrated": {
+        "sampleFrames": 247,
+        "outgoingSpeed": 0.9922139061996496,
+        "rmseM": 0.016612788954180058,
+        "finalErrorM": 0.03725089915409052
+      }
+    },
+    {
+      "clip": "lag",
+      "ball": "bottom",
+      "impactS": 34.12,
+      "endS": 40.9,
+      "nx": 1,
+      "role": "holdout",
+      "baseline": {
+        "sampleFrames": 203,
+        "outgoingSpeed": 1.1047073949342825,
+        "rmseM": 0.41145360510549855,
+        "finalErrorM": 0.024426095679292548
+      },
+      "clothOnly": {
+        "sampleFrames": 203,
+        "outgoingSpeed": 1.1047073949342825,
+        "rmseM": 0.8271652741392301,
+        "finalErrorM": -1.7716731258240803
+      },
+      "calibrated": {
+        "sampleFrames": 203,
+        "outgoingSpeed": 1.1047073949342825,
+        "rmseM": 0.04312777405817787,
+        "finalErrorM": 0.004402696367851178
+      }
+    },
+    {
+      "clip": "left_rail_holdout",
+      "ball": "ball",
+      "impactS": 1279.74,
+      "endS": 1282.467,
+      "nx": 1,
+      "role": "holdout",
+      "baseline": {
+        "sampleFrames": 81,
+        "outgoingSpeed": 0.5767232969263972,
+        "rmseM": 0.10292076808888403,
+        "finalErrorM": 0.07569812665423736
+      },
+      "clothOnly": {
+        "sampleFrames": 81,
+        "outgoingSpeed": 0.5767232969263972,
+        "rmseM": 0.25938059621127446,
+        "finalErrorM": 0.44514855176519075
+      },
+      "calibrated": {
+        "sampleFrames": 81,
+        "outgoingSpeed": 0.5767232969263972,
+        "rmseM": 0.011397181268518181,
+        "finalErrorM": -0.021575799428011466
+      }
+    },
+    {
+      "clip": "right_rail_holdout",
+      "ball": "ball",
+      "impactS": 602.02,
+      "endS": 604.167,
+      "nx": -1,
+      "role": "development",
+      "baseline": {
+        "sampleFrames": 64,
+        "outgoingSpeed": 0.4909616009947631,
+        "rmseM": 0.08746598520573193,
+        "finalErrorM": -0.09462063237793084
+      },
+      "clothOnly": {
+        "sampleFrames": 64,
+        "outgoingSpeed": 0.4909616009947631,
+        "rmseM": 0.1856965802226216,
+        "finalErrorM": -0.3213301884740254
+      },
+      "calibrated": {
+        "sampleFrames": 64,
+        "outgoingSpeed": 0.4909616009947631,
+        "rmseM": 0.005943017568646598,
+        "finalErrorM": -0.011251050740177071
+      }
+    },
+    {
+      "clip": "rail_4493",
+      "ball": "ball",
+      "impactS": 4493.54,
+      "endS": 4495.5,
+      "nx": -1,
+      "role": "holdout",
+      "baseline": {
+        "sampleFrames": 58,
+        "outgoingSpeed": 0.6803863806026023,
+        "rmseM": 0.1323287067839715,
+        "finalErrorM": -0.18815958774021668
+      },
+      "clothOnly": {
+        "sampleFrames": 58,
+        "outgoingSpeed": 0.6803863806026023,
+        "rmseM": 0.21634376424207208,
+        "finalErrorM": -0.378690817981862
+      },
+      "calibrated": {
+        "sampleFrames": 58,
+        "outgoingSpeed": 0.6803863806026023,
+        "rmseM": 0.010323765160879225,
+        "finalErrorM": 0.011897662523522978
+      }
+    },
+    {
+      "clip": "rail_446",
+      "ball": "ball",
+      "impactS": 446.24,
+      "endS": 448.267,
+      "nx": -1,
+      "role": "holdout",
+      "baseline": {
+        "sampleFrames": 60,
+        "outgoingSpeed": 0.8626091338702263,
+        "rmseM": 0.18615057079974506,
+        "finalErrorM": -0.28180914784777533
+      },
+      "clothOnly": {
+        "sampleFrames": 60,
+        "outgoingSpeed": 0.8626091338702263,
+        "rmseM": 0.2757362175506633,
+        "finalErrorM": -0.48278206037436333
+      },
+      "calibrated": {
+        "sampleFrames": 60,
+        "outgoingSpeed": 0.8626091338702263,
+        "rmseM": 0.017920948323623734,
+        "finalErrorM": 0.02279330309034533
+      }
+    }
+  ]
+}
