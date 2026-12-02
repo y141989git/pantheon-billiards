@@ -67,3 +67,7 @@ test('attached ball numbers validate',()=>{const e=structuredClone(sample);e.bal
 import {keys,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js';
 test('legacy exercises have a 16-ball inventory without changing trajectories',()=>{assert.equal(keys.length,16);assert.equal(shelfKeys(sample).length,13);assert.equal(ballAt(sample.frames[0],'ball15')[2],false);assert.equal(at(sample,.4).balls.ball15[2],false);assert.equal(validate(sample).id,109);});
 test('blank constructor layout and optional colored zones',()=>{const e=newLayout(200);assert.equal(shelfKeys(e).length,16);e.frames.forEach(f=>f.balls.ball15=[300,200]);assert.equal(shelfKeys(e).length,15);e.zones=[{x:100,y:100,w:80,h:40,color:'white'}];assert.equal(zonesOf(validate(e))[0].color,'white');e.zones[0].w=1000;assert.throws(()=>validate(e));});
+
+import {makeWorld,strike,step,run,speedForPower} from './physics.js';
+test('physics: central collision transfers momentum',()=>{const w=makeWorld([{id:'cue',x:1,y:.8},{id:'one',x:1.3,y:.8}]);strike(w,'cue',0,2.5);while(!w.contacts&&w.running)step(w);assert.ok(w.contacts);assert.ok(w.balls[1].vx>w.balls[0].vx);assert.equal(w.balls[1].vy,0);});
+test('physics: rolling resistance eventually stops motion',()=>{const w=makeWorld([{id:'cue',x:1,y:.8}]);strike(w,'cue',0,.5);run(w);assert.equal(w.running,false);assert.equal(w.balls[0].vx,0);assert.ok(w.balls[0].x>1);assert.ok(speedForPower(4)>speedForPower(1));});
