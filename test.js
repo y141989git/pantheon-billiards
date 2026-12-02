@@ -75,3 +75,7 @@ test('physics: rolling resistance eventually stops motion',()=>{const w=makeWorl
 import {predict,tipOffset} from './physics.js';
 test('physics: mirrored side spin produces mirrored rail exit',()=>{function bounce(side){const w=makeWorld([{id:'cue',x:1.75,y:.8}]);strike(w,'cue',-Math.PI/2,3,0,side);while(!w.rails&&w.running)step(w);return w.balls[0].vx;}const a=bounce(.5),b=bounce(-.5);assert.ok(Math.abs(a)>0.01);assert.ok(Math.abs(a+b)<1e-6);});
 test('physics: combined tip displacement bounded; prediction repeatable',()=>{assert.ok(Math.abs(Math.hypot(...tipOffset(.65,.65))-.65)<1e-9);const l=[{id:'cue',x:1,y:.8},{id:'one',x:1.3,y:.8}];const a=predict(l,'cue',0,2.5),b=predict(l,'cue',0,2.5);assert.deepEqual(a.paths,b.paths);assert.ok(a.world.events.some(e=>e.kind==='ball'));});
+
+import {cutAim,rotateSurface} from './physics.js';
+test('cut geometry: half ball means 30 degrees of impact cut',()=>{const a=cutAim([0,0],[1,0],.034,.5),b=cutAim([0,0],[1,0],.034,-.5);assert.ok(Math.abs(a.cutAngle-30)<1e-9);assert.equal(a.overlap,.5);assert.ok(Math.abs(a.angle+b.angle)<1e-9);assert.ok(Math.abs(Math.hypot(a.ghost[0]-1,a.ghost[1])-.068)<1e-9);});
+test('sphere orientation follows angular velocity',()=>{const w=makeWorld([{id:'cue',x:1,y:.8}]);strike(w,'cue',0,2.5,.4);for(let i=0;i<100;i++)step(w);const q=w.balls[0].q;assert.ok(Math.abs(Math.hypot(...q)-1)<1e-9);assert.ok(Math.abs(rotateSurface(q,[0,0,1])[0])>.01);});
