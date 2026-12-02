@@ -145,3 +145,32 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBo
 
 /* 077 ordinary mobile layout: keep power above reserve balls. */
 @media(max-width:720px){body.labActive:not(.labImmersive) #labPanel .labGameBottom .labShelfWrap{grid-row:3!important}body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labPullShot{grid-row:1!important}body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom>.labControls{grid-row:2!important}}
+
+/* 080: one stable desktop fullscreen workspace; the short landscape layout retains a compact bottom rack. */
+body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBottom,#labPanel:not(.labLandscape):fullscreen .labGameBottom{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important;gap:4px!important;align-items:stretch!important}
+body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labLeftColumn .labPullShot,#labPanel:not(.labLandscape):fullscreen .labLeftColumn .labPullShot{grid-column:1!important;grid-row:1!important}
+body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBottom>.labControls,#labPanel:not(.labLandscape):fullscreen .labGameBottom>.labControls{grid-column:1!important;grid-row:2!important;display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBottom .labShelfWrap,#labPanel:not(.labLandscape):fullscreen .labGameBottom .labShelfWrap{grid-column:1!important;grid-row:3!important;display:flex!important;flex-flow:row wrap!important;align-items:center!important;gap:6px!important;margin:0!important}
+body.labImmersive #labPanel:not(.labLandscape):not([hidden]) #labShelf,#labPanel:not(.labLandscape):fullscreen #labShelf{display:flex!important;flex-wrap:wrap;gap:3px!important}
+body.labImmersive #labPanel:not(.labLandscape):not([hidden]) #labAutoAimStatus,#labPanel:not(.labLandscape):fullscreen #labAutoAimStatus{grid-column:1!important;grid-row:4!important}
+body.labImmersive #labPanel:not(.labLandscape):not([hidden]) #labStatus,#labPanel:not(.labLandscape):fullscreen #labStatus{grid-column:1!important;grid-row:5!important;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#labPanel #labAutoAimStatus:empty{display:none}
+#labPanel #labQuickGuides[aria-pressed="true"]{background:var(--surface-eef7fc,#eef7fc);box-shadow:inset 0 -2px #339a80}
+#labPanel #labQuickKeys,#labPanel #labQuickGuides{min-width:28px;padding:3px 6px}
+#labPanel .labAimToolbar select{max-width:150px;min-width:0}
+@media(min-width:1001px) and (min-height:551px){
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBody,#labPanel:not(.labLandscape):fullscreen .labGameBody{grid-template-columns:minmax(0,1fr) clamp(220px,22vw,310px)!important;align-items:stretch!important;gap:8px!important}
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labLeftColumn,#labPanel:not(.labLandscape):fullscreen .labLeftColumn{height:100%;grid-template-rows:minmax(0,1fr) auto!important}
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labBoardWrap,#labPanel:not(.labLandscape):fullscreen .labBoardWrap{min-height:0;height:100%;aspect-ratio:auto!important}
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) #labTable,#labPanel:not(.labLandscape):fullscreen #labTable{width:100%!important;height:100%!important;max-height:100%!important;aspect-ratio:auto!important}
+ #labPanel:not(.labLandscape) #labTipLarge{width:min(172px,100%)!important;max-height:172px!important}
+ #labPanel:not(.labLandscape) #labCutGraphic{max-height:84px}
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labBoardWrap,#labPanel.labLandscape:fullscreen .labLeftColumn .labBoardWrap{inset:0 0 64px 0!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom,#labPanel.labLandscape:fullscreen .labLeftColumn .labGameBottom{height:64px!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:30px 26px!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom .labShelfWrap,#labPanel.labLandscape:fullscreen .labGameBottom .labShelfWrap{grid-row:2!important;grid-column:1/-1!important;display:flex!important;flex-direction:row!important;align-items:center;gap:5px!important;max-width:100%}
+#labPanel.labLandscape .labGameBottom .labShelfWrap .shelfTitle{display:none!important}
+#labPanel.labLandscape .labGameBottom #labShelf{display:flex!important;gap:3px!important}
+#labPanel.labLandscape .labGameBottom .labWoodRack{grid-template-columns:repeat(8,14px)!important;gap:1px;padding:2px}
+#labPanel.labLandscape .labGameBottom .shelfSlot,#labPanel.labLandscape .labGameBottom .shelfBall{width:14px!important;height:14px!important}
+#labPanel.labLandscape #labAutoAimStatus{display:none!important}
