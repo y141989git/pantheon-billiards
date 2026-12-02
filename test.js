@@ -277,3 +277,9 @@ test('090 markers only at rest endpoints after collision; circular size independ
 
 import {strokePanelGeometry,BRIDGE_M,STROKE_SCALE,BALL_Y} from './mouse-stroke.js';
 test('091 bridge uses one physical distance and raised ball in both projections',()=>{assert.equal(BRIDGE_MM,250);assert.equal(BRIDGE_M,.25);assert.equal(BALL_Y,196);for(const side of [-.65,0,.65]){const p=strokePanelGeometry(side);assert.ok(Math.abs(p.bridgeY-p.y-.25*STROKE_SCALE)<1e-8);const t=cueHandPose([500,220],0,6.7,side,0,.195);assert.ok(Math.abs(Math.hypot(t.tip[0]-t.bridge[0],t.tip[1]-t.bridge[1])-250*.195)<1e-8);}});
+
+import {strokeBallFlight} from './mouse-stroke.js';
+import {bridgeHandMarkup} from './cue-stroke.js';
+import {recordedBallImpact as originalCollision092} from './ball-impact-sample.js';
+test('092 collision is exact recorded waveform and pocket is damped and separate',()=>{for(const v of [0,5])assert.deepEqual(synthesizeImpact('ball',4,44100,v),originalCollision092(44100,v));for(const kind of ['pocket','iron']){const s=synthesizeImpact(kind,6);assert.ok(s.length>2000&&s.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.ok(impactProfile(kind,3).cutoff<2500);}});
+test('092 panel flight cannot return after rebound and left bridge is mirrored',()=>{const a=strokeBallFlight(2,.3),b=strokeBallFlight(2,.35,a.distance,.05);assert.ok(b.y<=a.y);assert.ok(strokeBallFlight(2,.5).departed);assert.ok(bridgeHandMarkup(.36).includes('scale(0.36 -0.36)'));});

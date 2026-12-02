@@ -239,3 +239,5 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom .labShelfW
 @media(max-width:720px){#labPanel.labMouseStrokeOn .labMouseStrokePanel{width:clamp(52px,14vw,80px)}#labPanel .labMouseStrokeReadout{font-size:8px;min-height:18px}}
 #labPanel.labLandscape .labLeftColumn .labBoardWrap{display:grid!important}
 #labPanel.labLandscape.labMouseStrokeOn .labMouseStrokePanel{width:clamp(52px,8vw,90px)}
+
+#labPanel .labMouseStrokePanel .shelfTitle label{white-space:normal;line-height:1.05;justify-content:center}#labPanel .labStrokeTitle{font-size:10px;text-align:center;overflow-wrap:normal}#labPanel .labMouseStrokePanel .shelfTitle input{flex-shrink:0}@media(max-width:720px){#labPanel .labStrokeTitle{font-size:8px}}
