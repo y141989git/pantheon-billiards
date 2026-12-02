@@ -1,16 +1,16 @@
 // SI units. Fixed 1 ms integration; no scripted ball paths.
 // Equal-mass spheres: normal and bounded tangential impulse; slip/roll and axial spin.
-export const MODEL=Object.freeze({width:3.5,height:1.75,radius:.034,mass:.285,corner:.072,middle:.082,gravity:9.81,slide:.20,roll:.014,restitution:.97,railRestitution:.78,ballFriction:.045,railFriction:.14,railSpinAngle:.025,railSpinCurve:.07,jawRestitution:.64,jawFriction:.22,jawDepth:.075,jawFlare:.018,spinDecay:.20,speedScale:1,dt:.001,maxTime:25});
+export const MODEL=Object.freeze({width:3.5,height:1.75,radius:.034,mass:.285,corner:.072,middle:.082,gravity:9.81,slide:.20,roll:.014,restitution:.97,railRestitution:.90,ballFriction:.045,railFriction:.14,railSpinAngle:.025,railSpinCurve:.07,jawRestitution:.64,jawFriction:.22,jawDepth:.075,jawFlare:.018,spinDecay:.20,speedScale:1,dt:.001,maxTime:25});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const MAX_POWER=4;
-export const CHARGE_MS=2400;
-// One percent of the full scale per 24 ms; independent of keyboard repeat rate.
+export const CHARGE_MS=1800;
+// One percent of the full scale per 18 ms; independent of keyboard repeat rate.
 export function chargedPower(ms){return Number((MAX_POWER*clamp(Math.floor(ms/(CHARGE_MS/100)),0,100)/100).toFixed(2));}
 
 // Trainer's reference: center strike from the near short cushion, along the table,
 // one power unit = one center-to-center cushion traverse (3.432 m).
 // Inverse calibration of the same integrator at 0.25-unit intervals; interpolate energy.
-export const POWER_SPEEDS=Object.freeze([0,0.658,0.930453,1.139643,1.315867,1.562993,1.776072,1.966136,2.139396,2.397112,2.629848,2.843277,3.042007,3.342862,3.618891,3.875485,4.116008]);
+export const POWER_SPEEDS=Object.freeze([0,0.658,0.930453,1.139643,1.315867,1.505204,1.673405,1.826153,1.966942,2.128144,2.277824,2.418171,2.550953,2.705831,2.85234,2.991817,3.125009]);
 export const referenceDistance=power=>clamp(power,0,MAX_POWER)*(MODEL.width-2*MODEL.radius);
 export function speedForPower(p,factor=1){const u=clamp(p,0,MAX_POWER)*4,i=Math.floor(u),j=Math.min(i+1,POWER_SPEEDS.length-1),t=u-i;return Math.sqrt((1-t)*POWER_SPEEDS[i]**2+t*POWER_SPEEDS[j]**2)*factor;}
 export function keyboardCut(v,sign,shift=false){return clamp(Math.round((v+sign*(shift?.1:.01))*100)/100,-.99,.99);}
@@ -18,7 +18,7 @@ export function snapCut(v){return clamp(Math.round(clamp(v,-.9,.9)*10)/10,-.9,.9
 export function tipOffset(side,vertical){const d=Math.hypot(side,vertical),k=d>.65?.65/d:1;return [side*k,vertical*k];}
 export function makeWorld(layout,params={}){const c={...MODEL,...params},balls=layout.map(({id,x,y,mass})=>{const m=Number.isFinite(mass)&&mass>0?mass:c.mass;return {id,x,y,mass:m,inertia:.4*m*c.radius*c.radius,vx:0,vy:0,rx:0,ry:0,wz:0,q:[1,0,0,0],potted:false,distance:0};});return {c,balls,pockets:pocketGeometry(c),railsGeometry:segments(c),time:0,contacts:0,rails:0,potted:[],events:[],running:false,termination:null,trails:params.recordTrails?Object.fromEntries(balls.map(b=>[b.id,[{leg:0,points:[[b.x,b.y]]}]])):null,trailSample:0};}
 // Approximate clearance for the cue behind the ball; no 3D jump simulation.
-export function accessibleTip(ball,angle,side,vertical,c=MODEL){const [h,v]=tipOffset(side,vertical),u=[-Math.cos(angle),-Math.sin(angle)];let d=Infinity;for(const [x,dir,max] of [[ball.x,u[0],c.width],[ball.y,u[1],c.height]])if(Math.abs(dir)>1e-8)d=Math.min(d,(dir>0?max-c.radius-x:c.radius-x)/dir);const minimum=-.65+1.07*clamp((.12-Math.max(0,d))/.10,0,1),y=Math.max(v,minimum),a=Math.sqrt(Math.max(0,.65**2-y*y)),x=clamp(h,-a,a);return {side:x,vertical:y,limited:y>v+1e-8||Math.abs(x-h)>1e-8};}
+export function accessibleTip(ball,angle,side,vertical,c=MODEL){const [h,v]=tipOffset(side,vertical),u=[-Math.cos(angle),-Math.sin(angle)];let d=Infinity;for(const [x,dir,max] of [[ball.x,u[0],c.width],[ball.y,u[1],c.height]])if(Math.abs(dir)>1e-8)d=Math.min(d,(dir>0?max-c.radius-x:c.radius-x)/dir);const minimum=-.65+1.07*clamp((.23-Math.max(0,d))/.16,0,1),y=Math.max(v,minimum),a=Math.sqrt(Math.max(0,.65**2-y*y)),x=clamp(h,-a,a);return {side:x,vertical:y,limited:y>v+1e-8||Math.abs(x-h)>1e-8};}
 export function strike(w,id,angle,power,vertical=0,side=0){const b=w.balls.find(b=>b.id===id&&!b.potted);if(!b)throw Error('Выберите шар');if(!Number.isFinite(angle)||!Number.isFinite(power)||!Number.isFinite(vertical)||!Number.isFinite(side))throw Error('Некорректный удар');const s=speedForPower(power,w.c.speedScale),x=Math.cos(angle),y=Math.sin(angle),tip=w.c.railCueAssist?accessibleTip(b,angle,side,vertical,w.c):null,[h,v]=tip?[tip.side,tip.vertical]:tipOffset(side,vertical);const impulse=b.mass*s,k=b.mass*w.c.radius*w.c.radius/b.inertia;b.vx=impulse*x/b.mass;b.vy=impulse*y/b.mass;b.rx=b.vx*k*v;b.ry=b.vy*k*v;b.wz=-k*h*s;w.running=s>0;return s;}
 // Surface orientation uses the angular velocity of the simulated sphere, not its screen displacement.
 export function rotateSurface(q,v){const [w,x,y,z]=q,[a,b,c]=v,tx=2*(y*c-z*b),ty=2*(z*a-x*c),tz=2*(x*b-y*a);return [a+w*tx+y*tz-z*ty,b+w*ty+z*tx-x*tz,c+w*tz+x*ty-y*tx];}
@@ -66,8 +66,10 @@ let outRn=-e*rn,outRt=e*rt;
 const vOut=Math.hypot(an,at),curve=c.railSpinCurve*spin*shape*vOut;
 if(vOut>1e-10&&sideSign){outRn-=curve*Math.abs(at)/vOut;outRt+=curve*sideSign*an/vOut;}
 const kineticBefore=vi*vi+.4*(b.rx*b.rx+b.ry*b.ry+b.wz*b.wz),kineticAfter=an*an+at*at+.4*(outRn*outRn+outRt*outRt+wz*wz);
-const lossCap=Math.min(1,vi*.98/Math.max(1e-10,vOut),Math.sqrt(kineticBefore/Math.max(1e-10,kineticAfter)));
+const lossCap=Math.min(1,vi*e/Math.max(1e-10,vOut),Math.sqrt(kineticBefore/Math.max(1e-10,kineticAfter)));
 an*=lossCap;at*=lossCap;outRn*=lossCap;outRt*=lossCap;wz*=lossCap;
+// Dissipative cushion: remaining horizontal rotation cannot drive a second speed surge.
+const rim=Math.hypot(outRn,outRt),outSpeed=Math.hypot(an,at);if(rim>outSpeed){const k=outSpeed/rim;outRn*=k;outRt*=k;}
 return {vx:an*nx+at*tx,vy:an*ny+at*ty,rx:outRn*nx+outRt*tx,ry:outRn*ny+outRt*ty,wz,spin,inAngle:theta*180/Math.PI,outAngle:Math.atan2(Math.abs(at),an)*180/Math.PI};}
 function rail(b,w){const c=w.c,r=c.radius;for(const {s:[x,y,X,Y],kind,pocket} of w.railsGeometry){const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z;b.x+=a*(r-d+1e-8);b.y+=z*(r-d+1e-8);if(v<0){const before=Math.hypot(b.vx,b.vy);let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz'])b[k]=response[k];}}else{const rest=c.jawRestitution,j=-(1+rest)*v,tx=-z,ty=a,slip=b.vx*tx+b.vy*ty-b.wz,jt=clamp(-slip/3.5,-c.jawFriction*j,c.jawFriction*j);b.vx+=j*a+jt*tx;b.vy+=j*z+jt*ty;const vn=b.rx*a+b.ry*z;b.rx-=(1+rest)*vn*a;b.ry-=(1+rest)*vn*z;b.wz-=2.5*jt;}w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),nx:a,ny:z,spin:response?.spin,inAngle:response?.inAngle,outAngle:response?.outAngle});}}}
 function pocket(b,w){const c=w.c,W=c.width,H=c.height,r=c.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);if(d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r)corridor=true; // capture only after the entire sphere passes the throat plane
