@@ -294,6 +294,11 @@ export const releases=[
     "version": "0.59",
     "title": "Теория свояков: зоны СЧЛ и 135°",
     "body": "Добавлен отключаемый режим: выбор прицельного шара и лузы, угол СЧЛ, зеркальные цветные зоны, лучи 135° и рекомендации по резке, винту, силе и сложности из урока 10 ЛЛБ. Интервал 120–125° — переход, граница зоны 5 после 155° условна. Геометрический прицел в полшара не меняет силу и винт. Проверка текущего удара в Worker отдельно определяет попадание битка в выбранную лузу после первого контакта с выбранным шаром. Физическое ядро не изменено; иллюстрированный паспорт дополнен."
+  },
+  {
+    "version": "0.60",
+    "title": "Лаборатория удара: замедление и телеметрия",
+    "body": "Отключаемая панель анализа: темп ×1, ×0,5, ×0,25, ×0,1, пауза, шаг на 10 мс модельного времени (10 базовых шагов). Скорость и вращение выбранного шара, скольжение, путь и режим движения отображаются из действительного состояния интегратора; над шаром выводятся скорость и боковые обороты. Журнал позволяет выбрать контакт и изучить скорости и вращение до/после, потери энергии пары шаров, углы отражения и попадания. Физическое ядро не изменено; дополнительный прогноз не запускается. Иллюстрированный паспорт и история дополнены."
   }
 ];
 export function renderHistoryPage(){const $=id=>document.getElementById(id),root=$('historyEntries'),search=$('historySearch');function show(){const q=search.value.trim().toLowerCase(),items=releases.filter(r=>[r.version,r.title,r.body].join(' ').toLowerCase().includes(q)).reverse();$('historyCount').textContent='Версий: '+items.length+' из '+releases.length;root.replaceChildren(...items.map((r,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),v=document.createElement('span'),t=document.createElement('strong'),b=document.createElement('p');v.className='historyVersion';v.textContent=r.version;t.textContent=r.title;b.textContent=r.body;d.open=!!q||i===0;s.append(v,t);d.append(s,b);return d;}));}search.oninput=show;show();}
