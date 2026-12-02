@@ -1,9 +1,11 @@
-import {playerMarkup} from './player.js?v=008';
+import {playerMarkup} from './player.js?v=009';
 // SVG coordinates remain compatible with v1.0 exercise files.
-export const equipment=Object.freeze({tableLength:3500,tableWidth:1750,ballDiameter:68,ballRadius:34,cornerPocket:72,middlePocket:82,cornerJawRadius:5,middleJawRadius:11});
+export const equipment=Object.freeze({tableLength:3500,tableWidth:1750,ballDiameter:68,ballRadius:34,cueLength:1550,cueTipDiameter:12.5,cueButtDiameter:28,cornerPocket:72,middlePocket:82,cornerJawRadius:5,middleJawRadius:11});
 export const field=Object.freeze({x:52,y:53,w:684,h:342});
 export const scale=field.w/equipment.tableLength;
 export const ballRadius=equipment.ballRadius*scale;
+export const cueLength=equipment.cueLength*scale;
+export function cueMarkup(){const L=equipment.cueLength,tip=equipment.cueTipDiameter/2,butt=equipment.cueButtDiameter/2;const w=x=>tip+(butt-tip)*(-x/L);const clip=(a,b)=>'M'+a+' '+(-w(a))+'L'+b+' '+(-w(b))+'L'+b+' '+w(b)+'L'+a+' '+w(a)+'Z';return `<g id="stick" style="display:none" pointer-events="none"><g transform="scale(${scale})"><path d="${clip(-L,0)}" fill="#d7ac72" stroke="#81542e" stroke-width="1.5"/><path d="${clip(-L,-970)}" fill="#573426"/>${[0,1,2,3,4].map(i=>{const a=-1430+i*105,b=a+235;return `<path d="M${a} ${-w(a)} L${b} 0 L${a} ${w(a)} L${a+45} 0Z" fill="${i%2?'#9c623b':'#eac58e'}" stroke="#583624" stroke-width=".8"/>`;}).join('')}<path d="${clip(-L,-L+19)}" fill="#312b27"/><path d="${clip(-L+19,-L+25)}" fill="#e8d3a0"/><path d="${clip(-25,-4)}" fill="#f4e9d6"/><path d="${clip(-4,0)}" fill="#7aafc3"/></g></g>`;}
 export const cornerGap=equipment.cornerPocket*scale;
 export const middleGap=equipment.middlePocket*scale;
 export const cornerOffset=cornerGap/Math.SQRT2;
@@ -21,7 +23,7 @@ return defs+`<rect x="12" y="13" width="764" height="422" rx="28" fill="url(#woo
 +`<g transform="translate(${C} ${y})">${middle}</g><g transform="translate(${C} ${Y}) scale(1 -1)">${middle}</g>`+longRails+`<g transform="translate(0 ${y+Y}) scale(1 -1)">${longRails}</g>`+shortRail+`<g transform="translate(${x+X} 0) scale(-1 1)">${shortRail}</g>`
 +[1,2,3,5,6,7].flatMap(i=>[28,420].map(py=>`<circle cx="${x+w*i/8}" cy="${py}" r="2.7" fill="#e1cfb1"/>`)).join('')+[1,2,3].flatMap(i=>[26,762].map(px=>`<circle cx="${px}" cy="${y+h*i/4}" r="2.7" fill="#e1cfb1"/>`)).join('')
 +`<rect id="zone" fill="#b3df79" fill-opacity=".2" stroke="#def5a9" stroke-dasharray="5 4"/><polyline id="path" stroke="#dcf8ba" opacity=".65" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>`
-+`<g id="stick" style="display:none" pointer-events="none"><path d="M-312 -3 L-312 3 L-4 1.5 L-4 -1.5 Z" fill="#dfb47c" stroke="#845b36" stroke-width=".8"/><path d="M-312 -3 L-130 -2.4 L-130 2.4 L-312 3Z" fill="#70412b"/><path d="M-130 -2.4 L-115 -2.3 L-115 2.3 L-130 2.4Z" fill="#d5ab61"/><rect x="-8" y="-1.6" width="6" height="3.2" rx=".4" fill="#f2e5ce"/><rect x="-2" y="-1.7" width="2" height="3.4" rx=".4" fill="#8ac0d5"/></g>`
++cueMarkup()
 +playerMarkup()
 +keys.map((k,i)=>`<g id="${k}" data-ball="${k}"><circle r="15" fill="transparent"/><circle r="${ballRadius}" fill="url(#${i?'white':'yellow'})"/>${i?`<text y="${i===1?-16:24}" fill="#e4f2ff" font-size="18" text-anchor="middle">${i}</text>`:''}</g>`).join('');
 }
