@@ -260,3 +260,7 @@ R02 проверяет калибровку центрального удара 
 
 ### Audio attribution
 “Billiard balls single hit-dry.wav” by juskiddink — https://freesound.org/people/juskiddink/sounds/108615/ — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Source copy https://github.com/auntieNeo/billiards/blob/master/common/108615__juskiddink__billiard-balls-single-hit-dry.wav . Adapted to mono, trimmed, normalized, faded, resampled and played with slight pitch and level variations. Other impact sounds are original synthesis.
+
+
+## v0.74 — Объёмные лузы
+Визуализация луз: диагональные торцы средней лузы, контрастные светлые кромки, глубина чашки, внутренняя задняя стенка с градиентами, согласованная форма с 72/82 мм устьями и размером шара 68 мм. Новая покадровая анимация: обычный шар проходит внутрь, сильный уже достигает физической задней стенки и задерживается на ударе, затем шар уходит вниз с постепенным уменьшением, затемнением, отсечением силуэта краями лузы. Slow Mo растягивает падение; убраны большие световые круги. Только визуальная модель высоты, физические результаты не изменены.
