@@ -279,6 +279,11 @@ export const releases=[
     "version": "0.56",
     "title": "Горизонтальный полный экран без шапки",
     "body": "Стол привязан к левому верхнему углу и занимает максимум доступной высоты с сохранением пропорций. Под ним фиксированная полоса 35 px: сила и удар. Шапка, полка, остальные кнопки и статус перенесены в прокручиваемую правую консоль; выход из полного режима доступен там же. При смене ориентации элементы возвращаются на прежние места без дублирования. Физика не изменена."
+  },
+  {
+    "version": "0.57",
+    "title": "Аудит и оптимизация физики, SVG и загрузки",
+    "body": "Проверены структура репозитория и основные пути исполнения. Физический интегратор исключает пустые повторные проходы поиска столкновений, не меняя порядок реальных контактов; границы сегментов бортов вычисляются один раз, исключены временные массивы в шаге. SVG-маркеры вращения переиспользуются; при движении без следов служебные поля обновляются не чаще 10 раз/с, движение шаров и эффекты остаются покадровыми. Обработка попаданий в лузы по новым событиям, а не повторным обходом всего журнала. История и паспорт загружаются при открытии; версионные CSS/JS читаются из кэша. Физические коэффициенты сохранены. CSS содержит 331 !important и требует отдельного рефакторинга с браузерными тестами."
   }
 ];
 export function renderHistoryPage(){const $=id=>document.getElementById(id),root=$('historyEntries'),search=$('historySearch');function show(){const q=search.value.trim().toLowerCase(),items=releases.filter(r=>[r.version,r.title,r.body].join(' ').toLowerCase().includes(q)).reverse();$('historyCount').textContent='Версий: '+items.length+' из '+releases.length;root.replaceChildren(...items.map((r,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),v=document.createElement('span'),t=document.createElement('strong'),b=document.createElement('p');v.className='historyVersion';v.textContent=r.version;t.textContent=r.title;b.textContent=r.body;d.open=!!q||i===0;s.append(v,t);d.append(s,b);return d;}));}search.oninput=show;show();}
