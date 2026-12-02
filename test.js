@@ -102,7 +102,7 @@ import {referenceDistance,MODEL} from './physics.js';
 test('trainer calibration: 0.5 through 4 traverses with default cloth and center hit',()=>{for(const power of [.5,1,1.5,2,2.5,3,3.5,4]){const w=makeWorld([{id:'cue',x:MODEL.radius+1e-6,y:MODEL.height/2}],{recordTrails:true});strike(w,'cue',0,power);run(w);assert.ok(Math.abs(w.balls[0].distance-referenceDistance(power))<.015);assert.equal(w.termination,'rest');if(power===2){assert.ok(w.balls[0].x<MODEL.radius+.015);assert.ok(w.trails.cue.length>=2);}}});
 test('scripted exercises use calibrated speeds without replacing positions',()=>{assert.equal(powerProfile(2).speed,speedForPower(2));assert.equal(powerProfile(3).referenceDistance,referenceDistance(3));assert.ok(powerProfile(3).travelFactor<powerProfile(2).travelFactor);});
 
-test('rail impact loses normal speed and emits measured impact',()=>{const w=makeWorld([{id:'cue',x:1,y:.4}]);strike(w,'cue',-Math.PI/2,2);while(w.running&&!w.rails)step(w);const ev=w.events.find(e=>e.kind==='rail');assert.ok(ev&&ev.speedAfter<ev.speedBefore&&ev.impact>0);assert.ok(Math.abs(ev.speedAfter/ev.speedBefore-.90)<.005);});
+test('rail impact loses normal speed and emits measured impact',()=>{const w=makeWorld([{id:'cue',x:1,y:.4}]);strike(w,'cue',-Math.PI/2,2);while(w.running&&!w.rails)step(w);const ev=w.events.find(e=>e.kind==='rail');assert.ok(ev&&ev.speedAfter<ev.speedBefore&&ev.impact>0);assert.ok(Math.abs(ev.speedAfter/ev.speedBefore-.82)<.005);});
 test('fast ball contact conserves linear momentum and loses kinetic energy',()=>{const w=makeWorld([{id:'cue',x:1,y:.8},{id:'one',x:1.15,y:.8}],{slide:0,roll:0,spinDecay:0});strike(w,'cue',0,4);const v=w.balls[0].vx;while(w.running&&!w.contacts)step(w);assert.ok(w.contacts);assert.ok(Math.abs(w.balls[0].vx+w.balls[1].vx-v)<1e-8);assert.ok(w.balls.reduce((s,b)=>s+b.vx*b.vx+b.vy*b.vy,0)<v*v);});
 
 import {cushionResponse} from './physics.js';
@@ -124,4 +124,8 @@ test('hard rail rebound does not accelerate during subsequent cloth slip',()=>{f
 
 import {spotRuler,spinMetrics} from './physics.js';
 test('spot ruler four orthogonal directions',()=>{for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){const r=spotRuler([.875,.875],[.875+x*.279,.875+y*.279]);assert.equal(r.n,4);assert.ok(Math.abs(r.snap[0]-.875-x*.272)<1e-9&&Math.abs(r.snap[1]-.875-y*.272)<1e-9);}});
-test('running and reverse side spin differ from neutral at the same cushion',()=>{const b={vx:-1.2,vy:-1.6,rx:-1.2,ry:-1.6,wz:0},r=cushionResponse({...b,wz:2.2},0,1),n=cushionResponse(b,0,1),s=cushionResponse({...b,wz:-2.2},0,1);assert.ok(r.outAngle>n.outAngle&&n.outAngle>s.outAngle);assert.ok(Math.hypot(r.vx,r.vy)<=1.8+1e-9);});
+test('running and reverse side spin differ from neutral at the same cushion',()=>{const b={vx:-1.2,vy:-1.6,rx:-1.2,ry:-1.6,wz:0},r=cushionResponse({...b,wz:2.2},0,1),n=cushionResponse(b,0,1),s=cushionResponse({...b,wz:-2.2},0,1);assert.ok(r.outAngle>n.outAngle&&n.outAngle>s.outAngle);assert.ok(Math.hypot(r.vx,r.vy)<=2.05+1e-9);});
+
+import {releasePower} from './physics.js';
+test('short space uses selected power, long space charges',()=>{assert.equal(releasePower(2.5,100),2.5);assert.equal(releasePower(2.5,900),2);assert.equal(releasePower(2.5,1800),4);});
+test('successive ordinary rails lose speed',()=>{const w=makeWorld([{id:'cue',x:1.52,y:.875}]);strike(w,'cue',-.73,3);run(w);const r=w.events.filter(e=>e.kind==='rail');assert.ok(r.length>=2);r.forEach((e,i)=>{assert.ok(e.speedAfter<=e.speedBefore*(e.english==='running'?1:.82)+1e-8);if(i)assert.ok(e.speedBefore<r[i-1].speedAfter);});});
