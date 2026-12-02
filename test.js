@@ -86,3 +86,7 @@ test('pockets use independent throats and ball must cross them',()=>{const c=poc
 
 import {firstAimContact} from './physics.js';
 test('aim detects first forward sphere and exact geometric cut',()=>{const l={cue:[0,0],one:[1,0],two:[2,0],behind:[-1,0]};assert.equal(firstAimContact(l,'cue',0,.034).id,'one');assert.equal(firstAimContact(l,'cue',Math.PI/2,.034),null);const a=cutAim(l.cue,l.one,.034,.5),g=firstAimContact(l,'cue',a.angle,.034);assert.ok(Math.abs(g.overlap-.5)<1e-9);assert.ok(Math.abs(g.offset-.5)<1e-9);});
+
+import {pocketAim,objectGuideEnd} from './physics.js';
+test('direct pot aims at ghost ball, blocked and reverse cuts are rejected',()=>{const g=pocketAim({cue:[1.4,1],one:[1.75,.4]},'cue','one',[1.75,0],.034);assert.ok(!g.error);assert.ok(Math.abs(g.ghost[1]-.468)<1e-8);assert.ok(pocketAim({cue:[1.75,1],one:[1.75,.4],two:[1.75,.7]},'cue','one',[1.75,0],.034).error);});
+test('object guide reaches all six pocket capture planes',()=>{for(const p of pocketGeometry()){const g=objectGuideEnd([p.x-p.nx*.4,p.y-p.ny*.4],[p.nx,p.ny]);assert.equal(g.id,p.id);assert.equal(g.kind,'pocket');}});
