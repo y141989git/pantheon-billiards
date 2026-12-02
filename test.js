@@ -361,3 +361,39 @@ test('published table profile regenerates and improves each held-out rail trajec
   assert.equal(heldOut.length,4);
   for(const row of heldOut)assert.ok(row.calibrated.rmseM<row.baseline.rmseM/3);
 });
+
+import {readFileSync as readMatchFile} from 'node:fs';
+import {checkMatchShot,matchError,replayPocketApproach} from './match-diagnostics.js';
+const readMatch=name=>JSON.parse(readMatchFile(new URL('./docs/match-analysis/'+name,import.meta.url)));
+test('099 match comparison never fabricates a coordinate for an occluded ball',()=>{
+  const {clips}=readMatch('trajectories.json');
+  const {shot_comparison:cases}=readMatch('annotations.json');
+  const o=cases.find(c=>c.clip==='fast_corner_object');
+  const r=checkMatchShot(o,clips[o.clip],'match','center');
+  assert.ok(r.frames.length>20);
+  assert.equal(r.pot,null);
+  assert.ok(r.railBeforeOcclusion);
+  assert.equal(matchError(r,'object',o.ball_contact_s[1],o.first_occlusion_s[0]).rms,null);
+  assert.ok(r.frames.every(f=>Number.isFinite(f.elapsed)));
+});
+test('099 measured in-off terminal state isolates capture; full stroke is not falsely reported as solved',()=>{
+  const {shots}=readMatch('recheck.json');
+  const {clips}=readMatch('trajectories.json');
+  const {shot_comparison:cases}=readMatch('annotations.json');
+  const o=cases.find(c=>c.clip==='corner_in_off');
+  const r=checkMatchShot(o,clips[o.clip],'match','center');
+  assert.equal(r.pot,null);
+  assert.ok(matchError(r,'striker',o.ball_contact_s[1],o.first_occlusion_s[0]).rms>.04);
+  const a=replayPocketApproach(shots.corner_in_off.terminal_approach);
+  assert.ok(a.captured);
+  assert.equal(a.events.at(-1).pocket,'BR');
+  assert.ok(a.events.some(e=>e.kind==='jaw'));
+});
+test('099 iron recoil starts at the rear and moves without a discontinuity',()=>{
+  const p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075};
+  const d=makePocketDrop({x:1.75,y:-.041,entrySpeed:3,iron:true},p,q=>[q.x,q.y],1,100);
+  assert.deepEqual(pocketDropFrame(d,100).point,d.from);
+  assert.ok(pocketDropFrame(d,136).point[1]>d.from[1]);
+  assert.ok(Math.abs(pocketDropFrame(d,136).point[1]-pocketDropFrame(d,135.999).point[1])<.00001);
+  assert.ok(pocketDropFrame(d,145).clip);
+});

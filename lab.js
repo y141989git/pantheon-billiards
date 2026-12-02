@@ -1,3 +1,4 @@
+import {mountMatchLab} from './lab-match.js?v=099';
 import {MATCH_TABLE_PROFILE} from './match-table-profile.js?v=098';
 import {CUE_SKINS,cueSkinMarkup} from './cue-skins.js?v=095';
 import {stopMarker} from './stop-display.js?v=090';
@@ -8,11 +9,11 @@ import {mountMotionTrail} from './motion-trail.js?v=084';
 import {recordTrainingMarks,validTrainingMarks} from './training-marks.js?v=083';
 import {sampleExecution} from './risk-model.js?v=098';
 import {shotVariation,aimFrameStep} from './shot-variation.js?v=078';
-import {makePocketDrop,pocketDropFrame} from './pocket-drop.js?v=077';
+import {makePocketDrop,pocketDropFrame} from './pocket-drop.js?v=099';
 import {mountReferenceLab} from './lab-reference.js?v=098';
 import {mountPocketLab} from './lab-pocket.js?v=098';
 import {strokePlan,strokeDistance,chargeDistance,chargeTravel,cuePose,mountCueHands} from './cue-stroke.js?v=093';
-import {createImpactAudio} from './impact-audio.js?v=092';
+import {createImpactAudio} from './impact-audio.js?v=099';
 import {mountChalk} from './chalk-effects.js?v=063';
 import {createShotClock} from './shot-analysis.js?v=071';
 import {mountShotAnalysis} from './lab-analysis.js?v=071';
@@ -132,6 +133,7 @@ const rulerLayer=document.createElementNS(ns,'g');rulerLayer.setAttribute('point
 const pocketName={TL:'левая верхняя',TR:'правая верхняя',BL:'левая нижняя',BR:'правая нижняя',TM:'верхняя средняя',BM:'нижняя средняя'};
 const theory=mountInOffTheory({layer,radius:ballRadius,coords,pockets:pocketDefs,label,onAim(k,offset){if(world||spaceCharge||!layout[k]||!layout[$('labStriker').value])return;setHeading(cutAim(layout[$('labStriker').value],layout[k],ballRadius,offset).angle);},async onCheck(target,pocket){if(world||spaceCharge)return null;const token=++calcEpoch,id=$('labStriker').value;const response=await calculations.request('predict',[inputLayout(),id,angle(),Number($('labPower').value),vertical,side,config()]);if(response.cancelled||token!==calcEpoch||world||$('labPanel').hidden)return null;return classifyInOff(response.value.world,id,target,pocket);}});
 const analysis=mountShotAnalysis({svg,clock,coords,label,radius:ballRadius,field,onRate(v){clock.setRate(v);},onPause(v){if(!world?.running)return;cancelAnimationFrame(raf);raf=0;clock.pause(v);if(!v)raf=requestAnimationFrame(tick);draw();},onStep(){if(world?.running&&clock.paused){cancelAnimationFrame(raf);raf=0;tick(performance.now(),10);}}});
+mountMatchLab();
 const pocketLab=mountPocketLab({config,onChange(){resetPrediction();draw();}});const referenceLab=mountReferenceLab({onLoad:loadReference});
 const spotDefs=[{id:'HL',x:MODEL.width/4,y:MODEL.height/2,name:'Левый дом'},{id:'HR',x:MODEL.width*3/4,y:MODEL.height/2,name:'Правый дом'},{id:'HC',x:MODEL.width/2,y:MODEL.height/2,name:'Центр'}];const rulerDefs=[...pocketDefs,...spotDefs],spotId=id=>spotDefs.some(p=>p.id===id);
 function clearRuler(){rulerOn=false;rulerAnchor=null;anchorChoice=null;$('labAnchorMenu').hidden=true;}

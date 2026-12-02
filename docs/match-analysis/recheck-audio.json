@@ -1,0 +1,149 @@
+{
+  "source": "https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/",
+  "edition": "Official 1920×1080 / 50 fps HLS replay; AAC stereo, 48 kHz",
+  "timebase": "Seconds from the start of official playlist. AAC start times aligned against video start PTS per HLS segment. This accounts for sample timestamps, not production delay. Observed live video/audio lag in strong-shot segment about 0.18–0.20 s; lag is not transferable to all clips.",
+  "duration_ms": 112,
+  "energy_bands_hz": [
+    [
+      80,
+      350
+    ],
+    [
+      350,
+      1100
+    ],
+    [
+      1100,
+      2800
+    ],
+    [
+      2800,
+      6500
+    ],
+    [
+      6500,
+      13000
+    ]
+  ],
+  "envelope_windows_ms": [
+    [
+      0,
+      4
+    ],
+    [
+      4,
+      12
+    ],
+    [
+      12,
+      24
+    ],
+    [
+      24,
+      44
+    ],
+    [
+      44,
+      74
+    ]
+  ],
+  "background_correction": "Subtract mean band power at 140–20 ms preceding peak; clamp residual at zero, convert to relative amplitude. Spectral peaks describe broadcast audio, not measured resonances of ball/table.",
+  "best_source_events": {
+    "cue": {
+      "rutube_peak_s": 2978.1887,
+      "confidence_note": "High, visually correlated isolated onset; broadcast ambience remains",
+      "band_peak_relative_amplitude": [
+        0.38,
+        0.32,
+        1.0,
+        0.97,
+        0.57
+      ],
+      "envelope_relative_amplitude": [
+        0.98,
+        1.0,
+        0.69,
+        0.46,
+        0.3
+      ],
+      "dominant_observed_hz": [
+        1324,
+        3305,
+        82,
+        4723,
+        2461
+      ],
+      "raw_peak_dbfs": -19.5
+    },
+    "ball": {
+      "rutube_peak_s": 2978.9067,
+      "confidence_note": "High, visually correlated isolated onset; broadcast ambience remains",
+      "band_peak_relative_amplitude": [
+        0.4,
+        0.33,
+        1.0,
+        0.23,
+        0.08
+      ],
+      "envelope_relative_amplitude": [
+        1.0,
+        0.5,
+        0.77,
+        0.66,
+        0.68
+      ],
+      "dominant_observed_hz": [
+        1723,
+        258,
+        1488,
+        2168,
+        621
+      ],
+      "raw_peak_dbfs": -19.8
+    },
+    "rail-left": {
+      "rutube_peak_s": 1277.084,
+      "confidence_note": "Good candidate: two well-separated balls, only one cusp near window, dominant low-band transient",
+      "band_peak_relative_amplitude": [
+        1.0,
+        0.44,
+        0.11,
+        0.0,
+        0.0
+      ],
+      "envelope_relative_amplitude": [
+        1.0,
+        0.58,
+        0.46,
+        0.22,
+        0.0
+      ],
+      "dominant_observed_hz": [
+        117,
+        375,
+        645,
+        1113,
+        1828
+      ],
+      "raw_peak_dbfs": -20.2
+    }
+  },
+  "visual_brackets_s": {
+    "cue": [
+      2978,
+      2978.02
+    ],
+    "ball": [
+      2978.7,
+      2978.72
+    ],
+    "rail-left": [
+      1276.92,
+      1276.96
+    ]
+  },
+  "pocket_audio": {
+    "hard": "Cannot isolate/attribute a rear-wall peak from ball contact tail and nearby rail contacts. A clearly later thud at 2979.8927 is intentionally unassigned.",
+    "quiet": "No isolated catcher transient verified. Use original procedural effect; do not claim capture audio extracted from broadcast."
+  }
+}

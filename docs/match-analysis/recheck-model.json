@@ -1,0 +1,361 @@
+[
+  {
+    "clip": "corner_in_off",
+    "profile": "match",
+    "hypothesis": "center",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2783.089
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "striker"
+      ],
+      "time": 2783.1690000000003
+    },
+    "before": {
+      "count": 22,
+      "rms": 0.01666882839080209
+    },
+    "after": {
+      "count": 7,
+      "rms": 0.08426716664063581
+    }
+  },
+  {
+    "clip": "corner_in_off",
+    "profile": "match",
+    "hypothesis": "rolling",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2782.922
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "striker"
+      ],
+      "time": 2782.9790000000003
+    },
+    "before": {
+      "count": 22,
+      "rms": 0.16208156016925107
+    },
+    "after": {
+      "count": 7,
+      "rms": 0.2455368080197165
+    }
+  },
+  {
+    "clip": "corner_in_off",
+    "profile": "baseline",
+    "hypothesis": "center",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2783.096
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "striker"
+      ],
+      "time": 2783.177
+    },
+    "before": {
+      "count": 22,
+      "rms": 0.015116229082969043
+    },
+    "after": {
+      "count": 7,
+      "rms": 0.07694089175258828
+    }
+  },
+  {
+    "clip": "corner_in_off",
+    "profile": "baseline",
+    "hypothesis": "rolling",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2782.9300000000003
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "striker"
+      ],
+      "time": 2782.9900000000002
+    },
+    "before": {
+      "count": 22,
+      "rms": 0.15438791302554733
+    },
+    "after": {
+      "count": 7,
+      "rms": 0.22510308526218256
+    }
+  },
+  {
+    "clip": "middle_object",
+    "profile": "match",
+    "hypothesis": "center",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 3270.771
+    },
+    "pot": {
+      "kind": "pocket",
+      "ids": [
+        "object"
+      ],
+      "time": 3270.866,
+      "pocket": "TM"
+    },
+    "earlyRail": null,
+    "before": {
+      "count": 31,
+      "rms": 0.06732954779128146
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  },
+  {
+    "clip": "middle_object",
+    "profile": "match",
+    "hypothesis": "rolling",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 3270.559
+    },
+    "pot": {
+      "kind": "pocket",
+      "ids": [
+        "object"
+      ],
+      "time": 3270.6240000000003,
+      "pocket": "TM"
+    },
+    "earlyRail": null,
+    "before": {
+      "count": 31,
+      "rms": 0.14221002767710403
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  },
+  {
+    "clip": "middle_object",
+    "profile": "baseline",
+    "hypothesis": "center",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 3270.806
+    },
+    "pot": {
+      "kind": "pocket",
+      "ids": [
+        "object"
+      ],
+      "time": 3270.914,
+      "pocket": "TM"
+    },
+    "earlyRail": {
+      "kind": "jaw",
+      "ids": [
+        "object"
+      ],
+      "time": 3270.891,
+      "pocket": "TM"
+    },
+    "before": {
+      "count": 31,
+      "rms": 0.05942542240926574
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  },
+  {
+    "clip": "middle_object",
+    "profile": "baseline",
+    "hypothesis": "rolling",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 3270.578
+    },
+    "pot": {
+      "kind": "pocket",
+      "ids": [
+        "object"
+      ],
+      "time": 3270.646,
+      "pocket": "TM"
+    },
+    "earlyRail": null,
+    "before": {
+      "count": 31,
+      "rms": 0.13491807521383786
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  },
+  {
+    "clip": "fast_corner_object",
+    "profile": "match",
+    "hypothesis": "center",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2981.573
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "object"
+      ],
+      "time": 2981.5735
+    },
+    "before": {
+      "count": 13,
+      "rms": 0.084332655125669
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  },
+  {
+    "clip": "fast_corner_object",
+    "profile": "match",
+    "hypothesis": "rolling",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2981.5176666666666
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "object"
+      ],
+      "time": 2981.518
+    },
+    "before": {
+      "count": 13,
+      "rms": 0.028713490114425484
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  },
+  {
+    "clip": "fast_corner_object",
+    "profile": "baseline",
+    "hypothesis": "center",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2981.573
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "object"
+      ],
+      "time": 2981.5735
+    },
+    "before": {
+      "count": 13,
+      "rms": 0.084332655125669
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  },
+  {
+    "clip": "fast_corner_object",
+    "profile": "baseline",
+    "hypothesis": "rolling",
+    "contact": {
+      "kind": "ball",
+      "ids": [
+        "striker",
+        "object"
+      ],
+      "time": 2981.52
+    },
+    "pot": null,
+    "earlyRail": {
+      "kind": "rail",
+      "ids": [
+        "object"
+      ],
+      "time": 2981.5203333333334
+    },
+    "before": {
+      "count": 13,
+      "rms": 0.028388797809538523
+    },
+    "after": {
+      "count": 0,
+      "rms": null
+    }
+  }
+]

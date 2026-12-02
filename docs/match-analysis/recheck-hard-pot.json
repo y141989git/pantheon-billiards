@@ -1,0 +1,668 @@
+{
+  "clip": "fast_corner_object",
+  "official_video": "https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/",
+  "stream": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 50,
+    "segment": 746,
+    "playlist_start_s": 2976,
+    "first_video_packet_pts_s": 2976.141,
+    "clock": "official HLS media clock, not Drive timestamps"
+  },
+  "brackets_s": {
+    "cue_strike": [
+      2978,
+      2978.02
+    ],
+    "ball_contact": [
+      2978.7,
+      2978.72
+    ],
+    "first_positive_projected_depth": [
+      2978.72,
+      2978.74
+    ],
+    "last_largely_visible": [
+      2978.84,
+      2978.86
+    ],
+    "last_detected": [
+      2979.02,
+      2979.04
+    ],
+    "white_lower_cushion": [
+      2978.74,
+      2978.78
+    ],
+    "white_right_cushion": [
+      2979.0,
+      2979.04
+    ]
+  },
+  "notes": [
+    "Yellow area is a thresholded visible silhouette, not a 3D center. Frames near and after 2978.86 are progressively occluded, so their centroid shift cannot establish a rebound or exact wall contact.",
+    "The 0.98 homography maps the rail-nose plane, not the moving ball center; several millimeters of systematic error are plausible. Depth is relative to the modeled BR mouth, not a direct physical pocket measurement.",
+    "Threshold uses RGB r>130, g>62, b<0.5r, r>1.15g in absolute image ROI x=1560..1634, y=825..881. Projection uses the committed 0.98 calibration points."
+  ],
+  "yellow_trace": [
+    {
+      "frame": 134,
+      "official_s": 2978.66,
+      "yellow_pixels": 434,
+      "centroid_px": [
+        1586.14,
+        851.97
+      ],
+      "planar_projection_m": [
+        3.4361,
+        1.7193
+      ],
+      "mouth_depth_m": -0.0309,
+      "mouth_tangent_m": 0.0234
+    },
+    {
+      "frame": 135,
+      "official_s": 2978.68,
+      "yellow_pixels": 435,
+      "centroid_px": [
+        1586.18,
+        851.99
+      ],
+      "planar_projection_m": [
+        3.4362,
+        1.7193
+      ],
+      "mouth_depth_m": -0.0308,
+      "mouth_tangent_m": 0.0234
+    },
+    {
+      "frame": 136,
+      "official_s": 2978.7,
+      "yellow_pixels": 429,
+      "centroid_px": [
+        1586.23,
+        852.12
+      ],
+      "planar_projection_m": [
+        3.4364,
+        1.7197
+      ],
+      "mouth_depth_m": -0.0305,
+      "mouth_tangent_m": 0.0235
+    },
+    {
+      "frame": 137,
+      "official_s": 2978.72,
+      "yellow_pixels": 617,
+      "centroid_px": [
+        1591.71,
+        852.88
+      ],
+      "planar_projection_m": [
+        3.4513,
+        1.7217
+      ],
+      "mouth_depth_m": -0.0184,
+      "mouth_tangent_m": 0.0145
+    },
+    {
+      "frame": 138,
+      "official_s": 2978.74,
+      "yellow_pixels": 550,
+      "centroid_px": [
+        1606.29,
+        859.65
+      ],
+      "planar_projection_m": [
+        3.491,
+        1.7401
+      ],
+      "mouth_depth_m": 0.0226,
+      "mouth_tangent_m": -0.0007
+    },
+    {
+      "frame": 139,
+      "official_s": 2978.76,
+      "yellow_pixels": 503,
+      "centroid_px": [
+        1608.89,
+        862.98
+      ],
+      "planar_projection_m": [
+        3.4981,
+        1.7491
+      ],
+      "mouth_depth_m": 0.0341,
+      "mouth_tangent_m": 0.0007
+    },
+    {
+      "frame": 140,
+      "official_s": 2978.78,
+      "yellow_pixels": 475,
+      "centroid_px": [
+        1608.75,
+        864.47
+      ],
+      "planar_projection_m": [
+        3.4978,
+        1.7532
+      ],
+      "mouth_depth_m": 0.0367,
+      "mouth_tangent_m": 0.0038
+    },
+    {
+      "frame": 141,
+      "official_s": 2978.8,
+      "yellow_pixels": 473,
+      "centroid_px": [
+        1611.31,
+        864.07
+      ],
+      "planar_projection_m": [
+        3.5047,
+        1.7521
+      ],
+      "mouth_depth_m": 0.0408,
+      "mouth_tangent_m": -0.0019
+    },
+    {
+      "frame": 142,
+      "official_s": 2978.82,
+      "yellow_pixels": 476,
+      "centroid_px": [
+        1610.82,
+        865.96
+      ],
+      "planar_projection_m": [
+        3.5034,
+        1.7572
+      ],
+      "mouth_depth_m": 0.0435,
+      "mouth_tangent_m": 0.0027
+    },
+    {
+      "frame": 143,
+      "official_s": 2978.84,
+      "yellow_pixels": 413,
+      "centroid_px": [
+        1608.86,
+        868.03
+      ],
+      "planar_projection_m": [
+        3.4981,
+        1.7628
+      ],
+      "mouth_depth_m": 0.0437,
+      "mouth_tangent_m": 0.0105
+    },
+    {
+      "frame": 144,
+      "official_s": 2978.86,
+      "yellow_pixels": 321,
+      "centroid_px": [
+        1607.07,
+        869.12
+      ],
+      "planar_projection_m": [
+        3.4932,
+        1.7658
+      ],
+      "mouth_depth_m": 0.0424,
+      "mouth_tangent_m": 0.016
+    },
+    {
+      "frame": 145,
+      "official_s": 2978.88,
+      "yellow_pixels": 201,
+      "centroid_px": [
+        1604.61,
+        869.68
+      ],
+      "planar_projection_m": [
+        3.4865,
+        1.7673
+      ],
+      "mouth_depth_m": 0.0387,
+      "mouth_tangent_m": 0.0218
+    },
+    {
+      "frame": 146,
+      "official_s": 2978.9,
+      "yellow_pixels": 88,
+      "centroid_px": [
+        1601.83,
+        869.44
+      ],
+      "planar_projection_m": [
+        3.4789,
+        1.7667
+      ],
+      "mouth_depth_m": 0.0329,
+      "mouth_tangent_m": 0.0267
+    },
+    {
+      "frame": 147,
+      "official_s": 2978.92,
+      "yellow_pixels": 75,
+      "centroid_px": [
+        1600.45,
+        868.75
+      ],
+      "planar_projection_m": [
+        3.4752,
+        1.7648
+      ],
+      "mouth_depth_m": 0.0289,
+      "mouth_tangent_m": 0.028
+    },
+    {
+      "frame": 148,
+      "official_s": 2978.94,
+      "yellow_pixels": 97,
+      "centroid_px": [
+        1600.61,
+        866.48
+      ],
+      "planar_projection_m": [
+        3.4756,
+        1.7586
+      ],
+      "mouth_depth_m": 0.0249,
+      "mouth_tangent_m": 0.0234
+    },
+    {
+      "frame": 149,
+      "official_s": 2978.96,
+      "yellow_pixels": 119,
+      "centroid_px": [
+        1600.94,
+        864.66
+      ],
+      "planar_projection_m": [
+        3.4765,
+        1.7537
+      ],
+      "mouth_depth_m": 0.022,
+      "mouth_tangent_m": 0.0192
+    },
+    {
+      "frame": 150,
+      "official_s": 2978.98,
+      "yellow_pixels": 107,
+      "centroid_px": [
+        1599.98,
+        862.55
+      ],
+      "planar_projection_m": [
+        3.4739,
+        1.748
+      ],
+      "mouth_depth_m": 0.0161,
+      "mouth_tangent_m": 0.017
+    },
+    {
+      "frame": 151,
+      "official_s": 2979.0,
+      "yellow_pixels": 41,
+      "centroid_px": [
+        1598.41,
+        860.71
+      ],
+      "planar_projection_m": [
+        3.4696,
+        1.743
+      ],
+      "mouth_depth_m": 0.0095,
+      "mouth_tangent_m": 0.0165
+    },
+    {
+      "frame": 152,
+      "official_s": 2979.02,
+      "yellow_pixels": 4,
+      "centroid_px": [
+        1596.75,
+        859.75
+      ],
+      "planar_projection_m": [
+        3.465,
+        1.7404
+      ],
+      "mouth_depth_m": 0.0045,
+      "mouth_tangent_m": 0.0179
+    }
+  ],
+  "white_track_note": "Thresholded white silhouette, found with RGB r>155,g>150,b>90,r-b<105,r-g<50 in x=1430..1612, y=760..862. Early moving samples blur; use coordinate reversals for cushion windows, not precise collision centers.",
+  "white_trace": [
+    {
+      "frame": 135,
+      "official_s": 2978.68,
+      "white_pixels": 590,
+      "centroid_px": [
+        1494.16,
+        833.6
+      ]
+    },
+    {
+      "frame": 136,
+      "official_s": 2978.7,
+      "white_pixels": 625,
+      "centroid_px": [
+        1528.81,
+        840.97
+      ]
+    },
+    {
+      "frame": 137,
+      "official_s": 2978.72,
+      "white_pixels": 495,
+      "centroid_px": [
+        1559.98,
+        848.43
+      ]
+    },
+    {
+      "frame": 138,
+      "official_s": 2978.74,
+      "white_pixels": 456,
+      "centroid_px": [
+        1562.79,
+        851.6
+      ]
+    },
+    {
+      "frame": 139,
+      "official_s": 2978.76,
+      "white_pixels": 447,
+      "centroid_px": [
+        1563.78,
+        851.89
+      ]
+    },
+    {
+      "frame": 140,
+      "official_s": 2978.78,
+      "white_pixels": 461,
+      "centroid_px": [
+        1564.87,
+        849.04
+      ]
+    },
+    {
+      "frame": 141,
+      "official_s": 2978.8,
+      "white_pixels": 456,
+      "centroid_px": [
+        1566.51,
+        846.37
+      ]
+    },
+    {
+      "frame": 142,
+      "official_s": 2978.82,
+      "white_pixels": 462,
+      "centroid_px": [
+        1568.19,
+        843.85
+      ]
+    },
+    {
+      "frame": 143,
+      "official_s": 2978.84,
+      "white_pixels": 458,
+      "centroid_px": [
+        1570.12,
+        841.04
+      ]
+    },
+    {
+      "frame": 144,
+      "official_s": 2978.86,
+      "white_pixels": 456,
+      "centroid_px": [
+        1572.49,
+        838.66
+      ]
+    },
+    {
+      "frame": 145,
+      "official_s": 2978.88,
+      "white_pixels": 454,
+      "centroid_px": [
+        1575.04,
+        836.34
+      ]
+    },
+    {
+      "frame": 146,
+      "official_s": 2978.9,
+      "white_pixels": 461,
+      "centroid_px": [
+        1577.73,
+        834.01
+      ]
+    },
+    {
+      "frame": 147,
+      "official_s": 2978.92,
+      "white_pixels": 460,
+      "centroid_px": [
+        1580.77,
+        831.82
+      ]
+    },
+    {
+      "frame": 148,
+      "official_s": 2978.94,
+      "white_pixels": 464,
+      "centroid_px": [
+        1584.08,
+        829.71
+      ]
+    },
+    {
+      "frame": 149,
+      "official_s": 2978.96,
+      "white_pixels": 458,
+      "centroid_px": [
+        1587.55,
+        827.63
+      ]
+    },
+    {
+      "frame": 150,
+      "official_s": 2978.98,
+      "white_pixels": 470,
+      "centroid_px": [
+        1591.41,
+        826.1
+      ]
+    },
+    {
+      "frame": 151,
+      "official_s": 2979.0,
+      "white_pixels": 465,
+      "centroid_px": [
+        1595.32,
+        824.37
+      ]
+    },
+    {
+      "frame": 152,
+      "official_s": 2979.02,
+      "white_pixels": 469,
+      "centroid_px": [
+        1598.72,
+        822.16
+      ]
+    },
+    {
+      "frame": 153,
+      "official_s": 2979.04,
+      "white_pixels": 467,
+      "centroid_px": [
+        1596.31,
+        819.96
+      ]
+    },
+    {
+      "frame": 154,
+      "official_s": 2979.06,
+      "white_pixels": 461,
+      "centroid_px": [
+        1592.84,
+        818.26
+      ]
+    },
+    {
+      "frame": 155,
+      "official_s": 2979.08,
+      "white_pixels": 460,
+      "centroid_px": [
+        1589.4,
+        816.43
+      ]
+    },
+    {
+      "frame": 156,
+      "official_s": 2979.1,
+      "white_pixels": 455,
+      "centroid_px": [
+        1586.29,
+        814.54
+      ]
+    },
+    {
+      "frame": 157,
+      "official_s": 2979.12,
+      "white_pixels": 461,
+      "centroid_px": [
+        1583.47,
+        812.92
+      ]
+    },
+    {
+      "frame": 158,
+      "official_s": 2979.14,
+      "white_pixels": 451,
+      "centroid_px": [
+        1580.84,
+        811.23
+      ]
+    },
+    {
+      "frame": 159,
+      "official_s": 2979.16,
+      "white_pixels": 437,
+      "centroid_px": [
+        1578.93,
+        809.88
+      ]
+    },
+    {
+      "frame": 160,
+      "official_s": 2979.18,
+      "white_pixels": 456,
+      "centroid_px": [
+        1576.68,
+        808.35
+      ]
+    },
+    {
+      "frame": 161,
+      "official_s": 2979.2,
+      "white_pixels": 456,
+      "centroid_px": [
+        1574.79,
+        806.93
+      ]
+    },
+    {
+      "frame": 162,
+      "official_s": 2979.22,
+      "white_pixels": 452,
+      "centroid_px": [
+        1573.58,
+        805.51
+      ]
+    },
+    {
+      "frame": 163,
+      "official_s": 2979.24,
+      "white_pixels": 451,
+      "centroid_px": [
+        1572.06,
+        804.15
+      ]
+    },
+    {
+      "frame": 164,
+      "official_s": 2979.26,
+      "white_pixels": 451,
+      "centroid_px": [
+        1571.26,
+        802.94
+      ]
+    },
+    {
+      "frame": 165,
+      "official_s": 2979.28,
+      "white_pixels": 453,
+      "centroid_px": [
+        1570.73,
+        801.95
+      ]
+    },
+    {
+      "frame": 166,
+      "official_s": 2979.3,
+      "white_pixels": 438,
+      "centroid_px": [
+        1570.39,
+        800.88
+      ]
+    },
+    {
+      "frame": 167,
+      "official_s": 2979.32,
+      "white_pixels": 454,
+      "centroid_px": [
+        1569.97,
+        799.6
+      ]
+    }
+  ],
+  "white_velocity_fits": [
+    {
+      "frames": [
+        104,
+        115
+      ],
+      "window_s": [
+        2978.06,
+        2978.28
+      ],
+      "velocity_m_s": [
+        4.77528,
+        1.02578
+      ],
+      "speed_m_s": 4.88421
+    },
+    {
+      "frames": [
+        124,
+        136
+      ],
+      "window_s": [
+        2978.46,
+        2978.7
+      ],
+      "velocity_m_s": [
+        4.71353,
+        1.0095
+      ],
+      "speed_m_s": 4.82042
+    }
+  ],
+  "white_velocity_method": "Linear fits of projected thresholded white silhouette centroids within ±60 pixels horizontally and ±32 pixels vertically of the incoming track. RGB thresholds r>155, g>150, b>90, r-b<105, r-g<50. First two moving blur frames and collision frame excluded. This independent encode of the same camera confirms the previous magnitude, not the original scale accuracy."
+}

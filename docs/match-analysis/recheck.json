@@ -1,0 +1,28 @@
+{
+  "source_url": "https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/",
+  "source_kind": "official 1920x1080 HLS, 50 fps; same broadcast as the Drive copy, different clock",
+  "shots": {
+    "corner_in_off": {
+      "source_ball_contact_s": [2780.28, 2780.30],
+      "drive_ball_contact_s": [2783.08, 2783.10],
+      "launch_m_s": 2.14,
+      "pre_ball_m_s": 1.39,
+      "terminal_approach": {"source_s": 2780.50, "position": [3.43708,1.70141], "velocity": [0.861,0.410], "pocket":"BR"},
+      "terminal_speed_m_s": 0.954,
+      "chord_deviation_m": 0.00725,
+      "note_ru": "Замечена дуга битка до губки: около 7 мм от хорды, скорость на подходе ≈0,95 м/с."
+    },
+    "fast_corner_object": {
+      "source_strike_s": [2978.00,2978.02],
+      "source_ball_contact_s": [2978.70,2978.72],
+      "projected_max_depth_m": 0.044,
+      "pre_ball_m_s": 4.82,
+      "note_ru": "Прицельный проходит створ, доходит примерно на 4 см за его плоскость, меняет направление и скрывается. Точный контакт с задней стенкой не виден; полный удар моделью пока не воспроизведён."
+    },
+    "middle_object": {
+      "source_contact_s_approx": 3268.25,
+      "entry_speed_m_s_approx": 0.26,
+      "note_ru": "На почти прямом мягком заходе в среднюю нет видимого отскока от губки; по одному ракурсу нельзя исключить лёгкое касание."
+    }
+  }
+}
