@@ -271,3 +271,6 @@ test('088 match contact and pocket samples distinct, bounded and finite',()=>{co
 
 import {followThrough,FOLLOW_MS} from './mouse-stroke.js';
 test('089 follow through is zero at contact, monotone, bounded and speed sensitive',()=>{assert.equal(followThrough(3,0),0);assert.ok(followThrough(3,.05)>followThrough(.1,.05));assert.ok(followThrough(3,.1)>followThrough(3,.05));assert.ok(followThrough(6,FOLLOW_MS/1000)<=.135);assert.equal(followThrough(6,1),followThrough(6,FOLLOW_MS/1000));});
+
+import {stopMarker} from './stop-display.js';
+test('090 markers only at rest endpoints after collision; circular size independent of spread',()=>{const route={kind:'object',points:[[1,1],[2,1]],distance:1,potted:false,zone:{point:[2,1],rx:.5,ry:.02}};assert.equal(stopMarker(route,{contact:false}),null);assert.equal(stopMarker(route,{contact:true,stale:true}),null);assert.equal(stopMarker({...route,potted:true},{contact:true}),null);assert.equal(stopMarker({...route,zone:{point:[1.5,1]}},{contact:true}),null);assert.deepEqual(stopMarker(route,{contact:true}),{point:[2,1],radius:.034*1.24});});
