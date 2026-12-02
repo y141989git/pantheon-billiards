@@ -270,7 +270,7 @@ test('088 practice swings are non-contact until tip crosses surface; slow touche
 test('088 match contact and pocket samples distinct, bounded and finite',()=>{const a=matchImpact('ball'),b=matchImpact('pocket');assert.ok(a.length<b.length);for(const x of [a,b])assert.ok(x.every(v=>Number.isFinite(v)&&Math.abs(v)<=.841)&&x.some(v=>Math.abs(v)>.1));});
 
 import {followThrough,FOLLOW_MS} from './mouse-stroke.js';
-test('089 follow through is zero at contact, monotone, bounded and speed sensitive',()=>{assert.equal(followThrough(3,0),0);assert.ok(followThrough(3,.05)>followThrough(.1,.05));assert.ok(followThrough(3,.1)>followThrough(3,.05));assert.ok(followThrough(6,FOLLOW_MS/1000)<=.135);assert.equal(followThrough(6,1),followThrough(6,FOLLOW_MS/1000));});
+test('089 follow through is zero at contact, monotone, bounded and speed sensitive',()=>{assert.equal(followThrough(3,0),0);assert.ok(followThrough(3,.05)>followThrough(.1,.05));assert.ok(followThrough(3,.1)>followThrough(3,.05));assert.ok(followThrough(6,FOLLOW_MS/1000)<=.30);assert.equal(followThrough(6,1),followThrough(6,FOLLOW_MS/1000));});
 
 import {stopMarker} from './stop-display.js';
 test('090 markers only at rest endpoints after collision; circular size independent of spread',()=>{const route={kind:'object',points:[[1,1],[2,1]],distance:1,potted:false,zone:{point:[2,1],rx:.5,ry:.02}};assert.equal(stopMarker(route,{contact:false}),null);assert.equal(stopMarker(route,{contact:true,stale:true}),null);assert.equal(stopMarker({...route,potted:true},{contact:true}),null);assert.equal(stopMarker({...route,zone:{point:[1.5,1]}},{contact:true}),null);assert.deepEqual(stopMarker(route,{contact:true}),{point:[2,1],radius:.034*1.24});});
@@ -286,3 +286,6 @@ test('092 panel flight cannot return after rebound and left bridge is mirrored',
 
 import {pointerTravel,travelPointer,smoothCueTravel,MAX_FOLLOW,STROKE_TOP,STROKE_BOTTOM} from './mouse-stroke.js';
 test('093 full scale maps to adjustable bridge and follow; smoothing avoids jumps',()=>{for(const bridge of [.15,.25,.35]){const y=strokePanelGeometry(0,bridge).y;assert.equal(pointerTravel(STROKE_BOTTOM,y,bridge),bridge);assert.equal(pointerTravel(STROKE_TOP,y,bridge),-MAX_FOLLOW);assert.equal(pointerTravel(y,y,bridge),0);for(const t of [-.18,-.09,0,.07,bridge])assert.ok(Math.abs(pointerTravel(travelPointer(t,y,bridge),y,bridge)-t)<1e-9);const p=cueHandPose([500,220],0,6.7,0,0,.195,1550,bridge*1000);assert.ok(Math.abs(Math.hypot(p.tip[0]-p.bridge[0],p.tip[1]-p.bridge[1])-bridge*1000*.195)<1e-9);}const x=smoothCueTravel(.25,-.18,.016);assert.ok(x>0&&x<.25);let p=.25;for(let i=0;i<60;i++)p=smoothCueTravel(p,-.18,.016);assert.ok(Math.abs(p+.18)<.001);});
+
+import {followLimit} from './mouse-stroke.js';
+test('094 power-dependent follow and real ball displacement, no minimum launch speed',()=>{assert.ok(followLimit(2.5)>.15&&followLimit(3)>.20);assert.equal(followLimit(4),.30);assert.ok(followThrough(3,.26,3)>followThrough(1,.26,1));assert.ok(strokeBallFlight(.1,.1).y>strokeBallFlight(3,.1).y);assert.equal(strokeBallFlight(3,.2,0,.01).distance,.01);assert.equal(strokeBallFlight(0,.3).distance,0);});
