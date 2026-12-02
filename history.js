@@ -309,6 +309,11 @@ export const releases=[
     "version": "0.62",
     "title": "Свояк на глубокой оттяжке — контроль обратного выхода",
     "body": "По замечанию тренера проверены толстые резки 70–80% с глубоким нижним винтом. Интегратор уже даёт усиление возврата при увеличении перекрытия в контрольной расстановке. Сохранены физические коэффициенты; прогноз дополнен остаточным продольным вращением, скоростью после соударения, максимальным разворотом, проекцией возврата до следующего контакта и продолжением траектории после губки. Отдельно показано подтверждённое попадание битка на ограниченном участке. Добавлен регрессионный сценарий со скриншота и карточка паспорта. Запланированная карта допустимых ударов перенесена на следующий этап."
+  },
+  {
+    "version": "0.63",
+    "title": "Звук, намелённая наклейка и реалистичные материалы",
+    "body": "По замечанию тренера заменён статический звук контакта: отдельные тембры шаров, кия, борта, губки и лузы, шесть уровней силы и три детерминированных варианта шума; при увеличении силы звук плотнее, мягче по высоким частотам и громче. Панорама зависит от координаты, ограничены одновременные голоса и пики. Намелённая наклейка, мелкая пыль при ударе (до 14 частиц), до 28 декоративных следов на сукне. Улучшены блики, градиенты, тени шаров и профиль обтянутой сукном резины. Геометрия и физическое ядро сохранены. Звук синтетический, не натурная запись. Карта допустимых ударов отложена."
   }
 ];
 export function renderHistoryPage(){const $=id=>document.getElementById(id),root=$('historyEntries'),search=$('historySearch');function show(){const q=search.value.trim().toLowerCase(),items=releases.filter(r=>[r.version,r.title,r.body].join(' ').toLowerCase().includes(q)).reverse();$('historyCount').textContent='Версий: '+items.length+' из '+releases.length;root.replaceChildren(...items.map((r,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),v=document.createElement('span'),t=document.createElement('strong'),b=document.createElement('p');v.className='historyVersion';v.textContent=r.version;t.textContent=r.title;b.textContent=r.body;d.open=!!q||i===0;s.append(v,t);d.append(s,b);return d;}));}search.oninput=show;show();}
