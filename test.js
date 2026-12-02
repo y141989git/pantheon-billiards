@@ -96,7 +96,7 @@ test('keyboard cut and zero power',()=>{assert.equal(keyboardCut(.38,1),.39);ass
 test('physical pocket solver verifies actual pot',()=>{const l=[{id:'cue',x:1.75,y:1.47},{id:'one',x:1.856,y:.39}],m=Object.fromEntries(l.map(b=>[b.id,[b.x,b.y]])),g=pocketAim(m,'cue','one',[1.75,0],.034),s=solvePocket(l,'cue','one','TM',g.angle,2.5);assert.ok(s);const w=makeWorld(l);strike(w,'cue',s.angle,s.power);run(w);assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='TM'&&e.ids.includes('one')));});
 
 import {chargedPower,CHARGE_MS} from './physics.js';
-test('keyboard charge increments 1% every 32ms and caps at 4',()=>{assert.equal(CHARGE_MS,3200);assert.equal(chargedPower(0),0);assert.equal(chargedPower(31),0);assert.equal(chargedPower(32),.04);assert.equal(chargedPower(800),1);assert.equal(chargedPower(2000),2.48);assert.equal(chargedPower(3200),4);assert.equal(chargedPower(9000),4);});
+test('keyboard charge increments 1% every 24ms and caps at 4',()=>{assert.equal(CHARGE_MS,2400);assert.equal(chargedPower(0),0);assert.equal(chargedPower(23),0);assert.equal(chargedPower(24),.04);assert.equal(chargedPower(600),1);assert.equal(chargedPower(1500),2.48);assert.equal(chargedPower(2400),4);assert.equal(chargedPower(9000),4);});
 
 import {referenceDistance,MODEL} from './physics.js';
 test('trainer calibration: 0.5 through 4 traverses with default cloth and center hit',()=>{for(const power of [.5,1,1.5,2,2.5,3,3.5,4]){const w=makeWorld([{id:'cue',x:MODEL.radius+1e-6,y:MODEL.height/2}],{recordTrails:true});strike(w,'cue',0,power);run(w);assert.ok(Math.abs(w.balls[0].distance-referenceDistance(power))<.015);assert.equal(w.termination,'rest');if(power===2){assert.ok(w.balls[0].x<MODEL.radius+.015);assert.ok(w.trails.cue.length>=2);}}});
@@ -111,3 +111,7 @@ test('cushion: residual slip causes a curved departure',()=>{for(const spin of [
 
 import {exitGuide,tipMarkerRadius} from './physics.js';
 test('scaled cue tip and distinct physical exit guides',()=>{assert.equal(tipMarkerRadius(34),6.25);const l=[{id:'cue',x:1,y:.8},{id:'one',x:1.16,y:.8}],a=cutAim([1,.8],[1.16,.8],.034,.5).angle,d=exitGuide(l,'cue','one',a,3,-.6),r=exitGuide(l,'cue','one',a,3,.65);assert.ok(d.points.length>2&&r.points.length>2);assert.notDeepEqual(d.points,r.points);assert.equal(exitGuide(l,'cue','one',Math.PI,2),null);});
+
+import {ballEnergy,slipState,accessibleTip} from './physics.js';
+test('physical mass, rolling transition and contact energy',()=>{const w=makeWorld([{id:'cue',x:1,y:.8},{id:'one',x:1.22,y:.8}]);strike(w,'cue',cutAim([1,.8],[1.22,.8],.034,.5).angle,2,.4);assert.equal(w.balls[0].mass,.285);while(w.running&&!w.contacts)step(w);const e=w.events.find(e=>e.kind==='ball');assert.ok(e.energyAfter<=e.energyBefore+1e-9);const b=w.balls[0];while(w.running&&slipState(b)>1e-5&&!w.rails)step(w);assert.ok(slipState(b)<1e-5);});
+test('near cushion limits low tip only if assist enabled',()=>{assert.ok(accessibleTip({x:.034,y:.8},0,0,-.6).vertical>=.4);assert.equal(accessibleTip({x:1,y:.8},0,0,-.6).vertical,-.6);});
