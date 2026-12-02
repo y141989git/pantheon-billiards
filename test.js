@@ -81,7 +81,7 @@ test('cut geometry: half ball means 30 degrees of impact cut',()=>{const a=cutAi
 test('sphere orientation follows angular velocity',()=>{const w=makeWorld([{id:'cue',x:1,y:.8}]);strike(w,'cue',0,2.5,.4);for(let i=0;i<100;i++)step(w);const q=w.balls[0].q;assert.ok(Math.abs(Math.hypot(...q)-1)<1e-9);assert.ok(Math.abs(rotateSurface(q,[0,0,1])[0])>.01);});
 
 import {snapCut,pocketGeometry,MAX_POWER} from './physics.js';
-test('free table power and cut limits',()=>{assert.equal(MAX_POWER,3.5);assert.equal(speedForPower(4),speedForPower(3.5));assert.equal(snapCut(.54),.5);assert.equal(snapCut(-.66),-.7);assert.equal(snapCut(1),.9);});
+test('free table power and cut limits',()=>{assert.equal(MAX_POWER,4);assert.equal(speedForPower(0),0);assert.ok(speedForPower(4)>speedForPower(3.5));assert.equal(snapCut(.54),.5);assert.equal(snapCut(-.66),-.7);assert.equal(snapCut(1),.9);});
 test('pockets use independent throats and ball must cross them',()=>{const c=pocketGeometry();assert.equal(c.length,6);const w=makeWorld([{id:'cue',x:1.75,y:.25}]);strike(w,'cue',-Math.PI/2,2.5);run(w);assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='TM'));});
 
 import {firstAimContact} from './physics.js';
@@ -90,3 +90,7 @@ test('aim detects first forward sphere and exact geometric cut',()=>{const l={cu
 import {pocketAim,objectGuideEnd} from './physics.js';
 test('direct pot aims at ghost ball, blocked and reverse cuts are rejected',()=>{const g=pocketAim({cue:[1.4,1],one:[1.75,.4]},'cue','one',[1.75,0],.034);assert.ok(!g.error);assert.ok(Math.abs(g.ghost[1]-.468)<1e-8);assert.ok(pocketAim({cue:[1.75,1],one:[1.75,.4],two:[1.75,.7]},'cue','one',[1.75,0],.034).error);});
 test('object guide reaches all six pocket capture planes',()=>{for(const p of pocketGeometry()){const g=objectGuideEnd([p.x-p.nx*.4,p.y-p.ny*.4],[p.nx,p.ny]);assert.equal(g.id,p.id);assert.equal(g.kind,'pocket');}});
+
+import {keyboardCut,solvePocket} from './physics.js';
+test('keyboard cut and zero power',()=>{assert.equal(keyboardCut(.38,1),.39);assert.equal(keyboardCut(.38,-1,true),.28);assert.equal(speedForPower(0),0);});
+test('physical pocket solver verifies actual pot',()=>{const l=[{id:'cue',x:1.75,y:1.47},{id:'one',x:1.856,y:.39}],m=Object.fromEntries(l.map(b=>[b.id,[b.x,b.y]])),g=pocketAim(m,'cue','one',[1.75,0],.034),s=solvePocket(l,'cue','one','TM',g.angle,2.5);assert.ok(s);const w=makeWorld(l);strike(w,'cue',s.angle,s.power);run(w);assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='TM'&&e.ids.includes('one')));});
