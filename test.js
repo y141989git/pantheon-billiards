@@ -293,3 +293,6 @@ test('094 power-dependent follow and real ball displacement, no minimum launch s
 import {CUE_SKINS,cueSkinMarkup} from './cue-skins.js';
 import {INITIAL_GAP} from './mouse-stroke.js';
 test('095 five distinct cue designs, shared origin, 5 mm starting gap',()=>{assert.equal(INITIAL_GAP,.005);assert.equal(Object.keys(CUE_SKINS).length,5);const designs=Object.keys(CUE_SKINS).map(cueSkinMarkup);assert.equal(new Set(designs).size,5);assert.ok(designs.every(s=>!s.includes('NaN')&&s.includes('M-1550')&&s.includes('#668f99')));assert.ok(Math.abs(cuePose([0,0],0,6.7,0,5*.195)[0]+7.675)<1e-9);});
+
+import {targetedPracticeLayout,trainingPositionValid} from './practice-layout.js';
+test('096 targeted layouts are physically bounded, nonoverlapping and have varied pockets',()=>{let seed=96;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const kind of ['object','self']){const seen=new Set();let last='';for(let i=0;i<80;i++){const q=targetedPracticeLayout(kind,MODEL,pockets,rand,{verify:false,exclude:last});assert.ok(trainingPositionValid(q.balls,MODEL,pockets));assert.equal(q.kind,kind);assert.notEqual(q.signature,last);last=q.signature;seen.add(q.pocket);}assert.equal(seen.size,6);}});
