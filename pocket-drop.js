@@ -4,10 +4,10 @@ const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
 export function makePocketDrop(event,p,coords,rate=1,now=0){
  const timeScale=clamp(1/Math.max(.1,rate),1,5),from=coords(event),d=(event.x-p.x)*p.nx+(event.y-p.y)*p.ny,t=(event.x-p.x)*p.tx+(event.y-p.y)*p.ty;
  // Iron capture already occurred at the simulated back wall. Do not rewind the ball.
- const iron=!!event.iron,depth=iron?d:Math.max(d,Math.min(p.depth-.034,.034+Math.min(.006,(event.entrySpeed??0)*.003)));
+ const iron=!!event.iron,back=Math.max(.012,p.depth-.034),depth=clamp(d,.012,back);
  const wall=coords({x:p.x+p.nx*depth+p.tx*clamp(t,-.009,.009),y:p.y+p.ny*depth+p.ty*clamp(t,-.009,.009)});
- const settle=coords({x:p.x+p.nx*(iron?Math.max(.020,depth-.009):depth+.003)+p.tx*clamp(t*.65,-.007,.007),y:p.y+p.ny*(iron?Math.max(.020,depth-.009):depth+.003)+p.ty*clamp(t*.65,-.007,.007)});
- const travel=(iron?0:70)*timeScale,hold=(iron?48:15)*timeScale,fall=245*timeScale;return {start:now,duration:travel+hold+fall,travel,hold,fall,from,wall:iron?from:wall,settle,pocket:p.id,iron};
+ const settle=coords({x:p.x+p.nx*(iron?Math.max(.012,depth-.009):Math.min(back,depth+.003))+p.tx*clamp(t*.65,-.007,.007),y:p.y+p.ny*(iron?Math.max(.012,depth-.009):Math.min(back,depth+.003))+p.ty*clamp(t*.65,-.007,.007)});
+ const travel=0,hold=(iron?28:0)*timeScale,fall=(iron?190:145+Math.min(45,(event.entrySpeed??0)*18))*timeScale;return {start:now,duration:travel+hold+fall,travel,hold,fall,from,wall:from,settle,pocket:p.id,iron};
 }
 export function pocketDropFrame(d,now){
  const elapsed=Math.max(0,now-d.start);if(elapsed>=d.duration)return null;

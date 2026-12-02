@@ -142,3 +142,6 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBo
  body.labActive:not(.labImmersive) #labPanel:not([hidden]){padding:7px;font-size:clamp(12px,1.4vw,15px)}
  #labPanel .labGameNav{flex-wrap:wrap}#labPanel .labGameNav button{min-height:34px;font-size:12px}#labPanel #labTipLarge{max-height:170px}
 }
+
+/* 077 ordinary mobile layout: keep power above reserve balls. */
+@media(max-width:720px){body.labActive:not(.labImmersive) #labPanel .labGameBottom .labShelfWrap{grid-row:3!important}body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labPullShot{grid-row:1!important}body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom>.labControls{grid-row:2!important}}
