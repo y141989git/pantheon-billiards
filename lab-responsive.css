@@ -197,3 +197,13 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom .labShelfW
 #labPanel .labClothColors button{display:flex;flex-direction:column;gap:4px;align-items:stretch;min-height:55px!important;aspect-ratio:auto;background:transparent!important;border:1px solid var(--line,#d5e5ee);padding:4px!important;border-radius:7px!important;box-shadow:none;font-size:10px;line-height:1.15;color:var(--ink-18384c,#18384c)}
 #labPanel .labClothColors button[aria-pressed=true]{outline:2px solid #3b9a85;outline-offset:1px;box-shadow:none}
 #labPanel .labClothSample{display:block;height:26px;border-radius:4px;border:1px solid var(--swatch-edge);background:repeating-linear-gradient(115deg,#ffffff07 0 1px,transparent 1px 3px),linear-gradient(150deg,var(--swatch-light),var(--swatch));box-shadow:inset 0 1px 3px #ffffff24,inset 0 -2px 4px #0002}
+
+/* 086: keyboard focus indicator; outline and inset shadow do not change layout. */
+#labPanel .labKeyboardHint[hidden]{display:none!important}
+#labPanel .labKeyboardHint{font:600 10px/1.15 system-ui,sans-serif;white-space:nowrap;color:#247eae;background:#def1ff;border-radius:4px;padding:3px 5px}
+#labPanel[data-keyboard-mode="tip"] #labTipPopup,#labPanel[data-keyboard-mode="tip"] .labLegacyTip{outline:2px solid #36a9e1!important;outline-offset:-2px;box-shadow:inset 0 0 14px #36a9e124!important}
+#labPanel[data-keyboard-mode="power"] .labPullShot,#labPanel[data-keyboard-mode="power"] .labPowerPanel{outline:2px solid #e7ab42!important;outline-offset:-2px;box-shadow:inset 0 0 14px #e7ab4224!important}
+#labPanel[data-keyboard-mode="power"] #labPowerModeHint{color:#805314;background:#ffedc3}
+#labPanel[data-keyboard-mode="power"] #labPullKnob{box-shadow:0 0 0 3px #e7ab4266!important}
+#labPanel[data-keyboard-mode="tip"] #labTipLargeDot{stroke:#fff;stroke-width:1.5}
+@media(max-height:550px) and (orientation:landscape){#labPanel .labKeyboardHint{font-size:9px;padding:2px 3px}}
