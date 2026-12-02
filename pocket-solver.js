@@ -1,0 +1,27 @@
+import {MODEL,makeWorld,strike,step,cutAim,pocketAim,firstAimContact,pocketGeometry,compensateCueHeading,tipOffset} from './physics-russian.js?v=071';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,power,vertical=0,side=0,params={},allowAdjust=false){
+ const c={...MODEL,...params},map=Object.fromEntries(layout.map(b=>[b.id,[b.x,b.y]])),p=pocketGeometry(c).find(x=>x.id===pocketId),a=map[striker],b=map[object],ball=layout.find(x=>x.id===striker);
+ if(!p||!a||!b||object===striker||!(power>0)||!['object','self'].includes(mode))return null;
+ const self=mode==='self',potId=self?striker:object,base=pocketAim(map,striker,object,[p.x,p.y],c.radius),current=firstAimContact(map,striker,heading,c.radius),nominal=current?.id===object?current.offset:0,central=!base.error?base.offset:nominal;
+ let attempts=0;const maxAttempts=self?520:180,seen=new Set();
+ function trial(offset,force,v,h,exactAngle=null){
+  if(attempts>=maxAttempts)return null;const aim=cutAim(a,b,c.radius,clamp(offset,-.994,.994)),g=firstAimContact(map,striker,aim.angle,c.radius);if(exactAngle===null&&(!g||g.id!==object))return null;
+  const angle=exactAngle??compensateCueHeading(ball,aim.angle,g?.distance??0,force,v,h,c),key=[angle,force,v,h].map(x=>x.toFixed(7)).join('/');if(seen.has(key))return null;seen.add(key);attempts++;
+  const w=makeWorld(layout,{...params,recordTrails:false});strike(w,striker,angle,force,v,h);let checked=0,first=null;
+  while(w.running){step(w);for(;checked<w.events.length;checked++){const e=w.events[checked];if(e.kind==='ball'&&e.ids.includes(striker)&&!first){first=e;if(!e.ids.includes(object))return null;}if(e.kind==='pocket'&&e.ids.includes(potId)){if(first&&e.pocket===pocketId)return {angle,power:force,vertical:v,side:h,offset:clamp(offset,-.994,.994),object,potId,mode,attempts,entrySpeed:e.entrySpeed};return null;}}if(!first&&w.time>0.15){const q=w.balls.find(x=>x.id===striker);if(q.potted||Math.hypot(q.vx,q.vy,q.rx,q.ry)<.001)return null;}}
+  return null;
+ }
+ let found=trial(nominal,power,vertical,side,heading);if(found)return found;
+ const offsets=[];function add(x){x=clamp(Math.round(x*100000)/100000,-.994,.994);if(!offsets.includes(x))offsets.push(x);}
+ const origin=self?nominal:central;add(origin);
+ for(const dx of [.0025,.005,.01,.02,.035,.05,.075,.1,.15,.2]){add(origin+dx);add(origin-dx);}
+ if(self){for(let i=1;i<=50;i++){add(origin+i*.04);add(origin-i*.04);}}else if(base.error){return null;}
+ for(const off of offsets){found=trial(off,power,vertical,side);if(found)return found;}
+ if(!allowAdjust)return null;
+ const powers=[power,2.5,3,3.5,2,1.5,4,1,.5].filter((x,i,a)=>x>0&&a.indexOf(x)===i);
+ const spins=[[side,vertical]];if(self)for(const [h,v] of [[side,0],[side,.35],[side,-.35],[side,-.6],[0,vertical],[.3,vertical],[-.3,vertical],[.3,.35],[-.3,.35],[0,-.55]]){const z=tipOffset(h,v);if(!spins.some(x=>x[0]===z[0]&&x[1]===z[1]))spins.push(z);}
+ const shortlist=self?offsets.filter((_,i)=>i<13||i%3===0):offsets;
+ for(const [h,v] of spins)for(const force of powers)for(const off of shortlist){if(attempts>=maxAttempts)return null;found=trial(off,force,v,h);if(found)return found;}
+ return null;
+}

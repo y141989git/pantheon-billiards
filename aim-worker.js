@@ -1,2 +1,2 @@
-import {executePhysicsJob} from './physics-jobs.js?v=071';
+import {executePhysicsJob} from './physics-jobs.js?v=075';
 self.onmessage=({data:j})=>{try{const curved=Number(j.params?.cueElevation)>0||Number(j.params?.squirtDegrees)>0&&Math.abs(j.side)>1e-8;const args=curved?[j.layout,j.id,j.angle,j.power,j.vertical,j.side,j.params]:j.target?[j.layout,j.id,j.target,j.angle,j.power,j.vertical,j.side,j.params,true]:[j.layout,j.id,j.angle,j.power,j.vertical,j.side,j.params];self.postMessage({key:j.key,report:executePhysicsJob(curved?'cue-approach':j.target?'exit':'bank',args)});}catch(_){self.postMessage({key:j.key,report:null});}};
