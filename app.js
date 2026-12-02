@@ -1,9 +1,9 @@
-import {mountLab} from './lab.js?v=026';
-import {mountPool} from './pool.js?v=026';
-import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=026';
-import {tableMarkup,scale,ballRadius} from './table.js?v=026';
-import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile,shotPower,shotIndicator} from './motion.js?v=026';
-import {drawPlayer} from './player.js?v=026';
+import {mountLab} from './lab.js?v=027';
+import {mountPool} from './pool.js?v=027';
+import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=027';
+import {tableMarkup,scale,ballRadius} from './table.js?v=027';
+import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile,shotPower,shotIndicator} from './motion.js?v=027';
+import {drawPlayer} from './player.js?v=027';
 const $=id=>document.getElementById(id);let library=mergeLibrary();try{const v=JSON.parse(localStorage.getItem('pantheon-billiards-v1')||'null');if(Array.isArray(v)&&v.length)library=mergeLibrary(v)}catch(e){console.warn(e)}
 let exercise=library[0],playback=playbackTimeline(exercise),time=0,playing=false,last=null,raf=0,autoRaf=0,edit=false,drag=null;
 const svg=$('table');svg.innerHTML=tableMarkup(keys);
