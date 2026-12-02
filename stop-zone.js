@@ -1,4 +1,4 @@
-import {MODEL,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=076';
+import {MODEL,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=077';
 // Sensitivity indicator, not a statistical confidence interval.
 export function cueStopZone(layout,id,angle,power,vertical,side,params={},sample=true){
  if(!(power>0)||!layout.some(b=>b.id===id))return null;const c={...MODEL,...params};

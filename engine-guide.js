@@ -1,4 +1,4 @@
-import {MODEL,CHARGE_MS,REST_LENGTH,referenceShot,fractionGeometry,triangleTemplate,lineTemplate,targetError} from './physics-russian.js?v=076';
+import {MODEL,CHARGE_MS,REST_LENGTH,referenceShot,fractionGeometry,triangleTemplate,lineTemplate,targetError} from './physics-russian.js?v=077';
 import {POOL_PROFILE} from './physics-pool-profile.js?v=058';
 export const ENGINE_RELEASE='0.77 · Russian Pyramid Physics Alpha 31';
 const diagram=(body,label)=>'<svg viewBox="0 0 320 140" role="img" aria-label="'+label+'"><rect width="320" height="140" rx="8" fill="#116b59"/>'+body+'</svg>';

@@ -1,3 +1,3 @@
-import {cueStopZone} from './stop-zone.js?v=076';
-import {executePhysicsJob} from './physics-jobs.js?v=076';
+import {cueStopZone} from './stop-zone.js?v=077';
+import {executePhysicsJob} from './physics-jobs.js?v=077';
 self.onmessage=({data:j})=>{try{const curved=Number(j.params?.cueElevation)>0||Number(j.params?.squirtDegrees)>0&&Math.abs(j.side)>1e-8;const args=curved?[j.layout,j.id,j.angle,j.power,j.vertical,j.side,j.params]:j.target?[j.layout,j.id,j.target,j.angle,j.power,j.vertical,j.side,j.params,true]:[j.layout,j.id,j.angle,j.power,j.vertical,j.side,j.params];const report=executePhysicsJob(curved?'cue-approach':j.target?'exit':'bank',args);if(report&&j.zone)report.stopZone=cueStopZone(j.layout,j.id,j.angle,j.power,j.vertical,j.side,j.params,true);self.postMessage({key:j.key,report});}catch(_){self.postMessage({key:j.key,report:null});}};
