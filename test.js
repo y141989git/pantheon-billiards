@@ -145,3 +145,6 @@ test('exercise aim stops if target is gone',()=>assert.equal(exerciseAim({cue:[1
 
 import {tangentGuide} from './physics-russian.js';
 test('tangent guide does not extend past cushion',()=>{const t=tangentGuide({initialSpeed:1,points:[[.1,.5],[1,.5]],bendDistance:.8},[.1,.5],[-1,0]);assert.ok(Math.abs(t.end[0]-.034)<1e-9);});
+
+// Thin hits must retain the tangential speed.
+test('grazing cut retains cue speed and transfers little momentum to object',()=>{for(const [offset,minCue,maxObject] of [[.95,.90,.35],[.98,.95,.23],[.99,.97,.17],[.995,.98,.12]]){for(const sign of [-1,1]){const a=cutAim([.5,.875],[1.6,.875],MODEL.radius,offset*sign).angle,w=makeWorld([{id:'cue',x:.5,y:.875},{id:'one',x:1.6,y:.875}]);strike(w,'cue',a,3,0,0);while(w.running&&!w.contacts)step(w);const e=w.events.find(e=>e.kind==='ball');assert.ok(e,'grazing collision must occur');const before=Math.hypot(e.before.cue.vx,e.before.cue.vy);assert.ok(Math.hypot(e.after.cue.vx,e.after.cue.vy)/before>=minCue);assert.ok(Math.hypot(e.after.one.vx,e.after.one.vy)/before<=maxObject);assert.ok(e.energyAfter<=e.energyBefore+1e-8);}}});

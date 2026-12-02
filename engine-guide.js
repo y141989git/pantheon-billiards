@@ -1,6 +1,6 @@
-import {MODEL,CHARGE_MS,REST_LENGTH,referenceShot,fractionGeometry,triangleTemplate,lineTemplate,targetError} from './physics-russian.js?v=051';
-import {POOL_PROFILE} from './physics-pool-profile.js?v=051';
-export const ENGINE_RELEASE='0.51 · Russian Pyramid Physics Alpha 22';
+import {MODEL,CHARGE_MS,REST_LENGTH,referenceShot,fractionGeometry,triangleTemplate,lineTemplate,targetError} from './physics-russian.js?v=052';
+import {POOL_PROFILE} from './physics-pool-profile.js?v=052';
+export const ENGINE_RELEASE='0.52 · Russian Pyramid Physics Alpha 22';
 const diagram=(body,label)=>'<svg viewBox="0 0 320 140" role="img" aria-label="'+label+'"><rect width="320" height="140" rx="8" fill="#116b59"/>'+body+'</svg>';
 const ball=(x,y,color='#ffe071')=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+color+'" stroke="#253e37" stroke-width="1"/>';
 const line=(d,col='#fff',dash='')=>'<path d="'+d+'" stroke="'+col+'" stroke-width="2.3" fill="none" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
@@ -20,7 +20,7 @@ const cards=[
 ['12','Расстановка и опора кия','Линейка 68 мм от лузы и отметок дома. Двойной клик по свободному сукну добавляет следующий белый шар. Машинка включается вручную в инструментах; длина '+Math.round(REST_LENGTH*1000)+' мм. Это геометрическая подсказка, а не 3D расчёт высоты кия.',diagram(line('M15 75L216 75','#d2a46f')+line('M15 84L188 75','#ae8a55')+line('M183 66L193 84M183 84L193 66','#e4c487')+ball(235,75)+label(30,42,'Машинка под кием'),'Ручная машинка')]
 ];
 const history=[
-['0.51','Прозрачный виртуальный биток с процентом резки, независимые направляющие и касательная по расчётной длине, машинка вручную, масштабная полка.'],
+['0.52','Прозрачный виртуальный биток с процентом резки, независимые направляющие и касательная по расчётной длине, машинка вручную, масштабная полка.'],
 ['0.49','Разбой 15 шаров, физические демонстрации и игровой режим упражнений, явная привязка к лузам и отметкам.'],
 ['0.48','Выделено ядро русской пирамиды, масса 281 г, карта 22 групп Dr. Dave, эталонный стенд и отдельный профиль пула.'],
 ['0.47','Паспорт движка, автоматическая машинка, двойной клик для расстановки. Физические коэффициенты сохранены.'],
