@@ -1,5 +1,6 @@
-import {stancePose} from './player.js?v=033';
-import {ballRadius,scale,cueLength} from './table.js?v=033';
+import {speedForPower,referenceDistance} from './physics.js?v=034';
+import {stancePose} from './player.js?v=034';
+import {ballRadius,scale,cueLength} from './table.js?v=034';
 export const unit=(x,y)=>{const d=Math.hypot(x,y);if(d<1e-9)throw Error('Нулевой вектор');return [x/d,y/d]};
 export function impactCenter(object,target){const [x,y]=unit(target[0]-object[0],target[1]-object[1]);return [object[0]-2*ballRadius*x,object[1]-2*ballRadius*y]}
 export function collision(incoming,cue,object){const n=unit(object[0]-cue[0],object[1]-cue[1]),d=incoming[0]*n[0]+incoming[1]*n[1];if(d<=0)throw Error('Шары не сближаются');return {normal:n,object:[d*n[0],d*n[1]],cue:[incoming[0]-d*n[0],incoming[1]-d*n[1]]}}
@@ -9,7 +10,7 @@ export const MIN_PREP=3.2, BRIDGE=300*scale, NEAR=8*scale, FOLLOW=5*ballRadius, 
 const clamp=v=>Math.max(0,Math.min(1,v));
 const smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 const lerp=(a,b,p)=>a+(b-a)*clamp(p);
-// Illustrative intensity presets, not measured cue velocities. Per-shot override takes precedence.
+// Stance presets; scripted path timing uses the shared calibrated speed scale.
 export const POWER_PROFILES=Object.freeze([
  Object.freeze({level:1,label:'Тихий',backswing:90,forwardTime:.66,travelFactor:1.55,followTime:.64}),
  Object.freeze({level:2,label:'Умеренный',backswing:150,forwardTime:.46,travelFactor:1.2,followTime:.48}),
@@ -17,7 +18,7 @@ export const POWER_PROFILES=Object.freeze([
  Object.freeze({level:4,label:'Сильный',backswing:300,forwardTime:.20,travelFactor:.65,followTime:.28})
 ]);
 const LEGACY=Object.freeze({level:null,label:'Сила не задана',backswing:300,forwardTime:.64,travelFactor:1,followTime:FOLLOW_TIME});
-export function powerProfile(power){if(!Number.isFinite(power))return LEGACY;return POWER_PROFILES[Math.min(3,Math.max(0,Math.ceil(power-.5)-1))];}
+export function powerProfile(power){if(!Number.isFinite(power))return LEGACY;const profile=POWER_PROFILES[Math.min(3,Math.max(0,Math.ceil(power-.5)-1))],speed=speedForPower(Math.max(.5,power));return {...profile,speed,referenceDistance:referenceDistance(power),travelFactor:1.2*speedForPower(2)/speed};}
 export function shotPower(e,s){return s?.power??(e.technique?.power?(e.technique.power[0]+e.technique.power[1])/2:2.5);}
 export function shotProfile(e,s){return powerProfile(shotPower(e,s));}
 export function shotIndicator(e,t){const shots=e.shots??[];if(!shots.length)return {index:-1,power:shotPower(e,null),progress:1,phase:'Без сценария удара'};let i=0;for(let j=0;j<shots.length;j++)if(t>=shots[j].start)i=j;const s=shots[i],u=clamp((t-s.start)/(s.hit-s.start));return {index:i,power:shotPower(e,s),progress:smooth(u),phase:t<s.start?'Подготовка':t<s.hit?'Подготовка к удару':'Удар выполнен',ball:s.ball,point:s.tipPoint??null,label:s.tipPointLabel??'Точка не задана',tentative:!!s.tipPointTentative};}
