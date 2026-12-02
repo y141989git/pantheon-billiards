@@ -4,7 +4,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function strokeAdvance(state,deltaM,time){
  const dt=Math.max(.001,(time-state.time)/1000),gap=clamp(state.gap+deltaM,0,MAX_GAP),forward=clamp(-deltaM/dt,0,6);
  // The last segment dominates at impact; a preceding segment helps with coarse pointer events.
- const speed=forward>0?forward*.75+(state.speed??0)*.25:0;
+ const speed=forward>0?dt>.08?forward:forward*.75+(state.speed??0)*.25:0;
  return {gap,time,speed,contact:state.gap>0&&state.gap+deltaM<=0&&deltaM<0};
 }
 export function powerForCueSpeed(cueSpeed,speedForPower,scale=1){
@@ -13,7 +13,7 @@ export function powerForCueSpeed(cueSpeed,speedForPower,scale=1){
  for(let i=0;i<40;i++){const m=(lo+hi)/2;if(speedForPower(m,scale)<target)lo=m;else hi=m;}
  return target>0?(lo+hi)/2:0;
 }
-export function mountMouseStroke({svg,enabled,readout,canStart,onHit,getBall,getSide,getGap,onGrab}){
+export function mountMouseStroke({svg,enabled,readout,canStart,onHit,getBall,getSide,onGrab}){
  const tip=svg.querySelector('[data-cue-motion]'),ball=svg.querySelector('[data-cue-ball]'),marker=svg.querySelector('[data-cue-mark]');let gesture=null,gap=INITIAL_GAP;
  function paint(){const side=getSide(),x=120+side*12.24,y=36+Math.sqrt(Math.max(0,12.24**2-(side*12.24)**2));tip.setAttribute('transform','translate('+x+' '+(y+gap*STROKE_SCALE)+')');ball.setAttribute('fill',getBall()==='cue'?'#eac65d':'#fff9e8');marker.setAttribute('cx',x);marker.setAttribute('cy',y);svg.classList.toggle('stroke-grabbed',!!gesture);}
  function cancel(){if(gesture){const id=gesture.id;gesture=null;try{if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}catch(_){}}gap=INITIAL_GAP;paint();}
