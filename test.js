@@ -245,3 +245,7 @@ test('077 pocket capture depth increases for hard entries and cannot pass back w
 
 import {shotVariation,aimFrameStep} from './shot-variation.js';
 test('078 realistic shot is seeded and bounded; exact mode is unchanged',()=>{const a=shotVariation(.4,2.5,-.3,.1,17,true);assert.deepEqual(a,shotVariation(.4,2.5,-.3,.1,17,true));assert.notDeepEqual(a,shotVariation(.4,2.5,-.3,.1,18,true));assert.ok(Math.abs(a.angle-.4)<=.32*Math.PI/180&&Math.abs(a.power-2.5)<=.085);assert.equal(shotVariation(.4,2.5,-.3,.1,17,false).angle,.4);assert.ok(aimFrameStep(1200,16)>aimFrameStep(0,16));assert.ok(aimFrameStep(1200,16,true)<aimFrameStep(1200,16,false));});
+
+import {sampleExecution,analyzeShotRisk} from './risk-model.js';
+test('079 fixed seed reproduces environment and exact mode keeps nominal parameters',()=>{const p={slide:.2,roll:.018,rubberCompression:.002};const a=sampleExecution(0,3,0,0,p,7,true);assert.deepEqual(a,sampleExecution(0,3,0,0,p,7,true));assert.ok(a.params.slide>=.18&&a.params.slide<=.22);assert.deepEqual(sampleExecution(0,3,0,0,p,7,false).params,p);assert.deepEqual(sampleExecution(0,3,0,0,p,7,true,{execution:false,table:false}).params,p);});
+test('079 Monte Carlo with disabled uncertainty reproduces nominal successful shot',()=>{const l=[{id:'cue',x:1.75,y:.7},{id:'one',x:1.75,y:.2}],q=analyzeShotRisk(l,'cue',-Math.PI/2,3,0,0,{rubberCompression:.002},{object:'one',pocket:'TM'},{samples:8,execution:false,table:false});assert.equal(q.counts.success,8);assert.equal(q.counts.miss,0);assert.ok(q.interval[0]<1&&q.interval[1]<=1);});
