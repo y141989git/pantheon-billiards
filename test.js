@@ -115,3 +115,7 @@ test('scaled cue tip and distinct physical exit guides',()=>{assert.equal(tipMar
 import {ballEnergy,slipState,accessibleTip} from './physics.js';
 test('physical mass, rolling transition and contact energy',()=>{const w=makeWorld([{id:'cue',x:1,y:.8},{id:'one',x:1.22,y:.8}]);strike(w,'cue',cutAim([1,.8],[1.22,.8],.034,.5).angle,2,.4);assert.equal(w.balls[0].mass,.285);while(w.running&&!w.contacts)step(w);const e=w.events.find(e=>e.kind==='ball');assert.ok(e.energyAfter<=e.energyBefore+1e-9);const b=w.balls[0];while(w.running&&slipState(b)>1e-5&&!w.rails)step(w);assert.ok(slipState(b)<1e-5);});
 test('near cushion limits low tip only if assist enabled',()=>{assert.ok(accessibleTip({x:.034,y:.8},0,0,-.6).vertical>=.4);assert.equal(accessibleTip({x:1,y:.8},0,0,-.6).vertical,-.6);});
+
+import {pocketRuler} from './physics.js';
+test('pocket ruler snaps in 68mm increments and respects occupied positions',()=>{const p=pocketGeometry().find(p=>p.id==='TM'),r=pocketRuler(p,[1.75,.274]);assert.equal(r.n,4);assert.ok(Math.abs(r.snap[1]-.272)<1e-10);assert.equal(pocketRuler(p,[1.75,.274],{cue:[1.75,.272]}).snap,null);});
+test('harder rolling half-ball shot curves later',()=>{const l=[{id:'cue',x:1.75,y:1.1},{id:'one',x:1.95,y:1.1}],a=cutAim([1.75,1.1],[1.95,1.1],.034,.5).angle,g1=exitGuide(l,'cue','one',a,1,.4),g3=exitGuide(l,'cue','one',a,3,.4);assert.ok(g3.bendDistance>g1.bendDistance&&g3.rollDistance>g1.rollDistance);});
