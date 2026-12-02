@@ -94,3 +94,6 @@ test('object guide reaches all six pocket capture planes',()=>{for(const p of po
 import {keyboardCut,solvePocket} from './physics.js';
 test('keyboard cut and zero power',()=>{assert.equal(keyboardCut(.38,1),.39);assert.equal(keyboardCut(.38,-1,true),.28);assert.equal(speedForPower(0),0);});
 test('physical pocket solver verifies actual pot',()=>{const l=[{id:'cue',x:1.75,y:1.47},{id:'one',x:1.856,y:.39}],m=Object.fromEntries(l.map(b=>[b.id,[b.x,b.y]])),g=pocketAim(m,'cue','one',[1.75,0],.034),s=solvePocket(l,'cue','one','TM',g.angle,2.5);assert.ok(s);const w=makeWorld(l);strike(w,'cue',s.angle,s.power);run(w);assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='TM'&&e.ids.includes('one')));});
+
+import {chargedPower,CHARGE_MS} from './physics.js';
+test('keyboard charge increments 1% every 40ms and caps at 4',()=>{assert.equal(CHARGE_MS,4000);assert.equal(chargedPower(0),0);assert.equal(chargedPower(39),0);assert.equal(chargedPower(40),.04);assert.equal(chargedPower(1000),1);assert.equal(chargedPower(2500),2.48);assert.equal(chargedPower(4000),4);assert.equal(chargedPower(9000),4);});

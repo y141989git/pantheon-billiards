@@ -3,6 +3,10 @@
 export const MODEL=Object.freeze({width:3.5,height:1.75,radius:.034,corner:.072,middle:.082,gravity:9.81,slide:.20,roll:.014,restitution:.94,railRestitution:.78,ballFriction:.045,railFriction:.18,jawRestitution:.64,jawFriction:.22,jawDepth:.075,jawFlare:.018,spinDecay:.20,speedScale:1,dt:.001,maxTime:25});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const MAX_POWER=4;
+export const CHARGE_MS=4000;
+// One percent of the full scale per 40 ms; independent of keyboard repeat rate.
+export function chargedPower(ms){return Number((MAX_POWER*clamp(Math.floor(ms/(CHARGE_MS/100)),0,100)/100).toFixed(2));}
+
 export function speedForPower(p,factor=1){const v=clamp(p,0,MAX_POWER);return (v<.5?v/.5*.89:.55+v*.68)*factor;}
 export function keyboardCut(v,sign,shift=false){return clamp(Math.round((v+sign*(shift?.1:.01))*100)/100,-.99,.99);}
 export function snapCut(v){return clamp(Math.round(clamp(v,-.9,.9)*10)/10,-.9,.9);}
