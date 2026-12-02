@@ -1,2 +1,2 @@
 // Compatibility entry point for older tests and imports. Russian pyramid only.
-export * from './physics-russian.js?v=062';
+export * from './physics-russian.js?v=064';
