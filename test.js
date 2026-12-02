@@ -1,2 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {sample,validate,at} from './exercises.js';
 test('valid scenario',()=>assert.equal(validate(sample).id,109));test('interpolation',()=>assert.equal(at(sample,.5).balls.cue[0],293.5));test('pocket visibility after contact',()=>{assert.equal(at(sample,1.79).balls.one[2],true);assert.equal(at(sample,1.8).balls.one[2],false)});test('invalid chronology',()=>{const e=structuredClone(sample);e.frames[1].t=0;assert.throws(()=>validate(e))});test('bounds',()=>{const e=structuredClone(sample);e.frames[0].balls.cue[0]=-1;assert.throws(()=>validate(e))});
+import {equipment,field,ballRadius,cornerTips,middleTips,scale,tableMarkup} from './table.js';import {matches,exerciseTags} from './exercises.js';
+test('exact scale and 2:1 field',()=>{assert.equal(field.w/field.h,2);assert.ok(Math.abs(2*ballRadius/scale-equipment.ballDiameter)<1e-10)});
+test('pocket throats in scale',()=>{for(const [tips,mm] of [[cornerTips,72],[middleTips,82]])assert.ok(Math.abs(Math.hypot(tips[0][0]-tips[1][0],tips[0][1]-tips[1][1])/scale-mm)<1e-10)});
+test('legacy tag and search',()=>{const e=structuredClone(sample);delete e.tags;assert.deepEqual(exerciseTags(e),['клап-штос']);assert.equal(matches(e,'клапштос','клап-штос'),true);assert.equal(matches(e,'','накат'),false);assert.equal(matches(e,'109',''),true)});
+test('unknown tag rejected',()=>{const e=structuredClone(sample);e.tags=['other'];assert.throws(()=>validate(e))});
+test('table markup includes all balls and zone',()=>{const s=tableMarkup(['cue','one','two']);for(const id of ['cue','one','two','zone','path'])assert.ok(s.includes('id="'+id+'"'));assert.ok(!s.includes('NaN'));});
