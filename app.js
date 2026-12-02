@@ -1,11 +1,11 @@
-import {renderHistoryPage} from './history.js?v=053';
-import {renderEngineGuide} from './engine-guide.js?v=053';
-import {mountLab} from './lab.js?v=053';
-import {mountPool} from './pool.js?v=053';
-import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=053';
-import {tableMarkup,scale,ballRadius} from './table.js?v=053';
-import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile,shotPower,shotIndicator} from './motion.js?v=053';
-import {drawPlayer} from './player.js?v=053';
+import {renderHistoryPage} from './history.js?v=054';
+import {renderEngineGuide} from './engine-guide.js?v=054';
+import {mountLab} from './lab.js?v=054';
+import {mountPool} from './pool.js?v=054';
+import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=054';
+import {tableMarkup,scale,ballRadius} from './table.js?v=054';
+import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile,shotPower,shotIndicator} from './motion.js?v=054';
+import {drawPlayer} from './player.js?v=054';
 const $=id=>document.getElementById(id);let library=mergeLibrary();try{const v=JSON.parse(localStorage.getItem('pantheon-billiards-v1')||'null');if(Array.isArray(v)&&v.length)library=mergeLibrary(v)}catch(e){console.warn(e)}
 let exercise=library[0],playback=playbackTimeline(exercise),time=0,playing=false,last=null,raf=0,autoRaf=0,edit=false,drag=null;
 const svg=$('table');svg.innerHTML=tableMarkup(keys);
@@ -68,7 +68,7 @@ function showPool(p='library'){document.body.classList.remove('labActive');lab.e
 function switchDiscipline(mode){discipline=mode;document.body.dataset.discipline=mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));try{localStorage.setItem('pantheon-discipline',mode)}catch(_){}if(mode==='pool')showPool();else{setPage('library');window.scrollTo(0,0);}}
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>switchDiscipline(b.dataset.mode);
 $('coachToggle').onclick=()=>{if(discipline==='pool'){showPool('editor');return;}setPage('lab');lab.free();window.scrollTo(0,0)};
-$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=()=>{setPage('engine');window.scrollTo(0,0);};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};renderEngineGuide($('engineContent'));renderHistoryPage();const openHistory=()=>{setPage('history');window.scrollTo(0,0);};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=openHistory;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=()=>{setPage('engine');window.scrollTo(0,0);};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};renderEngineGuide($('engineContent'));renderHistoryPage();const openHistory=()=>{setPage('history');window.scrollTo(0,0);};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};

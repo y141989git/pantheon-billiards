@@ -213,3 +213,6 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn{grid-template-rows:au
 
 /* 0.53: compact first cushion report */
 #labReboundReport{font-size:.76em;line-height:1.35;color:#376178;display:block}#labReboundReport:empty{display:none}
+
+/* 0.54: visible game version and separate documentation */
+#labPanel .labGameBrand{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px}#labPanel .labVersion{font-size:.77em;font-weight:700;color:#317298;white-space:nowrap}#labPanel .labGameBrand small[hidden]{display:none!important}.engineDocNav{display:flex;justify-content:flex-end;margin-bottom:8px}.coachInputCard{padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0}.coachInputCard p{margin:5px 0;line-height:1.45}
