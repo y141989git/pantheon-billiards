@@ -274,6 +274,11 @@ export const releases=[
     "version": "0.55",
     "title": "Стабильная мобильная вёрстка и полный экран",
     "body": "В обычном мобильном режиме стол занимает всю ширину, полка, сила и кнопки находятся под ним, карточки резки и точки удара — ниже. В портретном полном режиме сохраняется вертикальная компоновка с прокруткой; в альбомном — стабильная рабочая область, компактное управление снизу и прокручиваемая правая панель. Убраны принудительный CSS-поворот и блокировка ориентации, переключение полного экрана синхронизировано с fullscreenchange. Мобильные размеры полки и блока управления не зависят от ResizeObserver стола, изменения масштаба на десктопе объединяются в кадр. Физика сохранена."
+  },
+  {
+    "version": "0.56",
+    "title": "Горизонтальный полный экран без шапки",
+    "body": "Стол привязан к левому верхнему углу и занимает максимум доступной высоты с сохранением пропорций. Под ним фиксированная полоса 35 px: сила и удар. Шапка, полка, остальные кнопки и статус перенесены в прокручиваемую правую консоль; выход из полного режима доступен там же. При смене ориентации элементы возвращаются на прежние места без дублирования. Физика не изменена."
   }
 ];
 export function renderHistoryPage(){const $=id=>document.getElementById(id),root=$('historyEntries'),search=$('historySearch');function show(){const q=search.value.trim().toLowerCase(),items=releases.filter(r=>[r.version,r.title,r.body].join(' ').toLowerCase().includes(q)).reverse();$('historyCount').textContent='Версий: '+items.length+' из '+releases.length;root.replaceChildren(...items.map((r,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),v=document.createElement('span'),t=document.createElement('strong'),b=document.createElement('p');v.className='historyVersion';v.textContent=r.version;t.textContent=r.title;b.textContent=r.body;d.open=!!q||i===0;s.append(v,t);d.append(s,b);return d;}));}search.oninput=show;show();}

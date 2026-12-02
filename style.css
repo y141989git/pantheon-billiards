@@ -311,3 +311,30 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn{grid-template-rows:au
   body.labImmersive #labPanel #labTipPopup p,body.labImmersive #labPanel #labTipPopup small,#labPanel:fullscreen #labTipPopup p,#labPanel:fullscreen #labTipPopup small{font-size:10px}
   body.labImmersive #labPanel .labGameTools .labPrimarySettings,#labPanel:fullscreen .labGameTools .labPrimarySettings{grid-template-columns:1fr}
 }
+
+/* 0.56 — landscape console: table anchored at the viewport origin. */
+#labLandscapeDock{display:none}
+body.labImmersive #labPanel.labLandscape:not([hidden]),#labPanel.labLandscape:fullscreen{padding:0!important;margin:0!important;gap:0!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important;overflow:hidden!important;width:100%!important;height:100%!important;max-width:none!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBody,#labPanel.labLandscape:fullscreen .labGameBody{grid-template-columns:minmax(0,1fr) clamp(140px,23vw,240px)!important;grid-template-rows:minmax(0,1fr)!important;gap:0!important;height:100%!important;width:100%!important;overflow:hidden!important}
+#labPanel.labLandscape .labLeftColumn{display:block!important;position:relative;height:100%!important;width:100%!important;overflow:hidden!important;min-height:0}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labBoardWrap,#labPanel.labLandscape:fullscreen .labLeftColumn .labBoardWrap{position:absolute;inset:0 0 35px 0;height:auto!important;width:100%!important;aspect-ratio:auto!important;display:block!important;margin:0!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) #labTable,#labPanel.labLandscape:fullscreen #labTable{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-position:left top!important;aspect-ratio:auto!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom,#labPanel.labLandscape:fullscreen .labLeftColumn .labGameBottom{position:absolute;bottom:0;left:0;right:0;height:35px;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr!important;gap:4px!important;padding:2px 4px!important;align-items:center!important;width:100%!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labPullShot,#labPanel.labLandscape:fullscreen .labLeftColumn .labPullShot{grid-row:1!important;grid-column:1!important;padding:0!important;border:0;background:transparent}
+#labPanel.labLandscape .labPullShot .shelfTitle,#labPanel.labLandscape .labPowerLabels{display:none!important}
+#labPanel.labLandscape #labPull{height:29px!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom>.labControls,#labPanel.labLandscape:fullscreen .labLeftColumn .labGameBottom>.labControls{grid-row:1!important;grid-column:2!important;display:flex!important;margin:0!important}
+#labPanel.labLandscape #labStrike{min-height:30px!important;min-width:65px;font-size:13px!important}
+#labPanel.labLandscape #labLandscapeDock{display:flex;flex-direction:column;gap:4px;order:10}
+#labPanel.labLandscape #labLandscapeDock .labGameTop{display:flex!important;order:-2;flex-direction:column;align-items:stretch}
+#labPanel.labLandscape #labLandscapeDock .labGameBrand{display:none!important}
+#labPanel.labLandscape #labLandscapeDock .labGameNav{display:flex!important;flex-wrap:wrap}
+#labPanel.labLandscape #labLandscapeDock .labAimToolbar{display:flex!important;flex-wrap:wrap}
+#labPanel.labLandscape #labLandscapeDock>.labShelfWrap{display:block!important}
+#labPanel.labLandscape #labLandscapeDock #labShelf{grid-template-columns:1fr!important;width:100%!important}
+#labPanel.labLandscape #labLandscapeDock .labWoodRack{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+#labPanel.labLandscape #labLandscapeDock .labWoodRack .shelfSlot,#labPanel.labLandscape #labLandscapeDock .labWoodRack .shelfBall{width:100%!important;height:auto!important;aspect-ratio:1}
+#labPanel.labLandscape #labLandscapeDock>button:not([hidden]){display:block!important;width:100%}
+#labPanel.labLandscape #labLandscapeDock #labStatus{white-space:normal}
+#labPanel.labLandscape .labGameTools{scrollbar-width:thin;overscroll-behavior:contain;border-radius:0!important}
+#labPanel.labLandscape #labLandscapeDock .labGameNav #labExitFullscreen{display:block!important}
