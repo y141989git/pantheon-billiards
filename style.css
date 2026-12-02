@@ -217,3 +217,6 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn{grid-template-rows:au
 /* 0.54: visible game version and separate documentation */
 #labPanel .labGameBrand{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px}#labPanel .labVersion{font-size:.77em;font-weight:700;color:#317298;white-space:nowrap}#labPanel .labGameBrand small[hidden]{display:none!important}.engineDocNav{display:flex;justify-content:flex-end;margin-bottom:8px}.coachInputCard{padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0}.coachInputCard p{margin:5px 0;line-height:1.45}
 
+
+/* 0.59: optional in-off theory */
+.labTheory{border:1px solid var(--line,#c9dce7);border-radius:8px;padding:8px;min-width:0}.labTheoryToggle{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9em}.labTheory #labTheoryBody:not([hidden]){display:grid;gap:6px;margin-top:8px}.labTheory #labTheoryBody[hidden]{display:none}.labTheory #labTheoryBody label{display:grid;gap:3px;font-size:.82em}.labTheory select,.labTheory button{width:100%;min-width:0;white-space:normal}.labTheory #labTheoryReadout{display:grid;gap:4px;font-size:.82em;line-height:1.4}.labTheory #labTheoryReadout strong{font-size:1.15em}.labTheory small{font-size:.77em;line-height:1.35;overflow-wrap:anywhere}.labTheory #labTheoryStatus:empty{display:none}

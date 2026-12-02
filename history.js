@@ -289,6 +289,11 @@ export const releases=[
     "version": "0.58",
     "title": "Архитектурный рефакторинг: фоновые расчёты и модули",
     "body": "Полный прогноз, автоматический подбор попадания и проверка выбранного удара выполняются в отдельном Web Worker. Устаревший расчёт отменяется при изменении прицела, силы, винта, расстановки или переходе на другую страницу; результат не применяется после отмены. Выделены диспетчер физики, клиент фоновых задач и рендерер поверхности шаров. Мобильные правила перенесены в lab-responsive.css без изменения каскада. Быстрый прицел остаётся независимым. Физическое ядро и коэффициенты не изменены. Полная переработка старого CSS и браузерные испытания остаются отдельной задачей."
+  },
+  {
+    "version": "0.59",
+    "title": "Теория свояков: зоны СЧЛ и 135°",
+    "body": "Добавлен отключаемый режим: выбор прицельного шара и лузы, угол СЧЛ, зеркальные цветные зоны, лучи 135° и рекомендации по резке, винту, силе и сложности из урока 10 ЛЛБ. Интервал 120–125° — переход, граница зоны 5 после 155° условна. Геометрический прицел в полшара не меняет силу и винт. Проверка текущего удара в Worker отдельно определяет попадание битка в выбранную лузу после первого контакта с выбранным шаром. Физическое ядро не изменено; иллюстрированный паспорт дополнен."
   }
 ];
 export function renderHistoryPage(){const $=id=>document.getElementById(id),root=$('historyEntries'),search=$('historySearch');function show(){const q=search.value.trim().toLowerCase(),items=releases.filter(r=>[r.version,r.title,r.body].join(' ').toLowerCase().includes(q)).reverse();$('historyCount').textContent='Версий: '+items.length+' из '+releases.length;root.replaceChildren(...items.map((r,i)=>{const d=document.createElement('details'),s=document.createElement('summary'),v=document.createElement('span'),t=document.createElement('strong'),b=document.createElement('p');v.className='historyVersion';v.textContent=r.version;t.textContent=r.title;b.textContent=r.body;d.open=!!q||i===0;s.append(v,t);d.append(s,b);return d;}));}search.oninput=show;show();}
