@@ -274,3 +274,6 @@ test('089 follow through is zero at contact, monotone, bounded and speed sensiti
 
 import {stopMarker} from './stop-display.js';
 test('090 markers only at rest endpoints after collision; circular size independent of spread',()=>{const route={kind:'object',points:[[1,1],[2,1]],distance:1,potted:false,zone:{point:[2,1],rx:.5,ry:.02}};assert.equal(stopMarker(route,{contact:false}),null);assert.equal(stopMarker(route,{contact:true,stale:true}),null);assert.equal(stopMarker({...route,potted:true},{contact:true}),null);assert.equal(stopMarker({...route,zone:{point:[1.5,1]}},{contact:true}),null);assert.deepEqual(stopMarker(route,{contact:true}),{point:[2,1],radius:.034*1.24});});
+
+import {strokePanelGeometry,BRIDGE_M,STROKE_SCALE,BALL_Y} from './mouse-stroke.js';
+test('091 bridge uses one physical distance and raised ball in both projections',()=>{assert.equal(BRIDGE_MM,250);assert.equal(BRIDGE_M,.25);assert.equal(BALL_Y,196);for(const side of [-.65,0,.65]){const p=strokePanelGeometry(side);assert.ok(Math.abs(p.bridgeY-p.y-.25*STROKE_SCALE)<1e-8);const t=cueHandPose([500,220],0,6.7,side,0,.195);assert.ok(Math.abs(Math.hypot(t.tip[0]-t.bridge[0],t.tip[1]-t.bridge[1])-250*.195)<1e-8);}});

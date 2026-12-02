@@ -1,5 +1,8 @@
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-export const STROKE_SCALE=360,BRIDGE_M=.225,MAX_GAP=.24,INITIAL_GAP=.065;
+import {BRIDGE_MM,bridgeHandMarkup} from './cue-stroke.js?v=091';
+export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.065,BALL_Y=196;
+export const BALL_R=12.24;
+export function strokePanelGeometry(side=0){const h=Math.max(-.65,Math.min(.65,side)),x=56+h*BALL_R,y=BALL_Y+Math.sqrt(BALL_R**2-(h*BALL_R)**2);return {x,y,bridgeY:y+BRIDGE_M*STROKE_SCALE};}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function strokeAdvance(state,deltaM,time){
  const dt=Math.max(.001,(time-state.time)/1000),gap=clamp(state.gap+deltaM,0,MAX_GAP),forward=clamp(-deltaM/dt,0,6);
@@ -16,9 +19,9 @@ export function powerForCueSpeed(cueSpeed,speedForPower,scale=1){
 export const FOLLOW_MS=140;
 export function followThrough(speed,elapsed){const t=clamp(elapsed*1000/FOLLOW_MS,0,1);return Math.min(.135,Math.max(0,speed)*.09)*(1-(1-t)**3);}
 export function mountMouseStroke({svg,enabled,readout,canStart,onHit,getBall,getSide,onGrab,onMotion,getMotion}){
- const tip=svg.querySelector('[data-cue-motion]'),ball=svg.querySelector('[data-cue-ball]'),marker=svg.querySelector('[data-cue-mark]');let gesture=null,gap=INITIAL_GAP,impact=null;
+ const tip=svg.querySelector('[data-cue-motion]'),ball=svg.querySelector('[data-cue-ball]'),marker=svg.querySelector('[data-cue-mark]');const bridge=svg.querySelector('[data-cue-bridge]');bridge.innerHTML=bridgeHandMarkup(STROKE_SCALE/1000);let gesture=null,gap=INITIAL_GAP,impact=null;
  function pose(time=0){return gesture?{gap,follow:0,following:false}:impact?{gap:0,follow:followThrough(impact.speed,time),following:time*1000<FOLLOW_MS}:null;}
- function paint(){const motion=getMotion?.(),p=pose(motion?.time??0),side=getSide(),x=56+side*12.24,y=288+Math.sqrt(Math.max(0,12.24**2-(side*12.24)**2)),shift=impact&&motion?motion.forward*STROKE_SCALE:0;tip.setAttribute('transform','translate('+x+' '+(y+(p?.gap??gap)*STROKE_SCALE-(p?.follow??0)*STROKE_SCALE)+')');ball.setAttribute('fill',getBall()==='cue'?'url(#mouseBallGold)':'url(#mouseBallIvory)');ball.setAttribute('cy',288-shift);ball.style.display=impact&&motion?.potted?'none':'';marker.setAttribute('cx',x);marker.setAttribute('cy',y);marker.style.display=impact?'none':'';svg.classList.toggle('stroke-grabbed',!!gesture);}
+ function paint(){const motion=getMotion?.(),p=pose(motion?.time??0),{x,y,bridgeY}=strokePanelGeometry(getSide()),shift=impact&&motion?motion.forward*STROKE_SCALE:0;tip.setAttribute('transform','translate('+x+' '+(y+(p?.gap??gap)*STROKE_SCALE-(p?.follow??0)*STROKE_SCALE)+')');ball.setAttribute('fill',getBall()==='cue'?'url(#mouseBallGold)':'url(#mouseBallIvory)');ball.setAttribute('cy',BALL_Y-shift);bridge.setAttribute('transform','translate('+x+' '+bridgeY+') rotate(-90)');ball.style.display=impact&&motion?.potted?'none':'';marker.setAttribute('cx',x);marker.setAttribute('cy',y);marker.style.display=impact?'none':'';svg.classList.toggle('stroke-grabbed',!!gesture);}
  function release(){if(gesture){const id=gesture.id;gesture=null;try{if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}catch(_){}}}
  function cancel(notify=true){release();impact=null;gap=INITIAL_GAP;paint();if(notify)onMotion?.(null);}
  function local(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());}
