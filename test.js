@@ -289,3 +289,7 @@ test('093 full scale maps to adjustable bridge and follow; smoothing avoids jump
 
 import {followLimit} from './mouse-stroke.js';
 test('094 power-dependent follow and real ball displacement, no minimum launch speed',()=>{assert.ok(followLimit(2.5)>.15&&followLimit(3)>.20);assert.equal(followLimit(4),.30);assert.ok(followThrough(3,.26,3)>followThrough(1,.26,1));assert.ok(strokeBallFlight(.1,.1).y>strokeBallFlight(3,.1).y);assert.equal(strokeBallFlight(3,.2,0,.01).distance,.01);assert.equal(strokeBallFlight(0,.3).distance,0);});
+
+import {CUE_SKINS,cueSkinMarkup} from './cue-skins.js';
+import {INITIAL_GAP} from './mouse-stroke.js';
+test('095 five distinct cue designs, shared origin, 5 mm starting gap',()=>{assert.equal(INITIAL_GAP,.005);assert.equal(Object.keys(CUE_SKINS).length,5);const designs=Object.keys(CUE_SKINS).map(cueSkinMarkup);assert.equal(new Set(designs).size,5);assert.ok(designs.every(s=>!s.includes('NaN')&&s.includes('M-1550')&&s.includes('#668f99')));assert.ok(Math.abs(cuePose([0,0],0,6.7,0,5*.195)[0]+7.675)<1e-9);});
