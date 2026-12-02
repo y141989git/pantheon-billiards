@@ -1,3 +1,4 @@
+import {playerMarkup} from './player.js';
 // SVG coordinates remain compatible with v1.0 exercise files.
 export const equipment=Object.freeze({tableLength:3500,tableWidth:1750,ballDiameter:68,ballRadius:34,cornerPocket:72,middlePocket:82,cornerJawRadius:5,middleJawRadius:11});
 export const field=Object.freeze({x:52,y:53,w:684,h:342});
@@ -20,6 +21,7 @@ return defs+`<rect x="12" y="13" width="764" height="422" rx="28" fill="url(#woo
 +`<g transform="translate(${C} ${y})">${middle}</g><g transform="translate(${C} ${Y}) scale(1 -1)">${middle}</g>`+longRails+`<g transform="translate(0 ${y+Y}) scale(1 -1)">${longRails}</g>`+shortRail+`<g transform="translate(${x+X} 0) scale(-1 1)">${shortRail}</g>`
 +[1,2,3,5,6,7].flatMap(i=>[28,420].map(py=>`<circle cx="${x+w*i/8}" cy="${py}" r="2.7" fill="#e1cfb1"/>`)).join('')+[1,2,3].flatMap(i=>[26,762].map(px=>`<circle cx="${px}" cy="${y+h*i/4}" r="2.7" fill="#e1cfb1"/>`)).join('')
 +`<rect id="zone" fill="#b3df79" fill-opacity=".2" stroke="#def5a9" stroke-dasharray="5 4"/><polyline id="path" stroke="#dcf8ba" opacity=".65" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>`
-+`<g id="stick" style="display:none" pointer-events="none"><path d="M-255 -3 L-255 3 L-4 1.5 L-4 -1.5 Z" fill="#dfb47c" stroke="#845b36" stroke-width=".8"/><path d="M-255 -3 L-130 -2.4 L-130 2.4 L-255 3Z" fill="#70412b"/><path d="M-130 -2.4 L-115 -2.3 L-115 2.3 L-130 2.4Z" fill="#d5ab61"/><rect x="-8" y="-1.6" width="6" height="3.2" rx=".4" fill="#f2e5ce"/><rect x="-2" y="-1.7" width="2" height="3.4" rx=".4" fill="#8ac0d5"/></g>`
++`<g id="stick" style="display:none" pointer-events="none"><path d="M-312 -3 L-312 3 L-4 1.5 L-4 -1.5 Z" fill="#dfb47c" stroke="#845b36" stroke-width=".8"/><path d="M-312 -3 L-130 -2.4 L-130 2.4 L-312 3Z" fill="#70412b"/><path d="M-130 -2.4 L-115 -2.3 L-115 2.3 L-130 2.4Z" fill="#d5ab61"/><rect x="-8" y="-1.6" width="6" height="3.2" rx=".4" fill="#f2e5ce"/><rect x="-2" y="-1.7" width="2" height="3.4" rx=".4" fill="#8ac0d5"/></g>`
++playerMarkup()
 +keys.map((k,i)=>`<g id="${k}" data-ball="${k}"><circle r="15" fill="transparent"/><circle r="${ballRadius}" fill="url(#${i?'white':'yellow'})"/>${i?`<text y="${i===1?-16:24}" fill="#e4f2ff" font-size="18" text-anchor="middle">${i}</text>`:''}</g>`).join('');
 }
