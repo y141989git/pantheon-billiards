@@ -1,5 +1,5 @@
 /* 0.55 — mobile layout: independent board geometry, one stable fullscreen state. */
-@media (max-width:900px), (pointer:coarse) and (max-width:1200px), (pointer:coarse) and (max-height:650px){
+@media (max-width:720px), (orientation:landscape) and (max-height:550px) and (max-width:1000px){
   body.labActive:not(.labImmersive) .layout{display:block;min-height:0;width:100%;max-width:100%}
   body.labActive:not(.labImmersive) .layout>aside{display:none}
   body.labActive:not(.labImmersive) main{width:100%;max-width:100%;padding:0;margin:0}
@@ -69,7 +69,7 @@
 @media (max-width:430px) and (orientation:portrait){
   #labPanel #labShelf{grid-template-columns:1fr}
 }
-@media (orientation:landscape) and (max-height:650px) and (pointer:coarse), (orientation:landscape) and (max-height:520px) and (max-width:1200px){
+@media (orientation:landscape) and (max-height:550px) and (max-width:1000px){
   body.labImmersive #labPanel:not([hidden]),#labPanel:fullscreen{--lab-ball-size:17px;grid-template-rows:auto auto minmax(0,1fr)!important;align-content:stretch;overflow:hidden!important;font-size:12px!important}
   body.labImmersive #labPanel:not([hidden]) .labGameBody,#labPanel:fullscreen .labGameBody,
   body.labImmersive #labPanel.labHasAim .labGameBody,#labPanel.labHasAim:fullscreen .labGameBody,
@@ -119,3 +119,26 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBo
 #labPanel.labLandscape #labLandscapeDock #labStatus{white-space:normal}
 #labPanel.labLandscape .labGameTools{scrollbar-width:thin;overscroll-behavior:contain;border-radius:0!important}
 #labPanel.labLandscape #labLandscapeDock .labGameNav #labExitFullscreen{display:block!important}
+
+/* Desktop layout is determined by available CSS viewport, not the presence of touch. */
+@media (min-width:721px) and (min-height:551px), (min-width:1001px){
+ #labPanel:not(.labLandscape):not([hidden]) .labGameBody{grid-template-columns:minmax(0,1fr) clamp(205px,25vw,335px)!important;grid-template-rows:minmax(0,1fr)!important;gap:8px!important;align-items:start}
+ #labPanel:not(.labLandscape):not([hidden]) .labGameTools{display:flex!important;flex-direction:column!important;position:static!important;justify-content:flex-start;align-items:stretch;width:auto!important;min-width:0;gap:7px!important;padding:7px!important;overflow:auto!important;max-height:100%}
+ #labPanel:not(.labLandscape) .labLeftColumn{min-width:0;overflow:hidden}
+ #labPanel:not(.labLandscape) .labLeftColumn .labGameBottom{width:100%!important;grid-template-columns:minmax(0,1fr)!important;gap:6px;align-items:stretch}
+ #labPanel:not(.labLandscape) .labGameBottom .labShelfWrap{grid-column:1;grid-row:1;grid-template-columns:1fr!important}
+ #labPanel:not(.labLandscape) .labLeftColumn .labPullShot{grid-column:1;grid-row:2}
+ #labPanel:not(.labLandscape) .labGameBottom>.labControls{grid-column:1;grid-row:3}
+ #labPanel:not(.labLandscape) #labStatus{grid-column:1;grid-row:4}
+ #labPanel:not(.labLandscape) #labTipLarge{width:min(200px,100%);max-height:200px}
+ #labPanel:not(.labLandscape) .labGameTools .labMarkupTools,#labPanel:not(.labLandscape) .labGameTools .labGuideControls{display:grid!important}
+ #labPanel:not(.labLandscape) .labGameTools .labPrimarySettings label:not(.labLegacyTip){display:grid!important}
+ body.labActive:not(.labImmersive) #labPanel:not(.labLandscape) .labGameTools{max-height:min(75vh,780px)}
+ body.labImmersive #labPanel:not(.labLandscape) .labGameBody,#labPanel:not(.labLandscape):fullscreen .labGameBody{height:100%;align-items:stretch}
+ body.labImmersive #labPanel:not(.labLandscape) .labGameTools,#labPanel:not(.labLandscape):fullscreen .labGameTools{height:100%;max-height:100%}
+}
+@media (min-width:721px) and (max-width:1100px) and (min-height:551px){
+ body.labActive:not(.labImmersive) .layout{display:block;max-width:none}body.labActive:not(.labImmersive) .layout>aside{display:none}body.labActive:not(.labImmersive) main{padding:6px}
+ body.labActive:not(.labImmersive) #labPanel:not([hidden]){padding:7px;font-size:clamp(12px,1.4vw,15px)}
+ #labPanel .labGameNav{flex-wrap:wrap}#labPanel .labGameNav button{min-height:34px;font-size:12px}#labPanel #labTipLarge{max-height:170px}
+}
