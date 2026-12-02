@@ -1,0 +1,1379 @@
+{
+  "recording": "https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/",
+  "original_drive_span_s": [
+    1800,
+    3600
+  ],
+  "method": "Six sampled official 640×360 frames per overhead motion candidate (some repeated when original window was short). For finding matching action, official media clock is approximately 2.8 s earlier than original Drive; review times below are actual 4 fps sample midpoints within selected .ts segments, accurate to about a quarter-second. Classifications describe visual motion, not official shot counts or calibrated outcomes. Some side-view material appears in selected windows but off-candidate action and occluded shots remain unreviewed. Replay probable means not counted, not guaranteed duplicate identification.",
+  "counts": {
+    "live_shot": 22,
+    "setup": 15,
+    "unclear": 1,
+    "replay_probable": 2,
+    "live_tail": 1
+  },
+  "episodes": [
+    {
+      "candidate_id": 31,
+      "original_drive_window_s": [
+        1885.0,
+        1893.733
+      ],
+      "official_hls_review_windows_s": [
+        1881.125,
+        1881.875,
+        1882.375,
+        1883.375,
+        1886.625,
+        1891.125
+      ],
+      "status": "live_shot",
+      "style": "break",
+      "observation": "Player at right strikes yellow into intact rack, balls spread. At native 50 fps the yellow itself is seen entering and disappearing in TL; see additional measurement."
+    },
+    {
+      "candidate_id": 32,
+      "original_drive_window_s": [
+        1915.233,
+        1916.467
+      ],
+      "official_hls_review_windows_s": [
+        1911.375,
+        1912.125,
+        1912.625,
+        1913.375,
+        1913.125,
+        1913.875
+      ],
+      "status": "live_shot",
+      "style": "cluster_contact",
+      "observation": "Close shot into white cluster, overhead shows continuing movement; final pot not identified."
+    },
+    {
+      "candidate_id": 33,
+      "original_drive_window_s": [
+        1957.667,
+        1958.1
+      ],
+      "official_hls_review_windows_s": [
+        1953.875,
+        1954.625,
+        1955.125,
+        1955.125,
+        1955.125,
+        1955.625
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Broadcast ball graphic changes to overhead; player sets cue, stationary layout."
+    },
+    {
+      "candidate_id": 34,
+      "original_drive_window_s": [
+        1961.6,
+        1971.167
+      ],
+      "official_hls_review_windows_s": [
+        1957.875,
+        1958.625,
+        1959.125,
+        1959.875,
+        1963.625,
+        1968.625
+      ],
+      "status": "live_shot",
+      "style": "cushion_route",
+      "observation": "Player at bottom sends balls along the right half; several running trajectories."
+    },
+    {
+      "candidate_id": 35,
+      "original_drive_window_s": [
+        2024.033,
+        2031.667
+      ],
+      "official_hls_review_windows_s": [
+        2020.125,
+        2020.875,
+        2021.375,
+        2022.375,
+        2025.125,
+        2029.125
+      ],
+      "status": "live_shot",
+      "style": "object_contact",
+      "observation": "Player at top launches toward interior with changing final positions."
+    },
+    {
+      "candidate_id": 36,
+      "original_drive_window_s": [
+        2037.8,
+        2038.167
+      ],
+      "official_hls_review_windows_s": [
+        2034.125,
+        2034.875,
+        2035.375,
+        2035.375,
+        2035.125,
+        2035.625
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player walking at bottom left; visible balls remain fixed."
+    },
+    {
+      "candidate_id": 37,
+      "original_drive_window_s": [
+        2050.667,
+        2050.933
+      ],
+      "official_hls_review_windows_s": [
+        2046.875,
+        2047.625,
+        2048.125,
+        2048.125,
+        2048.125,
+        2048.375
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player and cue align from lower rail with no visible ball displacement."
+    },
+    {
+      "candidate_id": 38,
+      "original_drive_window_s": [
+        2067.667,
+        2071.2
+      ],
+      "official_hls_review_windows_s": [
+        2063.875,
+        2064.625,
+        2065.125,
+        2066.125,
+        2066.625,
+        2068.625
+      ],
+      "status": "live_shot",
+      "style": "object_contact",
+      "observation": "Side view shows delivery and moving ball; overhead continuation tracks it toward top right."
+    },
+    {
+      "candidate_id": 39,
+      "original_drive_window_s": [
+        2116.8,
+        2117.833
+      ],
+      "official_hls_review_windows_s": [
+        2113.125,
+        2113.875,
+        2114.375,
+        2114.875,
+        2114.625,
+        2115.375
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player aims from bottom left around stationary balls."
+    },
+    {
+      "candidate_id": 40,
+      "original_drive_window_s": [
+        2120.833,
+        2126.3
+      ],
+      "official_hls_review_windows_s": [
+        2117.125,
+        2117.875,
+        2118.375,
+        2119.125,
+        2120.875,
+        2123.875
+      ],
+      "status": "live_shot",
+      "style": "object_contact",
+      "observation": "Strike from left lower side changes multiple positions; shot result at pocket not resolved."
+    },
+    {
+      "candidate_id": 41,
+      "original_drive_window_s": [
+        2193.9,
+        2199.267
+      ],
+      "official_hls_review_windows_s": [
+        2190.125,
+        2190.875,
+        2191.375,
+        2192.375,
+        2193.875,
+        2196.625
+      ],
+      "status": "unclear",
+      "style": "non_play_or_replay",
+      "observation": "Graphic followed by overhead without scoring bar; yellow moves alone while rack stays intact. Not counted as a confirmed live strike."
+    },
+    {
+      "candidate_id": 42,
+      "original_drive_window_s": [
+        2408.3,
+        2409.0
+      ],
+      "official_hls_review_windows_s": [
+        2404.625,
+        2405.375,
+        2405.875,
+        2406.125,
+        2405.875,
+        2406.375
+      ],
+      "status": "replay_probable",
+      "style": "long_shot",
+      "observation": "Overhead without score/clock; isolated strike within highlight-transition sequence; do not count as independent."
+    },
+    {
+      "candidate_id": 43,
+      "original_drive_window_s": [
+        2444.4,
+        2447.1
+      ],
+      "official_hls_review_windows_s": [
+        2440.625,
+        2441.375,
+        2441.875,
+        2442.875,
+        2442.875,
+        2444.625
+      ],
+      "status": "replay_probable",
+      "style": "cluster_contact",
+      "observation": "Overhead without score/clock; cut introduces different pre-set layout and cluster strike with alternate-angle tail. Not counted."
+    },
+    {
+      "candidate_id": 44,
+      "original_drive_window_s": [
+        2510.033,
+        2518.833
+      ],
+      "official_hls_review_windows_s": [
+        2506.125,
+        2506.875,
+        2507.375,
+        2508.375,
+        2511.625,
+        2516.375
+      ],
+      "status": "live_shot",
+      "style": "break",
+      "observation": "New intact rack and strike from right; different starting position and post-break pattern from other breaks in this span."
+    },
+    {
+      "candidate_id": 45,
+      "original_drive_window_s": [
+        2561.233,
+        2562.067
+      ],
+      "official_hls_review_windows_s": [
+        2557.375,
+        2558.125,
+        2558.625,
+        2559.125,
+        2558.875,
+        2559.625
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player and cue change setup; apparent light at upper middle pocket warrants continuous inspection, no verified strike."
+    },
+    {
+      "candidate_id": 46,
+      "original_drive_window_s": [
+        2565.433,
+        2571.867
+      ],
+      "official_hls_review_windows_s": [
+        2561.625,
+        2562.375,
+        2562.875,
+        2563.875,
+        2565.875,
+        2569.375
+      ],
+      "status": "live_shot",
+      "style": "ball_or_pocket_contact",
+      "observation": "Moving white visible near upper long rail and later right of center; apparent pocket role not determined."
+    },
+    {
+      "candidate_id": 47,
+      "original_drive_window_s": [
+        2584.1,
+        2585.5
+      ],
+      "official_hls_review_windows_s": [
+        2580.375,
+        2581.125,
+        2581.625,
+        2582.375,
+        2582.125,
+        2582.875
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Moving player and cue from the top; visible layout fixed at sampled instants."
+    },
+    {
+      "candidate_id": 48,
+      "original_drive_window_s": [
+        2638.567,
+        2639.933
+      ],
+      "official_hls_review_windows_s": [
+        2634.875,
+        2635.625,
+        2636.125,
+        2636.875,
+        2636.375,
+        2637.375
+      ],
+      "status": "live_tail",
+      "style": "motion_after_camera_cut",
+      "observation": "Close shot has white and yellow moving among each other; overhead resumes with slow yellow/white separation, launch not visibly isolated."
+    },
+    {
+      "candidate_id": 49,
+      "original_drive_window_s": [
+        2653.433,
+        2654.633
+      ],
+      "official_hls_review_windows_s": [
+        2649.625,
+        2650.375,
+        2650.875,
+        2651.625,
+        2651.125,
+        2652.125
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player leans further over stable balls; launch follows in #50."
+    },
+    {
+      "candidate_id": 50,
+      "original_drive_window_s": [
+        2657.667,
+        2663.967
+      ],
+      "official_hls_review_windows_s": [
+        2653.875,
+        2654.625,
+        2655.125,
+        2656.125,
+        2658.125,
+        2661.375
+      ],
+      "status": "live_shot",
+      "style": "cluster_contact",
+      "observation": "Strike from high side toward the lower-left group; several positions change."
+    },
+    {
+      "candidate_id": 51,
+      "original_drive_window_s": [
+        2684.933,
+        2691.0
+      ],
+      "official_hls_review_windows_s": [
+        2681.125,
+        2681.875,
+        2682.375,
+        2683.375,
+        2685.125,
+        2688.375
+      ],
+      "status": "live_shot",
+      "style": "yellow_cushion_route",
+      "observation": "White from top hits yellow; yellow travels toward bottom/right then diagonally back up."
+    },
+    {
+      "candidate_id": 52,
+      "original_drive_window_s": [
+        2712.9,
+        2713.4
+      ],
+      "official_hls_review_windows_s": [
+        2709.125,
+        2709.875,
+        2710.375,
+        2710.625,
+        2710.375,
+        2710.875
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player comes in from left and aims; same layout, actual strike in #53."
+    },
+    {
+      "candidate_id": 53,
+      "original_drive_window_s": [
+        2717.133,
+        2721.3
+      ],
+      "official_hls_review_windows_s": [
+        2713.375,
+        2714.125,
+        2714.625,
+        2715.375,
+        2716.375,
+        2718.875
+      ],
+      "status": "live_shot",
+      "style": "fast_cross_table",
+      "observation": "Player at left fires into right half; two white paths separate toward upper-right and lower-right."
+    },
+    {
+      "candidate_id": 54,
+      "original_drive_window_s": [
+        2739.7,
+        2748.5
+      ],
+      "official_hls_review_windows_s": [
+        2735.875,
+        2736.625,
+        2737.125,
+        2738.125,
+        2741.375,
+        2745.875
+      ],
+      "status": "live_shot",
+      "style": "multi_cushion_route",
+      "observation": "Long strike from lower left toward yellow, paths reach upper/right and settle throughout table."
+    },
+    {
+      "candidate_id": 55,
+      "original_drive_window_s": [
+        2782.367,
+        2787.367
+      ],
+      "official_hls_review_windows_s": [
+        2778.625,
+        2779.375,
+        2779.875,
+        2780.625,
+        2782.125,
+        2784.875
+      ],
+      "status": "live_shot",
+      "style": "corner_in_off",
+      "observation": "Previously measured lower-right cue-ball pot; white rolls out from contact toward BR."
+    },
+    {
+      "candidate_id": 56,
+      "original_drive_window_s": [
+        2880.733,
+        2886.967
+      ],
+      "official_hls_review_windows_s": [
+        2876.875,
+        2877.625,
+        2878.125,
+        2879.125,
+        2881.125,
+        2884.375
+      ],
+      "status": "live_shot",
+      "style": "long_rail_route",
+      "observation": "Stroke from left-side pair moves white to top/right and a second ball near left rail."
+    },
+    {
+      "candidate_id": 57,
+      "original_drive_window_s": [
+        2923.0,
+        2928.633
+      ],
+      "official_hls_review_windows_s": [
+        2919.125,
+        2919.875,
+        2920.375,
+        2921.375,
+        2923.125,
+        2926.125
+      ],
+      "status": "live_shot",
+      "style": "near_corner_yellow",
+      "observation": "Yellow from top travels to lower-right and returns, while white splits away. Yellow remains in play; see measured BR near-mouth rejection."
+    },
+    {
+      "candidate_id": 58,
+      "original_drive_window_s": [
+        2981.567,
+        2983.1
+      ],
+      "official_hls_review_windows_s": [
+        2977.875,
+        2978.625,
+        2979.125,
+        2979.875,
+        2979.625,
+        2980.625
+      ],
+      "status": "live_shot",
+      "style": "hard_corner_object",
+      "observation": "Previously measured near-rail hard yellow BR pot followed by white cushion reversals."
+    },
+    {
+      "candidate_id": 59,
+      "original_drive_window_s": [
+        3042.6,
+        3051.133
+      ],
+      "official_hls_review_windows_s": [
+        3038.875,
+        3039.625,
+        3040.125,
+        3040.875,
+        3044.125,
+        3048.625
+      ],
+      "status": "live_shot",
+      "style": "break",
+      "observation": "Distinct later rack, rapid separation after strike from right; upper-left and right-side yellow route visible."
+    },
+    {
+      "candidate_id": 60,
+      "original_drive_window_s": [
+        3218.567,
+        3222.0
+      ],
+      "official_hls_review_windows_s": [
+        3214.875,
+        3215.625,
+        3216.125,
+        3216.875,
+        3217.375,
+        3219.375
+      ],
+      "status": "live_shot",
+      "style": "cluster_contact",
+      "observation": "Stroke from bottom feeds left group, whites emerge and settle in separate interior positions."
+    },
+    {
+      "candidate_id": 61,
+      "original_drive_window_s": [
+        3267.2,
+        3268.267
+      ],
+      "official_hls_review_windows_s": [
+        3263.375,
+        3264.125,
+        3264.625,
+        3265.375,
+        3264.875,
+        3265.625
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player at bottom right aligns with white near upper-middle pocket; no launch verified before #62."
+    },
+    {
+      "candidate_id": 62,
+      "original_drive_window_s": [
+        3269.967,
+        3272.333
+      ],
+      "official_hls_review_windows_s": [
+        3266.125,
+        3266.875,
+        3267.375,
+        3268.375,
+        3268.375,
+        3269.875
+      ],
+      "status": "live_shot",
+      "style": "middle_object",
+      "observation": "Previously measured object-ball pot into upper middle; white remains out."
+    },
+    {
+      "candidate_id": 63,
+      "original_drive_window_s": [
+        3289.167,
+        3290.333
+      ],
+      "official_hls_review_windows_s": [
+        3285.375,
+        3286.125,
+        3286.625,
+        3287.375,
+        3286.875,
+        3287.875
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player approaches from upper edge, alignments across fixed positions."
+    },
+    {
+      "candidate_id": 64,
+      "original_drive_window_s": [
+        3313.467,
+        3314.0
+      ],
+      "official_hls_review_windows_s": [
+        3309.625,
+        3310.375,
+        3310.875,
+        3311.125,
+        3310.875,
+        3311.375
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Close-up of ball at cushion then overhead prep before #65."
+    },
+    {
+      "candidate_id": 65,
+      "original_drive_window_s": [
+        3318.6,
+        3320.867
+      ],
+      "official_hls_review_windows_s": [
+        3314.875,
+        3315.625,
+        3316.125,
+        3316.875,
+        3316.875,
+        3318.375
+      ],
+      "status": "live_shot",
+      "style": "corner_pot_probable",
+      "observation": "White shoots from lower left into yellow near upper right; yellow is no longer visible afterward, white remains at upper-right shoulder."
+    },
+    {
+      "candidate_id": 66,
+      "original_drive_window_s": [
+        3326.467,
+        3326.933
+      ],
+      "official_hls_review_windows_s": [
+        3322.625,
+        3323.375,
+        3323.875,
+        3324.125,
+        3323.875,
+        3324.375
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player walks/leans along top edge; fixed ball positions."
+    },
+    {
+      "candidate_id": 67,
+      "original_drive_window_s": [
+        3332.1,
+        3333.067
+      ],
+      "official_hls_review_windows_s": [
+        3328.375,
+        3329.125,
+        3329.625,
+        3330.125,
+        3329.875,
+        3330.625
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "More setup along top edge; no trajectory in sampled windows."
+    },
+    {
+      "candidate_id": 68,
+      "original_drive_window_s": [
+        3419.067,
+        3420.967
+      ],
+      "official_hls_review_windows_s": [
+        3415.375,
+        3416.125,
+        3416.625,
+        3417.375,
+        3417.125,
+        3418.375
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Player approaches and aligns from left over fixed three-ball state."
+    },
+    {
+      "candidate_id": 69,
+      "original_drive_window_s": [
+        3429.467,
+        3430.333
+      ],
+      "official_hls_review_windows_s": [
+        3425.625,
+        3426.375,
+        3426.875,
+        3427.375,
+        3427.125,
+        3427.875
+      ],
+      "status": "setup",
+      "style": "none",
+      "observation": "Repeated alignment, same layout; distinguish from #70."
+    },
+    {
+      "candidate_id": 70,
+      "original_drive_window_s": [
+        3434.067,
+        3444.133
+      ],
+      "official_hls_review_windows_s": [
+        3430.375,
+        3431.125,
+        3431.625,
+        3432.375,
+        3436.375,
+        3441.625
+      ],
+      "status": "live_shot",
+      "style": "cross_table_multi_ball",
+      "observation": "Stroke from left, distinct whites advance to upper middle, lower right and later center."
+    },
+    {
+      "candidate_id": 71,
+      "original_drive_window_s": [
+        3460.7,
+        3464.8
+      ],
+      "official_hls_review_windows_s": [
+        3456.875,
+        3457.625,
+        3458.125,
+        3459.125,
+        3459.875,
+        3462.375
+      ],
+      "status": "live_shot",
+      "style": "right-side-separated",
+      "observation": "Stroke from upper-right side moves whites along right edge; two white balls visible near lower-right by end."
+    }
+  ],
+  "additional_50fps_measurements": [
+    {
+      "candidate_id": 31,
+      "style": "break_cue_ball_pot_TL",
+      "hypothesis": "The yellow striker enters deeply after contacting the rack, shifts back toward the cloth while still visible, then disappears under the corner edge without re-emerging.",
+      "official_hls_segment_starts_s": [
+        1880,
+        1884
+      ],
+      "from_frame_timing_s": {
+        "rack_contact": [
+          1882.1,
+          1882.14
+        ],
+        "crosses_projected_mouth": [
+          1882.6,
+          1882.62
+        ],
+        "maximum_visible_outward_projection": [
+          1882.68,
+          1882.72
+        ],
+        "occluded_until_gone": [
+          1882.8,
+          1882.88
+        ]
+      },
+      "speed_fits": {
+        "early_visible_before_rack": {
+          "window_s": [
+            1881.74,
+            1881.9
+          ],
+          "samples": 9,
+          "velocity_m_s": [
+            -4.1358,
+            0.1009
+          ],
+          "speed_m_s": 4.1371,
+          "residual_rms_m": 0.0017
+        },
+        "late_before_rack": {
+          "window_s": [
+            1881.96,
+            1882.1
+          ],
+          "samples": 8,
+          "velocity_m_s": [
+            -3.8695,
+            0.1006
+          ],
+          "speed_m_s": 3.8708,
+          "residual_rms_m": 0.0013
+        },
+        "after_rack_before_pocket": {
+          "window_s": [
+            1882.34,
+            1882.56
+          ],
+          "samples": 12,
+          "velocity_m_s": [
+            -1.4701,
+            -1.3474
+          ],
+          "speed_m_s": 1.9942,
+          "residual_rms_m": 0.0031
+        }
+      },
+      "limitations": "Once unsupported, the projected footprint is not the center on the calibrated plane. Do not interpret the large near-pocket outward projection as true physical back-wall depth or use it alone to identify metal contact.",
+      "pocket_trace": [
+        {
+          "official_s": 1882.5,
+          "centroid_px": [
+            392.926,
+            275.108
+          ],
+          "planar_projection_m": [
+            0.21612,
+            0.16982
+          ],
+          "projected_mouth_depth_m": -0.2369,
+          "visible_yellow_pixels": 499
+        },
+        {
+          "official_s": 1882.52,
+          "centroid_px": [
+            381.352,
+            265.376
+          ],
+          "planar_projection_m": [
+            0.18519,
+            0.14384
+          ],
+          "projected_mouth_depth_m": -0.19666,
+          "visible_yellow_pixels": 505
+        },
+        {
+          "official_s": 1882.54,
+          "centroid_px": [
+            369.564,
+            255.514
+          ],
+          "planar_projection_m": [
+            0.1537,
+            0.11751
+          ],
+          "projected_mouth_depth_m": -0.15577,
+          "visible_yellow_pixels": 514
+        },
+        {
+          "official_s": 1882.56,
+          "centroid_px": [
+            357.766,
+            246.17
+          ],
+          "planar_projection_m": [
+            0.12218,
+            0.09259
+          ],
+          "projected_mouth_depth_m": -0.11587,
+          "visible_yellow_pixels": 522
+        },
+        {
+          "official_s": 1882.58,
+          "centroid_px": [
+            345.698,
+            237.096
+          ],
+          "planar_projection_m": [
+            0.08995,
+            0.06839
+          ],
+          "projected_mouth_depth_m": -0.07596,
+          "visible_yellow_pixels": 523
+        },
+        {
+          "official_s": 1882.6,
+          "centroid_px": [
+            333.23,
+            227.25
+          ],
+          "planar_projection_m": [
+            0.05667,
+            0.04213
+          ],
+          "projected_mouth_depth_m": -0.03386,
+          "visible_yellow_pixels": 521
+        },
+        {
+          "official_s": 1882.62,
+          "centroid_px": [
+            319.661,
+            219.245
+          ],
+          "planar_projection_m": [
+            0.02045,
+            0.02084
+          ],
+          "projected_mouth_depth_m": 0.0068,
+          "visible_yellow_pixels": 546
+        },
+        {
+          "official_s": 1882.64,
+          "centroid_px": [
+            309.987,
+            211.046
+          ],
+          "planar_projection_m": [
+            -0.00537,
+            -0.00103
+          ],
+          "projected_mouth_depth_m": 0.04053,
+          "visible_yellow_pixels": 543
+        },
+        {
+          "official_s": 1882.66,
+          "centroid_px": [
+            304.335,
+            201.206
+          ],
+          "planar_projection_m": [
+            -0.02045,
+            -0.02735
+          ],
+          "projected_mouth_depth_m": 0.0698,
+          "visible_yellow_pixels": 540
+        },
+        {
+          "official_s": 1882.68,
+          "centroid_px": [
+            299.315,
+            191.64
+          ],
+          "planar_projection_m": [
+            -0.03385,
+            -0.05293
+          ],
+          "projected_mouth_depth_m": 0.09736,
+          "visible_yellow_pixels": 508
+        },
+        {
+          "official_s": 1882.7,
+          "centroid_px": [
+            296.505,
+            186.878
+          ],
+          "planar_projection_m": [
+            -0.04134,
+            -0.06566
+          ],
+          "projected_mouth_depth_m": 0.11166,
+          "visible_yellow_pixels": 370
+        },
+        {
+          "official_s": 1882.72,
+          "centroid_px": [
+            297.785,
+            188.671
+          ],
+          "planar_projection_m": [
+            -0.03793,
+            -0.06087
+          ],
+          "projected_mouth_depth_m": 0.10586,
+          "visible_yellow_pixels": 432
+        },
+        {
+          "official_s": 1882.74,
+          "centroid_px": [
+            300.646,
+            193.011
+          ],
+          "planar_projection_m": [
+            -0.0303,
+            -0.04927
+          ],
+          "projected_mouth_depth_m": 0.09226,
+          "visible_yellow_pixels": 474
+        },
+        {
+          "official_s": 1882.76,
+          "centroid_px": [
+            304.121,
+            199.562
+          ],
+          "planar_projection_m": [
+            -0.02103,
+            -0.03175
+          ],
+          "projected_mouth_depth_m": 0.07332,
+          "visible_yellow_pixels": 447
+        },
+        {
+          "official_s": 1882.78,
+          "centroid_px": [
+            308.317,
+            205.387
+          ],
+          "planar_projection_m": [
+            -0.00983,
+            -0.01619
+          ],
+          "projected_mouth_depth_m": 0.0544,
+          "visible_yellow_pixels": 442
+        },
+        {
+          "official_s": 1882.8,
+          "centroid_px": [
+            312.989,
+            211.242
+          ],
+          "planar_projection_m": [
+            0.00264,
+            -0.00055
+          ],
+          "projected_mouth_depth_m": 0.03452,
+          "visible_yellow_pixels": 356
+        },
+        {
+          "official_s": 1882.82,
+          "centroid_px": [
+            316.643,
+            215.106
+          ],
+          "planar_projection_m": [
+            0.01239,
+            0.00977
+          ],
+          "projected_mouth_depth_m": 0.02033,
+          "visible_yellow_pixels": 207
+        }
+      ]
+    },
+    {
+      "candidate_id": 57,
+      "style": "corner_rejection_BR",
+      "hypothesis": "The yellow ball drives toward the lower-right corner, briefly projects just beyond the modeled mouth, changes direction near the jaw, fully re-emerges and settles on cloth.",
+      "official_hls_segment_starts_s": [
+        2916,
+        2920,
+        2924
+      ],
+      "from_frame_timing_s": {
+        "near_mouth_reversal": [
+          2920.56,
+          2920.64
+        ],
+        "back_to_clear_cloth": [
+          2920.66,
+          2920.74
+        ]
+      },
+      "max_projected_mouth_depth_m": 0.00866,
+      "settled_planar_m": [
+        3.216,
+        1.442
+      ],
+      "speed_fits": {
+        "early_visible_before_contact": {
+          "window_s": [
+            2919.84,
+            2920.1
+          ],
+          "samples": 14,
+          "velocity_m_s": [
+            0.8533,
+            3.1506
+          ],
+          "speed_m_s": 3.2642,
+          "residual_rms_m": 0.004
+        },
+        "before_corner_jaw": {
+          "window_s": [
+            2920.34,
+            2920.54
+          ],
+          "samples": 11,
+          "velocity_m_s": [
+            1.4213,
+            0.9858
+          ],
+          "speed_m_s": 1.7298,
+          "residual_rms_m": 0.0025
+        },
+        "moving_back_to_bed": {
+          "window_s": [
+            2920.68,
+            2920.86
+          ],
+          "samples": 10,
+          "velocity_m_s": [
+            -0.222,
+            -0.2608
+          ],
+          "speed_m_s": 0.3425,
+          "residual_rms_m": 0.0023
+        }
+      },
+      "limitations": "Jaw-side classification is based on the visible approach and reversal, not known center-depth or measured spin. Centroid projection bias near the mouth is on the scale of several millimeters.",
+      "pocket_trace": [
+        {
+          "official_s": 2920.48,
+          "centroid_px": [
+            1556.252,
+            813.624
+          ],
+          "planar_projection_m": [
+            3.35454,
+            1.61526
+          ],
+          "projected_mouth_depth_m": -0.16213,
+          "visible_yellow_pixels": 484
+        },
+        {
+          "official_s": 2920.5,
+          "centroid_px": [
+            1566.747,
+            821.624
+          ],
+          "planar_projection_m": [
+            3.38315,
+            1.63695
+          ],
+          "projected_mouth_depth_m": -0.12656,
+          "visible_yellow_pixels": 495
+        },
+        {
+          "official_s": 2920.52,
+          "centroid_px": [
+            1576.811,
+            829.513
+          ],
+          "planar_projection_m": [
+            3.41058,
+            1.65834
+          ],
+          "projected_mouth_depth_m": -0.09204,
+          "visible_yellow_pixels": 497
+        },
+        {
+          "official_s": 2920.54,
+          "centroid_px": [
+            1587.055,
+            837.522
+          ],
+          "planar_projection_m": [
+            3.43851,
+            1.68006
+          ],
+          "projected_mouth_depth_m": -0.05694,
+          "visible_yellow_pixels": 510
+        },
+        {
+          "official_s": 2920.56,
+          "centroid_px": [
+            1597.436,
+            846.369
+          ],
+          "planar_projection_m": [
+            3.46683,
+            1.70406
+          ],
+          "projected_mouth_depth_m": -0.01994,
+          "visible_yellow_pixels": 539
+        },
+        {
+          "official_s": 2920.58,
+          "centroid_px": [
+            1600.865,
+            855.644
+          ],
+          "planar_projection_m": [
+            3.47622,
+            1.72923
+          ],
+          "projected_mouth_depth_m": 0.0045,
+          "visible_yellow_pixels": 525
+        },
+        {
+          "official_s": 2920.6,
+          "centroid_px": [
+            1602.564,
+            856.112
+          ],
+          "planar_projection_m": [
+            3.48085,
+            1.73049
+          ],
+          "projected_mouth_depth_m": 0.00866,
+          "visible_yellow_pixels": 475
+        },
+        {
+          "official_s": 2920.62,
+          "centroid_px": [
+            1601.655,
+            856.258
+          ],
+          "planar_projection_m": [
+            3.47838,
+            1.73089
+          ],
+          "projected_mouth_depth_m": 0.0072,
+          "visible_yellow_pixels": 476
+        },
+        {
+          "official_s": 2920.64,
+          "centroid_px": [
+            1600.577,
+            854.33
+          ],
+          "planar_projection_m": [
+            3.47543,
+            1.72566
+          ],
+          "projected_mouth_depth_m": 0.00142,
+          "visible_yellow_pixels": 473
+        },
+        {
+          "official_s": 2920.66,
+          "centroid_px": [
+            1596.258,
+            854.468
+          ],
+          "planar_projection_m": [
+            3.46367,
+            1.72604
+          ],
+          "projected_mouth_depth_m": -0.00663,
+          "visible_yellow_pixels": 453
+        },
+        {
+          "official_s": 2920.68,
+          "centroid_px": [
+            1593.917,
+            852.217
+          ],
+          "planar_projection_m": [
+            3.45728,
+            1.71993
+          ],
+          "projected_mouth_depth_m": -0.01547,
+          "visible_yellow_pixels": 446
+        },
+        {
+          "official_s": 2920.7,
+          "centroid_px": [
+            1591.422,
+            849.742
+          ],
+          "planar_projection_m": [
+            3.45048,
+            1.71322
+          ],
+          "projected_mouth_depth_m": -0.02502,
+          "visible_yellow_pixels": 450
+        },
+        {
+          "official_s": 2920.72,
+          "centroid_px": [
+            1589.38,
+            847.067
+          ],
+          "planar_projection_m": [
+            3.4449,
+            1.70596
+          ],
+          "projected_mouth_depth_m": -0.0341,
+          "visible_yellow_pixels": 450
+        },
+        {
+          "official_s": 2920.74,
+          "centroid_px": [
+            1587.343,
+            844.846
+          ],
+          "planar_projection_m": [
+            3.43934,
+            1.69993
+          ],
+          "projected_mouth_depth_m": -0.0423,
+          "visible_yellow_pixels": 435
+        },
+        {
+          "official_s": 2920.76,
+          "centroid_px": [
+            1585.832,
+            842.867
+          ],
+          "planar_projection_m": [
+            3.43522,
+            1.69456
+          ],
+          "projected_mouth_depth_m": -0.04901,
+          "visible_yellow_pixels": 452
+        },
+        {
+          "official_s": 2920.78,
+          "centroid_px": [
+            1584.251,
+            840.966
+          ],
+          "planar_projection_m": [
+            3.4309,
+            1.68941
+          ],
+          "projected_mouth_depth_m": -0.0557,
+          "visible_yellow_pixels": 447
+        },
+        {
+          "official_s": 2920.8,
+          "centroid_px": [
+            1582.674,
+            839.195
+          ],
+          "planar_projection_m": [
+            3.4266,
+            1.6846
+          ],
+          "projected_mouth_depth_m": -0.06215,
+          "visible_yellow_pixels": 426
+        },
+        {
+          "official_s": 2920.82,
+          "centroid_px": [
+            1581.318,
+            837.448
+          ],
+          "planar_projection_m": [
+            3.4229,
+            1.67987
+          ],
+          "projected_mouth_depth_m": -0.06811,
+          "visible_yellow_pixels": 424
+        },
+        {
+          "official_s": 2920.84,
+          "centroid_px": [
+            1580.117,
+            836.124
+          ],
+          "planar_projection_m": [
+            3.41962,
+            1.67627
+          ],
+          "projected_mouth_depth_m": -0.07297,
+          "visible_yellow_pixels": 419
+        },
+        {
+          "official_s": 2920.86,
+          "centroid_px": [
+            1579.092,
+            835.002
+          ],
+          "planar_projection_m": [
+            3.41682,
+            1.67323
+          ],
+          "projected_mouth_depth_m": -0.0771,
+          "visible_yellow_pixels": 415
+        }
+      ]
+    }
+  ],
+  "measurement_method": "Official 1920×1080 HLS rendition at 50 fps. For the yellow color marker, threshold r>140, g>75, b<0.5r, r>1.1g, discard pixels farther than 55 horizontal or 38 vertical pixels from median in the selected overhead crop; apply existing four-cushion-corner homography. Timestamp relative to HLS playlist starts, with possible sub-frame dependence on decode convention. Planar fits avoid visibly occluded intervals. This is a re-encode of the same camera, not an independent camera calibration."
+}

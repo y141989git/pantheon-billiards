@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=0991');
+  assert.equal(entry,'app.js?v=100');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -411,4 +411,31 @@ test('099 match playback selector cannot shadow the live table checkbox',()=>{
  assert.equal(new Set(ids).size,ids.length);
  assert.match(html,/<select id="labMatchCompareProfile">/);
  assert.match(html,/<input id="labMatchProfile" type="checkbox"/);
+});
+
+import {MATCH_TABLE_PROFILE_50} from './match-table-profile.js';
+test('100 calibrated response remains restricted to near-normal rolling contacts',()=>{
+ const a={vx:-1.2,vy:0,rx:-1.2,ry:0,wz:0}, c={...MODEL,...MATCH_TABLE_PROFILE_50};
+ const response=cushionResponse(a,1,0,c);
+ assert.ok(response.vx>cushionResponse(a,1,0).vx);
+ assert.equal(response.slideOverride,.17);
+ for(const b of [{...a,vx:-3,rx:-3},{...a,vy:.58,ry:.58},{...a,rx:0},{...a,wz:.8}]){
+  assert.deepEqual(cushionResponse(b,1,0,c),cushionResponse(b,1,0));
+ }
+});
+test('100 independent same-match checks improve early motion; long error remains bounded',()=>{
+ const r=JSON.parse(execFileSync(process.execPath,['tools/match_recheck_calibrate.mjs'],{cwd:new URL('.',import.meta.url),encoding:'utf8'}));
+ assert.deepEqual(r.model,MATCH_TABLE_PROFILE_50);
+ assert.equal(r.eligible,true);
+ const checks=r.comparison.filter(x=>x.split==='check');
+ assert.equal(checks.length,4);
+ assert.ok(checks.every(x=>x.short_after_m<x.short_before_m&&x.long_after_m<x.long_before_m+.003));
+});
+test('100 all indexed overhead windows have one review row, not one purported shot each',()=>{
+ const {items,counts}=readMatch('shot-catalog-100.json');
+ const {motion_candidates}=readMatch('segments.json');
+ assert.equal(items.length,motion_candidates.length);
+ assert.equal(new Set(items.map(x=>x.id)).size,items.length);
+ assert.equal(counts.shot,58);
+ assert.ok(counts.setup+counts.lag+counts.replay>0);
 });

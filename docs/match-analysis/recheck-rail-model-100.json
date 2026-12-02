@@ -1,0 +1,66 @@
+{
+  "model": {
+    "roll": 0.0078,
+    "railRollRetention": 0.56,
+    "railRestitutionBias": 0.03,
+    "railTransientSlide": 0.17
+  },
+  "training_score": 0.8077283542350011,
+  "eligible": true,
+  "comparison": [
+    {
+      "id": "lag:bottom",
+      "split": "check",
+      "short_before_m": 0.007755837196443676,
+      "short_after_m": 0.0019955053008326195,
+      "long_before_m": 0.043127774058178026,
+      "long_after_m": 0.03982121086159983
+    },
+    {
+      "id": "lag:top",
+      "split": "train",
+      "short_before_m": 0.010693249156500155,
+      "short_after_m": 0.0027816516955083905,
+      "long_before_m": 0.01661278895418011,
+      "long_after_m": 0.008201910039516666
+    },
+    {
+      "id": "rail_446:ball",
+      "split": "check",
+      "short_before_m": 0.01410989139075624,
+      "short_after_m": 0.007874814143954148,
+      "long_before_m": 0.017920948323623734,
+      "long_after_m": 0.014726301085768355
+    },
+    {
+      "id": "right_rail_holdout:ball",
+      "split": "train",
+      "short_before_m": 0.0026510651311388274,
+      "short_after_m": 0.0011871892236874734,
+      "long_before_m": 0.005943017568646598,
+      "long_after_m": 0.005431578143118795
+    },
+    {
+      "id": "left_rail_holdout:ball",
+      "split": "check",
+      "short_before_m": 0.0036294612317372336,
+      "short_after_m": 0.0012406554346684404,
+      "long_before_m": 0.011397181268518197,
+      "long_after_m": 0.012484272079167006
+    },
+    {
+      "id": "rail_4493:ball",
+      "split": "check",
+      "short_before_m": 0.008218020563275806,
+      "short_after_m": 0.0047057301887304444,
+      "long_before_m": 0.010323765160879225,
+      "long_after_m": 0.00920994068561778
+    }
+  ],
+  "checked_rmse_m": {
+    "short_before_m": 0.009218878680292196,
+    "short_after_m": 0.004734919791405468,
+    "long_before_m": 0.024584757228797747,
+    "long_after_m": 0.022601287767138212
+  }
+}

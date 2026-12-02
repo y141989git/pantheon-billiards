@@ -1,4 +1,4 @@
-import {MODEL,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=098';
+import {MODEL,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=100';
 // Nominal full trajectories with samples at collisions; zones are sensitivity indicators, not confidence intervals.
 export function cueStopZone(layout,id,angle,power,vertical,side,params={},sample=true,target=null){
  if(!(power>0)||!layout.some(b=>b.id===id))return null;const c={...MODEL,...params};

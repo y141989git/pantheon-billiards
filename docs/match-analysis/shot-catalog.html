@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог эпизодов · Володин — Миронова</title>
+<style>
+:root{color-scheme:light dark}body{max-width:62rem;margin:1.75rem auto;padding:0 1rem;font:normal 1rem/1.52 system-ui,sans-serif}h1{line-height:1.1}.scroll{overflow:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.45rem;border-bottom:1px solid #78909c88;vertical-align:top}td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}a{color:#427eac}label,select{font:inherit}select{max-width:100%}
+</style></head>
+<body>
+<p><a href="recheck.html">← Разбор скоростей и луз</a> · <a href="../../index.html">Симулятор</a></p>
+<h1>Каталог эпизодов Володин — Миронова</h1>
+<p>Просмотрены все 109 фрагментов движения, найденных индексом верхнего ракурса по всей записи. Строка означает проверенное окно, не обязательно отдельный удар. Время окна указано по копии на Drive; начало может быть после удара из-за смены камеры. Удары вне этих фрагментов в счёт не входят.</p>
+<p><a href="https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/" rel="noopener">Официальная трансляция</a> · <a href="shot-catalog-100.json">Каталог JSON с привязкой к кадрам</a></p>
+<label>Показать <select id="kind" disabled><option value="all">Все окна</option><option value="shot">Различимые игровые удары</option><option value="partial">Удар виден частично</option><option value="review">Повторы, неполные и спорные</option></select></label>
+<p role="status" id="count">Загружаю каталог…</p>
+<div class="scroll"><table><thead><tr><th scope="col">№</th><th scope="col">Время Drive</th><th scope="col">Класс</th><th scope="col">Наблюдение</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script type="module">
+const labels={shot:'Игровой удар',partial:'Часть удара',setup:'Подготовка / переход',lag:'Розыгрыш',replay:'Повтор / монтаж',replay_probable:'Вероятный повтор',unresolved:'Не определено'};
+const f=t=>{const q=Math.round(t*10);return Math.floor(q/600)+':'+((q%600)/10).toFixed(1).padStart(4,'0');};
+const $=id=>document.getElementById(id), kind=$('kind'), rows=$('rows'), count=$('count');
+try{
+ const response=await fetch('./shot-catalog-100.json?v=100');
+ if(!response.ok)throw Error(response.status);
+ const {items,counts}=await response.json();
+ const render=()=>{
+  const selected=kind.value;
+  const visible=items.filter(e=>selected==='all'||(selected==='review'?['partial','replay','replay_probable','unresolved'].includes(e.status):e.status===selected));
+  count.textContent='Показано '+visible.length+' из '+items.length+' · различимые игровые удары: '+counts.shot;
+  rows.replaceChildren(...visible.map(e=>{
+   const tr=document.createElement('tr');
+   for(const value of [e.id,e.drive_window_s.map(f).join(' – '),labels[e.status],e.observation??'—']){
+    const td=document.createElement('td');td.textContent=value;tr.append(td);
+   }
+   return tr;
+  }));
+ };
+ kind.disabled=false;kind.addEventListener('change',render);render();
+}catch(_){count.textContent='Каталог не загрузился. Попробуйте открыть JSON по ссылке выше.';}
+</script>
+</body></html>

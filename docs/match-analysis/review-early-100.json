@@ -1,0 +1,911 @@
+{
+  "span_webm_s": [
+    0,
+    1800
+  ],
+  "source": "https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/",
+  "method": "Visually checked five frames per pre-indexed overhead movement window from official 640x360 replay at 5 Hz. Samples referenced by HLS segment cumulative playback time. Approximate cross-clock alignment WEBM=Rutube+2.8 s was used only to find the overhead view. Each window classification is based on observed ball motion/settling, cue movement, or uncertainty over rack-break identity. These are generally candidate interval timings, not strike times.",
+  "coverage": {
+    "motion_candidates": 30,
+    "distinct_live_shots": 18,
+    "lag": 1,
+    "unverified_break_or_replay": 3,
+    "preparation_only": 8,
+    "limits": "Overhead-index audit only: not an inventory of all shots in the broadcast. Shots entirely outside those windows may be missing; no speeds/forces or exact collisions inferred from this visual sample unless separately measured."
+  },
+  "candidates": [
+    {
+      "motion_index": 0,
+      "webm_window_s": [
+        32.9,
+        41.3
+      ],
+      "rutube_visual_samples_s": [
+        29.6,
+        30.2,
+        30.8,
+        31.6,
+        38.2
+      ],
+      "status": "lag",
+      "observed": "Simultaneous two-ball lag, not a regulation match shot.",
+      "phase_start_visible_in_webm": false,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 1,
+      "webm_window_s": [
+        351.967,
+        360.9
+      ],
+      "rutube_visual_samples_s": [
+        348.6,
+        349.2,
+        349.8,
+        350.6,
+        357.8
+      ],
+      "status": "live",
+      "observed": "First observed rack break; striker launches from right and disperses the rack.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 2,
+      "webm_window_s": [
+        395.367,
+        399.633
+      ],
+      "rutube_visual_samples_s": [
+        392,
+        392.6,
+        393.2,
+        394,
+        396.6
+      ],
+      "status": "live",
+      "observed": "Single-stroke sequence in play; first overhead sample follows lower-angle camera cut; one white ball travels down from the rack side.",
+      "phase_start_visible_in_webm": false,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 3,
+      "webm_window_s": [
+        439.867,
+        440.233
+      ],
+      "rutube_visual_samples_s": [
+        436.6,
+        437.2,
+        437.6,
+        438.4,
+        438.8
+      ],
+      "status": "preparation",
+      "observed": "Cue/bridge entering from below; static white and yellow ball layout across samples.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 4,
+      "webm_window_s": [
+        444.1,
+        450.733
+      ],
+      "rutube_visual_samples_s": [
+        440.8,
+        441.4,
+        442,
+        442.8,
+        447.6
+      ],
+      "status": "live",
+      "observed": "Stroke into a cluster from below; several balls disperse and play continues.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 5,
+      "webm_window_s": [
+        493.9,
+        498.1
+      ],
+      "rutube_visual_samples_s": [
+        490.6,
+        491.2,
+        491.6,
+        492.4,
+        495
+      ],
+      "status": "live",
+      "observed": "White starting near upper left travels down-table and at least two nearby whites reposition.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 6,
+      "webm_window_s": [
+        597.433,
+        607.3
+      ],
+      "rutube_visual_samples_s": [
+        594.2,
+        594.8,
+        595.2,
+        596,
+        604.2
+      ],
+      "status": "unverified_break",
+      "observed": "Rack-break sequence with setup resembling index 1 and without the normal score strip; live/replay identity unverified.",
+      "phase_start_visible_in_webm": false,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 7,
+      "webm_window_s": [
+        689.7,
+        693.4
+      ],
+      "rutube_visual_samples_s": [
+        686.4,
+        687,
+        687.6,
+        688.4,
+        690.4
+      ],
+      "status": "live",
+      "observed": "Low-angle setup followed by overhead change; white and yellow travel away from left-side cluster, then settle.",
+      "phase_start_visible_in_webm": false,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 8,
+      "webm_window_s": [
+        705.567,
+        710.5
+      ],
+      "rutube_visual_samples_s": [
+        702.2,
+        702.8,
+        703.4,
+        704.2,
+        707.4
+      ],
+      "status": "live",
+      "observed": "Stroke from below; white goes up-table and yellow later reaches the upper-right jaw area; a definite pot not established at this cadence.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 9,
+      "webm_window_s": [
+        722.767,
+        723.067
+      ],
+      "rutube_visual_samples_s": [
+        719.4,
+        720,
+        720.6,
+        721.4,
+        721.8
+      ],
+      "status": "preparation",
+      "observed": "Player assembles bridge from the left; static layout, including yellow parked by upper-right jaw.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 10,
+      "webm_window_s": [
+        728.833,
+        730.033
+      ],
+      "rutube_visual_samples_s": [
+        725.6,
+        726.2,
+        726.6,
+        727.4,
+        727.8
+      ],
+      "status": "live",
+      "observed": "Stroke from the left; white crosses toward upper right and yellow disappears from the upper-right jaw area.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 11,
+      "webm_window_s": [
+        748.033,
+        757.633
+      ],
+      "rutube_visual_samples_s": [
+        744.8,
+        745.4,
+        745.8,
+        746.6,
+        754.6
+      ],
+      "status": "live",
+      "observed": "Stroke from above across the right half; two whites change position around upper-right corner; neither exact impact nor pot established from samples.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 12,
+      "webm_window_s": [
+        765.7,
+        767.067
+      ],
+      "rutube_visual_samples_s": [
+        762.4,
+        763,
+        763.6,
+        764.4,
+        764.8
+      ],
+      "status": "preparation",
+      "observed": "Cue is pulled into position from below; tracked whites remain at same locations.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 13,
+      "webm_window_s": [
+        837.333,
+        847.233
+      ],
+      "rutube_visual_samples_s": [
+        834,
+        834.6,
+        835.2,
+        836,
+        844.2
+      ],
+      "status": "unverified_break",
+      "observed": "Rack-break sequence resembling index 1; fixed overhead view and similar setup are insufficient to verify repetition.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 14,
+      "webm_window_s": [
+        925.9,
+        932.2
+      ],
+      "rutube_visual_samples_s": [
+        922.6,
+        923.2,
+        923.6,
+        924.4,
+        929.2
+      ],
+      "status": "live",
+      "observed": "Low-angle then overhead play; at least two balls move across the open table.",
+      "phase_start_visible_in_webm": false,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 15,
+      "webm_window_s": [
+        1011.067,
+        1013.067
+      ],
+      "rutube_visual_samples_s": [
+        1007.8,
+        1008.4,
+        1008.8,
+        1009.6,
+        1010
+      ],
+      "status": "preparation",
+      "observed": "Player sets up from below toward isolated white; stable layout.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 16,
+      "webm_window_s": [
+        1014.7,
+        1015.8
+      ],
+      "rutube_visual_samples_s": [
+        1011.4,
+        1012,
+        1012.4,
+        1013.2,
+        1013.6
+      ],
+      "status": "preparation",
+      "observed": "Player withdraws and resets the cue; stable ball layout.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 17,
+      "webm_window_s": [
+        1017.067,
+        1017.933
+      ],
+      "rutube_visual_samples_s": [
+        1013.8,
+        1014.4,
+        1014.8,
+        1015.6,
+        1016
+      ],
+      "status": "preparation",
+      "observed": "Player resumes bridge and lowers cue toward same white; static ball layout.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 18,
+      "webm_window_s": [
+        1022.067,
+        1024.333
+      ],
+      "rutube_visual_samples_s": [
+        1018.8,
+        1019.4,
+        1019.8,
+        1020.6,
+        1021.2
+      ],
+      "status": "live",
+      "observed": "Upper-right shot from below: fast ball blur, movement toward corner, and one fewer white visible afterward; identity of potted ball not established.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 19,
+      "webm_window_s": [
+        1107.867,
+        1108.3
+      ],
+      "rutube_visual_samples_s": [
+        1104.6,
+        1105.2,
+        1105.6,
+        1106.4,
+        1106.8
+      ],
+      "status": "preparation",
+      "observed": "Bridge/aim reset from below, with white ball still in the same place.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 20,
+      "webm_window_s": [
+        1111.867,
+        1118.3
+      ],
+      "rutube_visual_samples_s": [
+        1108.6,
+        1109.2,
+        1109.6,
+        1110.4,
+        1115.2
+      ],
+      "status": "live",
+      "observed": "Stroke from below; striker climbs toward upper-left jaw area, another white rolls away, and yellow no longer visible afterward.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 21,
+      "webm_window_s": [
+        1274.1,
+        1283.1
+      ],
+      "rutube_visual_samples_s": [
+        1270.8,
+        1271.4,
+        1271.8,
+        1272.6,
+        1280
+      ],
+      "status": "live",
+      "observed": "Fast stroke from upper right into left half, followed by an extended two-ball run-out; exact onset is before first displayed sample.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 22,
+      "webm_window_s": [
+        1294.833,
+        1296.167
+      ],
+      "rutube_visual_samples_s": [
+        1291.6,
+        1292.2,
+        1292.6,
+        1293.4,
+        1293.8
+      ],
+      "status": "preparation",
+      "observed": "Player approaches and sets bridge from left with both whites stationary.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 23,
+      "webm_window_s": [
+        1327.3,
+        1332.9
+      ],
+      "rutube_visual_samples_s": [
+        1324,
+        1324.6,
+        1325.2,
+        1325.8,
+        1329.8
+      ],
+      "status": "live",
+      "observed": "Two-ball sequence from bottom right; first ball approaches the other, followed by two separate paths across upper half.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 24,
+      "webm_window_s": [
+        1404.9,
+        1412.133
+      ],
+      "rutube_visual_samples_s": [
+        1401.6,
+        1402.2,
+        1402.8,
+        1403.6,
+        1409
+      ],
+      "status": "live",
+      "observed": "Two-ball sequence from upper rail; strong diagonals toward left and bottom borders, then both remain in play.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 25,
+      "webm_window_s": [
+        1435,
+        1446.233
+      ],
+      "rutube_visual_samples_s": [
+        1431.6,
+        1432.4,
+        1432.8,
+        1433.6,
+        1443.2
+      ],
+      "status": "live",
+      "observed": "Fast two-ball stroke from right; multiple approach/rebound paths remain visible.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 26,
+      "webm_window_s": [
+        1577.833,
+        1586.533
+      ],
+      "rutube_visual_samples_s": [
+        1574.6,
+        1575.2,
+        1575.6,
+        1576.4,
+        1583.4
+      ],
+      "status": "unverified_break",
+      "observed": "Rack-break sequence resembling index 1/6/13 but cue and later layout differences allow an independent break; identity unverified.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 27,
+      "webm_window_s": [
+        1630.5,
+        1634.667
+      ],
+      "rutube_visual_samples_s": [
+        1627.2,
+        1627.8,
+        1628.4,
+        1629.2,
+        1631.6
+      ],
+      "status": "live",
+      "observed": "Low-angle close-up then overhead motion; a white emerges from left cluster toward middle/right.",
+      "phase_start_visible_in_webm": false,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 28,
+      "webm_window_s": [
+        1670.5,
+        1677.633
+      ],
+      "rutube_visual_samples_s": [
+        1667.2,
+        1667.8,
+        1668.4,
+        1669.2,
+        1674.6
+      ],
+      "status": "live",
+      "observed": "Bottom-right shot sends yellow toward top-right, then out of corner area across table; white also rolls.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    },
+    {
+      "motion_index": 29,
+      "webm_window_s": [
+        1710.233,
+        1715.833
+      ],
+      "rutube_visual_samples_s": [
+        1707,
+        1707.6,
+        1708,
+        1708.8,
+        1712.8
+      ],
+      "status": "live",
+      "observed": "Top-left cue shot into left cluster; three white balls display distinguishable paths.",
+      "phase_start_visible_in_webm": true,
+      "phase_end_visible_in_webm": true
+    }
+  ],
+  "measurements": {
+    "method": "Direct 1080p 50 fps nominal HLS samples, area/shape filtered bright ball centroids, transferred existing table homography with -1px offset in each axis, fits in local straight tangent/normal coordinates. Ratios compare window means, not restitution coefficients. Rotation and cue-tip peak are not measured. Approximate time bridge near these examples: WEBM=Rutube+2.8s; event windows below use Rutube clock.",
+    "shots": [
+      {
+        "motion_index": 23,
+        "shot_start_rutube_s": [
+          1324.46,
+          1324.48
+        ],
+        "launch": {
+          "fit_rutube_s": [
+            1324.5,
+            1324.62
+          ],
+          "frames": 7,
+          "velocity_m_s": [
+            -1.1803,
+            -1.0639
+          ],
+          "speed_m_s": 1.589,
+          "position_residual_rms_m": 0.00134
+        },
+        "ball_contact_rutube_s": [
+          1325.54,
+          1325.56
+        ],
+        "striker_before_contact": {
+          "fit_rutube_s": [
+            1325.4,
+            1325.54
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            -0.9551,
+            -0.8123
+          ],
+          "speed_m_s": 1.2538,
+          "position_residual_rms_m": 0.00049
+        },
+        "observed_pot": false
+      },
+      {
+        "motion_index": 24,
+        "shot_start_rutube_s": [
+          1401.86,
+          1401.88
+        ],
+        "launch": {
+          "fit_rutube_s": [
+            1401.9,
+            1402.02
+          ],
+          "frames": 7,
+          "velocity_m_s": [
+            1.0805,
+            6.4434
+          ],
+          "speed_m_s": 6.5334,
+          "position_residual_rms_m": 0.00152
+        },
+        "ball_contact_rutube_s": [
+          1402.06,
+          1402.08
+        ],
+        "striker_before_contact": {
+          "fit_rutube_s": [
+            1401.96,
+            1402.06
+          ],
+          "frames": 6,
+          "velocity_m_s": [
+            1.0648,
+            6.3239
+          ],
+          "speed_m_s": 6.4129,
+          "position_residual_rms_m": 0.00208
+        },
+        "observed_pot": false
+      }
+    ],
+    "rail_events": [
+      {
+        "motion_index": 23,
+        "ball": "striker",
+        "cushion": "top",
+        "turn_window_rutube_s": [
+          1327.22,
+          1327.26
+        ],
+        "position_m": [
+          1.7125,
+          0.03066
+        ],
+        "incoming": {
+          "fit_rutube_s": [
+            1327.08,
+            1327.22
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            -0.1304,
+            -0.3615
+          ],
+          "speed_m_s": 0.3843,
+          "position_residual_rms_m": 0.00052,
+          "angle_from_normal_deg": 19.84
+        },
+        "outgoing": {
+          "fit_rutube_s": [
+            1327.26,
+            1327.4
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            -0.0342,
+            0.2084
+          ],
+          "speed_m_s": 0.2112,
+          "position_residual_rms_m": 0.00097,
+          "angle_from_normal_deg": 9.32
+        },
+        "observed_speed_ratio": 0.5496,
+        "v098_match_profile_response": {
+          "model_commit": "8ed20aabe763a49808c1ed3a70fa168d1fc86644",
+          "comparison_limit": "Instantaneous model response versus mean measured post-impact velocity over 0.12–0.14s; zero sidespin for both test hypotheses; actual spin unknown.",
+          "stun": {
+            "speed_m_s": 0.2894,
+            "angle_from_normal_deg": 13.23
+          },
+          "natural_roll": {
+            "speed_m_s": 0.2894,
+            "angle_from_normal_deg": 13.55
+          }
+        }
+      },
+      {
+        "motion_index": 23,
+        "ball": "object",
+        "cushion": "left",
+        "turn_window_rutube_s": [
+          1328.62,
+          1328.66
+        ],
+        "position_m": [
+          0.03268,
+          0.11667
+        ],
+        "incoming": {
+          "fit_rutube_s": [
+            1328.48,
+            1328.62
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            -0.4326,
+            0.0988
+          ],
+          "speed_m_s": 0.4437,
+          "position_residual_rms_m": 0.00045,
+          "angle_from_normal_deg": 12.86
+        },
+        "outgoing": {
+          "fit_rutube_s": [
+            1328.66,
+            1328.8
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            0.2523,
+            0.0914
+          ],
+          "speed_m_s": 0.2684,
+          "position_residual_rms_m": 0.00063,
+          "angle_from_normal_deg": 19.91
+        },
+        "observed_speed_ratio": 0.6049,
+        "v098_match_profile_response": {
+          "model_commit": "8ed20aabe763a49808c1ed3a70fa168d1fc86644",
+          "comparison_limit": "Instantaneous model response versus mean measured post-impact velocity over 0.12–0.14s; zero sidespin for both test hypotheses; actual spin unknown.",
+          "stun": {
+            "speed_m_s": 0.3436,
+            "angle_from_normal_deg": 8.46
+          },
+          "natural_roll": {
+            "speed_m_s": 0.3436,
+            "angle_from_normal_deg": 8.61
+          }
+        }
+      },
+      {
+        "motion_index": 24,
+        "ball": "striker",
+        "cushion": "top",
+        "turn_window_rutube_s": [
+          1402.54,
+          1402.58
+        ],
+        "position_m": [
+          1.68573,
+          0.06938
+        ],
+        "incoming": {
+          "fit_rutube_s": [
+            1402.4,
+            1402.54
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            1.0664,
+            -3.5443
+          ],
+          "speed_m_s": 3.7013,
+          "position_residual_rms_m": 0.00166,
+          "angle_from_normal_deg": 16.75
+        },
+        "outgoing": {
+          "fit_rutube_s": [
+            1402.58,
+            1402.72
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            0.7677,
+            2.3382
+          ],
+          "speed_m_s": 2.461,
+          "position_residual_rms_m": 0.00186,
+          "angle_from_normal_deg": 18.18
+        },
+        "observed_speed_ratio": 0.6649,
+        "v098_match_profile_response": {
+          "model_commit": "8ed20aabe763a49808c1ed3a70fa168d1fc86644",
+          "comparison_limit": "Instantaneous model response versus mean measured post-impact velocity over 0.12–0.14s; zero sidespin for both test hypotheses; actual spin unknown.",
+          "stun": {
+            "speed_m_s": 2.6953,
+            "angle_from_normal_deg": 11.09
+          },
+          "natural_roll": {
+            "speed_m_s": 2.6953,
+            "angle_from_normal_deg": 11.33
+          }
+        }
+      },
+      {
+        "motion_index": 24,
+        "ball": "object",
+        "cushion": "left",
+        "turn_window_rutube_s": [
+          1403.12,
+          1403.16
+        ],
+        "position_m": [
+          0.03602,
+          1.18834
+        ],
+        "incoming": {
+          "fit_rutube_s": [
+            1402.98,
+            1403.12
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            -0.8216,
+            -0.5593
+          ],
+          "speed_m_s": 0.9939,
+          "position_residual_rms_m": 0.00035,
+          "angle_from_normal_deg": 34.24
+        },
+        "outgoing": {
+          "fit_rutube_s": [
+            1403.16,
+            1403.3
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            0.5561,
+            -0.6099
+          ],
+          "speed_m_s": 0.8254,
+          "position_residual_rms_m": 0.00177,
+          "angle_from_normal_deg": 47.64
+        },
+        "observed_speed_ratio": 0.8305,
+        "v098_match_profile_response": {
+          "model_commit": "8ed20aabe763a49808c1ed3a70fa168d1fc86644",
+          "comparison_limit": "Instantaneous model response versus mean measured post-impact velocity over 0.12–0.14s; zero sidespin for both test hypotheses; actual spin unknown.",
+          "stun": {
+            "speed_m_s": 0.7179,
+            "angle_from_normal_deg": 23.92
+          },
+          "natural_roll": {
+            "speed_m_s": 0.7179,
+            "angle_from_normal_deg": 24.79
+          }
+        }
+      },
+      {
+        "motion_index": 24,
+        "ball": "striker",
+        "cushion": "bottom",
+        "turn_window_rutube_s": [
+          1403.48,
+          1403.52
+        ],
+        "position_m": [
+          2.30855,
+          1.7139
+        ],
+        "incoming": {
+          "fit_rutube_s": [
+            1403.36,
+            1403.48
+          ],
+          "frames": 7,
+          "velocity_m_s": [
+            0.5938,
+            1.5579
+          ],
+          "speed_m_s": 1.6672,
+          "position_residual_rms_m": 0.0005,
+          "angle_from_normal_deg": 20.86
+        },
+        "outgoing": {
+          "fit_rutube_s": [
+            1403.52,
+            1403.66
+          ],
+          "frames": 8,
+          "velocity_m_s": [
+            0.3172,
+            -1.1956
+          ],
+          "speed_m_s": 1.237,
+          "position_residual_rms_m": 0.00191,
+          "angle_from_normal_deg": 14.86
+        },
+        "observed_speed_ratio": 0.742,
+        "v098_match_profile_response": {
+          "model_commit": "8ed20aabe763a49808c1ed3a70fa168d1fc86644",
+          "comparison_limit": "Instantaneous model response versus mean measured post-impact velocity over 0.12–0.14s; zero sidespin for both test hypotheses; actual spin unknown.",
+          "stun": {
+            "speed_m_s": 1.2487,
+            "angle_from_normal_deg": 13.95
+          },
+          "natural_roll": {
+            "speed_m_s": 1.2487,
+            "angle_from_normal_deg": 14.31
+          }
+        }
+      }
+    ]
+  }
+}

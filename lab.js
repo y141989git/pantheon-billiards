@@ -1,31 +1,31 @@
-import {mountMatchLab} from './lab-match.js?v=0991';
-import {MATCH_TABLE_PROFILE} from './match-table-profile.js?v=098';
+import {mountMatchLab} from './lab-match.js?v=100';
+import {MATCH_TABLE_PROFILE,MATCH_TABLE_PROFILE_50} from './match-table-profile.js?v=100';
 import {CUE_SKINS,cueSkinMarkup} from './cue-skins.js?v=095';
 import {stopMarker} from './stop-display.js?v=090';
 import {mountMouseStroke,powerForCueSpeed} from './mouse-stroke.js?v=095';
-import {targetedPracticeLayout} from './practice-layout.js?v=098';
+import {targetedPracticeLayout} from './practice-layout.js?v=100';
 import {keyboardEditMode,keyboardArrowAction} from './keyboard-mode.js?v=086';
 import {mountMotionTrail} from './motion-trail.js?v=084';
 import {recordTrainingMarks,validTrainingMarks} from './training-marks.js?v=083';
-import {sampleExecution} from './risk-model.js?v=098';
+import {sampleExecution} from './risk-model.js?v=100';
 import {shotVariation,aimFrameStep} from './shot-variation.js?v=078';
-import {makePocketDrop,pocketDropFrame} from './pocket-drop.js?v=099';
-import {mountReferenceLab} from './lab-reference.js?v=098';
-import {mountPocketLab} from './lab-pocket.js?v=098';
+import {makePocketDrop,pocketDropFrame} from './pocket-drop.js?v=100';
+import {mountReferenceLab} from './lab-reference.js?v=100';
+import {mountPocketLab} from './lab-pocket.js?v=100';
 import {strokePlan,strokeDistance,chargeDistance,chargeTravel,cuePose,mountCueHands} from './cue-stroke.js?v=093';
-import {createImpactAudio} from './impact-audio.js?v=099';
+import {createImpactAudio} from './impact-audio.js?v=100';
 import {mountChalk} from './chalk-effects.js?v=063';
 import {createShotClock} from './shot-analysis.js?v=071';
 import {mountShotAnalysis} from './lab-analysis.js?v=071';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
-import {createBallSurfaceRenderer} from './lab-render.js?v=098';
+import {createBallSurfaceRenderer} from './lab-render.js?v=100';
 import {tableMarkup,field,scale,ballRadius,pocketVisualGeometry} from './table.js?v=083';
-import {keys,ballAt} from './exercises.js?v=098';
-import {MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,releasePower,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=098';
+import {keys,ballAt} from './exercises.js?v=100';
+import {MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,releasePower,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=100';
 const ns='http://www.w3.org/2000/svg',S=scale*1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function keyboardTip(side,vertical,key,coarse=false){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[key];if(!d)return null;const step=coarse?.1:.02;return tipOffset(side+d[0]*step,vertical+d[1]*step);}
-import {createPhysicsClient} from './physics-client.js?v=098';
+import {createPhysicsClient} from './physics-client.js?v=100';
 export function mountLab(){const $=id=>document.getElementById(id),svg=$('labTable'),label=k=>k==='cue'?'Жёлтый биток':'Белый '+keys.indexOf(k);let layout={},initial={},selected=null,drag=null,world=null,raf=0,last=null,acc=0,vertical=0,side=0,trace={},predicted={},prediction=null,traceAt=0,source=null,wasRunning=false,sourceLayout=null,cut=0,aimDrag=null,chosenBall=null,shelfDrag=null,freeState=null,heading=0,fineOpen=false,pocketMode=false,goalPocket=null,goalTarget=null,goalKind='object',pullDrag=null,dropFrames=new Map(),dropClock=0,spaceCharge=null,chargeRaf=0,spaceDown=false,marks=[],markMode='',markSelected=-1,markStart=null,markDrag=null,storageReady=false,lastSaved='',railLimited=false,lastShot=null,lastResult=null,orientations={},rulerOn=false,rulerAnchor=null,mode='free',demoIndex=0,demoTimer=0,demoRunning=false,anchorChoice=null,restEnabled=false;let trainingMarks=[];const REFRESH='pantheon-lab-reload-v1';let aimHeld=null,aimRaf=0,aimFrameAt=0,aimDrawAt=0,activeKeyboardMode='aim';let strokeRun=null,replaying=false,replayRateBefore=1,replayTrace=null,replayStatus='';const clock=createShotClock(MODEL.dt);const calculations=createPhysicsClient(),riskClient=createPhysicsClient();let calcEpoch=0,riskEpoch=0;function invalidateRisk(){riskEpoch++;riskClient.cancel();$('labRiskRun').disabled=false;$('labRiskResult').textContent='Оценка не рассчитана для текущих параметров.';}function cancelCalculation(){calcEpoch++;calculations.cancel();invalidateRisk();cancelStroke();}const FREE='pantheon-free-table-v1',CAL='pantheon-physics-calibration-v1';
 const fields={speedScale:'labSpeedScale',roll:'labRoll',slide:'labSlide',railRestitution:'labRail'};
 const matchProfile=$('labMatchProfile');
@@ -44,13 +44,13 @@ function applyCalibration(values,useMatch){
 }
 function restoreCalibration(values){
   const {manualRoll,...params}=values;
-  const useMatch=params.railRollRetention===MATCH_TABLE_PROFILE.railRollRetention;
+  const useMatch=[MATCH_TABLE_PROFILE,MATCH_TABLE_PROFILE_50].some(p=>params.railRollRetention===p.railRollRetention);
   if(useMatch)params.roll=manualRoll;
   applyCalibration(params,useMatch);
 }
 function config(){
   const manual=calibrationFields();
-  return {...manual,...(matchProfile.checked?{...MATCH_TABLE_PROFILE,manualRoll:manual.roll}:{}),
+  return {...manual,...(matchProfile.checked?{...MATCH_TABLE_PROFILE_50,manualRoll:manual.roll}:{}),
     railCueAssist:true,rubberCompression:Number($('labRubberCompression').value)||0,
     cueElevation:Number($('labCueElevation').value)||0,squirtDegrees:Number($('labSquirt').value)||0,swerveElevation:3.2};
 }
@@ -184,7 +184,7 @@ function shelf(){const root=$('labShelf');root.replaceChildren();const racks=[0,
 // One solver-derived route, no geometric duplicate arrows or stale power previews.
 // Interactive aim uses geometric guides and a single asynchronous physical exit, never full predict().
 let aimWorker=null,aimWorkerFailed=false,aimPending=null,aimActive=null,aimWanted='',aimResultKey='',aimResult=null,aimResultContext='';
-function pumpAimWorker(){if(aimWorkerFailed||aimActive||!aimPending)return;try{if(!aimWorker){aimWorker=new Worker(new URL('./aim-worker.js?v=098',import.meta.url),{type:'module'});aimWorker.onmessage=e=>{const job=aimActive;aimActive=null;if(job&&e.data.key===job.key){aimResultKey=job.key;aimResultContext=job.context;aimResult=e.data.report??null;if(!world&&!prediction&&!lastResult&&!$('labPanel').hidden)draw();}pumpAimWorker();};aimWorker.onerror=()=>{aimWorkerFailed=true;aimActive=aimPending=null;aimWorker?.terminate();aimWorker=null;};}aimActive=aimPending;aimPending=null;aimWorker.postMessage(aimActive);}catch(_){aimWorkerFailed=true;aimActive=aimPending=null;}}
+function pumpAimWorker(){if(aimWorkerFailed||aimActive||!aimPending)return;try{if(!aimWorker){aimWorker=new Worker(new URL('./aim-worker.js?v=100',import.meta.url),{type:'module'});aimWorker.onmessage=e=>{const job=aimActive;aimActive=null;if(job&&e.data.key===job.key){aimResultKey=job.key;aimResultContext=job.context;aimResult=e.data.report??null;if(!world&&!prediction&&!lastResult&&!$('labPanel').hidden)draw();}pumpAimWorker();};aimWorker.onerror=()=>{aimWorkerFailed=true;aimActive=aimPending=null;aimWorker?.terminate();aimWorker=null;};}aimActive=aimPending;aimPending=null;aimWorker.postMessage(aimActive);}catch(_){aimWorkerFailed=true;aimActive=aimPending=null;}}
 function getExitReport(geo){const id=$('labStriker').value,force=Number($('labPower').value);if(!layout[id]||force<=0||aimWorkerFailed)return null;const cfg=config(),context=JSON.stringify([layout,id,geo?.id??null,cfg]),live=!!aimHeld,key=JSON.stringify([context,heading,force,vertical,side,$('labStopZone').checked,live]);aimWanted=key;if(key===aimResultKey)return aimResult;if(aimActive?.key!==key&&aimPending?.key!==key){aimPending={key,context,layout:inputLayout(),id,target:geo?.id??null,angle:heading,power:force,vertical,side,params:cfg,zone:$('labStopZone').checked,live};pumpAimWorker();}return aimResult&&aimResultContext===context?{...aimResult,previewStale:true}:null;}
 let previewNoContact=false;
 function drawRoute(geo,addPath,curvedReport=null){

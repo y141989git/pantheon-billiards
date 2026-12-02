@@ -1,8 +1,8 @@
 // Reproducible comparison of measured ball centres and deterministic 2D hypotheses.
-import {makeWorld, step, strikeAtSpeed} from './physics.js?v=098';
-import {MATCH_TABLE_PROFILE} from './match-table-profile.js?v=098';
+import {makeWorld, step, strikeAtSpeed} from './physics.js?v=100';
+import {MATCH_TABLE_PROFILE,MATCH_TABLE_PROFILE_50} from './match-table-profile.js?v=100';
 
-export const MATCH_PROFILES = Object.freeze({match: MATCH_TABLE_PROFILE, baseline: {}});
+export const MATCH_PROFILES = Object.freeze({match50: MATCH_TABLE_PROFILE_50, match: MATCH_TABLE_PROFILE, baseline: {}});
 export const MATCH_SPINS = Object.freeze({center: 0, rolling: .4});
 export const MATCH_ROLES = Object.freeze(['striker', 'object']);
 

@@ -1,0 +1,2310 @@
+{
+  "source_url": "https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/",
+  "description": "All previously indexed overhead motion windows were manually reviewed at sampled frames across the full broadcast. Timestamps delimit motion, not the exact cue strike. This is neither an official shot count nor a claim about all non-overhead action.",
+  "counts": {
+    "lag": 1,
+    "shot": 58,
+    "setup": 37,
+    "unresolved": 4,
+    "replay_probable": 2,
+    "partial": 3,
+    "replay": 4
+  },
+  "items": [
+    {
+      "id": 1,
+      "region": 1,
+      "drive_window_s": [
+        32.9,
+        41.3
+      ],
+      "official_review_samples_s": [
+        29.6,
+        30.2,
+        30.8,
+        31.6,
+        38.2
+      ],
+      "status": "lag",
+      "review_label": "lag",
+      "kind": null,
+      "observation": "Simultaneous two-ball lag, not a regulation match shot.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 2,
+      "region": 1,
+      "drive_window_s": [
+        351.967,
+        360.9
+      ],
+      "official_review_samples_s": [
+        348.6,
+        349.2,
+        349.8,
+        350.6,
+        357.8
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "First observed rack break; striker launches from right and disperses the rack.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 3,
+      "region": 1,
+      "drive_window_s": [
+        395.367,
+        399.633
+      ],
+      "official_review_samples_s": [
+        392,
+        392.6,
+        393.2,
+        394,
+        396.6
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Single-stroke sequence in play; first overhead sample follows lower-angle camera cut; one white ball travels down from the rack side.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 4,
+      "region": 1,
+      "drive_window_s": [
+        439.867,
+        440.233
+      ],
+      "official_review_samples_s": [
+        436.6,
+        437.2,
+        437.6,
+        438.4,
+        438.8
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Cue/bridge entering from below; static white and yellow ball layout across samples.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 5,
+      "region": 1,
+      "drive_window_s": [
+        444.1,
+        450.733
+      ],
+      "official_review_samples_s": [
+        440.8,
+        441.4,
+        442,
+        442.8,
+        447.6
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Stroke into a cluster from below; several balls disperse and play continues.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 6,
+      "region": 1,
+      "drive_window_s": [
+        493.9,
+        498.1
+      ],
+      "official_review_samples_s": [
+        490.6,
+        491.2,
+        491.6,
+        492.4,
+        495
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "White starting near upper left travels down-table and at least two nearby whites reposition.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 7,
+      "region": 1,
+      "drive_window_s": [
+        597.433,
+        607.3
+      ],
+      "official_review_samples_s": [
+        594.2,
+        594.8,
+        595.2,
+        596,
+        604.2
+      ],
+      "status": "unresolved",
+      "review_label": "unverified_break",
+      "kind": null,
+      "observation": "Rack-break sequence with setup resembling index 1 and without the normal score strip; live/replay identity unverified.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 8,
+      "region": 1,
+      "drive_window_s": [
+        689.7,
+        693.4
+      ],
+      "official_review_samples_s": [
+        686.4,
+        687,
+        687.6,
+        688.4,
+        690.4
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Low-angle setup followed by overhead change; white and yellow travel away from left-side cluster, then settle.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 9,
+      "region": 1,
+      "drive_window_s": [
+        705.567,
+        710.5
+      ],
+      "official_review_samples_s": [
+        702.2,
+        702.8,
+        703.4,
+        704.2,
+        707.4
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Stroke from below; white goes up-table and yellow later reaches the upper-right jaw area; a definite pot not established at this cadence.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 10,
+      "region": 1,
+      "drive_window_s": [
+        722.767,
+        723.067
+      ],
+      "official_review_samples_s": [
+        719.4,
+        720,
+        720.6,
+        721.4,
+        721.8
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Player assembles bridge from the left; static layout, including yellow parked by upper-right jaw.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 11,
+      "region": 1,
+      "drive_window_s": [
+        728.833,
+        730.033
+      ],
+      "official_review_samples_s": [
+        725.6,
+        726.2,
+        726.6,
+        727.4,
+        727.8
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Stroke from the left; white crosses toward upper right and yellow disappears from the upper-right jaw area.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 12,
+      "region": 1,
+      "drive_window_s": [
+        748.033,
+        757.633
+      ],
+      "official_review_samples_s": [
+        744.8,
+        745.4,
+        745.8,
+        746.6,
+        754.6
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Stroke from above across the right half; two whites change position around upper-right corner; neither exact impact nor pot established from samples.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 13,
+      "region": 1,
+      "drive_window_s": [
+        765.7,
+        767.067
+      ],
+      "official_review_samples_s": [
+        762.4,
+        763,
+        763.6,
+        764.4,
+        764.8
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Cue is pulled into position from below; tracked whites remain at same locations.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 14,
+      "region": 1,
+      "drive_window_s": [
+        837.333,
+        847.233
+      ],
+      "official_review_samples_s": [
+        834,
+        834.6,
+        835.2,
+        836,
+        844.2
+      ],
+      "status": "unresolved",
+      "review_label": "unverified_break",
+      "kind": null,
+      "observation": "Rack-break sequence resembling index 1; fixed overhead view and similar setup are insufficient to verify repetition.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 15,
+      "region": 1,
+      "drive_window_s": [
+        925.9,
+        932.2
+      ],
+      "official_review_samples_s": [
+        922.6,
+        923.2,
+        923.6,
+        924.4,
+        929.2
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Low-angle then overhead play; at least two balls move across the open table.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 16,
+      "region": 1,
+      "drive_window_s": [
+        1011.067,
+        1013.067
+      ],
+      "official_review_samples_s": [
+        1007.8,
+        1008.4,
+        1008.8,
+        1009.6,
+        1010
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Player sets up from below toward isolated white; stable layout.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 17,
+      "region": 1,
+      "drive_window_s": [
+        1014.7,
+        1015.8
+      ],
+      "official_review_samples_s": [
+        1011.4,
+        1012,
+        1012.4,
+        1013.2,
+        1013.6
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Player withdraws and resets the cue; stable ball layout.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 18,
+      "region": 1,
+      "drive_window_s": [
+        1017.067,
+        1017.933
+      ],
+      "official_review_samples_s": [
+        1013.8,
+        1014.4,
+        1014.8,
+        1015.6,
+        1016
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Player resumes bridge and lowers cue toward same white; static ball layout.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 19,
+      "region": 1,
+      "drive_window_s": [
+        1022.067,
+        1024.333
+      ],
+      "official_review_samples_s": [
+        1018.8,
+        1019.4,
+        1019.8,
+        1020.6,
+        1021.2
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Upper-right shot from below: fast ball blur, movement toward corner, and one fewer white visible afterward; identity of potted ball not established.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 20,
+      "region": 1,
+      "drive_window_s": [
+        1107.867,
+        1108.3
+      ],
+      "official_review_samples_s": [
+        1104.6,
+        1105.2,
+        1105.6,
+        1106.4,
+        1106.8
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Bridge/aim reset from below, with white ball still in the same place.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 21,
+      "region": 1,
+      "drive_window_s": [
+        1111.867,
+        1118.3
+      ],
+      "official_review_samples_s": [
+        1108.6,
+        1109.2,
+        1109.6,
+        1110.4,
+        1115.2
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Stroke from below; striker climbs toward upper-left jaw area, another white rolls away, and yellow no longer visible afterward.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 22,
+      "region": 1,
+      "drive_window_s": [
+        1274.1,
+        1283.1
+      ],
+      "official_review_samples_s": [
+        1270.8,
+        1271.4,
+        1271.8,
+        1272.6,
+        1280
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Fast stroke from upper right into left half, followed by an extended two-ball run-out; exact onset is before first displayed sample.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 23,
+      "region": 1,
+      "drive_window_s": [
+        1294.833,
+        1296.167
+      ],
+      "official_review_samples_s": [
+        1291.6,
+        1292.2,
+        1292.6,
+        1293.4,
+        1293.8
+      ],
+      "status": "setup",
+      "review_label": "preparation",
+      "kind": null,
+      "observation": "Player approaches and sets bridge from left with both whites stationary.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 24,
+      "region": 1,
+      "drive_window_s": [
+        1327.3,
+        1332.9
+      ],
+      "official_review_samples_s": [
+        1324,
+        1324.6,
+        1325.2,
+        1325.8,
+        1329.8
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Two-ball sequence from bottom right; first ball approaches the other, followed by two separate paths across upper half.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 25,
+      "region": 1,
+      "drive_window_s": [
+        1404.9,
+        1412.133
+      ],
+      "official_review_samples_s": [
+        1401.6,
+        1402.2,
+        1402.8,
+        1403.6,
+        1409
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Two-ball sequence from upper rail; strong diagonals toward left and bottom borders, then both remain in play.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 26,
+      "region": 1,
+      "drive_window_s": [
+        1435,
+        1446.233
+      ],
+      "official_review_samples_s": [
+        1431.6,
+        1432.4,
+        1432.8,
+        1433.6,
+        1443.2
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Fast two-ball stroke from right; multiple approach/rebound paths remain visible.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 27,
+      "region": 1,
+      "drive_window_s": [
+        1577.833,
+        1586.533
+      ],
+      "official_review_samples_s": [
+        1574.6,
+        1575.2,
+        1575.6,
+        1576.4,
+        1583.4
+      ],
+      "status": "unresolved",
+      "review_label": "unverified_break",
+      "kind": null,
+      "observation": "Rack-break sequence resembling index 1/6/13 but cue and later layout differences allow an independent break; identity unverified.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 28,
+      "region": 1,
+      "drive_window_s": [
+        1630.5,
+        1634.667
+      ],
+      "official_review_samples_s": [
+        1627.2,
+        1627.8,
+        1628.4,
+        1629.2,
+        1631.6
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Low-angle close-up then overhead motion; a white emerges from left cluster toward middle/right.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 29,
+      "region": 1,
+      "drive_window_s": [
+        1670.5,
+        1677.633
+      ],
+      "official_review_samples_s": [
+        1667.2,
+        1667.8,
+        1668.4,
+        1669.2,
+        1674.6
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Bottom-right shot sends yellow toward top-right, then out of corner area across table; white also rolls.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 30,
+      "region": 1,
+      "drive_window_s": [
+        1710.233,
+        1715.833
+      ],
+      "official_review_samples_s": [
+        1707,
+        1707.6,
+        1708,
+        1708.8,
+        1712.8
+      ],
+      "status": "shot",
+      "review_label": "live",
+      "kind": null,
+      "observation": "Top-left cue shot into left cluster; three white balls display distinguishable paths.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 31,
+      "region": 2,
+      "drive_window_s": [
+        1885.0,
+        1893.733
+      ],
+      "official_review_samples_s": [
+        1881.125,
+        1881.875,
+        1882.375,
+        1883.375,
+        1886.625,
+        1891.125
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "break",
+      "observation": "Player at right strikes yellow into intact rack, balls spread. At native 50 fps the yellow itself is seen entering and disappearing in TL; see additional measurement.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 32,
+      "region": 2,
+      "drive_window_s": [
+        1915.233,
+        1916.467
+      ],
+      "official_review_samples_s": [
+        1911.375,
+        1912.125,
+        1912.625,
+        1913.375,
+        1913.125,
+        1913.875
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "cluster_contact",
+      "observation": "Close shot into white cluster, overhead shows continuing movement; final pot not identified.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 33,
+      "region": 2,
+      "drive_window_s": [
+        1957.667,
+        1958.1
+      ],
+      "official_review_samples_s": [
+        1953.875,
+        1954.625,
+        1955.125,
+        1955.125,
+        1955.125,
+        1955.625
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Broadcast ball graphic changes to overhead; player sets cue, stationary layout.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 34,
+      "region": 2,
+      "drive_window_s": [
+        1961.6,
+        1971.167
+      ],
+      "official_review_samples_s": [
+        1957.875,
+        1958.625,
+        1959.125,
+        1959.875,
+        1963.625,
+        1968.625
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "cushion_route",
+      "observation": "Player at bottom sends balls along the right half; several running trajectories.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 35,
+      "region": 2,
+      "drive_window_s": [
+        2024.033,
+        2031.667
+      ],
+      "official_review_samples_s": [
+        2020.125,
+        2020.875,
+        2021.375,
+        2022.375,
+        2025.125,
+        2029.125
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "object_contact",
+      "observation": "Player at top launches toward interior with changing final positions.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 36,
+      "region": 2,
+      "drive_window_s": [
+        2037.8,
+        2038.167
+      ],
+      "official_review_samples_s": [
+        2034.125,
+        2034.875,
+        2035.375,
+        2035.375,
+        2035.125,
+        2035.625
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player walking at bottom left; visible balls remain fixed.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 37,
+      "region": 2,
+      "drive_window_s": [
+        2050.667,
+        2050.933
+      ],
+      "official_review_samples_s": [
+        2046.875,
+        2047.625,
+        2048.125,
+        2048.125,
+        2048.125,
+        2048.375
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player and cue align from lower rail with no visible ball displacement.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 38,
+      "region": 2,
+      "drive_window_s": [
+        2067.667,
+        2071.2
+      ],
+      "official_review_samples_s": [
+        2063.875,
+        2064.625,
+        2065.125,
+        2066.125,
+        2066.625,
+        2068.625
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "object_contact",
+      "observation": "Side view shows delivery and moving ball; overhead continuation tracks it toward top right.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 39,
+      "region": 2,
+      "drive_window_s": [
+        2116.8,
+        2117.833
+      ],
+      "official_review_samples_s": [
+        2113.125,
+        2113.875,
+        2114.375,
+        2114.875,
+        2114.625,
+        2115.375
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player aims from bottom left around stationary balls.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 40,
+      "region": 2,
+      "drive_window_s": [
+        2120.833,
+        2126.3
+      ],
+      "official_review_samples_s": [
+        2117.125,
+        2117.875,
+        2118.375,
+        2119.125,
+        2120.875,
+        2123.875
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "object_contact",
+      "observation": "Strike from left lower side changes multiple positions; shot result at pocket not resolved.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 41,
+      "region": 2,
+      "drive_window_s": [
+        2193.9,
+        2199.267
+      ],
+      "official_review_samples_s": [
+        2190.125,
+        2190.875,
+        2191.375,
+        2192.375,
+        2193.875,
+        2196.625
+      ],
+      "status": "unresolved",
+      "review_label": "unclear",
+      "kind": "non_play_or_replay",
+      "observation": "Graphic followed by overhead without scoring bar; yellow moves alone while rack stays intact. Not counted as a confirmed live strike.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 42,
+      "region": 2,
+      "drive_window_s": [
+        2408.3,
+        2409.0
+      ],
+      "official_review_samples_s": [
+        2404.625,
+        2405.375,
+        2405.875,
+        2406.125,
+        2405.875,
+        2406.375
+      ],
+      "status": "replay_probable",
+      "review_label": "replay_probable",
+      "kind": "long_shot",
+      "observation": "Overhead without score/clock; isolated strike within highlight-transition sequence; do not count as independent.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 43,
+      "region": 2,
+      "drive_window_s": [
+        2444.4,
+        2447.1
+      ],
+      "official_review_samples_s": [
+        2440.625,
+        2441.375,
+        2441.875,
+        2442.875,
+        2442.875,
+        2444.625
+      ],
+      "status": "replay_probable",
+      "review_label": "replay_probable",
+      "kind": "cluster_contact",
+      "observation": "Overhead without score/clock; cut introduces different pre-set layout and cluster strike with alternate-angle tail. Not counted.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 44,
+      "region": 2,
+      "drive_window_s": [
+        2510.033,
+        2518.833
+      ],
+      "official_review_samples_s": [
+        2506.125,
+        2506.875,
+        2507.375,
+        2508.375,
+        2511.625,
+        2516.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "break",
+      "observation": "New intact rack and strike from right; different starting position and post-break pattern from other breaks in this span.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 45,
+      "region": 2,
+      "drive_window_s": [
+        2561.233,
+        2562.067
+      ],
+      "official_review_samples_s": [
+        2557.375,
+        2558.125,
+        2558.625,
+        2559.125,
+        2558.875,
+        2559.625
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player and cue change setup; apparent light at upper middle pocket warrants continuous inspection, no verified strike.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 46,
+      "region": 2,
+      "drive_window_s": [
+        2565.433,
+        2571.867
+      ],
+      "official_review_samples_s": [
+        2561.625,
+        2562.375,
+        2562.875,
+        2563.875,
+        2565.875,
+        2569.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "ball_or_pocket_contact",
+      "observation": "Moving white visible near upper long rail and later right of center; apparent pocket role not determined.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 47,
+      "region": 2,
+      "drive_window_s": [
+        2584.1,
+        2585.5
+      ],
+      "official_review_samples_s": [
+        2580.375,
+        2581.125,
+        2581.625,
+        2582.375,
+        2582.125,
+        2582.875
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Moving player and cue from the top; visible layout fixed at sampled instants.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 48,
+      "region": 2,
+      "drive_window_s": [
+        2638.567,
+        2639.933
+      ],
+      "official_review_samples_s": [
+        2634.875,
+        2635.625,
+        2636.125,
+        2636.875,
+        2636.375,
+        2637.375
+      ],
+      "status": "partial",
+      "review_label": "live_tail",
+      "kind": "motion_after_camera_cut",
+      "observation": "Close shot has white and yellow moving among each other; overhead resumes with slow yellow/white separation, launch not visibly isolated.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 49,
+      "region": 2,
+      "drive_window_s": [
+        2653.433,
+        2654.633
+      ],
+      "official_review_samples_s": [
+        2649.625,
+        2650.375,
+        2650.875,
+        2651.625,
+        2651.125,
+        2652.125
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player leans further over stable balls; launch follows in #50.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 50,
+      "region": 2,
+      "drive_window_s": [
+        2657.667,
+        2663.967
+      ],
+      "official_review_samples_s": [
+        2653.875,
+        2654.625,
+        2655.125,
+        2656.125,
+        2658.125,
+        2661.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "cluster_contact",
+      "observation": "Strike from high side toward the lower-left group; several positions change.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 51,
+      "region": 2,
+      "drive_window_s": [
+        2684.933,
+        2691.0
+      ],
+      "official_review_samples_s": [
+        2681.125,
+        2681.875,
+        2682.375,
+        2683.375,
+        2685.125,
+        2688.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "yellow_cushion_route",
+      "observation": "White from top hits yellow; yellow travels toward bottom/right then diagonally back up.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 52,
+      "region": 2,
+      "drive_window_s": [
+        2712.9,
+        2713.4
+      ],
+      "official_review_samples_s": [
+        2709.125,
+        2709.875,
+        2710.375,
+        2710.625,
+        2710.375,
+        2710.875
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player comes in from left and aims; same layout, actual strike in #53.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 53,
+      "region": 2,
+      "drive_window_s": [
+        2717.133,
+        2721.3
+      ],
+      "official_review_samples_s": [
+        2713.375,
+        2714.125,
+        2714.625,
+        2715.375,
+        2716.375,
+        2718.875
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "fast_cross_table",
+      "observation": "Player at left fires into right half; two white paths separate toward upper-right and lower-right.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 54,
+      "region": 2,
+      "drive_window_s": [
+        2739.7,
+        2748.5
+      ],
+      "official_review_samples_s": [
+        2735.875,
+        2736.625,
+        2737.125,
+        2738.125,
+        2741.375,
+        2745.875
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "multi_cushion_route",
+      "observation": "Long strike from lower left toward yellow, paths reach upper/right and settle throughout table.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 55,
+      "region": 2,
+      "drive_window_s": [
+        2782.367,
+        2787.367
+      ],
+      "official_review_samples_s": [
+        2778.625,
+        2779.375,
+        2779.875,
+        2780.625,
+        2782.125,
+        2784.875
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "corner_in_off",
+      "observation": "Previously measured lower-right cue-ball pot; white rolls out from contact toward BR.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 56,
+      "region": 2,
+      "drive_window_s": [
+        2880.733,
+        2886.967
+      ],
+      "official_review_samples_s": [
+        2876.875,
+        2877.625,
+        2878.125,
+        2879.125,
+        2881.125,
+        2884.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "long_rail_route",
+      "observation": "Stroke from left-side pair moves white to top/right and a second ball near left rail.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 57,
+      "region": 2,
+      "drive_window_s": [
+        2923.0,
+        2928.633
+      ],
+      "official_review_samples_s": [
+        2919.125,
+        2919.875,
+        2920.375,
+        2921.375,
+        2923.125,
+        2926.125
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "near_corner_yellow",
+      "observation": "Yellow from top travels to lower-right and returns, while white splits away. Yellow remains in play; see measured BR near-mouth rejection.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 58,
+      "region": 2,
+      "drive_window_s": [
+        2981.567,
+        2983.1
+      ],
+      "official_review_samples_s": [
+        2977.875,
+        2978.625,
+        2979.125,
+        2979.875,
+        2979.625,
+        2980.625
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "hard_corner_object",
+      "observation": "Previously measured near-rail hard yellow BR pot followed by white cushion reversals.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 59,
+      "region": 2,
+      "drive_window_s": [
+        3042.6,
+        3051.133
+      ],
+      "official_review_samples_s": [
+        3038.875,
+        3039.625,
+        3040.125,
+        3040.875,
+        3044.125,
+        3048.625
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "break",
+      "observation": "Distinct later rack, rapid separation after strike from right; upper-left and right-side yellow route visible.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 60,
+      "region": 2,
+      "drive_window_s": [
+        3218.567,
+        3222.0
+      ],
+      "official_review_samples_s": [
+        3214.875,
+        3215.625,
+        3216.125,
+        3216.875,
+        3217.375,
+        3219.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "cluster_contact",
+      "observation": "Stroke from bottom feeds left group, whites emerge and settle in separate interior positions.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 61,
+      "region": 2,
+      "drive_window_s": [
+        3267.2,
+        3268.267
+      ],
+      "official_review_samples_s": [
+        3263.375,
+        3264.125,
+        3264.625,
+        3265.375,
+        3264.875,
+        3265.625
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player at bottom right aligns with white near upper-middle pocket; no launch verified before #62.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 62,
+      "region": 2,
+      "drive_window_s": [
+        3269.967,
+        3272.333
+      ],
+      "official_review_samples_s": [
+        3266.125,
+        3266.875,
+        3267.375,
+        3268.375,
+        3268.375,
+        3269.875
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "middle_object",
+      "observation": "Previously measured object-ball pot into upper middle; white remains out.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 63,
+      "region": 2,
+      "drive_window_s": [
+        3289.167,
+        3290.333
+      ],
+      "official_review_samples_s": [
+        3285.375,
+        3286.125,
+        3286.625,
+        3287.375,
+        3286.875,
+        3287.875
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player approaches from upper edge, alignments across fixed positions.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 64,
+      "region": 2,
+      "drive_window_s": [
+        3313.467,
+        3314.0
+      ],
+      "official_review_samples_s": [
+        3309.625,
+        3310.375,
+        3310.875,
+        3311.125,
+        3310.875,
+        3311.375
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Close-up of ball at cushion then overhead prep before #65.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 65,
+      "region": 2,
+      "drive_window_s": [
+        3318.6,
+        3320.867
+      ],
+      "official_review_samples_s": [
+        3314.875,
+        3315.625,
+        3316.125,
+        3316.875,
+        3316.875,
+        3318.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "corner_pot_probable",
+      "observation": "White shoots from lower left into yellow near upper right; yellow is no longer visible afterward, white remains at upper-right shoulder.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 66,
+      "region": 2,
+      "drive_window_s": [
+        3326.467,
+        3326.933
+      ],
+      "official_review_samples_s": [
+        3322.625,
+        3323.375,
+        3323.875,
+        3324.125,
+        3323.875,
+        3324.375
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player walks/leans along top edge; fixed ball positions.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 67,
+      "region": 2,
+      "drive_window_s": [
+        3332.1,
+        3333.067
+      ],
+      "official_review_samples_s": [
+        3328.375,
+        3329.125,
+        3329.625,
+        3330.125,
+        3329.875,
+        3330.625
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "More setup along top edge; no trajectory in sampled windows.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 68,
+      "region": 2,
+      "drive_window_s": [
+        3419.067,
+        3420.967
+      ],
+      "official_review_samples_s": [
+        3415.375,
+        3416.125,
+        3416.625,
+        3417.375,
+        3417.125,
+        3418.375
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Player approaches and aligns from left over fixed three-ball state.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 69,
+      "region": 2,
+      "drive_window_s": [
+        3429.467,
+        3430.333
+      ],
+      "official_review_samples_s": [
+        3425.625,
+        3426.375,
+        3426.875,
+        3427.375,
+        3427.125,
+        3427.875
+      ],
+      "status": "setup",
+      "review_label": "setup",
+      "kind": "none",
+      "observation": "Repeated alignment, same layout; distinguish from #70.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 70,
+      "region": 2,
+      "drive_window_s": [
+        3434.067,
+        3444.133
+      ],
+      "official_review_samples_s": [
+        3430.375,
+        3431.125,
+        3431.625,
+        3432.375,
+        3436.375,
+        3441.625
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "cross_table_multi_ball",
+      "observation": "Stroke from left, distinct whites advance to upper middle, lower right and later center.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 71,
+      "region": 2,
+      "drive_window_s": [
+        3460.7,
+        3464.8
+      ],
+      "official_review_samples_s": [
+        3456.875,
+        3457.625,
+        3458.125,
+        3459.125,
+        3459.875,
+        3462.375
+      ],
+      "status": "shot",
+      "review_label": "live_shot",
+      "kind": "right-side-separated",
+      "observation": "Stroke from upper-right side moves whites along right edge; two white balls visible near lower-right by end.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 72,
+      "region": 3,
+      "drive_window_s": [
+        3655.7,
+        3665.0
+      ],
+      "official_review_samples_s": [
+        3652.18,
+        3653.06,
+        3653.58,
+        3654.23,
+        3657.53,
+        3662.13,
+        3662.63
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "break",
+      "observation": "Виден замах справа; жёлтый ударяет треугольник, несколько белых расходятся.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 73,
+      "region": 3,
+      "drive_window_s": [
+        3707.833,
+        3708.5
+      ],
+      "official_review_samples_s": [
+        3704.313,
+        3705.193,
+        3705.346,
+        3705.38,
+        3705.587,
+        3705.63,
+        3706.13
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок входит в стойку; расстановка между кадрами не меняется.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 74,
+      "region": 3,
+      "drive_window_s": [
+        3731.833,
+        3736.9
+      ],
+      "official_review_samples_s": [
+        3728.313,
+        3729.193,
+        3729.713,
+        3730.363,
+        3731.546,
+        3734.03,
+        3734.53
+      ],
+      "status": "partial",
+      "review_label": "partial_shot",
+      "kind": "cut_into_motion",
+      "observation": "После смены плана два белых меняют положение; начало движения и первый контакт не изолированы.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 75,
+      "region": 3,
+      "drive_window_s": [
+        3770.7,
+        3777.933
+      ],
+      "official_review_samples_s": [
+        3767.18,
+        3768.06,
+        3768.58,
+        3769.23,
+        3771.496,
+        3775.063,
+        3775.563
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "open_play",
+      "observation": "Кий сверху слева, несколько белых перемещаются, один идёт к правой части. Итог забития не установлен.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 76,
+      "region": 3,
+      "drive_window_s": [
+        3852.6,
+        3855.2
+      ],
+      "official_review_samples_s": [
+        3849.08,
+        3849.96,
+        3850.48,
+        3851.08,
+        3851.13,
+        3852.33,
+        3852.83
+      ],
+      "status": "partial",
+      "review_label": "partial_shot",
+      "kind": "cut_mouth",
+      "observation": "Перед сменой плана видны два шара, нижний идёт к створу средней лузы; после склейки продолжается движение. Знаков контакта с губками недостаточно.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 77,
+      "region": 3,
+      "drive_window_s": [
+        4024.5,
+        4031.767
+      ],
+      "official_review_samples_s": [
+        4020.98,
+        4021.86,
+        4022.38,
+        4023.03,
+        4025.313,
+        4028.897,
+        4029.397
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "break",
+      "observation": "Разбитие пирамиды жёлтым; положение после разбития отличается от №71.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 78,
+      "region": 3,
+      "drive_window_s": [
+        4067.833,
+        4073.233
+      ],
+      "official_review_samples_s": [
+        4064.313,
+        4065.193,
+        4065.713,
+        4066.363,
+        4067.713,
+        4070.363,
+        4070.863
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "open_play",
+      "observation": "Кий снизу слева; белый направляется через стол вправо. Жёлтый смещается от правого борта к центральной группе.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 79,
+      "region": 3,
+      "drive_window_s": [
+        4106.4,
+        4106.867
+      ],
+      "official_review_samples_s": [
+        4102.88,
+        4103.76,
+        4103.814,
+        4103.837,
+        4104.497
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок меняет стойку над центральной группой; нет подтверждения отдельного удара.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 80,
+      "region": 3,
+      "drive_window_s": [
+        4291.0,
+        4300.4
+      ],
+      "official_review_samples_s": [
+        4287.48,
+        4288.36,
+        4288.88,
+        4289.53,
+        4292.88,
+        4297.53,
+        4298.03
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "break",
+      "observation": "Разбитие жёлтым с правой стороны; расположение шаров после движения отличается от №71 и №76.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 81,
+      "region": 3,
+      "drive_window_s": [
+        4361.133,
+        4365.567
+      ],
+      "official_review_samples_s": [
+        4357.613,
+        4358.493,
+        4359.013,
+        4359.663,
+        4360.53,
+        4362.697,
+        4363.197
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "rail_candidate",
+      "observation": "Удар слева и движение белого к верхнему длинному борту; ожидается пригодный для калибровки боковой эпизод.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 82,
+      "region": 3,
+      "drive_window_s": [
+        4489.867,
+        4497.6
+      ],
+      "official_review_samples_s": [
+        4486.347,
+        4487.227,
+        4487.747,
+        4488.397,
+        4490.914,
+        4494.73,
+        4495.23
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "break_and_rail",
+      "observation": "Разбитие; один из белых достигает правого короткого борта. Этот отскок уже размечен отдельно в recheck-rails (официальное время ≈4490,74 с).",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 83,
+      "region": 3,
+      "drive_window_s": [
+        4549.367,
+        4549.933
+      ],
+      "official_review_samples_s": [
+        4545.847,
+        4546.727,
+        4546.83,
+        4546.858,
+        4547.034,
+        4547.063,
+        4547.563
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Кий и игрок меняют положение; заметного движения шаров в выбранном интервале нет.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 84,
+      "region": 3,
+      "drive_window_s": [
+        4553.6,
+        4560.433
+      ],
+      "official_review_samples_s": [
+        4550.08,
+        4550.96,
+        4551.48,
+        4552.13,
+        4554.197,
+        4557.563,
+        4558.063
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "rail_candidate",
+      "observation": "После контакта белый идёт вправо-вверх, жёлтый — обратно в левую половину; пригодный кандидат для анализа после столкновения.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 85,
+      "region": 3,
+      "drive_window_s": [
+        4573.5,
+        4575.6
+      ],
+      "official_review_samples_s": [
+        4569.98,
+        4570.86,
+        4571.38,
+        4571.73,
+        4572.03,
+        4572.73,
+        4573.23
+      ],
+      "status": "replay",
+      "review_label": "replay",
+      "kind": "slow_angle_replay",
+      "observation": "Несколько склеек, другой ракурс, нет счётчика игрового времени; видимая последовательность повторена в монтажной вставке №107. Нет новой записи удара.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 86,
+      "region": 3,
+      "drive_window_s": [
+        4646.1,
+        4652.3
+      ],
+      "official_review_samples_s": [
+        4642.58,
+        4643.46,
+        4643.98,
+        4644.63,
+        4646.38,
+        4649.43,
+        4649.93
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "open_play",
+      "observation": "Игрок снизу; один белый пересекает поле вправо, другой достигает верхней зоны. Верхний угловой шар ещё присутствует перед №87.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 87,
+      "region": 3,
+      "drive_window_s": [
+        4653.667,
+        4654.267
+      ],
+      "official_review_samples_s": [
+        4650.147,
+        4651.027,
+        4651.147,
+        4651.177,
+        4651.363,
+        4651.397,
+        4651.897
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок переносит кий и выбирает новое направление; расположение белых стабильно.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 88,
+      "region": 3,
+      "drive_window_s": [
+        4656.933,
+        4657.833
+      ],
+      "official_review_samples_s": [
+        4653.413,
+        4654.293,
+        4654.563,
+        4654.608,
+        4654.887,
+        4654.963,
+        4655.463
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "corner_pocket_sequence",
+      "observation": "Мягкий чужой в правый верхний угол. После склейки виден подход второго белого к стоявшему у створа: прицельный смещается вправо/вглубь между губками и опускается, второй остаётся перед лузой. Не видно резкого отскока боком. Контакт с губкой за перекрытием камерой исключить нельзя. Скорость 0,613 м/с относится к битку до столкновения, а не к падающему шару.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 89,
+      "region": 3,
+      "drive_window_s": [
+        4676.1,
+        4678.267
+      ],
+      "official_review_samples_s": [
+        4672.58,
+        4673.46,
+        4673.98,
+        4674.364,
+        4674.63,
+        4675.397,
+        4675.897
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "mechanical_bridge_setup",
+      "observation": "Подготовка с механической машинкой; положения шаров по сравнимым кадрам стабильны.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 90,
+      "region": 3,
+      "drive_window_s": [
+        4680.1,
+        4682.433
+      ],
+      "official_review_samples_s": [
+        4676.58,
+        4677.46,
+        4677.98,
+        4678.447,
+        4678.63,
+        4679.563,
+        4680.063
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок меняет сторону и переносит опору; единичный новый удар не подтверждён.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 91,
+      "region": 3,
+      "drive_window_s": [
+        4690.5,
+        4692.0
+      ],
+      "official_review_samples_s": [
+        4686.98,
+        4687.86,
+        4688.38,
+        4688.43,
+        4688.97,
+        4689.13,
+        4689.63
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "aiming_cut",
+      "observation": "Видна подготовка к удару с опорой; очевидного начала перемещения до конца выбранного фрагмента нет.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 92,
+      "region": 3,
+      "drive_window_s": [
+        4791.0,
+        4800.9
+      ],
+      "official_review_samples_s": [
+        4787.48,
+        4788.36,
+        4788.88,
+        4789.53,
+        4793.13,
+        4798.03,
+        4798.53
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "break",
+      "observation": "Отдельное разбитие жёлтым с правого края; отличается от предыдущих разбитий конечными положениями.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 93,
+      "region": 3,
+      "drive_window_s": [
+        4803.567,
+        4804.1
+      ],
+      "official_review_samples_s": [
+        4800.047,
+        4800.927,
+        4801.014,
+        4801.04,
+        4801.205,
+        4801.23,
+        4801.73
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "transition",
+      "observation": "Наложение графического логотипа поверх той же расстановки; отдельного удара нет.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 94,
+      "region": 3,
+      "drive_window_s": [
+        4905.4,
+        4909.4
+      ],
+      "official_review_samples_s": [
+        4901.88,
+        4902.76,
+        4903.28,
+        4903.93,
+        4904.58,
+        4906.53,
+        4907.03
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "open_play",
+      "observation": "Удар снизу слева; белый идёт по диагонали в правую верхнюю часть, другой остаётся в нижней половине.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 95,
+      "region": 3,
+      "drive_window_s": [
+        4953.733,
+        4954.267
+      ],
+      "official_review_samples_s": [
+        4950.213,
+        4951.093,
+        4951.18,
+        4951.207,
+        4951.372,
+        4951.397,
+        4951.897
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок берёт позицию слева; сравнимые кадры не подтверждают удар.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 96,
+      "region": 3,
+      "drive_window_s": [
+        4957.933,
+        4962.3
+      ],
+      "official_review_samples_s": [
+        4954.413,
+        4955.293,
+        4955.813,
+        4956.463,
+        4957.297,
+        4959.43,
+        4959.93
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "rail_candidate",
+      "observation": "После удара с левой стороны белый идёт к нижнему длинному борту и отходит; несколько шаров сменили позиции.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 97,
+      "region": 3,
+      "drive_window_s": [
+        5042.1,
+        5050.733
+      ],
+      "official_review_samples_s": [
+        5038.58,
+        5039.46,
+        5039.98,
+        5040.63,
+        5043.597,
+        5047.863,
+        5048.363
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "break",
+      "observation": "Разбитие с правой стороны; отчётливо видны разлёт и выход отдельных белых к бортам.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 98,
+      "region": 3,
+      "drive_window_s": [
+        5059.9,
+        5060.967
+      ],
+      "official_review_samples_s": [
+        5056.38,
+        5057.26,
+        5057.613,
+        5057.667,
+        5057.998,
+        5058.097,
+        5058.597
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок ставит мост и корректирует кий около группы; положения шаров те же, что в конце №96.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 99,
+      "region": 3,
+      "drive_window_s": [
+        5063.733,
+        5066.9
+      ],
+      "official_review_samples_s": [
+        5060.213,
+        5061.093,
+        5061.613,
+        5062.263,
+        5062.497,
+        5064.03,
+        5064.53
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "short_group_contact",
+      "observation": "Короткий удар из-под нижнего левого борта, группа немного рассеивается; один белый выходит из группы.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 100,
+      "region": 3,
+      "drive_window_s": [
+        5071.867,
+        5072.167
+      ],
+      "official_review_samples_s": [
+        5068.347,
+        5069.197,
+        5069.212,
+        5069.227,
+        5069.297,
+        5069.305,
+        5069.797
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок готовится сверху; на выбранном отрезке движение шаров не подтверждено.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 101,
+      "region": 3,
+      "drive_window_s": [
+        5092.6,
+        5102.633
+      ],
+      "official_review_samples_s": [
+        5089.08,
+        5089.96,
+        5090.48,
+        5091.13,
+        5094.797,
+        5099.763,
+        5100.263
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "open_play",
+      "observation": "Удар сверху слева; отчётливый длинный пробег белого через центр к нижнему борту, затем он остаётся на столе.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 102,
+      "region": 3,
+      "drive_window_s": [
+        5111.833,
+        5112.333
+      ],
+      "official_review_samples_s": [
+        5108.313,
+        5109.193,
+        5109.263,
+        5109.288,
+        5109.443,
+        5109.463,
+        5109.963
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "middle_pocket_sequence",
+      "observation": "Чужой в нижнюю среднюю. Прицельный у створа начинает движение после прихода битка и идёт почти по оси лузы, тогда как биток отсасывается назад на поле. Внутри прицельный видимо смещается к задней части, затем обратно к передней. Видимость меняется после ухода ниже борта. Боковой контакт до входа не виден, но дальняя/боковая внутренняя поверхность не идентифицирована.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 103,
+      "region": 3,
+      "drive_window_s": [
+        5116.3,
+        5117.667
+      ],
+      "official_review_samples_s": [
+        5112.78,
+        5113.66,
+        5114.164,
+        5114.18,
+        5114.656,
+        5114.797,
+        5115.297
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок меняет положение слева; шары в сравнимых кадрах статичны.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 104,
+      "region": 3,
+      "drive_window_s": [
+        5118.7,
+        5120.333
+      ],
+      "official_review_samples_s": [
+        5115.18,
+        5116.06,
+        5116.58,
+        5116.697,
+        5117.23,
+        5117.463,
+        5117.963
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Игрок переносит мост и кий для следующего эпизода; видимого отдельного удара нет.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 105,
+      "region": 3,
+      "drive_window_s": [
+        5123.867,
+        5131.3
+      ],
+      "official_review_samples_s": [
+        5120.347,
+        5121.227,
+        5121.747,
+        5122.397,
+        5124.764,
+        5128.43,
+        5128.93
+      ],
+      "status": "shot",
+      "review_label": "shot",
+      "kind": "middle_corner_sequence",
+      "observation": "Чужой в нижнюю среднюю. Прицельный входит около центра, дальше перемещается в глубине проёма. На кадрах 5121,16–5121,22 он глубже, к 5121,28–5121,34 вновь ближе к створу, позднее уходит из видимости. Биток уходит вправо-вверх. Конкретная внутренняя поверхность из верхней проекции не доказана.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 106,
+      "region": 3,
+      "drive_window_s": [
+        5135.1,
+        5135.633
+      ],
+      "official_review_samples_s": [
+        5131.58,
+        5132.46,
+        5132.547,
+        5132.573,
+        5132.738,
+        5132.763,
+        5133.263
+      ],
+      "status": "setup",
+      "review_label": "not_shot",
+      "kind": "setup",
+      "observation": "Стойка справа от белого, положение шаров в выбранных кадрах стабильно; не считать отдельным ударом.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 107,
+      "region": 3,
+      "drive_window_s": [
+        5367.533,
+        5371.7
+      ],
+      "official_review_samples_s": [
+        5364.013,
+        5364.893,
+        5365.413,
+        5366.063,
+        5366.797,
+        5368.83,
+        5369.33
+      ],
+      "status": "replay",
+      "review_label": "replay",
+      "kind": "post_match_montage",
+      "observation": "В монтажной вставке без счётчика: крупный план кисти, затем стол и зрители, потом повтор. Исключено из темпа живой игры.",
+      "launch_may_be_cut": false
+    },
+    {
+      "id": 108,
+      "region": 3,
+      "drive_window_s": [
+        5388.167,
+        5389.7
+      ],
+      "official_review_samples_s": [
+        5384.647,
+        5385.527,
+        5386.047,
+        5386.114,
+        5386.665,
+        5386.83,
+        5387.33
+      ],
+      "status": "replay",
+      "review_label": "replay",
+      "kind": "post_match_montage",
+      "observation": "Повтор того же бокового ракурса, игрока и развития расстановки, что в №84. Не считать отдельным ударом.",
+      "launch_may_be_cut": true
+    },
+    {
+      "id": 109,
+      "region": 3,
+      "drive_window_s": [
+        5397.4,
+        5401.0
+      ],
+      "official_review_samples_s": [
+        5393.88,
+        5394.76,
+        5395.28,
+        5395.93,
+        5396.38,
+        5398.13,
+        5398.63
+      ],
+      "status": "replay",
+      "review_label": "replay",
+      "kind": "post_match_montage",
+      "observation": "Монтажный фрагмент без счётчика, между нарезанными эпизодами. Исключён, скорость не устанавливалась.",
+      "launch_may_be_cut": false
+    }
+  ]
+}

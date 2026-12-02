@@ -1,4 +1,4 @@
-import {MODEL,makeWorld,pocketGeometry,step} from './physics-russian.js?v=098';
+import {MODEL,makeWorld,pocketGeometry,step} from './physics-russian.js?v=100';
 // One ball, prescribed initial rolling velocity 12 cm before the throat plane.
 export const ENTRY_ANGLES=[-45,-30,-20,-10,0,10,20,30,45];
 export const ENTRY_SPEEDS=[.25,.5,1,1.5,2,3];

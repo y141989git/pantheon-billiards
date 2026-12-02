@@ -1,0 +1,48 @@
+[
+  {
+    "clip": "corner_in_off",
+    "spin": 0,
+    "overlap": 0,
+    "legal": 49,
+    "captures": 0,
+    "deep_captures": 0,
+    "rows": []
+  },
+  {
+    "clip": "corner_in_off",
+    "spin": 0.4,
+    "overlap": 0,
+    "legal": 49,
+    "captures": 0,
+    "deep_captures": 0,
+    "rows": []
+  },
+  {
+    "clip": "fast_corner_object",
+    "spin": 0,
+    "overlap": 35,
+    "legal": 14,
+    "captures": 0,
+    "deep_captures": 0,
+    "rows": []
+  },
+  {
+    "clip": "fast_corner_object",
+    "spin": 0.4,
+    "overlap": 35,
+    "legal": 14,
+    "captures": 1,
+    "deep_captures": 0,
+    "rows": [
+      {
+        "dy1": -0.002,
+        "dy2": -0.004,
+        "depth": 0.01200045198394074,
+        "speed": 0.4455033919578672,
+        "iron": false,
+        "jaws": 5,
+        "max": 0.01200045198394074
+      }
+    ]
+  }
+]

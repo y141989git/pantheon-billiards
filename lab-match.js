@@ -1,6 +1,6 @@
-import {checkMatchShot,matchError,replayPocketApproach} from './match-diagnostics.js?v=099';
+import {checkMatchShot,matchError,replayPocketApproach} from './match-diagnostics.js?v=100';
 
-import {createImpactAudio} from './impact-audio.js?v=099';
+import {createImpactAudio} from './impact-audio.js?v=100';
 
 const titles={corner_in_off:'46:22 · Свояк в угол',middle_object:'54:29 · Мягкий чужой в среднюю',fast_corner_object:'49:40 · Сильный чужой в угол'};
 const colors={striker:'#ffd25b',object:'#e4f7ff'};
@@ -63,7 +63,7 @@ export function mountMatchLab(){
   function load(){
     if(ready)return;
     note.textContent='Загружаю измерения…';
-    ready=Promise.all([read('./docs/match-analysis/trajectories.json?v=099'),read('./docs/match-analysis/annotations.json?v=099'),read('./docs/match-analysis/recheck.json?v=099')]).then(([data,a,details])=>{
+    ready=Promise.all([read('./docs/match-analysis/trajectories.json?v=100'),read('./docs/match-analysis/annotations.json?v=100'),read('./docs/match-analysis/recheck.json?v=100')]).then(([data,a,details])=>{
       tracks=data.clips;recheck=details;cases=[...a.shot_comparison].sort((x,y)=>x.t_s-y.t_s);
       select.replaceChildren(...cases.map(c=>new Option(titles[c.clip]??c.clip,c.clip)));
       select.disabled=false;refresh();
