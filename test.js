@@ -263,3 +263,8 @@ test('086 modifiers route arrows exclusively and release resets mode',()=>{asser
 
 import {randomPracticeLayout} from './practice-layout.js';
 test('087 random practice positions are bounded, nonoverlapping and away from pockets',()=>{let seed=1;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const count of [2,3])for(let i=0;i<500;i++){const balls=randomPracticeLayout(count,MODEL,pockets,rand);assert.equal(balls.length,count);assert.equal(balls[0].id,'cue');for(const b of balls){assert.ok(b.x>=MODEL.radius&&b.x<=MODEL.width-MODEL.radius&&b.y>=MODEL.radius&&b.y<=MODEL.height-MODEL.radius);assert.ok(pockets.every(p=>Math.hypot(p.x-b.x,p.y-b.y)>=2.5*MODEL.radius));}for(let j=0;j<count;j++)for(let k=j+1;k<count;k++)assert.ok(Math.hypot(balls[j].x-balls[k].x,balls[j].y-balls[k].y)>=2*MODEL.radius);}});
+
+import {strokeAdvance,powerForCueSpeed} from './mouse-stroke.js';
+import {matchImpact} from './match-impact-sample.js';
+test('088 practice swings are non-contact until tip crosses surface; slow touches use tiny power',()=>{let a={gap:.065,time:0,speed:0};a=strokeAdvance(a,.08,100);assert.equal(a.contact,false);a=strokeAdvance(a,-.10,200);assert.equal(a.contact,false);a=strokeAdvance(a,-.05,300);assert.equal(a.contact,true);const p=powerForCueSpeed(.05,speedForPower);assert.ok(p>0&&p<.01);assert.ok(Math.abs(speedForPower(p)-.055)<1e-6);});
+test('088 match contact and pocket samples distinct, bounded and finite',()=>{const a=matchImpact('ball'),b=matchImpact('pocket');assert.ok(a.length<b.length);for(const x of [a,b])assert.ok(x.every(v=>Number.isFinite(v)&&Math.abs(v)<=.841)&&x.some(v=>Math.abs(v)>.1));});
