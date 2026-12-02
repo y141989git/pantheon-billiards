@@ -1,10 +1,10 @@
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-import {BRIDGE_MM,bridgeHandMarkup} from './cue-stroke.js?v=092';
-export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.065,BALL_Y=196;
+import {BRIDGE_MM} from './cue-stroke.js?v=093';
+export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.065,BALL_Y=159.28;
 export const BALL_R=12.24;
 // One-way visual exit from the narrow stroke panel, independent of subsequent rebounds on the table.
 export function strokeBallFlight(speed,time,previous=0,forward=0){const distance=Math.max(previous,Math.max(0,forward),Math.max(.85,Number(speed)||0)*Math.max(0,Number(time)||0)),y=BALL_Y-distance*STROKE_SCALE;return {distance,y,departed:y+BALL_R<=0};}
-export function strokePanelGeometry(side=0){const h=Math.max(-.65,Math.min(.65,side)),x=56+h*BALL_R,y=BALL_Y+Math.sqrt(BALL_R**2-(h*BALL_R)**2);return {x,y,bridgeY:y+BRIDGE_M*STROKE_SCALE};}
+export function strokePanelGeometry(side=0,bridge=BRIDGE_M){const h=Math.max(-.65,Math.min(.65,side)),x=56+h*BALL_R,y=BALL_Y+Math.sqrt(BALL_R**2-(h*BALL_R)**2);return {x,y,bridgeY:y+bridge*STROKE_SCALE};}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function strokeAdvance(state,deltaM,time){
  const dt=Math.max(.001,(time-state.time)/1000),gap=clamp(state.gap+deltaM,0,MAX_GAP),forward=clamp(-deltaM/dt,0,6);
@@ -20,19 +20,38 @@ export function powerForCueSpeed(cueSpeed,speedForPower,scale=1){
 }
 export const FOLLOW_MS=140;
 export function followThrough(speed,elapsed){const t=clamp(elapsed*1000/FOLLOW_MS,0,1);return Math.min(.135,Math.max(0,speed)*.09)*(1-(1-t)**3);}
-export function mountMouseStroke({svg,enabled,readout,canStart,onHit,getBall,getSide,onGrab,onMotion,getMotion}){
- const tip=svg.querySelector('[data-cue-motion]'),ball=svg.querySelector('[data-cue-ball]'),marker=svg.querySelector('[data-cue-mark]');const bridge=svg.querySelector('[data-cue-bridge]');bridge.innerHTML=bridgeHandMarkup(STROKE_SCALE/1000);let gesture=null,gap=INITIAL_GAP,impact=null,departed=false;
- function pose(time=0){return gesture?{gap,follow:0,following:false}:impact?{gap:0,follow:followThrough(impact.speed,time),following:time*1000<FOLLOW_MS}:null;}
- function paint(){const motion=getMotion?.(),p=pose(motion?.time??0),{x,y,bridgeY}=strokePanelGeometry(getSide()),flight=impact?strokeBallFlight(impact.speed,motion?.time??0,impact.distance??0,motion?.forward??0):null;if(flight){impact.distance=flight.distance;departed=departed||flight.departed||!!motion?.potted;}tip.setAttribute('transform','translate('+x+' '+(y+(p?.gap??gap)*STROKE_SCALE-(p?.follow??0)*STROKE_SCALE)+')');ball.setAttribute('fill',getBall()==='cue'?'url(#mouseBallGold)':'url(#mouseBallIvory)');ball.setAttribute('cy',flight?.y??BALL_Y);bridge.setAttribute('transform','translate('+x+' '+bridgeY+') rotate(-90)');ball.style.display=departed?'none':'';marker.setAttribute('cx',x);marker.setAttribute('cy',y);marker.style.display=impact||departed?'none':'';svg.classList.toggle('stroke-grabbed',!!gesture);}
+// A control scale, not a uniform spatial drawing. Lower edge = bridge length, upper edge = maximum follow.
+export const MAX_FOLLOW=.18,STROKE_TOP=24,STROKE_BOTTOM=456;
+export function pointerTravel(y,contactY,bridge=BRIDGE_M){return y>=contactY?bridge*clamp((y-contactY)/(STROKE_BOTTOM-contactY),0,1):-MAX_FOLLOW*clamp((contactY-y)/(contactY-STROKE_TOP),0,1);}
+export function travelPointer(travel,contactY,bridge=BRIDGE_M){return travel>=0?contactY+(STROKE_BOTTOM-contactY)*clamp(travel/bridge,0,1):contactY+(contactY-STROKE_TOP)*clamp(travel/MAX_FOLLOW,-1,0);}
+export function smoothCueTravel(current,target,dt){const tau=target>current?.085:.045;return current+(target-current)*(1-Math.exp(-clamp(dt,0,.05)/tau));}
+export function mountMouseStroke({svg,enabled,readout,bridgeInput,bridgeValue,onBridge,canStart,onHit,getBall,getSide,onGrab,onMotion,getMotion}){
+ const tip=svg.querySelector('[data-cue-motion]'),ball=svg.querySelector('[data-cue-ball]'),marker=svg.querySelector('[data-cue-mark]'),contactLine=svg.querySelector('[data-contact-line]');let gesture=null,travel=INITIAL_GAP,impact=null,departed=false,frame=0,lastFrame=0,bridge=BRIDGE_M,backMax=0,followMax=0,hitSpeed=0;
+ const cm=x=>(Math.max(0,x)*100).toFixed(1);
+ function pose(time=0){if(impact?.manual)return {gap:0,follow:Math.max(0,-travel),following:!!gesture||!!frame};if(gesture)return {gap:Math.max(0,travel),follow:0,following:false};if(impact)return {gap:0,follow:followThrough(impact.speed,time),following:time*1000<FOLLOW_MS};return null;}
+ function paint(){const motion=getMotion?.(),p=pose(motion?.time??0),{x,y}=strokePanelGeometry(getSide(),bridge),flight=impact?strokeBallFlight(impact.speed,motion?.time??0,impact.distance??0,motion?.forward??0):null;if(flight){impact.distance=flight.distance;departed=departed||flight.departed||!!motion?.potted;}const t=p?p.gap-p.follow:travel;tip.setAttribute('transform','translate('+x+' '+travelPointer(t,y,bridge)+')');ball.setAttribute('fill',getBall()==='cue'?'url(#mouseBallGold)':'url(#mouseBallIvory)');ball.setAttribute('cy',flight?.y??BALL_Y);ball.style.display=departed?'none':'';marker.setAttribute('cx',x);marker.setAttribute('cy',y);marker.style.display=impact||departed?'none':'';contactLine?.setAttribute('y1',y);contactLine?.setAttribute('y2',y);svg.classList.toggle('stroke-grabbed',!!gesture);if(impact&&!impact.manual)followMax=Math.max(followMax,p?.follow??0);readout.textContent='Замах '+cm(backMax)+' см · Сопр. '+cm(followMax)+' см · До моста '+cm(bridge-Math.max(0,t))+' см'+(hitSpeed?' · '+hitSpeed.toFixed(2)+' м/с':'');}
  function release(){if(gesture){const id=gesture.id;gesture=null;try{if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}catch(_){}}}
- function cancel(notify=true){release();if(!notify){impact=null;departed=false;}gap=INITIAL_GAP;paint();if(notify)onMotion?.(null);}
- function startFlight(speed){if(!impact)impact={speed};departed=false;paint();}
- function finish(){release();impact=null;departed=true;gap=INITIAL_GAP;paint();}
+ function halt(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=0;settleTarget=null;}
+ function cancel(notify=true){release();halt();if(!notify){impact=null;departed=false;backMax=followMax=hitSpeed=0;}if(!impact)travel=Math.min(INITIAL_GAP,bridge);paint();if(notify)onMotion?.(null);}
+ function startFlight(speed){if(!impact){impact={speed,manual:false};travel=0;hitSpeed=speed;}departed=false;paint();}
+ function finish(){release();halt();if(impact?.manual)followMax=Math.max(followMax,-travel);impact=null;departed=true;travel=Math.min(INITIAL_GAP,bridge);paint();}
  function local(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());}
- svg.addEventListener('pointerdown',e=>{if(!enabled.checked||!canStart()||gesture||e.button!==0)return;e.preventDefault();onGrab();impact=null;departed=false;const y=local(e).y;gap=INITIAL_GAP;gesture={id:e.pointerId,y,gap,time:e.timeStamp,speed:0};svg.setPointerCapture(e.pointerId);readout.textContent='Махи ↑↓';paint();onMotion?.(pose());});
- svg.addEventListener('pointermove',e=>{if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();if(!canStart()){cancel();return;}const list=e.getCoalescedEvents?.()??[],events=list.length?list:[e];for(const ev of events){if(!gesture)break;const y=local(ev).y,delta=(y-gesture.y)/STROKE_SCALE,next=strokeAdvance(gesture,delta,ev.timeStamp);gesture={...gesture,...next,y};gap=next.gap;paint();onMotion?.(pose());readout.textContent=(gap*100).toFixed(1)+' см · '+next.speed.toFixed(2)+' м/с';if(next.contact){const speed=next.speed;release();impact={speed};gap=0;paint();readout.textContent=(speed<.25?'Касание':'Удар')+' · '+speed.toFixed(2)+' м/с';onHit(speed);break;}}});
- for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,e=>{if(gesture?.id===e.pointerId)cancel();});
- enabled.onchange=()=>{cancel();svg.closest('#labPanel').classList.toggle('labMouseStrokeOn',enabled.checked);svg.hidden=!enabled.checked;readout.hidden=!enabled.checked;try{localStorage.setItem('pantheon-mouse-stroke-v1',enabled.checked?'on':'off');}catch(_){}};
- try{enabled.checked=localStorage.getItem('pantheon-mouse-stroke-v1')!=='off';}catch(_){}svg.closest('#labPanel').classList.toggle('labMouseStrokeOn',enabled.checked);svg.hidden=!enabled.checked;readout.hidden=!enabled.checked;paint();
- return {paint,cancel,pose,startFlight,finish,active:()=>!!gesture};
+ let settleTarget=null;
+ function schedule(){if(!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick);}}
+ function tick(now){frame=0;const g=gesture;if(!g&&settleTarget===null){paint();return;}if(g&&!impact&&!canStart()){cancel();return;}const target=g?g.target:settleTarget,dt=clamp((now-lastFrame)/1000,.001,.05);lastFrame=now;const prev=travel;let next=smoothCueTravel(prev,target,dt);if(Math.abs(next-target)<.00015)next=target;
+ if(!impact&&g){if(g.armed&&prev>0&&next<=0){const speed=clamp((prev-next)/dt,0,6);travel=0;hitSpeed=speed;impact={speed,manual:true,distance:0};backMax=Math.max(backMax,prev);paint();onHit(speed);next=Math.min(0,next);}else next=Math.max(.001,next);}
+ travel=next;if(!impact)backMax=Math.max(backMax,travel);else if(impact.manual)followMax=Math.max(followMax,-travel);
+ if(g||Math.abs(travel-target)>.00015)frame=requestAnimationFrame(tick);else settleTarget=null;paint();onMotion?.(pose(getMotion?.()?.time??0));}
+ function setTarget(e){const {y}=strokePanelGeometry(getSide(),bridge),t=pointerTravel(local(e).y,y,bridge);if(t>=.025)gesture.armed=true;gesture.target=impact?Math.min(0,t):gesture.armed?t:Math.max(.015,t);if(!impact)settleTarget=null;}
+ svg.addEventListener('pointerdown',e=>{if(!enabled.checked||!canStart()||gesture||e.button!==0)return;e.preventDefault();halt();settleTarget=null;onGrab();impact=null;departed=false;travel=Math.min(INITIAL_GAP,bridge);backMax=travel;followMax=hitSpeed=0;gesture={id:e.pointerId,target:travel,armed:false};svg.setPointerCapture(e.pointerId);setTarget(e);paint();onMotion?.(pose());schedule();});
+ svg.addEventListener('pointermove',e=>{if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();setTarget(e);schedule();});
+ function endGesture(e){if(gesture?.id!==e.pointerId)return;const target=gesture.target;if(impact?.manual){settleTarget=Math.min(0,target);release();schedule();}else{settleTarget=null;cancel();}}
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,endGesture);
+ function setBridge(v){bridge=clamp(Number(v)||25,15,35)/100;bridgeInput.value=String(Math.round(bridge*100));bridgeValue.textContent=Math.round(bridge*100)+' см';if(!impact)travel=Math.min(travel,bridge);onBridge?.(bridge*1000);paint();}
+ try{bridge=clamp(Number(localStorage.getItem('pantheon-bridge-cm-v1')||25),15,35)/100;}catch(_){}setBridge(bridge*100);
+ bridgeInput.addEventListener('change',()=>{if(gesture||impact){bridgeInput.value=String(Math.round(bridge*100));return;}setBridge(bridgeInput.value);try{localStorage.setItem('pantheon-bridge-cm-v1',bridgeInput.value);}catch(_){}onMotion?.(null);});
+ function visibility(){svg.closest('#labPanel').classList.toggle('labMouseStrokeOn',enabled.checked);svg.hidden=!enabled.checked;readout.hidden=!enabled.checked;bridgeInput.closest('label').hidden=!enabled.checked;}
+ enabled.onchange=()=>{settleTarget=null;cancel();visibility();try{localStorage.setItem('pantheon-mouse-stroke-v1',enabled.checked?'on':'off');}catch(_){}};
+ try{enabled.checked=localStorage.getItem('pantheon-mouse-stroke-v1')!=='off';}catch(_){}visibility();paint();
+ return {paint,cancel,pose,startFlight,finish,bridgeMM:()=>bridge*1000,active:()=>!!gesture};
 }
