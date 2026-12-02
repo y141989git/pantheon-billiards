@@ -1,6 +1,6 @@
 import {makePocketDrop,pocketDropFrame} from './pocket-drop.js?v=074';
-import {mountReferenceLab} from './lab-reference.js?v=075';
-import {mountPocketLab} from './lab-pocket.js?v=075';
+import {mountReferenceLab} from './lab-reference.js?v=076';
+import {mountPocketLab} from './lab-pocket.js?v=076';
 import {strokePlan,strokeDistance,chargeDistance,chargeTravel,cuePose,mountCueHands} from './cue-stroke.js?v=067';
 import {createImpactAudio} from './impact-audio.js?v=075';
 import {mountChalk} from './chalk-effects.js?v=063';
@@ -8,7 +8,7 @@ import {createShotClock} from './shot-analysis.js?v=071';
 import {mountShotAnalysis} from './lab-analysis.js?v=071';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
-import {createBallSurfaceRenderer} from './lab-render.js?v=071';
+import {createBallSurfaceRenderer} from './lab-render.js?v=076';
 import {tableMarkup,field,scale,ballRadius,pocketVisualGeometry} from './table.js?v=074';
 import {keys,ballAt} from './exercises.js?v=058';
 import {MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,releasePower,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=076';
