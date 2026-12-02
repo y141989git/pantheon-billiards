@@ -30,3 +30,7 @@ test('schematic player is unfilled with dashed outlines',()=>{const s=playerMark
 import {cueLength,cueMarkup} from './table.js';import {stancePose} from './player.js';
 test('1550 mm cue on common table scale',()=>{assert.equal(equipment.cueLength,1550);assert.ok(Math.abs(cueLength/scale-1550)<1e-9);assert.ok(cueMarkup().includes('M-1550'));assert.ok(cueMarkup().includes('id="stick"'))});
 test('shoes clear the table frame for each shot',()=>{const e=playbackTimeline(sample);for(const s of e.shots){const shot=shotAt(e,s.start),p=stancePose(shot,scale);for(const [x,y] of [p.leftWorld,p.rightWorld])assert.ok(x<12-28||x>776+28||y<13-28||y>435+28);const next=stancePose(shotAt(e,s.hit),scale);assert.deepEqual(next.left,p.left);assert.deepEqual(next.right,p.right);assert.notEqual(next.gripX,p.gripX)}});
+
+import {contactAt} from './motion.js';
+test('contact diagrams are shot-specific and disappear on impact',()=>{const e=playbackTimeline(sample),[a,b]=e.shots;assert.deepEqual(contactAt(e,a.start).point,[0,.15]);assert.equal(contactAt(e,a.hit),null);assert.deepEqual(contactAt(e,b.start).point,[0,0]);assert.equal(contactAt(e,b.start).tentative,true);assert.equal(contactAt(e,b.hit),null)});
+test('contact point outside the ball is rejected',()=>{const e=structuredClone(sample);e.shots[0].tipPoint=[1,1];assert.throws(()=>validate(e))});
