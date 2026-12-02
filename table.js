@@ -1,4 +1,4 @@
-import {playerMarkup} from './player.js?v=035';
+import {playerMarkup} from './player.js?v=036';
 // SVG coordinates remain compatible with v1.0 exercise files.
 export const equipment=Object.freeze({tableLength:3500,tableWidth:1750,ballDiameter:68,ballRadius:34,cueLength:1550,cueTipDiameter:12.5,cueButtDiameter:28,cornerPocket:72,middlePocket:82,cornerJawRadius:5,middleJawRadius:11});
 export const field=Object.freeze({x:52,y:53,w:684,h:342});

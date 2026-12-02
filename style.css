@@ -113,3 +113,27 @@ body.labActive{overflow:hidden;overscroll-behavior:none}body.labActive>header,bo
 
 /* Tournament pocket glow preserves the visible mouth silhouette. */
 #labTable .pocketCandidate [data-pocket-surface]{fill:#173b32;filter:drop-shadow(0 0 2px #bde8a1)}#labTable .pocketChosen [data-pocket-surface]{fill:#495c32;filter:drop-shadow(0 0 3px #f4e4a0)}
+
+/* 0.36: mobile landscape console, with CSS rotation if OS orientation remains portrait. */
+#labMenuToggle,#labToolsToggle,.labMobileMenu{display:none}#labSound{min-width:30px;font-size:1.05em!important}#labSound[aria-pressed=false]{opacity:.55}
+@media (pointer:coarse) and (max-width:1000px), (pointer:coarse) and (max-height:650px){
+body.labActive #labPanel:not([hidden]),#labPanel:fullscreen{--lab-rotated:0;padding:4px!important;gap:3px!important;font-size:12px!important;grid-template-rows:28px 28px minmax(0,1fr) auto!important}
+#labPanel .labGameTop{min-height:0!important}.labGameBrand small{display:none}.labGameBrand strong{font-size:1em!important}
+#labPanel #labMenuToggle,#labPanel #labToolsToggle{display:inline-block}#labPanel #labLibrary,#labPanel #labEditor,#labPanel #labSettingsToggle{display:none}#labPanel .labGameNav button{min-height:26px!important;padding:3px 8px!important;font-size:12px!important}
+#labPanel .labAimToolbar{min-height:0!important;padding:2px 5px!important}#labPanel .labAimToolbar small{display:none}#labPanel .labAimToolbar button{min-height:24px!important;padding:3px 6px!important;font-size:10px!important}
+#labPanel .labGameBody{display:grid;grid-template-columns:minmax(0,1fr) 70px!important;grid-template-rows:minmax(0,1fr)!important;gap:4px!important;position:relative}
+#labPanel .labGameTools{display:flex!important;flex-direction:column;justify-content:center;overflow:hidden!important;padding:3px!important;gap:3px!important}
+#labPanel .labGameTools .labPrimarySettings{display:block!important}#labPanel .labGameTools .labPrimarySettings label:not(:last-child),#labPanel .labMarkupTools,#labPanel .labGameTools>.labControls,#labPanel .labCompactStats{display:none}
+#labPanel .labGameTools .labPrimarySettings label:last-child{display:flex!important;flex-direction:column!important;align-items:center;font-size:10px!important;text-align:center;gap:3px!important}
+#labPanel .labGameTools #labTip{width:55px!important;max-height:55px!important}#labPanel .labGameTools #labCenter{font-size:10px!important;min-height:24px!important}
+#labPanel.toolsOpen .labGameTools{position:absolute;right:0;top:0;bottom:0;width:200px;z-index:6;overflow:auto!important;justify-content:flex-start;box-shadow:0 4px 18px #1236}
+#labPanel.toolsOpen .labGameTools .labPrimarySettings label:not(:last-child),#labPanel.toolsOpen .labMarkupTools,#labPanel.toolsOpen .labGameTools>.labControls{display:grid}
+#labPanel.toolsOpen .labGameTools .labPrimarySettings label{margin-bottom:3px}
+#labPanel .labGameBottom{gap:2px!important}#labPanel .labShelfWrap{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;gap:4px!important}#labPanel .labShelfWrap>.shelfTitle{font-size:9px!important}#labPanel .labShelfWrap .shelfSlot{max-width:25px!important;max-height:25px!important}
+#labPanel .labPullShot{padding:2px 5px!important}#labPanel .labPullShot .shelfTitle{font-size:10px!important}#labPanel .labPullShot .shelfTitle strong{font-size:10px!important}#labPanel #labPull{height:25px!important}#labPanel #labPullCaption{font-size:10px!important}#labPanel .labPowerLabels{font-size:9px!important}
+#labPanel .labGameBottom .labControls{grid-template-columns:repeat(3,minmax(0,1fr))!important}#labPanel .labGameBottom #labPredict,#labPanel .labGameBottom #labClear{display:none}#labPanel .labGameBottom .labControls button{min-height:24px!important;font-size:11px!important;padding:3px!important}
+#labPanel #labStatus{font-size:9px!important}#labPanel .labMobileMenu{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:5px 0}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:1000px){
+body.labActive #labPanel:not([hidden]),#labPanel:fullscreen{--lab-rotated:1;inset:0 auto auto 0!important;width:100dvh!important;height:100dvw!important;max-width:none!important;max-height:none!important;transform-origin:top left;transform:translateX(100dvw) rotate(90deg)!important}
+}
