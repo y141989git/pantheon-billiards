@@ -1,0 +1,425 @@
+{
+  "match": "Володин — Миронова",
+  "tag": "pocket_approach",
+  "source_sha256": "704a762d447862c160e32e60587e655d50872733d1608ff50f5317d5c2590bc5",
+  "clock": "Local WEBM decoded frame PTS in ms; frame index = round(PTS_ms * .03), zero-based nominal 30 fps. The 30 fps transfer has uneven motion increments.",
+  "calibration": "annotations.json and trajectories.json, fixed overhead, 3.5 × 1.75 m. Coordinates x right, y down; top left origin. Published scale uncertainty about 1.5%.",
+  "method": "8-connected compact components on half-resolution chroma grid. Yellow Y>125 U<90 V>120; white Y>162 |U−128|<26 |V−128|<25. Reproject component mean at 2*grid coordinate + 0.5 px. Fit x and y versus actual timestamps by least squares. Sensitivity range removes either endpoint; it is not a full uncertainty interval. The visible change of direction does not resolve which surface was contacted. Actual jaw-tip pair has no independently verified registration in these frames.",
+  "columns": [
+    "nominal_frame",
+    "pts_ms",
+    "x_px",
+    "y_px",
+    "x_m",
+    "y_m"
+  ],
+  "observations": [
+    {
+      "catalog_id": 6,
+      "pocket": "TL",
+      "ball": "white",
+      "track": [
+        [
+          14898,
+          496600,
+          326,
+          244.8,
+          0.03737,
+          0.0893
+        ],
+        [
+          14899,
+          496633,
+          326.4,
+          242,
+          0.03843,
+          0.08179
+        ],
+        [
+          14900,
+          496667,
+          326.3,
+          240.5,
+          0.03817,
+          0.07776
+        ],
+        [
+          14901,
+          496700,
+          325.5,
+          237.9,
+          0.03603,
+          0.0708
+        ],
+        [
+          14902,
+          496733,
+          326.3,
+          234.7,
+          0.03817,
+          0.06221
+        ],
+        [
+          14903,
+          496767,
+          326.3,
+          233.4,
+          0.03817,
+          0.05872
+        ],
+        [
+          14904,
+          496800,
+          326.5,
+          230.5,
+          0.0387,
+          0.05094
+        ],
+        [
+          14905,
+          496833,
+          326.3,
+          228.4,
+          0.03817,
+          0.04531
+        ],
+        [
+          14906,
+          496867,
+          326.9,
+          227,
+          0.03977,
+          0.04154
+        ],
+        [
+          14907,
+          496900,
+          326.1,
+          225.8,
+          0.03763,
+          0.03833
+        ],
+        [
+          14908,
+          496933,
+          326.5,
+          225.5,
+          0.0387,
+          0.03752
+        ]
+      ],
+      "fit_ms": [
+        496600,
+        496933
+      ],
+      "speed_m_s": 0.165,
+      "endpoint_sensitivity_m_s": [
+        0.16,
+        0.176
+      ],
+      "absolute_speed_uncertainty_m_s": null,
+      "angle_to_mouth_normal_deg": null,
+      "distance_to_mouth_m": null,
+      "far_jaw_contact": null,
+      "note": "Partial readable approach along left cushion. No assertion that selected end is the last visible frame."
+    },
+    {
+      "catalog_id": 9,
+      "pocket": "TR",
+      "ball": "yellow",
+      "track": [
+        [
+          21302,
+          710067,
+          1555.9,
+          240.8,
+          3.35016,
+          0.06317
+        ],
+        [
+          21303,
+          710100,
+          1560.2,
+          239.6,
+          3.36184,
+          0.05986
+        ],
+        [
+          21304,
+          710133,
+          1564,
+          238.1,
+          3.37216,
+          0.05575
+        ],
+        [
+          21305,
+          710167,
+          1566.1,
+          237.4,
+          3.37787,
+          0.05383
+        ],
+        [
+          21306,
+          710200,
+          1569.7,
+          236.1,
+          3.38764,
+          0.05027
+        ],
+        [
+          21307,
+          710233,
+          1573.3,
+          234.6,
+          3.39742,
+          0.04616
+        ],
+        [
+          21308,
+          710267,
+          1575.9,
+          233.9,
+          3.40449,
+          0.04423
+        ],
+        [
+          21309,
+          710300,
+          1579.3,
+          232.5,
+          3.41372,
+          0.0404
+        ],
+        [
+          21310,
+          710333,
+          1582.9,
+          230.9,
+          3.4235,
+          0.03602
+        ],
+        [
+          21311,
+          710367,
+          1585,
+          230.3,
+          3.42921,
+          0.03437
+        ],
+        [
+          21312,
+          710400,
+          1588.2,
+          230.5,
+          3.43791,
+          0.03487
+        ],
+        [
+          21313,
+          710433,
+          1591.7,
+          230.7,
+          3.44743,
+          0.03537
+        ],
+        [
+          21314,
+          710467,
+          1593.2,
+          231.1,
+          3.45151,
+          0.03643
+        ],
+        [
+          21315,
+          710500,
+          1596.7,
+          232.1,
+          3.46103,
+          0.03909
+        ],
+        [
+          21316,
+          710533,
+          1599.6,
+          232.6,
+          3.46892,
+          0.04041
+        ],
+        [
+          21317,
+          710567,
+          1601.2,
+          232.7,
+          3.47327,
+          0.04066
+        ],
+        [
+          21318,
+          710600,
+          1600.2,
+          232.4,
+          3.47055,
+          0.03986
+        ],
+        [
+          21319,
+          710633,
+          1598.7,
+          232.1,
+          3.46647,
+          0.03907
+        ],
+        [
+          21320,
+          710667,
+          1598.1,
+          231.7,
+          3.46484,
+          0.03799
+        ],
+        [
+          21321,
+          710700,
+          1596.7,
+          231.1,
+          3.46103,
+          0.03639
+        ],
+        [
+          21322,
+          710733,
+          1594.8,
+          230.6,
+          3.45586,
+          0.03506
+        ],
+        [
+          21323,
+          710767,
+          1594.2,
+          230.3,
+          3.45422,
+          0.03425
+        ],
+        [
+          21324,
+          710800,
+          1592.8,
+          229.7,
+          3.45041,
+          0.03265
+        ],
+        [
+          21325,
+          710833,
+          1591.5,
+          230.3,
+          3.44688,
+          0.03429
+        ],
+        [
+          21326,
+          710867,
+          1591.1,
+          230.3,
+          3.44579,
+          0.03429
+        ],
+        [
+          21327,
+          710900,
+          1589.7,
+          230.7,
+          3.44199,
+          0.03539
+        ]
+      ],
+      "fit_ms": [
+        710400,
+        710567
+      ],
+      "speed_m_s": 0.218,
+      "endpoint_sensitivity_m_s": [
+        0.211,
+        0.231
+      ],
+      "absolute_speed_uncertainty_m_s": null,
+      "angle_to_mouth_normal_deg": null,
+      "distance_to_mouth_m": null,
+      "far_jaw_contact": null,
+      "note": "Approach bends near 710367 ms. Fit uses the later readable incoming segment before x reverses. Yellow remains visible after reversal and near (1577,236) px at 712 s."
+    },
+    {
+      "catalog_id": 12,
+      "pocket": "TR",
+      "ball": "white",
+      "track": [
+        [
+          22483,
+          749433,
+          1567.8,
+          289.1,
+          3.3828,
+          0.19378
+        ],
+        [
+          22484,
+          749467,
+          1572.3,
+          279.8,
+          3.39498,
+          0.16854
+        ],
+        [
+          22485,
+          749500,
+          1582.2,
+          262.8,
+          3.42179,
+          0.1224
+        ],
+        [
+          22486,
+          749533,
+          1592.9,
+          245.9,
+          3.45078,
+          0.07651
+        ],
+        [
+          22487,
+          749567,
+          1598.7,
+          237.9,
+          3.46651,
+          0.05477
+        ],
+        [
+          22488,
+          749600,
+          1603.2,
+          225.4,
+          3.47867,
+          0.02087
+        ]
+      ],
+      "fit_ms": [
+        749433,
+        749600
+      ],
+      "speed_m_s": 1.237,
+      "endpoint_sensitivity_m_s": [
+        1.237,
+        1.293
+      ],
+      "absolute_speed_uncertainty_m_s": null,
+      "angle_to_mouth_normal_deg": null,
+      "distance_to_mouth_m": null,
+      "far_jaw_contact": null,
+      "note": "Six consecutive samples on the upward-moving track after two whites separate near right cushion. Other white moves down-left. Missing detection after this run does not establish a pot."
+    }
+  ]
+}
