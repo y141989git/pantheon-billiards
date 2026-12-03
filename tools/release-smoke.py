@@ -73,7 +73,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             if page.evaluate("Boolean(document.fullscreenElement)"):
                 page.locator("#labFocusExit").click()
             page.wait_for_function("!document.fullscreenElement && !document.body.classList.contains('labImmersive')")
+            # Some headless browsers restore their window asynchronously on exit.
+            page.set_viewport_size({"width": width, "height": height})
+            page.locator("#labTable").focus()
             page.keyboard.press("f")
+            page.wait_for_function("document.body.classList.contains('labImmersive')")
             expect(page.locator("#labFocusBar")).to_be_visible()
             assert not page.evaluate("Boolean(document.fullscreenElement)")
             page.locator("#labFocusExit").click()
