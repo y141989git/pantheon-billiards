@@ -78,11 +78,14 @@ async function openMasters(){
   panel.textContent='Загрузка ударов мастеров…';
   try{
     if(!mastersLoading)mastersLoading=Promise.all([
-      import('./masters-ui.js?v=101'),import('./masters-engine.js?v=101'),
+      import('./masters-ui.js?v=102'),import('./masters-engine.js?v=102'),
       fetch('./docs/match-analysis/masters-shots-101.json?v=101').then(r=>{
         if(!r.ok)throw Error('Загрузка матчевых данных: '+r.status);return r.json();
+      }),
+      fetch('./docs/match-analysis/masters-zverev-volodin-102.json?v=102').then(r=>{
+        if(!r.ok)throw Error('Не удалось открыть эпизоды второго матча');return r.json();
       })
-    ]).then(([ui,engine,data])=>ui.mountMasters(panel,{shots:data.shots,sourceUrl:data.sourceUrl,runShot:engine.runMasterShot}));
+    ]).then(([ui,engine,data,extra])=>ui.mountMasters(panel,{shots:[...data.shots,...extra.shots],sourceUrl:data.sourceUrl,runShot:engine.runMasterShot}));
     mastersView=await mastersLoading;
     if(page==='masters')mastersView.open();
   }catch(error){
@@ -92,7 +95,7 @@ async function openMasters(){
   }
 }
 $('mastersTop').onclick=$('mastersTab').onclick=$('labMenuMasters').onclick=openMasters;
-$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{setPage('engine');window.scrollTo(0,0);if(!engineReady){try{const m=await import('./engine-guide.js?v=100');if(!engineReady){m.renderEngineGuide($('engineContent'));engineReady=true;}}catch(e){$('engineContent').textContent='Не удалось загрузить паспорт движка. Откройте раздел повторно.';}}};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=101');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{setPage('engine');window.scrollTo(0,0);if(!engineReady){try{const m=await import('./engine-guide.js?v=100');if(!engineReady){m.renderEngineGuide($('engineContent'));engineReady=true;}}catch(e){$('engineContent').textContent='Не удалось загрузить паспорт движка. Откройте раздел повторно.';}}};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=102');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};

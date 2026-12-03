@@ -74,7 +74,10 @@ export function runMasterShot(shot,options=shot.recommendedSpin??{}){
   const pots=events.filter(e=>e.kind==='pocket');
   const relevant=shot.expected&&pots.find(e=>e.ids.includes(shot.expected.ball));
   const yes=relevant?.pocket===shot.expected?.pocket;
-  const outcome=shot.expected
+  const railCount=Number.isInteger(shot.expectedRails)?events.filter(e=>e.kind==='rail'&&e.ids.includes(shot.striker)&&e.t<=lastTime).length:null;
+  const outcome=railCount!==null
+    ? 'Борта на измеренном отрезке: '+railCount+' в модели, '+shot.expectedRails+' на видео.'
+    :shot.expected
     ? yes?'Совпало забитие в нужную лузу.'
       :relevant?`Модель забила в другую лузу (${LABEL[relevant.pocket]??relevant.pocket}).`
       :'В модели ожидаемый шар не упал.'

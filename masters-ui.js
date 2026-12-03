@@ -50,7 +50,7 @@ function framePosition(a,b,t){
 const kindName=k=>({ball:'соударение шаров',rail:'борт',jaw:'губка',pocket:'забитие'})[k]??k;
 export function mountMasters(root,{shots,runShot,sourceUrl}){
  root.classList.add('masters');
- root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">ВОЛОДИН · МИРОНОВА</p><h1>Удары мастеров</h1><p>Десять эпизодов из реального матча. Сравнивайте измеренную траекторию с расчётом движка и проверяйте, как меняет удар винт.</p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Официальная запись ↗</a></div>
+ root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1>Удары мастеров</h1><p>Эпизоды из реальных матчей. Сравнивайте измеренную траекторию с расчётом движка и проверяйте, как меняет удар винт.</p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Официальная запись ↗</a></div>
  <div class="masters-layout"><div class="masters-picker"><h2>Эпизоды</h2><label>Выберите удар<select class="masters-select" aria-label="Выберите удар мастера"></select></label><div class="masters-options" role="group" aria-label="Эпизоды матча"></div></div>
  <div class="masters-main"><article class="masters-card"><div class="masters-shothead"><div><div class="masters-chapter"></div><h2 class="masters-title"></h2></div><div class="masters-scope"></div></div>
  <p class="masters-evidence"></p>
@@ -63,11 +63,11 @@ export function mountMasters(root,{shots,runShot,sourceUrl}){
  const source=$('source');source.href=sourceUrl;
  SPINS.forEach(([label],i)=>spin.append(new Option(label,i)));
  const gallery=shots.map((s,i)=>{
-  select.append(new Option((i+1)+'. '+s.title,i));
+  select.append(new Option((i+1)+'. '+s.title+(s.match?' · '+s.match:''),i));
   const b=document.createElement('button');b.type='button';b.className='masters-option';b.setAttribute('aria-pressed','false');b.dataset.index=i;
   const mark=document.createElement('strong');mark.className='masters-number';mark.textContent=String(i+1).padStart(2,'0');
   const name=document.createElement('span');name.textContent=s.title;
-  const stamp=document.createElement('small');stamp.textContent=time(s.chapterS);
+  const stamp=document.createElement('small');stamp.textContent=time(s.chapterS);stamp.title=s.match??'Володин — Миронова';
   b.append(mark,name,stamp);b.onclick=()=>choose(i);options.append(b);return b;
  });
  let index=0,t=0,end=0,shot=null,result=null,modelTracks={},playing=false,raf=0,last=null;
@@ -164,7 +164,8 @@ export function mountMasters(root,{shots,runShot,sourceUrl}){
    spin.value='model';
   }else spin.value='0';
   gallery.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-  $('chapter').textContent='Володин — Миронова · '+time(shot.chapterS)+' в официальном повторе';
+  source.href=shot.sourceUrl??sourceUrl;
+  $('chapter').textContent=(shot.match??'Володин — Миронова')+' · '+time(shot.chapterS)+' '+(shot.clockLabel??'в официальном повторе');
   $('title').textContent=shot.title;
   $('scope').textContent=shot.scope??(shot.sampleKind==='launch'?'Запуск с измеренной скорости':'Измеренный отрезок');
   $('evidence').textContent=shot.evidence??'';

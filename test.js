@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=101');
+  assert.equal(entry,'app.js?v=102');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -473,4 +473,19 @@ test('101 measured launch speed above training scale is not forced down; convers
  const r=runMasterShot(shot);
  assert.ok(r.initialSpeed>6.4);
  assert.ok(r.events.some(e=>e.kind==='ball'));
+});
+test('102 two independent Zverev–Volodin references compare observed rails with engine calculations',()=>{
+ const {shots}=readMatch('masters-zverev-volodin-102.json');
+ assert.deepEqual(shots.map(s=>s.expectedRails),[5,1]);
+ assert.equal(new Set([...readMatch('masters-shots-101.json').shots,...shots].map(s=>s.id)).size,12);
+ for(const s of shots){
+  const r=runMasterShot(s);
+  assert.ok(s.clockLabel&&s.match&&s.track.cue.length>50);
+  assert.ok(s.track.cue.every((p,i)=>p.every(Number.isFinite)&&(!i||p[0]>s.track.cue[i-1][0])));
+  assert.ok(r.comparison.samples===s.track.cue.length&&r.comparison.rmsM>0);
+  assert.match(r.outcome,new RegExp(s.expectedRails+' в модели, '+s.expectedRails+' на видео'));
+  assert.ok(r.events.filter(e=>e.kind==='rail'&&e.ids.includes(s.striker)).length>=s.expectedRails);
+  assert.deepEqual(s.recommendedSpin,suggestMasterSpin(s));
+ }
+ assert.ok(runMasterShot(shots[1]).comparison.rmsM<.05);
 });
