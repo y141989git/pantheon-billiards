@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {preparedStrokePlan,preparedStrokeAt,strokeGeometry} from '../cue-stroke.js';
+
+test('two 10 mm feathers return to the same clearance without contacting the cue ball',()=>{
+ const p=preparedStrokePlan(3.8,4,5,250),distance=t=>preparedStrokeAt(p,t),period=p.featherMs;
+ assert.deepEqual([0,.5,1,1.5,2].map(n=>distance(n*period)),[5,15,5,15,5]);
+ assert.equal(distance(-1),5);
+ for(let t=0;t<p.contactMs;t+=.25)assert.ok(distance(t)>0);
+ assert.equal(distance(p.contactMs),0);
+ assert.equal(distance(p.contactMs+20),0);
+});
+test('stronger stroke holds farther back and accelerates without a jump at phase boundaries',()=>{
+ const ordinary=preparedStrokePlan(2.5,2.8),strong=preparedStrokePlan(3.5,3.8),max=preparedStrokePlan(4,4.6);
+ assert.ok(ordinary.holdMs<strong.holdMs&&strong.holdMs<max.holdMs);
+ assert.equal(max.travel,strokeGeometry(4).backswingMM);
+ const holdStart=max.warmupMs+max.backMs,fwd=holdStart+max.holdMs;
+ assert.equal(preparedStrokeAt(max,holdStart),max.travel);
+ assert.equal(preparedStrokeAt(max,fwd),max.travel);
+ const f=t=>preparedStrokeAt(max,fwd+t*max.forwardMs);
+ const moves=[0,.25,.5,.75].map(t=>f(t)-f(t+.25));
+ assert.ok(moves.every((v,i)=>i===0?v>0:v>moves[i-1]));
+});
+test('a large starting clearance can feather towards contact safely',()=>{
+ const p=preparedStrokePlan(.1,1,100,150);
+ assert.equal(preparedStrokeAt(p,0),p.travel);
+ assert.equal(preparedStrokeAt(p,p.featherMs/2),p.travel-10);
+ assert.ok(preparedStrokeAt(p,p.featherMs/2)>0);
+});

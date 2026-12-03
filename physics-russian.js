@@ -1,5 +1,24 @@
 // RUSSIAN PYRAMID ONLY — SI units. Fixed 1 ms integration; no scripted ball paths.
 // Equal-mass spheres: normal and bounded tangential impulse; slip/roll and axial spin.
+// Nominal Russian-pyramid cue, not a measured profile of a particular player.
+// The mass range below is an experimental simulator range, not a rulebook.
+export const CUE_DEFAULT=Object.freeze({massKg:.700,lengthMm:1550,tipDiameterMm:12.5});
+export const CUE_MASS_MIN_KG=.600;
+export const CUE_MASS_MAX_KG=.800;
+export function normalizeCueMass(massKg){
+ return Number.isFinite(massKg)
+  ?Math.max(CUE_MASS_MIN_KG,Math.min(CUE_MASS_MAX_KG,massKg))
+  :CUE_DEFAULT.massKg;
+}
+// Short 1D impact: J=(1+e)*mu*v, mu=M*m/(M+m), with cue mass M
+// and struck-ball mass m. At equal cue speed and restitution the ratio of
+// the two impulses is the ratio of reduced masses. This does not model grip,
+// shaft flex, materials or how a player changes the cue speed with weight.
+export function cueTransferRatio(cueMassKg,ballMassKg){
+ const cue=normalizeCueMass(cueMassKg),ref=CUE_DEFAULT.massKg;
+ if(cue===ref||!Number.isFinite(ballMassKg)||ballMassKg<=0)return 1;
+ return (cue/(cue+ballMassKg))/(ref/(ref+ballMassKg));
+}
 export const MODEL=Object.freeze({width:3.5,height:1.75,radius:.034,mass:.281,corner:.072,middle:.082,gravity:9.81,slide:.20,reverseSlideBoost:.30,roll:.018,restitution:.97,railRestitution:.82,ballFriction:.045,railFriction:.20,railSpinAngle:.025,railSpinCurve:.07,jawRestitution:.64,jawFriction:.22,rubberCompression:0,jawDepth:.075,jawFlare:.018,spinDecay:.045,speedScale:1,dt:.001,maxTime:25});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const MAX_POWER=4;
@@ -16,7 +35,12 @@ export function speedForPower(p,factor=1,c=MODEL){const u=clamp(p,0,MAX_POWER)*4
  // For named sets, equal nominal power means the same delivered cue impulse
  // as the calibrated legacy-scale stroke. Cue/ball transfer itself has not
  // been measured for both sets; this is an explicit comparison convention.
- return hasCueImpulseReference(c)?(MODEL.mass*referenceSpeed)/(c.mass??MODEL.mass):referenceSpeed;
+ const mass=c.mass??MODEL.mass;
+ const previous=hasCueImpulseReference(c)?(MODEL.mass*referenceSpeed)/mass:referenceSpeed;
+ // Only an explicitly non-nominal cue affects the calibrated scale. An
+ // observed launch speed or delivered impulse uses its own entry point.
+ const transfer=cueTransferRatio(c.cueMass,mass);
+ return transfer===1?previous:previous*transfer;
 }
 const hasCueImpulseReference=c=>c.ballSet==='super-pro-67'||c.ballSet==='premier-68';
 export function keyboardCut(v,sign,shift=false){return clamp(Math.round((v+sign*(shift?.1:.01))*100)/100,-.99,.99);}

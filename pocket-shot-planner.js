@@ -1,5 +1,5 @@
 import {MODEL, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
-  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=133';
+  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=137';
 
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.

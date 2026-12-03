@@ -1,5 +1,5 @@
-import {REFERENCE_SHOTS} from './reference-shots.js?v=133';
-import {createPhysicsClient} from './physics-client.js?v=133';
+import {REFERENCE_SHOTS} from './reference-shots.js?v=137';
+import {createPhysicsClient} from './physics-client.js?v=137';
 const statusNames={pass:'PASS',fail:'FAIL',measure:'ИЗМЕРЕНИЕ'};
 const fmt=(v,u='')=>v===null||v===undefined?'—':typeof v==='number'?(Math.abs(v)<.0001&&v!==0?v.toExponential(2):v.toFixed(3))+(u?' '+u:''):String(v);
 export function mountReferenceLab({onLoad}){const $=id=>document.getElementById(id),root=$('labReference'),pick=$('labReferencePick'),run=$('labReferenceRun'),all=$('labReferenceAll'),load=$('labReferenceLoad'),status=$('labReferenceStatus'),detail=$('labReferenceDetail'),list=$('labReferenceList'),info=$('labReferenceInfo'),client=createPhysicsClient();let results=[],busy=false,running=false,epoch=0;for(const group of [...new Set(REFERENCE_SHOTS.map(s=>s.group))]){const g=document.createElement('optgroup');g.label=group;for(const s of REFERENCE_SHOTS.filter(s=>s.group===group))g.append(new Option(s.id+' · '+s.title,s.id));pick.append(g);}

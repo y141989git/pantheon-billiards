@@ -1,4 +1,4 @@
-import {MODEL,makeWorld,strike,step} from './physics-russian.js?v=133';
+import {MODEL,makeWorld,strike,step} from './physics-russian.js?v=137';
 import {shotVariation} from './shot-variation.js?v=078';
 // Bounded triangular distributions, uncalibrated engineering assumptions.
 // Table coefficients are fixed within a realization, never redrawn on each collision.

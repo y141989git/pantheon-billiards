@@ -1,4 +1,4 @@
-import {speedForPower,referenceDistance} from './physics.js?v=133';
+import {speedForPower,referenceDistance} from './physics.js?v=137';
 import {stancePose} from './player.js?v=058';
 import {ballRadius,scale,cueLength} from './table.js?v=136';
 export const unit=(x,y)=>{const d=Math.hypot(x,y);if(d<1e-9)throw Error('Нулевой вектор');return [x/d,y/d]};

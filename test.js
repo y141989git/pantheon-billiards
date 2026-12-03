@@ -409,7 +409,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=136');
+  assert.equal(entry,'app.js?v=137');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -914,4 +914,22 @@ test('136 French in-off depends on follow and running english, with mirrored jaw
    assert.ok(control.every(x=>!x.cuePot&&x.whiteJaw));
   }
  }
+});
+
+import {projectSideMarker,nextSideObject} from './side-projection.js';
+test('137 the camera projects real follow and draw rotation in opposite directions',()=>{
+ const a=.35,p=[0,-.6,.8];
+ const forward=projectSideMarker([Math.cos(a),0,Math.sin(a),0],p,0);
+ const back=projectSideMarker([Math.cos(a),0,-Math.sin(a),0],p,0);
+ assert.ok(forward.depth>.5 && back.depth>.5);
+ assert.ok(forward.x<0 && back.x>0);
+ assert.ok(Math.abs(forward.x+back.x)<1e-12);
+});
+test('137 first outgoing object distance distinguishes a ball from the cushion',()=>{
+ const c={...MODEL};
+ const near=nextSideObject({cue:[.4,.9],one:[.8,.9],two:[1.2,.9]},'cue','one',[1,0],c);
+ assert.equal(near.kind,'ball');assert.equal(near.id,'two');
+ assert.ok(Math.abs(near.distance-(.4-2*c.radius))<1e-8);
+ const far=nextSideObject({cue:[.4,.9],one:[.8,.9]},'cue','one',[1,0],c);
+ assert.equal(far.kind,'rail');assert.ok(far.distance>near.distance);
 });

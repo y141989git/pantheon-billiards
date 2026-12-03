@@ -1,5 +1,5 @@
 import {equipmentReportMarkup,pocketScheme} from './equipment-report.js?v=134';
-import {MODEL,CHARGE_MS,REST_LENGTH,referenceShot,fractionGeometry,triangleTemplate,lineTemplate,targetError} from './physics-russian.js?v=133';
+import {MODEL,CHARGE_MS,REST_LENGTH,referenceShot,fractionGeometry,triangleTemplate,lineTemplate,targetError} from './physics-russian.js?v=137';
 import {POOL_PROFILE} from './physics-pool-profile.js?v=058';
 export const ENGINE_RELEASE='Русская пирамида · параметрический движок OnBill';
 const diagram=(body,label)=>'<svg viewBox="0 0 320 140" role="img" aria-label="'+label+'"><rect width="320" height="140" rx="8" fill="#116b59"/>'+body+'</svg>';

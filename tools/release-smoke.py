@@ -455,6 +455,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 return {ball,r,target,width:s.viewBox.baseVal.width,before,after,butt:[butt.x,butt.y]};
             }""")
             assert abs((info["ball"]-info["target"])/info["r"] - .10/.0335)<.01,info
+            support=page.locator("#labMouseStroke [data-side-support-point]")
+            expect(support).to_be_visible()
+            expect(page.locator("#labMouseStroke [data-side-next]")).to_contain_text("До объекта:")
+            expect(page.locator("#labMouseStroke [data-side-spin-marker]:visible").first).to_be_visible()
+
             assert abs(info["ball"]/info["width"]-.34)<.005 and info["after"]<info["before"],info
             assert info["ball"]<info["butt"][0]<info["width"] and 0<info["butt"][1]<info["after"],info
             page.locator("#labCueElevation").press("Home")
@@ -961,11 +966,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         expect(report.locator("svg")).to_have_count(2)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         page.locator("#engineOpenHistory").click()
-        expect(page.locator("#historyEntries")).to_contain_text("0.136")
+        expect(page.locator("#historyEntries")).to_contain_text("0.137")
         page.locator("#historyToEquipment").click()
         expect(report).to_be_visible()
         if report_width>1024:
             page.locator("#engineBack").click()
+            page.locator("#labClothToggle").click()
+            page.locator("#labCueEquipment").select_option("terzyan")
+            expect(page.locator("#labCueSpecs")).to_contain_text("161 см · 698 г")
+            expect(page.locator("#labCueMass")).to_have_value("698")
+            page.locator("#labCueMass").fill("730")
+            page.locator("#labCueMass").press("Tab")
+            expect(page.locator("#labCueSpecs")).to_contain_text("730 г")
+            page.locator("#labCueEquipment").select_option("standard")
+            expect(page.locator("#labCueMass")).to_have_value("700")
+            page.locator("#labClothClose").click()
             page.locator("#labSettingsToggle").click()
             page.locator("#labEquipmentReport").click()
             expect(report).to_be_visible()

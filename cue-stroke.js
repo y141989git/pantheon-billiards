@@ -15,6 +15,39 @@ export function chargeDistance(power,baseBridge=BRIDGE_MM){return strokeGeometry
 export function chargeTravel(power,elapsed,idle=0,baseBridge=BRIDGE_MM){const t=clamp(elapsed/260,0,1);return idle+(chargeDistance(power,baseBridge)-idle)*(.5-.5*Math.cos(Math.PI*t));}
 export function strokePlan(power,speed,heldDistance=0,baseBridge=BRIDGE_MM){const travel=chargeDistance(power,baseBridge),from=clamp(Number(heldDistance)||0,0,travel),remain=travel-from;return {travel,from,backMs:remain<1e-8?0:Math.max(85,(210+power*45)*Math.sqrt(remain/travel)),forwardMs:clamp(2.35*travel/Math.max(.3,speed),145,340)};}
 export function strokeDistance(plan,elapsed){if(elapsed>=plan.backMs+plan.forwardMs)return 0;if(elapsed<plan.backMs){const t=clamp(elapsed/plan.backMs,0,1);return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*t));}const t=clamp((elapsed-plan.backMs)/plan.forwardMs,0,1);return plan.travel*(1-t*t*(.65+.35*t));}
+// Prepared automatic presentation, in millimetres and milliseconds. Physics
+// still commits at contact. Real gestures and preloaded releases retain their
+// own motion and should not receive these practice strokes.
+export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE_MM){
+ const power=clamp(Number(force)||0,0,4);
+ const speed=Number.isFinite(actualLaunchSpeed)?Math.max(.3,actualLaunchSpeed):.3;
+ const travel=chargeDistance(power,bridgeMM);
+ const from=clamp(Number.isFinite(gap)?gap:5,1,travel);
+ const preload=strokePlan(power,speed,from,bridgeMM);
+ const featherDistanceMM=travel-from>=10?10:-Math.min(10,from-1);
+ const featherMs=150,warmupMs=2*featherMs;
+ const backMs=preload.backMs,forwardMs=preload.forwardMs;
+ const holdMs=power>=3.5?50+66*(power-3.5):12;
+ const contactMs=warmupMs+backMs+holdMs+forwardMs;
+ return {from,travel,featherDistanceMM,featherMs,warmupMs,backMs,holdMs,forwardMs,contactMs,totalMs:contactMs};
+}
+export function preparedStrokeAt(plan,tMs){
+ const t=Math.max(0,Number(tMs)||0);
+ if(t>=plan.contactMs)return 0;
+ if(t<plan.warmupMs){
+  const cycle=(t%plan.featherMs)/plan.featherMs;
+  return plan.from+plan.featherDistanceMM*(.5-.5*Math.cos(2*Math.PI*cycle));
+ }
+ const afterWarmup=t-plan.warmupMs;
+ if(afterWarmup<plan.backMs){
+  const u=afterWarmup/plan.backMs;
+  return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*u));
+ }
+ const afterHold=afterWarmup-plan.backMs-plan.holdMs;
+ if(afterHold<=0)return plan.travel;
+ const u=clamp(afterHold/plan.forwardMs,0,1);
+ return Math.max(Number.EPSILON,plan.travel*(1-u*u*(.65+.35*u)));
+}
 // Top-view cue axis is parallel to the nominal heading and offset by the actual side contact.
 export function cuePose(p,angle,r,side,travel=0){const h=Math.max(-.65,Math.min(.65,side)),gap=r*Math.sqrt(1-h*h)+Math.max(0,travel),ux=Math.cos(angle),uy=Math.sin(angle);return [p[0]-ux*gap-uy*r*h,p[1]-uy*gap+ux*r*h];}
 
