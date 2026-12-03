@@ -1,5 +1,5 @@
 import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
-import {tableMarkup,field,scale} from './table.js?v=146';
+import {tableMarkup,field,scale} from './table.js?v=152';
 const NS='http://www.w3.org/2000/svg';
 const CATALOG={
  masters:{title:'Удары мастеров',hash:'#masters',intro:'Подборка забитых ударов из реальных матчей. Смотрите то, что удалось измерить по видео, и сравнивайте с расчётом движка.'},

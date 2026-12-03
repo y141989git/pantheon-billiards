@@ -36,6 +36,8 @@ function pocketDimensions(config){
  };
  return {...d,round:{corner:[local(corner,1,0),local(corner,-1,0)],middle:[local(middle,-1,C),local(middle,1,C)]}};
 }
+export const POCKET_NUMBERS=Object.freeze({TL:1,TM:2,TR:3,BR:4,BM:5,BL:6});
+
 export function pocketVisualGeometry(id,config){
  const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,{gap,a,m,j,f,round}=pocketDimensions(config);
  const middle=id==='TM'||id==='BM',sx=id==='TR'||id==='BR'?-1:1,sy=id==='BL'||id==='BR'||id==='BM'?-1:1,px=middle?C:sx===1?x:X,py=sy===1?y:Y;
@@ -136,9 +138,14 @@ const pockets=['TL','TR','BL','BR','TM','BM'].map(id=>{
  const g=pocketVisualGeometry(id,geometry);
  return '<g data-pocket-shape="'+id+'" data-opening-mm="'+pocketOpeningAttrs(g)+'" transform="'+g.transform+'"><g data-table-pocket-skin="">'+tablePocketLayers(g,free,models)+'</g></g>';
 }).join('');
+const numbers=free?'<g aria-hidden="true" pointer-events="none" fill="#fff2d7" opacity=".64" font-size="10" text-anchor="middle" dominant-baseline="central">'+Object.entries(POCKET_NUMBERS).map(([id,n])=>{
+ const {px,py,sx,sy,middle}=pocketVisualGeometry(id,geometry);
+ // Rail-side annotation in table coordinates (never a mirrored digit).
+ return `<text data-pocket-number="${id}" x="${px-(middle?0:sx*24)}" y="${py-sy*(middle?25:16)}">${n}</text>`;
+}).join('')+'</g>':'';
 const rail='<g data-table-pocket-cushions="'+(models?'models':free?'free':'classic')+'" pointer-events="none">'+tableRailLayers(dimensions,free,models)+'</g>';
 return defs+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+(models?liverpoolDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+(models?tableDecor('standard',wear):wear)+markings
-+pockets+rail
++pockets+rail+numbers
 +[1,2,3,5,6,7].flatMap(i=>[free?32:28,free?416:420].map(py=>`<circle cx="${x+w*i/8}" cy="${py}" r="${free?3.1:2.7}" fill="${free?"#fff":"#e1cfb1"}" ${models?'data-table-sight=""':''}/>`)).join('')+[1,2,3].flatMap(i=>[free?32:26,free?756:762].map(px=>`<circle cx="${px}" cy="${y+h*i/4}" r="${free?3.1:2.7}" fill="${free?"#fff":"#e1cfb1"}" ${models?'data-table-sight=""':''}/>`)).join('')
 +`<rect id="zone" fill="#b3df79" fill-opacity=".2" stroke="#def5a9" stroke-dasharray="5 4"/><polyline id="path" stroke="#dcf8ba" opacity=".65" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>`
 +playerMarkup(cueMarkup())

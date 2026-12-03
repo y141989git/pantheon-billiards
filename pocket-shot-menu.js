@@ -1,4 +1,4 @@
-import {createPhysicsClient} from './physics-client.js?v=146';
+import {createPhysicsClient} from './physics-client.js?v=152';
 
 const labels = {
   object: ['Чужой', 'Прицельный шар в лузу'],
@@ -8,7 +8,7 @@ const labels = {
 };
 
 export function mountPocketShotMenu(parent, apply) {
-  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=146', import.meta.url), {type: 'module'}));
+  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=152', import.meta.url), {type: 'module'}));
   const dialog = document.createElement('dialog');
   dialog.id = 'labPocketPlans';
   dialog.setAttribute('aria-labelledby', 'labPlanTitle');
@@ -30,32 +30,39 @@ export function mountPocketShotMenu(parent, apply) {
       message.textContent = args ? 'Проверяю прямые варианты от ближайших шаров…' : 'На столе нужны биток и хотя бы один прицельный шар.';
       dialog.showModal();
       if (!args) return;
+      const buttons = new Map();
+      function show(key,plan) {
+        if(buttons.has(key)||(key==='inOffAlternate'&&!plan))return;
+        const [label,description]=labels[key];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.disabled = !plan || ![plan.aim, plan.force, plan.tip?.side, plan.tip?.vertical].every(Number.isFinite)
+          || plan.force <= 0 || plan.force > 4 || Math.hypot(plan.tip.side,plan.tip.vertical) > .650001;
+        button.textContent = label;
+        button.setAttribute('aria-label',label);
+        const detail = document.createElement('small');
+        const ball=args.ballLabels?.[plan?.targetId];
+        const spin=plan?.tip?.side;
+        const spinLabel=Number.isFinite(spin)&&Math.abs(spin)>.03?(spin<0?'левый винт':'правый винт'):'без бокового';
+        detail.textContent=button.disabled?description+' · не найден':[description,ball,spinLabel,'сила '+plan.force.toLocaleString('ru-RU',{maximumFractionDigits:2})].filter(Boolean).join(' · ');
+        button.append(detail);
+        button.onclick = () => { dialog.close(); apply(args,key,label,plan); };
+        buttons.set(key,button);
+        choices.append(button);
+      }
       try {
-        const result = await client.request('plan', args);
+        const result = await client.request('plan', args, value => {
+          if(!dialog.open||!value.object)return;
+          show('object',value.object);
+          message.textContent='Чужой найден. Его уже можно выбрать, пока проверяю свояки.';
+        });
         if (result.cancelled || !dialog.open) return;
-        for (const [key, [label, description]] of Object.entries(labels)) {
-          const plan = result.value?.[key];
-          if(key==='inOffAlternate'&&!plan)continue;
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.disabled = !plan || ![plan.aim, plan.force, plan.tip?.side, plan.tip?.vertical].every(Number.isFinite)
-            || plan.force <= 0 || plan.force > 4 || Math.hypot(plan.tip.side,plan.tip.vertical) > .650001;
-          button.textContent = label;
-          button.setAttribute('aria-label',label);
-          const detail = document.createElement('small');
-          const ball=args.ballLabels?.[plan?.targetId];
-          const spin=plan?.tip?.side;
-          const spinLabel=Number.isFinite(spin)&&Math.abs(spin)>.03?(spin<0?'левый винт':'правый винт'):'без бокового';
-          detail.textContent=button.disabled?description+' · не найден':[description,ball,spinLabel,'сила '+plan.force.toLocaleString('ru-RU',{maximumFractionDigits:2})].filter(Boolean).join(' · ');
-          button.append(detail);
-          button.onclick = () => { dialog.close(); apply(args,key,label,plan); };
-          choices.append(button);
-        }
+        for (const key of Object.keys(labels)) show(key,result.value?.[key]);
         message.textContent = choices.querySelector(':enabled')
           ? 'Выбор выставит настройки, но не запустит удар.'
           : 'В проверенных прямых вариантах попадание не найдено.';
       } catch {
-        if (dialog.open) message.textContent = 'Не удалось рассчитать варианты.';
+        if(dialog.open)message.textContent=buttons.has('object')?'Чужой найден. Свояки не удалось проверить.':'Не удалось рассчитать варианты.';
       }
     }
   };

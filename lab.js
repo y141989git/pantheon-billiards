@@ -10,7 +10,7 @@ import {createReplayPreshot} from './replay-preshot.js?v=140';
 import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter} from './replay-zoom.js?v=151';
 import {diagnoseMiss,suggestedReviewPocket} from './miss-review.js?v=151';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient} from './ball-finish.js?v=117';
-import {mountPocketShotMenu} from './pocket-shot-menu.js?v=146';
+import {mountPocketShotMenu} from './pocket-shot-menu.js?v=152';
 import {mountSidebar} from './sidebar-layout.js?v=139';
 import {flukePots,hangingBalls} from './shot-outcome.js?v=151';
 import {mountMatchLab} from './lab-match.js?v=150';
@@ -36,7 +36,7 @@ import {mountShotAnalysis} from './lab-analysis.js?v=138';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
 import {createBallSurfaceRenderer} from './lab-render.js?v=146';
-import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry} from './table.js?v=146';
+import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry} from './table.js?v=152';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints} from './pocket-entry.js?v=132';
 import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=146';
@@ -99,7 +99,7 @@ export function masterPracticeStart(shot,spin,speedScale=1,equipment=MODEL){
  return {layout,colors,striker:map.get(start.striker),target:map.get(targetId)??'',heading,power,speed,
   beyondScale:speed!==null&&speed>ceiling+1e-8,side,vertical,kind,label:start.label??'',title:shot?.title??''};
 }
-import {createPhysicsClient} from './physics-client.js?v=146';
+import {createPhysicsClient} from './physics-client.js?v=152';
 export function mountLab(){
 const $=id=>document.getElementById(id),svg=$('labTable'),ballSet=readBallSet(),ballSpec=ballSetProfile(ballSet),
  equipment=equipmentPhysics({ballSet}),ballRadius=ballRadiusPx(ballSet),ballSetSelect=$('labBallSet');

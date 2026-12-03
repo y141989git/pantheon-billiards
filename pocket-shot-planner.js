@@ -4,7 +4,7 @@ import {MODEL, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.
 export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
-  force, tip, aim, physicsOptions = {}}) {
+  force, tip, aim, physicsOptions = {}}, onObjectReady) {
   const plans = {object: null, inOffThick: null, inOffThin: null};
   if (gameKey === 'pool' || !Array.isArray(balls) || !Number.isFinite(aim)
       || !(force >= 0 && force <= 4) || !Number.isFinite(tip?.side)
@@ -29,7 +29,11 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     strike(world, strikerId, angle, power, point.vertical, point.side);
     const wanted = kind === 'object' ? target.id : strikerId;
     let contact = false, cursor = 0;
-    for (let n = 0; n < 4000 && world.running && world.time < 4; n++) {
+    // A slow direct pot can spend most of four seconds reaching a distant
+    // object ball, then still needs time to reach and clear the jaws.
+    const maxSeconds = kind === 'object' ? 6.5 : 4;
+    const maxSteps = Math.ceil(maxSeconds / MODEL.dt);
+    for (let n = 0; n < maxSteps && world.running && world.time < maxSeconds; n++) {
       step(world);
       for (; cursor < world.events.length; cursor++) {
         const e = world.events[cursor];
@@ -59,13 +63,25 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     return verify(heading,power,point,kind);
   }
 
-  const direct = pocketAim(layout,strikerId,targetId,[pocket.x,pocket.y],config.radius);
-  if (!direct.error) {
-    for (const delta of [0,.01,-.01,.025,-.025,.05,-.05,.08,-.08]) {
-      plans.object = candidate(direct.offset+delta,force,tip,'object');
-      if (plans.object) break;
+  const clampPower=n=>Math.max(.15,Math.min(4,n));
+  const directTargets=selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
+  const directOffsets=[0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
+  // Prefer keeping the current power and tip, even if another nearby ball is
+  // the direct option. Small force adjustments are real simulations, not pots
+  // inferred from the geometric guide.
+  const powers=[force,...(force>0?[force+.10,force+.20].map(n=>Math.round(clampPower(n)*100)/100):[])];
+  const directs=directTargets.map(ball=>({ball,geometry:pocketAim(layout,strikerId,ball.id,[pocket.x,pocket.y],config.radius)}))
+    .filter(({geometry})=>!geometry.error);
+  directSearch: for(const power of new Set(powers)){
+    for(const {ball,geometry} of directs){
+      target=ball;to=layout[target.id];
+      for(const delta of directOffsets){
+        plans.object=candidate(geometry.offset+delta,power,tip,'object');
+        if(plans.object)break directSearch;
+      }
     }
   }
+  if(plans.object)onObjectReady?.(plans.object);
 
   // Check balls closest to the mouth first; an aimed ball remains a candidate
   // even when a different object was selected on-screen.
@@ -73,7 +89,6 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   if(selected&&!list.includes(selected))list.push(selected);
   const current=firstAimContact(layout,strikerId,aim,config.radius);
   if(current&&nearest.some(b=>b.id===current.id)&&!list.some(b=>b.id===current.id))list.push(nearest.find(b=>b.id===current.id));
-  const clampPower=n=>Math.max(.15,Math.min(4,n));
   for(const ball of list){
     if(plans.inOffThick&&plans.inOffThin)break;
     target=ball;to=layout[target.id];

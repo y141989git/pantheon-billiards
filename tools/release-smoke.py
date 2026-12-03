@@ -19,6 +19,7 @@ from cue_flex_smoke import check_cue_flex
 from shot_lifecycle_smoke import check_shot_lifecycle
 from spin_effect_smoke import check_spin_effect
 from reality_mode_smoke import check_reality_mode
+from pocket_autofind_smoke import check_pocket_autofind
 from chak_chak_smoke import check_chak_chak
 
 root = Path(__file__).resolve().parents[1]
@@ -1141,6 +1142,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_shot_lifecycle(browser, f"http://127.0.0.1:{server.server_port}/")
     check_spin_effect(browser, f"http://127.0.0.1:{server.server_port}/")
     check_reality_mode(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_pocket_autofind(browser, f"http://127.0.0.1:{server.server_port}/")
     check_chak_chak(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)
