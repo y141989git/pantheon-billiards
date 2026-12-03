@@ -1,4 +1,4 @@
-import {MAX_POWER} from './physics-russian.js?v=153';
+import {MAX_POWER} from './physics-russian.js?v=155';
 // Realistic mode models bounded execution/surface variability, not forced pocket misses.
 // Same seed reproduces the same executed shot. The nominal physics is unchanged.
 export function shotVariation(angle,power,vertical,side,seed,realistic=true){

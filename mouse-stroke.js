@@ -1,7 +1,7 @@
-import {MAX_POWER} from './physics-russian.js?v=153';
+import {MAX_POWER} from './physics-russian.js?v=155';
 import {burgundyGradient} from './ball-finish.js?v=117';
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-import {BRIDGE_MM,MAX_BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=153';
+import {BRIDGE_MM,MAX_BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=155';
 export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.005,BALL_Y=159.28;
 export const BALL_R=12.24;
 export function sideTargetX(m){const x=BALL_Y-m*STROKE_SCALE;return Number.isFinite(m)&&m>=2*BALL_R/STROKE_SCALE-1e-9&&x>=BALL_R+4?x:null;}

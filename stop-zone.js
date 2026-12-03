@@ -1,6 +1,6 @@
 import {detectChakChak} from './chak-chak.js';
 import {pocketEntryPredictions} from './pocket-entry.js?v=132';
-import {MODEL,MAX_POWER,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=153';
+import {MODEL,MAX_POWER,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=155';
 // Nominal full trajectories with samples at collisions; zones are sensitivity indicators, not confidence intervals.
 export function cueStopZone(layout,id,angle,power,vertical,side,params={},sample=true,target=null){
  if(!(power>0)||!layout.some(b=>b.id===id))return null;const c={...MODEL,...params};

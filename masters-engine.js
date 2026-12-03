@@ -1,6 +1,6 @@
 import {equipmentPhysics} from './equipment-profiles.js?v=133';
 // Play measured or reconstructed starts through the current Russian pyramid engine.
-import {MODEL,MAX_POWER,makeWorld,speedForPower,step,strikeAtSpeed,tipOffset} from './physics.js?v=153';
+import {MODEL,MAX_POWER,makeWorld,speedForPower,step,strikeAtSpeed,tipOffset} from './physics.js?v=155';
 import {MATCH_TABLE_PROFILE_50} from './match-table-profile.js?v=100';
 
 const DT=MODEL.dt;

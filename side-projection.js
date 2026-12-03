@@ -1,4 +1,4 @@
-import {firstAimContact,objectGuideEnd,rotateSurface} from './physics-russian.js?v=153';
+import {firstAimContact,objectGuideEnd,rotateSurface} from './physics-russian.js?v=155';
 
 // The side camera watches along the horizontal normal perpendicular to the
 // strike. On screen a forward rolling ball travels toward the left.

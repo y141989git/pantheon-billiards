@@ -77,6 +77,10 @@ function applyStrike(w,b,angle,s,vertical,side,elevation){
     const extra=k*h*s*(Math.sin(implicit)-Math.sin(elevation));
     b.rx-=y*extra;b.ry+=x*extra;
   }
+  if(w.c.recordSpeed){
+    const speed=Math.hypot(b.vx,b.vy);
+    w.speedTrace={id:b.id,launch:{time:w.time,speed},points:[{time:w.time,speed,kind:'launch'}],sampleAt:w.time,eventAt:w.events.length};
+  }
   w.running=s>0;
   return elevation>0?Math.hypot(b.vx,b.vy):s;
 }
@@ -237,7 +241,23 @@ const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.ab
 if(corridor)return; // Prevent numerical escape outside the modelled pocket corridors.
 if(b.x<0||b.x>W){b.x=clamp(b.x,r,W-r);b.vx=b.x<=r?Math.abs(b.vx)*c.railRestitution:-Math.abs(b.vx)*c.railRestitution;}if(b.y<0||b.y>H){b.y=clamp(b.y,r,H-r);b.vy=b.y<=r?Math.abs(b.vy)*c.railRestitution:-Math.abs(b.vy)*c.railRestitution;}}
 // Subdivide fast contacts to limit penetration to about 2 mm; preserve the external 1 ms clock.
-export function step(w,dt=w.c.dt){if(!w.running)return;let vmax=0;for(const b of w.balls)if(!b.potted)vmax=Math.max(vmax,Math.hypot(b.vx,b.vy));const n=Math.max(1,Math.min(12,Math.ceil(vmax*dt/(w.c.radius/16))));for(let i=0;i<n&&w.running;i++)substep(w,dt/n);}
+export function step(w,dt=w.c.dt){if(!w.running)return;let vmax=0;for(const b of w.balls)if(!b.potted)vmax=Math.max(vmax,Math.hypot(b.vx,b.vy));const n=Math.max(1,Math.min(12,Math.ceil(vmax*dt/(w.c.radius/16))));for(let i=0;i<n&&w.running;i++)substep(w,dt/n);if(w.speedTrace)recordCueSpeed(w);}
+function recordCueSpeed(w){
+ const t=w.speedTrace;if(t.done)return;
+ const {id,points}=t;
+ for(;t.eventAt<w.events.length;t.eventAt++){
+  const e=w.events[t.eventAt],before=e.before?.[id],after=e.after?.[id];
+  if(!before)continue;
+  points.push({time:e.time,speed:Math.hypot(before.vx,before.vy)});
+  if(after||e.kind==='pocket')points.push({time:e.time,speed:after?Math.hypot(after.vx,after.vy):0,kind:e.kind});
+  if(e.kind==='pocket'){t.done=true;return;}
+ }
+ if(w.running&&w.time-t.sampleAt<.019999)return;
+ const b=w.balls.find(ball=>ball.id===id);
+ points.push({time:w.time,speed:Math.hypot(b.vx,b.vy)});
+ t.sampleAt=w.time;
+ if(!w.running)t.done=true;
+}
 function substep(w,dt){if(!w.running)return;const c=w.c,balls=w.balls.filter(b=>!b.potted);for(const b of balls){friction(b,c,dt);advanceOrientation(b,c,dt);b.distance+=Math.hypot(b.vx,b.vy)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;rail(b,w);pocket(b,w);}const D=2*c.radius;for(let pass=0;pass<4;pass++){let overlap=false;for(let i=0;i<balls.length;i++){const a=balls[i];if(a.potted)continue;for(let j=i+1;j<balls.length;j++){const b=balls[j];if(b.potted||Math.abs(b.x-a.x)>=D||Math.abs(b.y-a.y)>=D)continue;overlap=true;collide(a,b,w);}}if(!overlap)break;}w.time+=dt;if(w.trails&&w.time-w.trailSample>=.039999){w.trailSample=w.time;recordTrail(w);}if(w.time>=c.maxTime||w.balls.every(b=>b.potted||Math.hypot(b.vx,b.vy,b.rx,b.ry,b.wz)<.002)){w.termination=w.time>=c.maxTime?'time-limit':'rest';w.running=false;if(w.trails)recordTrail(w);for(const b of w.balls)b.vx=b.vy=b.rx=b.ry=b.wz=0;}}
 function recordTrail(w){for(const b of w.balls){const a=w.trails[b.id].at(-1).points,last=a.at(-1);if(Math.hypot(b.x-last[0],b.y-last[1])>1e-6)a.push([b.x,b.y]);}}
 export function run(w){while(w.running)step(w);return w;}

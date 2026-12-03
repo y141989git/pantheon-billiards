@@ -1023,3 +1023,21 @@ test('pocket capture is irreversible even while other balls are still moving',()
   }
   assert.equal(w.events.filter(e=>e.ids.includes('cue')&&e.time>=event.time).length,1);
 });
+
+test('cue speed trace is opt-in; launch impulse, drag and first impact are recorded',()=>{
+ const balls=[{id:'cue',x:1,y:.7},{id:'one',x:1.7,y:.7}];
+ const ordinary=makeWorld(balls),recorded=makeWorld(balls,{recordSpeed:true});
+ const speed=strike(recorded,'cue',0,4.5,0,0);strike(ordinary,'cue',0,4.5,0,0);
+ while(recorded.running){step(recorded);step(ordinary);}
+ assert.ok(!Object.hasOwn(ordinary,'speedTrace'));
+ assert.deepEqual(recorded.balls,ordinary.balls);
+ const {launch,points}=recorded.speedTrace;
+ assert.deepEqual(launch,{time:0,speed});
+ assert.equal(points[0].kind,'launch');
+ assert.ok(points[1].speed<speed);
+ const impact=points.findIndex(p=>p.kind==='ball');
+ assert.ok(impact>1);
+ assert.equal(points[impact].time,points[impact-1].time);
+ assert.ok(points[impact].speed<points[impact-1].speed);
+ assert.equal(points.at(-1).speed,0);
+});

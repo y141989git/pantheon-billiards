@@ -1,6 +1,6 @@
 // Editable, hand-built training layouts, not video reproductions.
 // Positions are in metres on the current playing field.
-import {pocketGeometry} from './physics-russian.js?v=153';
+import {pocketGeometry} from './physics-russian.js?v=155';
 
 const cases={
  'middle-up':{pocket:'TM',power:1.25,title:'Прямой в середину',where:'Верхняя луза'},

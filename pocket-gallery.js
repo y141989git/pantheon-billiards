@@ -1,5 +1,5 @@
 import {POCKET_PROFILE_ORDER,getPocketProfile,pocketProfileParams} from './pocket-profiles.js?v=146';
-import {pocketVisualGeometry} from './table.js?v=153';
+import {pocketVisualGeometry} from './table.js?v=155';
 
 // Identical projection scale on every card; the local contours are the same
 // paths used on the playing table, including the real rounded training lip.

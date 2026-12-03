@@ -1,4 +1,4 @@
-import {MAX_POWER} from './physics-russian.js?v=153';
+import {MAX_POWER} from './physics-russian.js?v=155';
 // Animation only: the engine still applies its calibrated impulse at tip contact.
 export const BRIDGE_MM=250,MAX_BRIDGE_MM=480,GRIP_FROM_BUTT_MM=175;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
