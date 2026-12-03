@@ -1,5 +1,6 @@
 """Run from the checkout root with Python Playwright and Chromium installed."""
 import os
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
