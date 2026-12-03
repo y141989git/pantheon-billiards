@@ -343,7 +343,7 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labMissReview:not([h
 #labPanel .labMissLens button{right:4px}
 
 /* Desktop fit keeps the essentials above the browser fold at native zoom. */
-#labPanel.labFitDesk .labGameBottom>.labMouseStrokePanel #labMouseStroke{height:clamp(54px,9dvh,80px)!important}
+#labPanel.labFitDesk .labGameBottom>.labMouseStrokePanel #labMouseStroke{height:clamp(60px,9.3dvh,86px)!important}
 body.labActive #labPanel.labFitDesk:not(.labLandscape) .labLeftColumn .labBoardWrap{
  width:100%!important;height:auto!important;max-height:var(--lab-fit-board,500px)!important;aspect-ratio:764/422!important;
 }
@@ -382,3 +382,22 @@ body.labActive #labPanel.labFitDesk:not(.labLandscape) .labGameTools{
 }
 
 #labPanel #labTable.tableStrokeActive{cursor:grabbing}
+
+#labPanel.labHideCueHands :is([data-cue-hand],[data-cue-bridge],[data-cue-grip]){display:none!important}
+@media(min-width:840px) and (pointer:fine){
+ #labPanel #labTipMM{font-size:11px;line-height:1.2;margin:3px 0}
+ #labPanel #labTipLarge{max-height:clamp(100px,17dvh,162px)}
+ #labPanel .labTipLengthPresets{gap:3px;margin:2px 0}
+ #labPanel .labTipLengthPresets button{min-height:23px!important;padding:2px 4px!important;font-size:12px!important}
+ #labPanel #labCueElevationRow,#labPanel #labCueElevationHelp{font-size:11px;line-height:1.2}
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape):not(.labDeskHeaderOpen)>.labGameTop,
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape):not(.labDeskHeaderOpen)>.labAimToolbar{display:none!important}
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape)>#labFocusBar{
+  display:flex!important;position:absolute;top:5px;right:5px;z-index:24;gap:3px;margin:0
+ }
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape):not(.labDeskHeaderOpen){grid-template-rows:minmax(0,1fr)!important}
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape).labDeskHeaderOpen{grid-template-rows:auto auto minmax(0,1fr)!important}
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape).labDeskHeaderOpen>.labGameTop{padding-right:105px}
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape) .labGameTools{padding-top:27px!important}
+ body.labImmersive #labPanel.labFitDesk:not(.labLandscape) #labFocusBar button{min-height:21px!important;padding:1px 5px!important;font-size:11px!important}
+}

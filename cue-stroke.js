@@ -37,7 +37,7 @@ export function mountCueHands(svg,stick,scale){
  const ns='http://www.w3.org/2000/svg',bridge=document.createElementNS(ns,'g'),grip=document.createElementNS(ns,'g'),loop=document.createElementNS(ns,'g');
  for(const el of [bridge,grip,loop]){el.setAttribute('pointer-events','none');el.setAttribute('aria-hidden','true');el.style.display='none';}
  bridge.setAttribute('data-cue-hand','bridge');grip.setAttribute('data-cue-hand','grip');bridge.setAttribute('pointer-events','visiblePainted');
- loop.innerHTML=bridgeLoopMarkup(scale);grip.innerHTML=gripMarkup(scale);
+ loop.setAttribute('data-cue-hand','bridge-loop');loop.innerHTML=bridgeLoopMarkup(scale);grip.innerHTML=gripMarkup(scale);
  const fingers=grip.querySelector('[data-grip-fingers]');
  stick.before(bridge);stick.after(loop,grip);
  const tr=(p,a)=>'translate('+p.join(' ')+') rotate('+(a*180/Math.PI)+')';

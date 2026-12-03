@@ -1,6 +1,6 @@
 import {burgundyGradient} from './ball-finish.js?v=117';
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-import {BRIDGE_MM,manualBridgeMM,strokeGeometry} from './cue-stroke.js?v=119';
+import {BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease} from './cue-stroke.js?v=125';
 export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.005,BALL_Y=159.28;
 export const BALL_R=12.24;
 export function sideTargetX(m){const x=BALL_Y-m*STROKE_SCALE;return Number.isFinite(m)&&m>=2*BALL_R/STROKE_SCALE-1e-9&&x>=BALL_R+4?x:null;}
@@ -32,26 +32,30 @@ export function smoothCueTravel(current,target,dt){const tau=target>current?.095
 // True longitudinal side profile: vertical tip offset in ball radii. The
 // height of a very long tilted cue is compressed independently for the strip.
 export function cueSideProfile(w,vertical=0,elevation=0,side=0){
- const scale=Math.min(360,(w-54)/2.43),r=.034*scale,ballX=w-12-.42*scale,ballY=57;
+ const scale=Math.min(430,(w-54)/2.43),r=.034*scale,ballX=12+.42*scale,ballY=57;
  const v=clamp(Number(vertical)||0,-.65,.65),h=clamp(Number(side)||0,-.65,.65);
  const elevationDeg=clamp(Number(elevation)||0,0,45),rad=elevationDeg*Math.PI/180;
- const slope=Math.tan(rad),visibleSlope=slope/(1+16*slope),angle=Math.atan(visibleSlope);
- return {scale,r,ballX,ballY,bedY:ballY+r,cx:ballX-r*Math.sqrt(1-v*v-h*h),cy:ballY-v*r,angle,elevationDeg,vertical:v};
+ const slope=Math.tan(rad+1.6*Math.PI/180),verticalRoom=(ballY-v*r-9)/((1.55+.44)*scale),visibleSlope=slope/(1+slope/verticalRoom),angle=Math.atan(visibleSlope);
+ return {scale,r,ballX,ballY,bedY:ballY+r,cx:ballX+r*Math.sqrt(1-v*v-h*h),cy:ballY-v*r,angle,elevationDeg,vertical:v};
 }
 export function sidePointerTravel(x,p,bridge=BRIDGE_M){
- const d=(p.cx-x)/p.scale;
+ const d=(x-p.cx)/p.scale;
  return d>=0?bridge*clamp(d/.66,0,1):-MAX_FOLLOW*clamp(-d/.30,0,1);
 }
-export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,bridgeValue,onBridge,canStart,onHit,getBall,getProfile,onGrab,onMotion,getMotion}){
+export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,bridgeValue,onBridge,canStart,onHit,getBall,getProfile,paintBall,onGrab,onMotion,getMotion}){
  svg.querySelector('defs').insertAdjacentHTML('beforeend',burgundyGradient('mouseBallBurgundy'));
  const tip=svg.querySelector('[data-cue-motion]'),ball=svg.querySelector('[data-cue-ball]'),marker=svg.querySelector('[data-cue-mark]'),contactLine=svg.querySelector('[data-contact-line]'),ghost=svg.querySelector('[data-cue-origin]'),dust=svg.querySelector('[data-cue-dust]'),hand=svg.querySelector('[data-cue-bridge]');
+ const grip=document.createElementNS('http://www.w3.org/2000/svg','g');
+ grip.setAttribute('data-cue-grip','');grip.setAttribute('pointer-events','none');
+ grip.innerHTML='<path d="M-15 -9 Q-17 -12 -10 -14 L13 -14 Q21 -14 22 -6 L19 7 L8 11 L-10 8Z" fill="#c69b7f" stroke="#805748"/><g data-side-grip-fingers><path d="M-10 -4 Q-14 -1 -11 4 L-6 10 Q-2 14 2 10 L3 7 Q7 13 11 8 L14 4 Q19 7 19 2 L16 -5Z" fill="#dfb89a" stroke="#805748"/><path d="M-2 1L4 7 M6 1L11 7" stroke="#a6745b" fill="none"/></g>';
+ tip.after(grip);const fingers=grip.querySelector('[data-side-grip-fingers]');
  let closed=false;
  function setClosed(value){
   closed=!!value;hand.dataset.bridgeType=closed?'closed':'open';
   hand.innerHTML='<path d="M-46 17 Q-49 14 -44 11 L-24 6 Q-21 2 -12 1 L6 2 Q11 3 12 7 L28 14 Q32 17 26 18 H-42Z" fill="#cda487" stroke="#805f4d" stroke-width="1"/><path d="M-20 8 Q-9 5 -1 8 L14 14" stroke="#a87860" fill="none"/>'+(closed?'<path d="M-8 5 Q-11 -7 -2 -8 Q7 -8 8 0 Q7 5 4 5" fill="none" stroke="#e0b99c" stroke-width="3"/>':'<path d="M-12 5 Q-9 -2 -3 0 Q0 3 5 4" fill="none" stroke="#e0b99c" stroke-width="3"/>');
  }
  setClosed(false);let gesture=null,travel=INITIAL_GAP,impact=null,departed=false,frame=0,lastFrame=0,bridge=BRIDGE_M,baseBridge=BRIDGE_M,selectedPower=0,backMax=0,followMax=0,hitSpeed=0,autoTravel=null;
- let visualBridge=bridge,bridgeFrame=0,bridgeTick=0,bridgeReady=false,targetM=null;
+ let visualBridge=bridge,bridgeFrame=0,bridgeTick=0,bridgeReady=false,targetM=null,targetId=null;
  const targetBall=svg.querySelector('[data-side-target]'),targetLabel=svg.querySelector('[data-side-distance]'),bridgeLabel=svg.querySelector('[data-side-bridge]');
  const setupGap=()=>INITIAL_GAP+.25*Math.max(0,visualBridge-baseBridge);
  const cm=x=>(Math.max(0,x)*100).toFixed(1);
@@ -63,16 +67,20 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   const motion=getMotion?.(),p=pose(motion?.time??0),g=profile();
   const {scale:s,r,ballX,ballY,cx,cy,angle}=g,ux=Math.cos(angle),uy=Math.sin(angle);
   const flight=impact?strokeBallFlight(impact.ballSpeed??impact.speed,motion?.time??0,impact.distance??0,motion?.forward??null):null;
-  if(flight){impact.distance=flight.distance;departed=departed||ballX+flight.distance*s-r>=width||!!motion?.potted;}
+  if(flight){impact.distance=flight.distance;departed=departed||ballX-flight.distance*s+r<=0||!!motion?.potted;}
   const t=p?p.gap-p.follow:autoTravel!==null?autoTravel:departed?-followMax:setupGap(),k=s/STROKE_SCALE;
-  const ex=cx-t*s*ux,ey=cy-t*s*uy;
-  tip.setAttribute('transform','matrix('+[-uy*k,ux*k,-ux*k,-uy*k,ex,ey].join(' ')+')');
+  const ex=cx+t*s*ux,ey=cy-t*s*uy;
+  tip.setAttribute('transform','matrix('+[uy*k*1.22,ux*k*1.22,ux*k,-uy*k,ex,ey].join(' ')+')');
   tip.dataset.tipX=String(ex);tip.dataset.tipY=String(ey);
-  const bx=cx-visualBridge*s*ux,by=cy-visualBridge*s*uy;
+  const gx=ex+1.375*s*ux,gy=ey-1.375*s*uy;
+  grip.setAttribute('transform','translate('+gx+' '+gy+') rotate('+(-g.angle*180/Math.PI)+') scale('+k+')');
+  fingers.setAttribute('transform','rotate('+gripRelease(t*1000,visualBridge*1000)+' -10 3)');
+  const bx=cx+visualBridge*s*ux,by=cy-visualBridge*s*uy;
   hand.setAttribute('transform','translate('+bx+' '+by+') scale('+k+' '+Math.max(.35,(g.bedY-by)/18)+')');
   ball.setAttribute('fill','url(#mouseBall'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy'}[getBall()]??'Ivory')+')');
-  for(const [el,x] of [[ball,ballX+(flight?.distance??0)*s],[ghost,ballX]]){el.setAttribute('cx',x);el.setAttribute('cy',ballY);el.setAttribute('r',r);}
+  for(const [el,x] of [[ball,ballX-(flight?.distance??0)*s],[ghost,ballX]]){el.setAttribute('cx',x);el.setAttribute('cy',ballY);el.setAttribute('r',r);}
   ball.style.display=departed?'none':'';ghost.style.display=impact||departed?'':'none';
+  paintBall?.(ball,'striker',null,ballX-(flight?.distance??0)*s,ballY,r,!departed);
   marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.style.display=impact||departed?'none':'';
   contactLine.setAttribute('x1',cx);contactLine.setAttribute('x2',cx);contactLine.setAttribute('y1',cy);contactLine.setAttribute('y2',g.bedY);
   bed.setAttribute('d','M7 '+g.bedY+'H'+(width-7));axis.setAttribute('d','M'+(ballX-r*2.7)+' '+ballY+'h'+(r*4.8));
@@ -83,16 +91,17 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   paintMeasures(g);
  }
  function paintMeasures(g=profile()){
-  const x=g.ballX+targetM*g.scale,show=Number.isFinite(targetM)&&targetM>=.068-1e-8&&x+g.r<=width-6;
+  const x=g.ballX-targetM*g.scale,show=Number.isFinite(targetM)&&targetM>=.068-1e-8&&x-g.r>=6;
   targetBall.style.display=show&&!impact&&!departed?'':'none';if(show)targetBall.setAttribute('cx',x);
   targetBall.setAttribute('cy',g.ballY);targetBall.setAttribute('r',g.r);
+  paintBall?.(targetBall,'target',targetId,x,g.ballY,g.r,show&&!impact&&!departed);
   targetLabel.textContent=targetM===null?'Биток → чужой: —':'Биток → чужой: '+cm(targetM)+' см';
-  bridgeLabel.textContent='Мост → биток: '+cm(visualBridge+(g.ballX-g.cx)/g.scale)+' см';
+  bridgeLabel.textContent='Мост → биток: '+cm(visualBridge+(g.cx-g.ballX)/g.scale)+' см';
   const mm=g.vertical*34;
   profileLabel.textContent='Сбоку · '+(Math.abs(mm)<.05?'центр':(mm>0?'+':'')+mm.toFixed(1)+' мм')+' · '+g.elevationDeg+'°';
  }
  function resize(){if(!svg.clientWidth||!svg.clientHeight)return;width=Math.max(760,94*svg.clientWidth/svg.clientHeight);svg.setAttribute('viewBox','0 0 '+width+' 94');svg.querySelector('[data-side-bg]')?.setAttribute('width',width-2);bridgeLabel.setAttribute('x',width-12);paint();}
- function setTargetDistance(m){if(targetM===m)return;targetM=m;paintMeasures();}
+ function setTargetDistance(m,id=null){if(targetM===m&&targetId===id)return;targetM=m;targetId=id;paintMeasures();}
  function bridgeStep(now){bridgeFrame=0;const dt=Math.max(.001,Math.min(.04,(now-bridgeTick)/1000));bridgeTick=now;visualBridge+=(bridge-visualBridge)*(1-Math.exp(-dt/.055));if(Math.abs(bridge-visualBridge)<.00025)visualBridge=bridge;paint();onBridge?.(visualBridge*1000,setupGap());if(visualBridge!==bridge)bridgeFrame=requestAnimationFrame(bridgeStep);}
  function syncBridge(){if(!bridgeReady||matchMedia('(prefers-reduced-motion: reduce)').matches){if(bridgeFrame)cancelAnimationFrame(bridgeFrame);bridgeFrame=0;visualBridge=bridge;onBridge?.(visualBridge*1000);return;}if(!bridgeFrame&&visualBridge!==bridge){bridgeTick=performance.now();bridgeFrame=requestAnimationFrame(bridgeStep);}}
  function release(){if(gesture){const id=gesture.id;gesture=null;try{if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}catch(_){}}}
@@ -100,7 +109,7 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function cancel(notify=true){release();halt();if(!notify){impact=null;departed=false;autoTravel=null;backMax=followMax=hitSpeed=0;}if(!impact)travel=Math.min(INITIAL_GAP,bridge);paint();if(notify)onMotion?.(null);}
  function startFlight(cueSpeed,ballSpeed=cueSpeed,power=null){if(!impact){impact={speed:cueSpeed,manual:false};travel=0;hitSpeed=cueSpeed;}impact.cueSpeed=cueSpeed;impact.ballSpeed=ballSpeed;impact.power=power;impact.profile=getProfile();autoTravel=null;departed=false;paint();}
  function setAutoTravel(metres=null){if(impact||gesture||settleTarget!==null)return;const next=metres===null?null:clamp(metres,0,bridge);if(next!==null&&autoTravel===null){departed=false;backMax=followMax=hitSpeed=0;}autoTravel=next;if(next!==null)backMax=Math.max(backMax,next);paint();}
- function finish(){release();halt();if(impact?.manual)followMax=Math.max(followMax,-travel);autoTravel=null;impact=null;departed=true;travel=Math.min(INITIAL_GAP,bridge);paint();}
+ function finish(){release();halt();if(impact?.manual)followMax=Math.max(followMax,-travel);autoTravel=null;impact=null;departed=false;travel=Math.min(INITIAL_GAP,bridge);paint();}
  function local(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());}
  let settleTarget=null;
  function schedule(){if(!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick);}}

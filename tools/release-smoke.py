@@ -123,6 +123,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             for selector in ("#labMouseStrokePanel", ".labPullShot"):
                 bounds = page.locator(selector).evaluate("el => [el.getBoundingClientRect().bottom, innerHeight]")
                 assert bounds[0] <= bounds[1], (selector, bounds)
+            assert page.locator("#labFocusBar").evaluate("el=>getComputedStyle(el).position")=="absolute"
+            assert board.bounding_box()["y"]<18
+            expect(page.locator("body > header")).to_be_hidden()
+            page.wait_for_function("document.querySelector('.labControls').getBoundingClientRect().bottom<=innerHeight+1")
             page.screenshot(path=output / f"{width}-focus-desk.png")
             page.locator("#labRevealHeader").click()
             expect(page.locator(".labGameTop")).to_be_visible()
@@ -233,7 +237,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert shot_settings() == preset, [shot_settings(), preset]
             manual = page.locator("#labMouseStroke")
             manual.scroll_into_view_if_needed()
-            coords = manual.evaluate("""el => { const ball=el.querySelector('[data-cue-ball]'), x=Number(ball.getAttribute('cx')), r=Number(ball.getAttribute('r')); return [x-r,x-r-9*r,x+5*r].map(x => {
+            coords = manual.evaluate("""el => { const ball=el.querySelector('[data-cue-ball]'), x=Number(ball.getAttribute('cx')), r=Number(ball.getAttribute('r')); return [x+r,x+r+9*r,x-5*r].map(x => {
                 const p = new DOMPoint(x, 44).matrixTransform(el.getScreenCTM());
                 return [p.x, p.y];
             })}""")
@@ -283,7 +287,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 return {before,immediate,mid,after,start,end:xy(),widths:[box('#labMouseStroke').width,box('.labPullShot').width]};
             }""")
             assert side_data["immediate"] == side_data["before"][:2], side_data
-            assert all(side_data["before"][i] > side_data["mid"][i] > side_data["after"][i] for i in range(2)), side_data
+            assert all(side_data["before"][i] < side_data["mid"][i] < side_data["after"][i] for i in range(2)), side_data
             assert side_data["before"][2] != side_data["after"][2] and side_data["start"]==side_data["end"], side_data
             assert side_data["before"][3] != side_data["after"][3], side_data
             assert abs(side_data["widths"][0]-side_data["widths"][1])<=2.1, side_data
@@ -315,9 +319,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 const butt=new DOMPoint(0,1550*.36).matrixTransform(tip.transform.baseVal.getItem(0).matrix);
                 return {ball,r,target,width:s.viewBox.baseVal.width,before,after,butt:[butt.x,butt.y]};
             }""")
-            assert abs((info["target"]-info["ball"])/info["r"] - .10/.034)<.01,info
-            assert info["ball"]>.72*info["width"] and info["after"]<info["before"],info
-            assert 0<info["butt"][0]<info["ball"] and 0<info["butt"][1]<info["after"],info
+            assert abs((info["ball"]-info["target"])/info["r"] - .10/.034)<.01,info
+            assert info["ball"]<.28*info["width"] and info["after"]<info["before"],info
+            assert info["ball"]<info["butt"][0]<info["width"] and 0<info["butt"][1]<info["after"],info
             page.locator("#labCueElevation").press("Home")
             page.locator("#labCenter").evaluate("el=>el.click()")
             top_bridge=page.locator('[data-cue-hand="bridge"]')
@@ -333,6 +337,20 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             click_bridge(side_bridge)
             expect(top_bridge).to_have_attribute("data-bridge-type","open")
             expect(side_bridge).to_have_attribute("data-bridge-type","open")
+            hands=page.locator("#labShowCueHands")
+            expect(hands).to_be_checked()
+            expect(page.locator("#labMouseStroke [data-cue-grip]")).to_be_visible()
+            hands.evaluate("el=>el.click()")
+            expect(top_bridge).to_be_hidden()
+            expect(page.locator('[data-cue-hand="grip"]')).to_be_hidden()
+            expect(side_bridge).to_be_hidden()
+            expect(page.locator("#labMouseStroke [data-cue-grip]")).to_be_hidden()
+            expect(page.locator("#labMouseStroke [data-side-model=striker]")).to_be_visible()
+            expect(page.locator("#labMouseStroke [data-side-model=target] [data-surface] g")).to_have_count(2)
+            page.reload()
+            expect(hands).not_to_be_checked()
+            hands.evaluate("el=>el.click()")
+            expect(side_bridge).to_be_visible()
             page.screenshot(path=output / f"{width}-side-view.png")
             for mode,potted,tip_mm in [("#labRandomObject","one","0.0"),("#labRandomSelf","cue","12.5")]:
                 if not page.locator(mode).is_visible():
@@ -616,7 +634,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         expect(page.locator("#lab-cue [data-surface]")).to_have_css("visibility","hidden")
         expect(page.locator("#labTipLargeBall")).to_have_attribute("fill", "url(#labTipBurgundy)")
         expect(page.locator("#labCutGhost")).to_have_attribute("fill", "url(#labCutBurgundy)")
-        expect(page.locator("#labMouseStroke [data-cue-ball]")).to_have_attribute("fill","url(#mouseBallBurgundy)")
+        expect(page.locator("#labMouseStroke [data-side-model=striker] circle[stroke]")).to_have_attribute("fill","url(#lab-burgundy)")
         expect(ball).to_have_attribute("r", radius)
         page.locator("#labExtrasClose").click()
         page.reload()
