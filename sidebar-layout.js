@@ -92,7 +92,7 @@ export function mountSidebar(root,{dockCut,openAppearance}){
  for(const select of panel.querySelectorAll('[data-sidebar-select]')){
   const source=get(select.dataset.sidebarSelect);
   select.replaceChildren(...[...source.options].map(o=>new Option(o.textContent,o.value,o.defaultSelected)));
-  const update=()=>{select.value=source.value;select.disabled=source.disabled;};
+  const update=()=>{select.value=source.value;select.disabled=source.disabled;if(source.id==='labLiverpoolCloth')select.parentElement.hidden=source.parentElement.hidden;};
   select.addEventListener('change',()=>{source.value=select.value;emit(source,'change');sync();});
   source.addEventListener('change',update);proxyChanges.push(update);
  }
@@ -109,7 +109,7 @@ export function mountSidebar(root,{dockCut,openAppearance}){
   proxyChanges.push(update);
  }
  get('labSidebarAppearanceMore').addEventListener('click',openAppearance);
- for(const el of [get('labLampToggle'),get('labClassicFinishes')]){
+ for(const el of [get('labLampToggle'),get('labClassicFinishes'),get('labLiverpoolClothRow')]){
   new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['aria-pressed','hidden']});
  }
  function updateMode(){

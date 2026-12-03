@@ -8,6 +8,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 from replay_zoom_smoke import check_replay_zoom
+from settings_search_smoke import check_settings_search
 
 root = Path(__file__).resolve().parents[1]
 output = root / "physics-accuracy" / "smoke"
@@ -1055,6 +1056,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(page.locator("#lab-cue")).to_be_hidden(timeout=11000)
     expect(page.locator("#lab-one")).to_be_visible()
     page.close()
+    check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_zoom(browser, f"http://127.0.0.1:{server.server_port}/", output)
     browser.close()
     server.shutdown()
