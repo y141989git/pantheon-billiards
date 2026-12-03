@@ -79,10 +79,10 @@ def check_replay_zoom(browser, url, output):
         page.evaluate("""async () => {
             const {field}=await import('./table.js?v=136');
             const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
-            const layout={cue:to(1.7652,.24),one:to(1.7652,.14)};
+            const layout={cue:to(1.76,.24),one:to(1.76,.14)};
             sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({
                 layout,initial:layout,heading:-Math.PI/2,mode:'free',power:1.4,
-                striker:'cue',target:'one',side:0,vertical:0,reality:'exact',params:{rubberCompression:.002}
+                striker:'cue',target:'one',side:0,vertical:0,reality:'exact'
             }));
         }""")
         page.reload()
