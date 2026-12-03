@@ -4,7 +4,7 @@ import {equipmentPhysics} from '../equipment-profiles.js';
 
 // Compare averages over the same clock windows. This is a research check,
 // not part of the frozen acceptance suite or a claim about starting spin.
-const data=JSON.parse(readFileSync(new URL('../docs/match-analysis/reference-observations/zverev-volodin-7013-rails.json',import.meta.url),'utf8'));
+const data=JSON.parse(readFileSync(new URL('../docs/match-analysis/reference-observations/volodin-grankin-7013-rails.json',import.meta.url),'utf8'));
 const [x0,y0,x1,y1]=data.fieldPx,[width,height]=data.tableM;
 const toMetres=([t,x,y])=>[t,(x-x0)*width/(x1-x0),(y-y0)*height/(y1-y0)];
 function fit(rows) {
