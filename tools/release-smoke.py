@@ -1099,6 +1099,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     guide_page.locator("#labCalibrationGuide").click()
     expect(guide).to_be_focused()
     guide_page.close()
+    for width, height, touch in [(1440,900,False),(390,844,True)]:
+        p=browser.new_page(viewport={"width":width,"height":height},has_touch=touch)
+        p.goto(f"http://127.0.0.1:{server.server_port}/#engine-realism")
+        section=p.locator("#engine-realism")
+        expect(section).to_be_focused()
+        expect(section.get_by_role("heading", name="Что добавляет реалистичности")).to_be_visible()
+        expect(section).to_contain_text("нижней оттяжке")
+        expect(section).to_contain_text("не добавляет битку скорости или вращения")
+        p.locator("#engineBack").click()
+        expect(section).to_be_hidden()
+        assert p.evaluate("location.hash")==""
+        p.close()
     check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_contrast(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_cue_flex(browser, f"http://127.0.0.1:{server.server_port}/")
