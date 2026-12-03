@@ -24,6 +24,8 @@ from power45_smoke import check_power45
 from speed_trace_smoke import check_speed_trace
 from cloth_roll_smoke import check_cloth_roll
 from break2615_smoke import check_break2615
+from personal_sound_smoke import check_personal_sound
+from cueball_move_smoke import check_cueball_move
 from chak_chak_smoke import check_chak_chak
 
 root = Path(__file__).resolve().parents[1]
@@ -1157,6 +1159,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_speed_trace(browser, f"http://127.0.0.1:{server.server_port}/")
     check_cloth_roll(browser, f"http://127.0.0.1:{server.server_port}/")
     check_break2615(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_personal_sound(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_cueball_move(browser, f"http://127.0.0.1:{server.server_port}/")
     check_chak_chak(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)

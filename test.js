@@ -280,7 +280,7 @@ import {trailSegments,TRAIL_MS} from './motion-trail.js';
 test('084 motion trail bounded, fades, speed sensitive, stationary does not render',()=>{const h=[{x:0,y:0,t:0},{x:20,y:0,t:16},{x:40,y:0,t:32}],a=trailSegments(h,32,6),b=trailSegments(h,80,6);assert.ok(a.length&&b.length);assert.ok(b[0].opacity<a[0].opacity);assert.ok(a.reduce((s,p)=>s+Math.hypot(p.x2-p.x1,p.y2-p.y1),0)<=27.000001);assert.equal(trailSegments(h,32+TRAIL_MS,6).length,0);assert.equal(trailSegments([{x:0,y:0,t:0},{x:0,y:0,t:16}],16,6).length,0);assert.ok(trailSegments([{x:0,y:0,t:0},{x:1,y:0,t:16}],16,6)[0].opacity<a[0].opacity);});
 
 import {keyboardEditMode,keyboardArrowAction} from './keyboard-mode.js';
-test('086 modifiers route arrows exclusively and release resets mode',()=>{assert.equal(keyboardEditMode({key:'Alt',altKey:true}),'tip');assert.equal(keyboardEditMode({key:'Alt',altKey:true},true),'aim');assert.equal(keyboardArrowAction({key:'ArrowLeft',metaKey:true}).delta,-.1);assert.equal(keyboardArrowAction({key:'ArrowRight',ctrlKey:true,shiftKey:true}).delta,.01);assert.equal(keyboardArrowAction({key:'ArrowUp',altKey:true}).mode,'tip');assert.equal(keyboardArrowAction({key:'ArrowUp',metaKey:true}).delta,0);assert.equal(keyboardArrowAction({key:'ArrowLeft',metaKey:true,altKey:true}).mode,'blocked');assert.equal(keyboardArrowAction({key:'ArrowLeft'}).mode,'aim');});
+test('086 modifiers route arrows exclusively and release resets mode',()=>{assert.equal(keyboardEditMode({key:'Alt',altKey:true}),'tip');assert.equal(keyboardEditMode({key:'Alt',altKey:true},true),'aim');assert.equal(keyboardArrowAction({key:'ArrowLeft',metaKey:true}).delta,-.1);assert.equal(keyboardArrowAction({key:'ArrowRight',ctrlKey:true,shiftKey:true},false).delta,.01);assert.equal(keyboardArrowAction({key:'ArrowUp',altKey:true}).mode,'tip');assert.equal(keyboardArrowAction({key:'ArrowUp',metaKey:true}).delta,0);assert.equal(keyboardArrowAction({key:'ArrowLeft',metaKey:true,altKey:true}).mode,'blocked');assert.equal(keyboardArrowAction({key:'ArrowLeft'}).mode,'aim');});
 
 import {randomPracticeLayout} from './practice-layout.js';
 test('087 random practice positions are bounded, nonoverlapping and away from pockets',()=>{let seed=1;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const count of [2,3])for(let i=0;i<500;i++){const balls=randomPracticeLayout(count,MODEL,pockets,rand);assert.equal(balls.length,count);assert.equal(balls[0].id,'cue');for(const b of balls){assert.ok(b.x>=MODEL.radius&&b.x<=MODEL.width-MODEL.radius&&b.y>=MODEL.radius&&b.y<=MODEL.height-MODEL.radius);assert.ok(pockets.every(p=>Math.hypot(p.x-b.x,p.y-b.y)>=2.5*MODEL.radius));}for(let j=0;j<count;j++)for(let k=j+1;k<count;k++)assert.ok(Math.hypot(balls[j].x-balls[k].x,balls[j].y-balls[k].y)>=2*MODEL.radius);}});
@@ -1040,4 +1040,26 @@ test('cue speed trace is opt-in; launch impulse, drag and first impact are recor
  assert.equal(points[impact].time,points[impact-1].time);
  assert.ok(points[impact].speed<points[impact-1].speed);
  assert.equal(points.at(-1).speed,0);
+});
+
+import {cueBallHoldTravel,cueBallKeyboardPosition} from './keyboard-mode.js';
+test('Mac Control arrows move the cue ball while Command and non-Mac Control still edit power',()=>{
+ const right={key:'ArrowRight',ctrlKey:true};
+ assert.deepEqual(keyboardArrowAction(right,true),{mode:'cue-move',vector:[1,0],delta:0});
+ assert.deepEqual(keyboardArrowAction({key:'ArrowUp',ctrlKey:true},true).vector,[0,-1]);
+ assert.equal(keyboardArrowAction(right,false).delta,.1);
+ assert.equal(keyboardArrowAction({...right,metaKey:true},true).delta,.1);
+ assert.equal(keyboardArrowAction({...right,altKey:true},true).mode,'blocked');
+ assert.equal(keyboardEditMode({key:'Control',ctrlKey:true},true,true),'aim');
+ assert.ok(cueBallHoldTravel(100,16)<cueBallHoldTravel(500,16));
+ assert.ok(cueBallHoldTravel(500,16)<cueBallHoldTravel(1200,16));
+ assert.equal(cueBallHoldTravel(1200,35),cueBallHoldTravel(1200,3500));
+});
+test('keyboard cue ball placement stays inside the rails and cannot pass through balls',()=>{
+ const area={x:0,y:0,w:100,h:50};
+ assert.deepEqual(cueBallKeyboardPosition([10,25],[-1,0],20,area,2,[]),[2,25]);
+ assert.equal(cueBallKeyboardPosition([2,25],[-1,0],1,area,2,[]),null);
+ assert.equal(cueBallKeyboardPosition([10,25],[1,0],30,area,2,[[20,25]]),null);
+ assert.equal(cueBallKeyboardPosition([10,25],[1,0],3,area,2,[[16,25]]),null);
+ assert.deepEqual(cueBallKeyboardPosition([10,25],[-1,0],3,area,2,[[14,25]]),[7,25]);
 });
