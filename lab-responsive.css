@@ -294,3 +294,21 @@ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBottom,body
   position:static!important;height:100%!important;min-height:0;max-height:100%!important
  }
 }
+
+/* The side view spans the same lane as the power scale; details float above it. */
+#labPanel .labGameBottom>.labMouseStrokePanel,#labPanel.labMouseStrokeOn .labGameBottom>.labMouseStrokePanel{
+ position:relative;display:block!important;box-sizing:border-box;padding:0!important;overflow:visible!important;
+ background:#195e49;border-color:#487e69;min-height:26px;
+}
+#labPanel .labGameBottom>.labMouseStrokePanel #labMouseStroke{display:block;width:100%!important;margin:0;border:0;box-shadow:none;background:#195e49;border-radius:inherit}
+#labPanel .labGameBottom>.labMouseStrokePanel #labMouseStroke[hidden]{display:none!important}
+#labPanel .labStrokeMenuButton{position:absolute;left:5px;top:3px;z-index:3;min-height:19px;padding:0 6px!important;line-height:1.2;color:#fff;background:#174d3e;border:1px solid #76a593}
+#labPanel .labStrokeDetails{position:absolute;left:5px;bottom:calc(100% - 2px);z-index:39;width:min(290px,calc(100% - 10px));box-sizing:border-box;padding:8px;display:grid;gap:6px;border:1px solid var(--line,#ccdbe1);border-radius:8px;box-shadow:0 5px 16px #04201a50;background:var(--surface-edf7ff,#edf7ff);color:var(--text,#234a59)}
+#labPanel .labStrokeDetails[hidden]{display:none!important}
+#labPanel .labStrokeDetailsHead{display:flex;align-items:center;justify-content:space-between}
+#labPanel .labStrokeDetailsHead button{padding:1px 6px!important}
+#labPanel .labStrokeDetails .labBridgeSetting{display:flex;align-items:center;gap:6px}
+#labPanel .labStrokeDetails .labBridgeSetting[hidden]{display:none}
+#labPanel .labGameBottom>.labMouseStrokePanel #labMouseStrokeReadout{margin:0}
+#labPanel:not(.labLandscape) .labLeftColumn :is(#labStatus,#labAutoAimStatus,#labRouteSequence){display:block!important;height:16px;min-height:16px;max-height:16px;box-sizing:border-box;line-height:16px!important;margin-block:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#labPanel .labTipLengthPresets+.labTipLengthPresets{margin-top:0}

@@ -19,10 +19,41 @@ export function strokeDistance(plan,elapsed){if(elapsed>=plan.backMs+plan.forwar
 export function cuePose(p,angle,r,side,travel=0){const h=Math.max(-.65,Math.min(.65,side)),gap=r*Math.sqrt(1-h*h)+Math.max(0,travel),ux=Math.cos(angle),uy=Math.sin(angle);return [p[0]-ux*gap-uy*r*h,p[1]-uy*gap+ux*r*h];}
 
 export function cueHandPose(p,angle,r,side,travel,scale,cueLengthMM=1550,bridgeMM=BRIDGE_MM){const tip=cuePose(p,angle,r,side,travel),contact=cuePose(p,angle,r,side),ux=Math.cos(angle),uy=Math.sin(angle),bridge=bridgeMM*scale,grip=(cueLengthMM-GRIP_FROM_BUTT_MM)*scale;return {tip,bridge:[contact[0]-ux*bridge,contact[1]-uy*bridge],grip:[tip[0]-ux*grip,tip[1]-uy*grip]};}
-// Left open bridge: groove at local origin, cue points along +x; palm lies on negative local y. All geometry in millimetres.
-export function bridgeHandMarkup(scale){return '<g transform="scale('+scale+' '+(-scale)+')" stroke="#805f4d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M-118 75 Q-129 63 -117 45 L-96 24 Q-83 10 -61 12 L-38 16 Q-24 4 -5 -7 Q7 -13 13 -5 Q18 3 7 11 L-16 28 L38 18 Q51 16 54 25 Q57 34 44 39 L-10 51 L36 47 Q49 46 50 56 Q49 64 37 67 L-11 72 L18 74 Q30 76 28 85 Q26 92 13 92 L-46 91 Q-76 102 -104 86 Z" fill="#cda487"/><path d="M-73 23 Q-55 5 -35 1 Q-17 -4 -9 4 Q-4 11 -14 17 L-34 23 L-45 40" fill="#e0b99c"/><path d="M-95 58 Q-73 47 -52 50 M-82 73 Q-61 63 -44 66 M-5 49 L8 46 M-8 71 L5 70" fill="none" stroke="#a87860" stroke-width="2"/><path d="M-103 42 Q-92 25 -77 21" fill="none" stroke="#edcbb0" stroke-width="2.5"/></g>';}
-// Schematic top-view hands; dimensions in millimetres, no hit-testing or physics.
-export function mountCueHands(svg,stick,scale){const ns='http://www.w3.org/2000/svg',bridge=document.createElementNS(ns,'g'),grip=document.createElementNS(ns,'g');for(const el of [bridge,grip]){el.setAttribute('pointer-events','none');el.setAttribute('aria-hidden','true');el.style.display='none';}bridge.setAttribute('data-cue-hand','bridge');grip.setAttribute('data-cue-hand','grip');bridge.innerHTML=bridgeHandMarkup(scale);grip.innerHTML='<g transform="scale('+scale+')" stroke="#805748" stroke-width="3" stroke-linejoin="round"><path d="M-49 79 Q-66 68 -63 48 L-55 7 Q-51 -19 -30 -24 L-2 -24 Q15 -24 24 -10 L30 11 Q29 24 17 28 L6 26 Q13 38 7 48 L-2 61 L-5 79Z" fill="#c69b7f"/><path d="M-46 -7 Q-41 -25 -23 -25 L8 -24 Q20 -22 22 -12 Q23 -2 10 1 L-17 2" fill="#dfb89a"/><path d="M-38 9Q-18 3 3 9 M-38 23Q-15 16 7 22 M-34 38Q-14 31 5 37" fill="none" stroke="#9f725d" stroke-width="2.5"/></g>';stick.before(bridge);stick.after(grip);const tr=(p,a)=>'translate('+p.join(' ')+') rotate('+(a*180/Math.PI)+')';let bridgeMM=BRIDGE_MM;return {setBridgeMM(v){bridgeMM=clamp(Number(v)||BRIDGE_MM,150,440);},paint(p,a,r,side,travel,visible,showBridge=true,follow=0){const ok=visible&&p&&[...p,a,r,side,travel].every(Number.isFinite);bridge.style.display=ok&&showBridge?'':'none';grip.style.display=ok?'':'none';if(!ok)return;const h=cueHandPose(p,a,r,side,Math.min(travel,bridgeMM*scale),scale,1550,bridgeMM);if(follow>0){const x=Math.cos(a)*follow,y=Math.sin(a)*follow;h.tip[0]+=x;h.tip[1]+=y;h.grip[0]+=x;h.grip[1]+=y;}bridge.setAttribute('transform',tr(h.bridge,a));grip.setAttribute('transform',tr(h.grip,a));stick.setAttribute('transform',tr(h.tip,a));}};}
+// Local origin is the cue axis in the V (or in the centre of the index-finger loop).
+// These drawings do not affect the strike, collision geometry or stored bridge length.
+export function bridgeHandMarkup(scale,closed=false){
+ const index=closed?'M-42 17 Q-26 4 -14 -8 Q-1 -24 13 -15 Q19 -9 14 -1 Q10 5 5 1 Q2 -2 -1 3 L-8 12 Q-20 25 -34 31Z':'M-44 17 Q-28 9 -9 6 L30 7 Q42 7 42 17 Q42 25 29 26 L-9 24 Q-19 34 -35 36Z';
+ return '<g transform="scale('+scale+' '+(-scale)+')" stroke="#805f4d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M-116 53 Q-117 32 -98 20 Q-77 9 -52 14 L-34 19 L-15 13 L25 13 Q38 12 41 22 Q44 30 31 34 L5 38 L29 45 Q40 48 36 57 Q32 64 21 62 L-5 56 L11 69 Q18 74 12 81 Q5 87 -5 82 L-29 65 L-42 75 Q-66 89 -103 72 Z" fill="#cda487"/><path d="M-77 23 Q-63 7 -47 1 L-31 -5 Q-16 -9 -12 -3 Q-9 4 -19 8 L-36 17 L-47 32" fill="#e0b99c"/><path d="'+index+'" fill="#d9ae90"/><path d="M-88 47 Q-69 36 -56 41 M-82 60 Q-63 54 -52 56 M8 35 L18 33 M3 54 L11 57" fill="none" stroke="#a87860" stroke-width="2"/><path d="M-105 50 Q-101 32 -90 27" fill="none" stroke="#edcbb0" stroke-width="2.5"/></g>';
+}
+export function bridgeLoopMarkup(scale){
+ return '<g transform="scale('+scale+' '+(-scale)+')"><path d="M-15 11 Q-9 5 -6 -3 Q-2 -12 6 -10 Q13 -8 12 -2" fill="none" stroke="#805f4d" stroke-width="10" stroke-linecap="round"/><path d="M-15 11 Q-9 5 -6 -3 Q-2 -12 6 -10 Q13 -8 12 -2" fill="none" stroke="#deb598" stroke-width="7" stroke-linecap="round"/></g>';
+}
+const gripMarkup=scale=>'<g transform="scale('+scale+')" stroke="#805748" stroke-width="2.6" stroke-linejoin="round"><path d="M-48 69 Q-62 56 -60 34 L-55 12 Q-52 -7 -29 -9 L4 -9 Q22 -9 27 7 L31 19 Q33 33 20 39 L10 41 L-3 69Z" fill="#c69b7f"/><path d="M-54 18 Q-45 3 -32 1 L-14 3 Q-5 6 -9 13 Q-12 17 -18 15 L-31 13 L-43 27" fill="#edc7a6"/><g data-grip-fingers><path d="M-38 15 Q-43 12 -43 4 L-42 -12 Q-41 -20 -34 -19 Q-28 -18 -29 -10 L-30 2 L-25 -14 Q-23 -22 -16 -20 Q-10 -18 -12 -10 L-16 5 L-9 -12 Q-6 -19 0 -16 Q6 -13 3 -6 L-2 8 L6 -5 Q10 -11 15 -7 Q19 -3 15 4 L8 17 Q3 25 -10 26 L-24 23Z" fill="#dfb89a"/><path d="M-32 8L-26 12 M-19 10L-14 14 M-6 13L-2 17" fill="none" stroke="#a6745b" stroke-width="1.8"/></g></g>';
+export function gripRelease(travelMM,bridgeMM){
+ const progress=clamp((travelMM-5)/Math.max(1,bridgeMM-5),0,1);
+ return (progress*progress*(3-2*progress))*18;
+}
+export function mountCueHands(svg,stick,scale){
+ const ns='http://www.w3.org/2000/svg',bridge=document.createElementNS(ns,'g'),grip=document.createElementNS(ns,'g'),loop=document.createElementNS(ns,'g');
+ for(const el of [bridge,grip,loop]){el.setAttribute('pointer-events','none');el.setAttribute('aria-hidden','true');el.style.display='none';}
+ bridge.setAttribute('data-cue-hand','bridge');grip.setAttribute('data-cue-hand','grip');bridge.setAttribute('pointer-events','visiblePainted');
+ loop.innerHTML=bridgeLoopMarkup(scale);grip.innerHTML=gripMarkup(scale);
+ const fingers=grip.querySelector('[data-grip-fingers]');
+ stick.before(bridge);stick.after(loop,grip);
+ const tr=(p,a)=>'translate('+p.join(' ')+') rotate('+(a*180/Math.PI)+')';
+ let bridgeMM=BRIDGE_MM,closed=false;
+ function setClosed(value){closed=!!value;bridge.dataset.bridgeType=closed?'closed':'open';bridge.innerHTML=bridgeHandMarkup(scale,closed);}
+ setClosed(false);
+ return {bridge,setClosed,setBridgeMM(v){bridgeMM=clamp(Number(v)||BRIDGE_MM,150,440);},
+ paint(p,a,r,side,travel,visible,showBridge=true,follow=0){
+  const ok=visible&&p&&[...p,a,r,side,travel].every(Number.isFinite);
+  bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&closed?'':'none';grip.style.display=ok?'':'none';if(!ok)return;
+  const h=cueHandPose(p,a,r,side,Math.min(travel,bridgeMM*scale),scale,1550,bridgeMM);
+  if(follow>0){const x=Math.cos(a)*follow,y=Math.sin(a)*follow;h.tip[0]+=x;h.tip[1]+=y;h.grip[0]+=x;h.grip[1]+=y;}
+  const pose=tr(h.bridge,a);bridge.setAttribute('transform',pose);loop.setAttribute('transform',pose);
+  grip.setAttribute('transform',tr(h.grip,a));fingers.setAttribute('transform','rotate('+gripRelease(travel/scale,bridgeMM)+' -30 16)');stick.setAttribute('transform',tr(h.tip,a));
+ }};
+}
 
 // Positions use the table's SVG units; the metric scale and rendered diameter
 // are injected, so this never depends on viewport size or the side-view artwork.

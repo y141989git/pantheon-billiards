@@ -176,6 +176,84 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.keyboard.press("p")
             expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
             assert shot_settings() == {**preset, "power": gesture_power}, [shot_settings(), preset, gesture_power]
+        side_menu=page.locator("#labStrokeMenuButton")
+        side_menu.click()
+        expect(page.locator("#labStrokeDetails")).to_be_visible()
+        expect(page.locator("#labBridgeLength")).to_be_visible()
+        page.locator("#labStrokeDetailsClose").click()
+        expect(page.locator("#labStrokeDetails")).to_be_hidden()
+        expect(page.locator("#labMouseStroke [data-side-bridge]")).to_contain_text("Мост → биток")
+        if width >= 1024:
+            left_deep=page.locator("[data-side-tip-length='-2']")
+            left_deep.click()
+            expect(left_deep).to_have_attribute("aria-pressed","true")
+            expect(page.locator("#labTipMM")).to_contain_text("-21.6 мм по горизонтали")
+            tip=page.locator("#labTipLarge")
+            dot=tip.evaluate("""el=>{const p=new DOMPoint(54,48).matrixTransform(el.getScreenCTM());return [p.x,p.y]}""")
+            page.mouse.dblclick(*dot)
+            expect(page.locator("#labTipLargeDot")).to_have_attribute("cx","50")
+            expect(page.locator("#labTipLargeDot")).to_have_attribute("cy","50")
+            side_data=page.evaluate("""async () => {
+                const b=document.querySelector('[data-cue-bridge]'), t=document.querySelector('[data-cue-motion]');
+                const top=document.querySelector('[data-cue-hand="bridge"]');
+                const power=document.querySelector('#labPower'), box=s=>document.querySelector(s).getBoundingClientRect();
+                const set=v=>{power.value=v;power.dispatchEvent(new Event('input'))};
+                const delay=ms=>new Promise(r=>setTimeout(r,ms));
+                const y=n=>Number(n.getAttribute('transform').match(/translate\\([^ ]+ ([^)]+)/)[1]);
+                set(3.49);await delay(400);const before=[y(b),y(t),top.getAttribute('transform')];
+                set(4);const immediate=[y(b),y(t)];await delay(85);const mid=[y(b),y(t)];
+                await delay(350);const after=[y(b),y(t),top.getAttribute('transform')];
+                const xy=()=>['#labMouseStroke','.labPullShot'].map(s=>box(s).y);
+                const start=xy();document.querySelector('#labStatus').textContent='Очень длинная строка '.repeat(60);
+                document.querySelector('#labAutoAimStatus').textContent='Проверка положения шкалы '.repeat(60);
+                document.querySelector('#labRouteSequence').textContent='Длинный маршрут '.repeat(60);
+                return {before,immediate,mid,after,start,end:xy(),widths:[box('#labMouseStroke').width,box('.labPullShot').width]};
+            }""")
+            assert side_data["immediate"] == side_data["before"][:2], side_data
+            assert all(side_data["before"][i] < side_data["mid"][i] < side_data["after"][i] for i in range(2)), side_data
+            assert side_data["before"][2] != side_data["after"][2] and side_data["start"]==side_data["end"], side_data
+            assert abs(side_data["widths"][0]-side_data["widths"][1])<=2.1, side_data
+            page.locator("#labAngle").evaluate("(el) => { el.value = 180; el.dispatchEvent(new Event('input')); }")
+            expect(page.locator("#labCutValue")).to_have_text("100%")
+            page.locator("#labAngle").evaluate("(el) => { el.value = 178.5; el.dispatchEvent(new Event('input')); }")
+            assert page.locator("#labCutValue").inner_text().endswith("%")
+            assert "." not in page.locator("#labCutValue").inner_text()
+            page.evaluate("""async () => {
+                const {field}=await import('./table.js?v=117');
+                const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+                const layout={cue:to(1,.8),one:to(1.1,.8)};
+                sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:0,mode:'free',power:2,striker:'cue',target:'one',side:0,vertical:0,reality:'exact'}));
+            }""")
+            page.reload()
+            expect(page.locator("#labMouseStroke [data-side-distance]")).to_have_text("Биток → чужой: 10.0 см")
+            near=page.locator("#labMouseStroke [data-side-target]")
+            expect(near).to_be_visible()
+            assert abs(float(near.get_attribute("cx"))-(159.28-36))<.01
+            top_bridge=page.locator('[data-cue-hand="bridge"]')
+            side_bridge=page.locator('#labMouseStroke [data-cue-bridge]')
+            def click_bridge(bridge):
+                finger=bridge.locator('path').first
+                xy=finger.evaluate("""el=>{const b=el.getBBox(),m=el.getScreenCTM();const p=new DOMPoint(b.x+b.width*.34,b.y+b.height*.53).matrixTransform(m);return [p.x,p.y]}""")
+                page.mouse.dblclick(*xy)
+            expect(top_bridge).to_have_attribute("data-bridge-type","open")
+            click_bridge(top_bridge)
+            expect(top_bridge).to_have_attribute("data-bridge-type","closed")
+            expect(side_bridge).to_have_attribute("data-bridge-type","closed")
+            click_bridge(side_bridge)
+            expect(top_bridge).to_have_attribute("data-bridge-type","open")
+            expect(side_bridge).to_have_attribute("data-bridge-type","open")
+            page.screenshot(path=output / f"{width}-side-view.png")
+            for mode,potted,tip_mm in [("#labRandomObject","one","0.0"),("#labRandomSelf","cue","12.5")]:
+                if not page.locator(mode).is_visible():
+                    page.locator("#labSettingsToggle").click()
+                page.locator(mode).click()
+                expect(page.locator("#labStatus")).to_contain_text("Удар выставлен",timeout=12000)
+                expect(page.locator("#labTipMM")).to_contain_text("0.0 мм по горизонтали")
+                expect(page.locator("#labTipMM")).to_contain_text(f"{tip_mm} мм по вертикали")
+                page.keyboard.press("Space")
+                expect(page.locator(f"#lab-{potted}")).to_be_hidden(timeout=12000)
+                page.keyboard.press("p")
+                expect(page.locator("#labStatus")).to_contain_text("восстановлены")
         if width >= 1024:
             def load_pocket_fixture():
                 page.evaluate("""async () => {
@@ -298,6 +376,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             set_force(2.6)
             checkbox=page.locator("#labMouseStrokeEnabled")
             enabled=checkbox.is_checked()
+            page.locator("#labStrokeMenuButton").click()
             checkbox.focus()
             page.keyboard.press("Space")
             expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")

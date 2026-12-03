@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=118');
+  assert.equal(entry,'app.js?v=119');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -718,4 +718,19 @@ test('unmodified vertical arrows hold power, while horizontal arrows and tip mod
  assert.ok(powerHoldTravel(500)>powerHoldTravel(300));
  assert.equal(powerHoldTravel(700,true),powerHoldTravel(700)*.25);
  assert.ok(powerHoldTravel(1016)-powerHoldTravel(1000)<.02);
+});
+
+test('practice presets return exact centre-ball pots and one-tip in-offs without side spin',()=>{
+ let seed=783;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const model={...MODEL,cueElevation:0,railCueAssist:true},pockets=pocketGeometry();
+ for(const kind of ['object','self'])for(let i=0;i<3;i++){
+  const q=targetedPracticeLayout(kind,model,pockets,rand),p=q.preset,id=kind==='object'?'one':'cue';
+  assert.ok(q.verified&&p, JSON.stringify(q));assert.equal(p.side,0);
+  assert.ok(Math.abs(p.vertical-(kind==='self'?verticalTipPreset(1):0))<1e-10);
+  const w=makeWorld(q.balls,model);strike(w,'cue',p.heading,p.power,p.vertical,p.side);
+  while(w.running&&!w.potted.includes(id))step(w);
+  const firstContact=w.events.findIndex(e=>e.kind==='ball'&&e.ids.includes('cue')&&e.ids.includes('one'));
+  const entry=w.events.findIndex(e=>e.kind==='pocket'&&e.ids.includes(id)&&e.pocket===q.pocket);
+  assert.ok(firstContact>=0&&entry>firstContact);
+ }
 });

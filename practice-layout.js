@@ -16,7 +16,7 @@ export function randomPracticeLayout(count,model,pockets=[],random=Math.random){
 
 // Targeted two-ball layouts. All coordinates in metres; only positions are returned to UI.
 // Archive text categories are inspiration, not digitized coordinates.
-import {makeWorld,strike,step,pocketAim} from './physics.js?v=100';
+import {makeWorld,strike,step,pocketAim,tipOffset,accessibleTip} from './physics.js?v=100';
 const rot=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const add=(a,b,s=1)=>[a[0]+s*b[0],a[1]+s*b[1]];
 const pick=(a,r)=>a[Math.min(a.length-1,Math.floor(r()*a.length))];
@@ -28,19 +28,68 @@ export function candidatePracticePosition(kind,c,pockets,random=Math.random){
  if(kind==='object'){const b=add(center,inward,distance),ghost=add(b,inward,2*c.radius),angle=sign*(random()<.25?.70+random()*.35:random()*.70),approach=rot(inward,angle),a=add(ghost,approach,.22+random()*1.12),balls=asBalls(a,b);return {balls,pocket:p.id,kind,angle:Math.atan2(-approach[1],-approach[0]),family:Math.abs(angle)>.7?'Резка':'Чужой возле лузы'};}
  const ghost=add(center,inward,distance),exit=[-inward[0],-inward[1]],approach=rot(exit,sign*(.85+random()*.42)),normal=rot(exit,sign*Math.PI/2),a=add(ghost,approach,-(.12+random()*.30)),b=add(ghost,normal,2*c.radius),balls=asBalls(a,b);return {balls,pocket:p.id,kind,angle:Math.atan2(approach[1],approach[0]),family:p.id==='TM'||p.id==='BM'?'Свояк в середину':'Свояк в угол'};
 }
-// Test the current engine privately; the witness angle, force and spin are never applied to the UI.
-function canPot(candidate,c){
- const {balls,kind,pocket,angle}=candidate,id=kind==='object'?'one':'cue',map=Object.fromEntries(balls.map(b=>[b.id,[b.x,b.y]]));
- const p=(kind==='object'?[pocketAim(map,'cue','one',[...candidate.center],c.radius).angle??angle]:[angle]);
- const trials=kind==='object'?[[1.25,0],[2,0],[.8,.15]]:[[.8,0],[1.2,-.20],[1.5,-.35],[1.8,-.50],[1.25,.20],[2.3,-.35]];
- for(const heading of p)for(const [power,vertical] of trials)for(const shift of (kind==='object'?[0,-.004,.004]:[0,-.015,.015,-.035,.035])){
-  const w=makeWorld(balls,{...c,maxTime:5,recordTrails:false});strike(w,'cue',heading+shift,power,vertical,0);let seen=0,contact=false;
-  while(w.running){step(w);for(;seen<w.events.length;seen++){const ev=w.events[seen];if(ev.kind==='ball'&&ev.ids.includes('cue')&&ev.ids.includes('one'))contact=true;if(ev.kind==='pocket'&&ev.ids.includes(id)){if(contact&&ev.pocket===pocket)return true;break;}}if(w.potted.includes(id))break;}
+// Build an in-off backwards from the measured cue exit in the same engine.
+// Rotation/translation preserve open-cloth motion; a second run checks jaws/rails.
+function followCandidate(c,pockets,random){
+ const p=pick(pockets,random),sign=random()<.5?-1:1,cut=sign*(.39+random()*.43);
+ const power=pick([.85,1.15,1.45,1.8],random),vertical=tipOffset(0,.0125/c.radius)[1];
+ const cue=[c.width*.42,c.height*.52],ghost=add(cue,[1,0],.10+random()*.24);
+ const object=add(ghost,[Math.cos(cut),Math.sin(cut)],2*c.radius);
+ const w=makeWorld(asBalls(cue,object),{...c,maxTime:2,recordTrails:false});strike(w,'cue',0,power,vertical,0);
+ const b=w.balls[0],distance=.16+random()*.30;
+ while(w.running){
+  step(w);
+  if(!w.contacts)continue;
+  const dx=b.x-ghost[0],dy=b.y-ghost[1];
+  if(Math.hypot(dx,dy)<distance)continue;
+  const outward=Math.atan2(p.ny,p.nx)+(random()-.5)*(p.id==='TM'||p.id==='BM'?.62:.30);
+  const heading=Math.atan2(Math.sin(outward-Math.atan2(dy,dx)),Math.cos(outward-Math.atan2(dy,dx)));
+  const move=x=>add([p.x,p.y],rot([x[0]-b.x,x[1]-b.y],heading));
+  const balls=asBalls(move(cue),move(object));
+  return {balls,pocket:p.id,kind:'self',angle:heading,seedPreset:{heading,power,vertical,side:0},family:p.id==='TM'||p.id==='BM'?'Свояк в середину':'Свояк в угол'};
+ }
+ return null;
+}
+function pots(candidate,c,preset){
+ const {balls,kind,pocket}=candidate,id=kind==='object'?'one':'cue';
+ const {heading,power,vertical,side}=preset;
+ if(accessibleTip(balls[0],heading,side,vertical,c).limited)return false;
+ const w=makeWorld(balls,{...c,maxTime:5,recordTrails:false});
+ strike(w,'cue',heading,power,vertical,side);let seen=0,contact=false;
+ while(w.running){
+  step(w);
+  for(;seen<w.events.length;seen++){
+   const ev=w.events[seen];
+   if(ev.kind==='ball'&&ev.ids.includes('cue')&&ev.ids.includes('one'))contact=true;
+   if(ev.kind==='rail'&&ev.ids.includes('cue')&&!contact)return false;
+   if(ev.kind==='pocket')return contact&&ev.ids.includes(id)&&ev.pocket===pocket;
+  }
  }
  return false;
 }
+function potPreset(candidate,c){
+ if(candidate.seedPreset)return pots(candidate,c,candidate.seedPreset)?candidate.seedPreset:null;
+ const {balls,angle}=candidate,map=Object.fromEntries(balls.map(b=>[b.id,[b.x,b.y]]));
+ const base=pocketAim(map,'cue','one',candidate.center,c.radius).angle??angle;
+ for(const shift of [0,-.004,.004])for(const power of [1.25,1.6,.95,2]){
+  const h=base+shift,preset={heading:Math.atan2(Math.sin(h),Math.cos(h)),power,vertical:0,side:0};
+  if(pots(candidate,c,preset))return preset;
+ }
+ return null;
+}
 export function targetedPracticeLayout(kind,c,pockets,random=Math.random,{verify=true,exclude=''}={}){
- let fallback=null,used=new Set();for(let i=0;i<80;i++){const q=candidatePracticePosition(kind,c,pockets,random);if(!trainingPositionValid(q.balls,c,pockets))continue;const signature=q.balls.map(b=>[b.x,b.y].map(v=>v.toFixed(3)).join(',')).join('/');if(signature===exclude||used.has(signature))continue;used.add(signature);q.signature=signature;q.center=[pockets.find(p=>p.id===q.pocket).x,pockets.find(p=>p.id===q.pocket).y];fallback??=q;if(!verify)return {...q,verified:false};if(canPot(q,c))return {...q,verified:true};if(used.size>=8)break;}
+ let fallback=null;const used=new Set();
+ for(let i=0;i<80;i++){
+  const q=verify&&kind==='self'?followCandidate(c,pockets,random):candidatePracticePosition(kind,c,pockets,random);
+  if(!q||!trainingPositionValid(q.balls,c,pockets))continue;
+  const signature=q.balls.map(b=>[b.x,b.y].map(v=>v.toFixed(3)).join(',')).join('/');
+  if(signature===exclude||used.has(signature))continue;
+  q.signature=signature;used.add(signature);
+  const p=pockets.find(p=>p.id===q.pocket);q.center=[p.x,p.y];
+  fallback??=q;if(!verify)return {...q,verified:false};
+  const preset=potPreset(q,c);if(preset)return {...q,preset,verified:true};
+  if(used.size>=12)break;
+ }
  if(fallback)return {...fallback,verified:false};
  throw Error('Не удалось создать корректную тренировочную позицию. Попробуйте ещё раз.');
 }
