@@ -1,0 +1,139 @@
+{
+  "match": "Зверев — Володин",
+  "catalog_id": 147,
+  "tag": "pocket_approach",
+  "pocket": "BL",
+  "tracked_ball": "yellow",
+  "local_source_sha256": "49f9f3026954938ca1f5cf874a18c47f91bc96920127a89bae52db96987fe46d",
+  "columns": [
+    "nominal_frame_zero_based",
+    "local_frame_pts_ms",
+    "x_px",
+    "y_px",
+    "projected_x_m",
+    "projected_y_m"
+  ],
+  "track": [
+    [
+      75179,
+      2505967,
+      506.2,
+      680.7,
+      0.51198,
+      1.26353
+    ],
+    [
+      75180,
+      2506000,
+      481.7,
+      707.8,
+      0.4455,
+      1.33705
+    ],
+    [
+      75181,
+      2506033,
+      456.9,
+      733.7,
+      0.37822,
+      1.40733
+    ],
+    [
+      75182,
+      2506067,
+      443.5,
+      746.5,
+      0.34186,
+      1.44205
+    ],
+    [
+      75183,
+      2506100,
+      417.8,
+      771.7,
+      0.27213,
+      1.51043
+    ],
+    [
+      75184,
+      2506133,
+      390.7,
+      796,
+      0.1986,
+      1.57636
+    ],
+    [
+      75185,
+      2506167,
+      377,
+      808.4,
+      0.16143,
+      1.61
+    ],
+    [
+      75186,
+      2506200,
+      347.4,
+      832.5,
+      0.08112,
+      1.67539
+    ],
+    [
+      75187,
+      2506233,
+      318.4,
+      854.1,
+      0.00244,
+      1.73399
+    ],
+    [
+      75188,
+      2506267,
+      305.4,
+      864.6,
+      -0.03283,
+      1.76248
+    ],
+    [
+      75189,
+      2506300,
+      300.8,
+      878,
+      -0.04531,
+      1.79884
+    ],
+    [
+      75190,
+      2506333,
+      314.9,
+      871.4,
+      -0.00705,
+      1.78093
+    ],
+    [
+      75191,
+      2506367,
+      322.3,
+      864.5,
+      0.01302,
+      1.76221
+    ]
+  ],
+  "method": "1920x1080 local video. 30 fps nominal, frame index rounded from time. Native decoded PTS, actual timestamps in fit. Half-resolution Y>125 U<90 V>120, 8-connected compact component, mean chroma grid location times two plus 0.5 px. Coordinates use fixed overhead rail noses from zverev-volodin-210.json scaled 2.5x for native resolution. Shared-view calibration is approximate; 2% scale sensitivity assumed. Fit both axes independently by least squares. Centers at or beyond the projected lip describe image motion, not 3D ball motion.",
+  "fit_ms": [
+    2505967,
+    2506200
+  ],
+  "fit_frames": 8,
+  "speed_m_s": 2.493,
+  "endpoint_sensitivity_m_s": [
+    2.493,
+    2.442,
+    2.48
+  ],
+  "absolute_uncertainty_m_s": null,
+  "angle_to_mouth_normal_deg": null,
+  "distance_to_mouth_m": null,
+  "far_jaw_contact": null,
+  "visibility": "Yellow approaches the lower-left opening after the break. Its projection changes direction beyond the nominal cloth boundary. The far jaw and a contacting ball surface are not separately resolved. Pocket mouth endpoints unregistered. No pot inferred from subsequent disappearance."
+}
