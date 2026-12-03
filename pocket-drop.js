@@ -1,10 +1,10 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
-export function makePocketDrop(event,p,coords,rate=1,now=0){
+export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034){
  const timeScale=clamp(1/Math.max(.1,rate),1,5),from=coords(event),d=(event.x-p.x)*p.nx+(event.y-p.y)*p.ny,t=(event.x-p.x)*p.tx+(event.y-p.y)*p.ty;
  // Iron capture has already occurred at the simulated back wall: recoil is display only.
- const iron=!!event.iron,back=Math.max(.012,p.depth-.034),depth=clamp(d,.012,back);
+ const iron=!!event.iron,back=Math.max(.012,p.depth-radius),depth=clamp(d,.012,back);
  const speed=Number.isFinite(event.entrySpeed)?Math.max(0,event.entrySpeed):0;
  const recoilDepth=iron?Math.max(.012,depth-clamp(.002+speed*.0015,.004,.008)):Math.min(back,depth+.003);
  const lateral=iron?clamp(t*.8,-.012,.012):clamp(t*.65,-.007,.007);

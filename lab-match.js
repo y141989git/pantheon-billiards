@@ -1,4 +1,5 @@
-import {checkMatchShot,matchError,replayPocketApproach} from './match-diagnostics.js?v=100';
+import {ballSetProfile} from './equipment-profiles.js?v=133';
+import {checkMatchShot,matchError,replayPocketApproach} from './match-diagnostics.js?v=133';
 
 import {createImpactAudio} from './impact-audio.js?v=100';
 
@@ -32,7 +33,7 @@ export function mountMatchLab(){
           const cmd=pen?'L':'M';pen=true;return cmd+p.join(',');
         }).join(' ');
         graph.append(svg('path',{d,stroke:color,'stroke-width':.013,'stroke-dasharray':kind==='model'?'.033 .025':'none',fill:'none','stroke-linecap':'round'}));
-        const p=frame.balls[role][kind];if(p)graph.append(svg('circle',{cx:p[0],cy:p[1],r:.034,stroke:color,'stroke-width':.010,fill:kind==='model'?'none':color}));
+        const p=frame.balls[role][kind];if(p)graph.append(svg('circle',{cx:p[0],cy:p[1],r:ballSetProfile().radius,stroke:color,'stroke-width':.010,fill:kind==='model'?'none':color}));
       }
     }
     const metres=frame.balls[report.observation.potted_ball].error;

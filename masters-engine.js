@@ -1,5 +1,6 @@
+import {equipmentPhysics} from './equipment-profiles.js?v=133';
 // Play measured or reconstructed starts through the current Russian pyramid engine.
-import {MODEL,MAX_POWER,makeWorld,speedForPower,step,strikeAtSpeed,tipOffset} from './physics.js?v=100';
+import {MODEL,MAX_POWER,makeWorld,speedForPower,step,strikeAtSpeed,tipOffset} from './physics.js?v=133';
 import {MATCH_TABLE_PROFILE_50} from './match-table-profile.js?v=100';
 
 const DT=MODEL.dt;
@@ -45,7 +46,9 @@ export function runMasterShot(shot,options=shot.recommendedSpin??{}){
   const initialSpeed=Math.hypot(vx,vy);
   if(initialSpeed<=0||initialSpeed>9)throw Error('Недопустимая скорость');
   const [side,vertical]=tipOffset(Number(options.side)||0,Number(options.vertical)||0);
-  const world=makeWorld(layout,MATCH_TABLE_PROFILE_50);
+  // Only opt-in equipment affects recalculation. Direct pre-profile diagnostics
+  // keep their historical 68 mm / 281 g model and frozen comparison outputs.
+  const world=makeWorld(layout,options.ballSet?{...equipmentPhysics({ballSet:options.ballSet}),...MATCH_TABLE_PROFILE_50}:MATCH_TABLE_PROFILE_50);
   // The initial condition is the planar speed, not a guess at the original cue force.
   strikeAtSpeed(world,shot.striker,Math.atan2(vy,vx),initialSpeed,vertical,side);
   // A measured fragment can begin after contact, with more than one ball already in motion.
@@ -107,7 +110,7 @@ export function runMasterShot(shot,options=shot.recommendedSpin??{}){
       :relevant?`Модель забила в другую лузу (${LABEL[relevant.pocket]??relevant.pocket}).`
       :'В модели ожидаемый шар не упал.'
     :pots.length?`В моделируемом отрезке забито: ${pots.length}.`:'В моделируемом отрезке забития нет.';
-  return {frames,events,speedChecks,initialSpeed,...equivalentPower(initialSpeed),outcome,
+  return {frames,events,speedChecks,initialSpeed,...(options.ballSet?{ballSet:options.ballSet}:{}),...equivalentPower(initialSpeed),outcome,
     comparison:{rmsM:samples?Math.sqrt(sse/samples):null,samples,available:probes.length}};
 }
 

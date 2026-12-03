@@ -1,11 +1,12 @@
 {
   "name": "pantheon-billiards",
-  "version": "0.132.0",
+  "version": "0.133.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test.js tools/physics-benchmark.test.mjs",
+    "test": "node --test test.js tools/equipment-physics.test.mjs tools/physics-benchmark.test.mjs",
     "start": "python3 -m http.server 8080",
+    "compare-equipment": "node tools/compare-ball-sets.mjs --check-deterministic",
     "accuracy": "node tools/physics-benchmark.mjs --strict --out physics-accuracy"
   }
 }

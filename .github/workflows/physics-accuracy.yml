@@ -32,6 +32,12 @@ jobs:
           node-version: '22'
       - name: Unit tests
         run: npm test
+      - name: Compare 67 mm and 68 mm equipment
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p physics-accuracy
+          node tools/compare-ball-sets.mjs --check-deterministic --json physics-accuracy/equipment-same-impulse.json --markdown physics-accuracy/equipment-same-impulse.md
+          node tools/compare-ball-sets.mjs --matched-speed --check-deterministic --json physics-accuracy/equipment-same-speed.json --markdown physics-accuracy/equipment-same-speed.md
       - name: Compare fixed match references
         if: ${{ !cancelled() }}
         shell: bash

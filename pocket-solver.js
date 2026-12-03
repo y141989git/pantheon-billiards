@@ -1,4 +1,4 @@
-import {MODEL,makeWorld,strike,step,cutAim,pocketAim,firstAimContact,pocketGeometry,compensateCueHeading,tipOffset} from './physics-russian.js?v=100';
+import {MODEL,makeWorld,strike,step,cutAim,pocketAim,firstAimContact,pocketGeometry,compensateCueHeading,tipOffset} from './physics-russian.js?v=133';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,power,vertical=0,side=0,params={},allowAdjust=false){
  const c={...MODEL,...params},map=Object.fromEntries(layout.map(b=>[b.id,[b.x,b.y]])),p=pocketGeometry(c).find(x=>x.id===pocketId),a=map[striker],b=map[object],ball=layout.find(x=>x.id===striker);

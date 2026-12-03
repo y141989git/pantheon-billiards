@@ -1,4 +1,5 @@
-import {tableMarkup,field} from './table.js?v=122';
+import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
+import {tableMarkup,field,scale} from './table.js?v=133';
 const NS='http://www.w3.org/2000/svg';
 const SPINS=[
  ['Центр',0,0],['Верх',.36,0],['Верхний правый',.30,.30],['Правый',0,.36],
@@ -61,11 +62,11 @@ const FILM_PALETTE={
 function ballAppearance(type,color){
  return {...ROLE[type],...(Object.hasOwn(FILM_PALETTE,color)?FILM_PALETTE[color]:{})};
 }
-function drawBall(b,type,source,color){
+function drawBall(b,type,source,color,radius){
  const {label,fill,rim,mark}=ballAppearance(type,color),group=svg('g',{'data-ball-id':b.id,'data-ball-role':type,'data-ball-source':source});
  if(Object.hasOwn(FILM_PALETTE,color))group.setAttribute('data-ball-color',color);
  const title=svg('title',{});title.textContent=label;
- group.append(title,svg('circle',{cx:b.x,cy:b.y,r:.034,stroke:rim,'stroke-width':.005,fill}));
+ group.append(title,svg('circle',{cx:b.x,cy:b.y,r:radius,stroke:rim,'stroke-width':.005,fill}));
  if(mark){
   const text=svg('text',{x:b.x,y:b.y+.0005,'text-anchor':'middle','dominant-baseline':'central','font-size':.031,'font-weight':900,fill:rim,'pointer-events':'none'});
   text.textContent=mark;group.append(text);
@@ -81,7 +82,9 @@ export function masterContactMarkers(shot,events,mode,t){
     &&[e.t,e.x,e.y].every(Number.isFinite)&&e.t>=0&&e.t<=t+1e-8);
 }
 const kindName=k=>({ball:'соударение шаров',rail:'борт',jaw:'губка',pocket:'забитие'})[k]??k;
-export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
+export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,ballSet=readBallSet()}){
+ let evidenceSet=DEFAULT_BALL_SET;
+ let radius=ballRadiusPx(evidenceSet)/(scale*1000);
  root.classList.add('masters');
  root.tabIndex=-1;
  root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1>Удары мастеров</h1><p>Эпизоды из реальных матчей. Сравнивайте измеренную траекторию с расчётом движка и проверяйте, как меняет удар винт.</p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Официальная запись ↗</a></div>
@@ -110,7 +113,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
   b.append(mark,name,stamp);b.onclick=()=>choose(i);options.append(b);return b;
  });
  let index=0,t=0,end=0,shot=null,result=null,modelTracks={},ballRoles=new Map(),ballColors=new Map(),mode='match',playing=false,active=false,raf=0,last=null;
- board.innerHTML=tableMarkup([],{free:true}).replace(/id="([^"]+)"/g,(_,id)=>'id="master-'+id+'"').replace(/url\(#([^\)]+)\)/g,(_,id)=>'url(#master-'+id+')');
+ board.innerHTML=tableMarkup([],{free:true,ballSet}).replace(/id="([^"]+)"/g,(_,id)=>'id="master-'+id+'"').replace(/url\(#([^\)]+)\)/g,(_,id)=>'url(#master-'+id+')');
  function syncFurniture(){
   const lab=document.getElementById('labTable');
   if(!lab)return;
@@ -168,7 +171,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
     const position=observedPosition(id,pts,reference.position,t);
     if(position){
      const [x,y]=position;
-     videoMarkers.push(modeled?svg('circle',{cx:x,cy:y,r:.045,stroke:color,'stroke-width':.007,fill:'none',opacity:.85,'data-ball-id':id,'data-ball-source':'video'}):drawBall({id,x,y},type,'video',actual));
+     videoMarkers.push(modeled?svg('circle',{cx:x,cy:y,r:radius+.011,stroke:color,'stroke-width':.007,fill:'none',opacity:.85,'data-ball-id':id,'data-ball-source':'video'}):drawBall({id,x,y},type,'video',actual,radius));
     }
    }
   }
@@ -188,14 +191,14 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
      if(referenceShown)attr['stroke-dasharray']='.032 .026';
      layers.push(svg('path',attr));
     }
-    if(!b.potted)modelBalls.push(drawBall(b,type,'model',actual));
+    if(!b.potted)modelBalls.push(drawBall(b,type,'model',actual,radius));
    }
   }
   const allContacts=masterContactMarkers(shot,result?.events,mode,Infinity);
   $('legend-contacts').hidden=!allContacts.length;
   const contacts=allContacts.filter(e=>e.t<=t+1e-8).map(hit=>{
     const type=ballRoles.get(hit.ball)??'other',color=ballAppearance(type,ballColors.get(hit.ball)).fill;
-    const mark=svg('circle',{cx:hit.x,cy:hit.y,r:.034,fill:color,'fill-opacity':.21,
+    const mark=svg('circle',{cx:hit.x,cy:hit.y,r:radius,fill:color,'fill-opacity':.21,
       stroke:color,'stroke-opacity':.82,'stroke-width':.007,
       'data-contact-ball':hit.ball,'data-contact-kind':hit.kind,'data-contact-source':modeled?'model':'video',
       'pointer-events':'none'});
@@ -225,7 +228,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
    ...(Array.isArray(shot.speedChecks)?shot.speedChecks:[]).filter(x=>x&&typeof x.label==='string').map((check,i)=>{
     const modeled=(result?.speedChecks??[]).find(x=>(check.id&&x.id===check.id)||x.label===check.label)??result?.speedChecks?.[i];
     const vStatic=check.modelSpin;
-    const validStatic=alt&&result&&vStatic&&vStatic.vertical===spin.vertical&&vStatic.side===spin.side;
+    const validStatic=alt&&result&&!result.ballSet&&vStatic&&vStatic.vertical===spin.vertical&&vStatic.side===spin.side;
     return {...check,model:modeled?.model??(validStatic?check.model:null)};
    })
   ];
@@ -255,6 +258,8 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
   }));
   const evidence=document.createElement('small');evidence.textContent=(shot.speedLabel??'')+(result?(shot.sampleKind==='segment'?' Сила относится к запуску отрезка, а не к исходному удару кия.':' Сила указана в условных единицах тренажёра, не в ньютонах.'):'');
   metrics.append(evidence);
+  const setup=document.createElement('small');
+  setup.textContent='Эталон сравнения: '+ballSetProfile(evidenceSet).diameterMm+' мм. При переносе в симулятор: '+ballSetProfile(ballSet).diameterMm+' мм. Координаты и время видео не меняются.';metrics.append(setup);
   const eventList=(result?.events??[]).filter(e=>['ball','rail','jaw','pocket'].includes(e.kind)).slice(0,6).map(e=>kindName(e.kind));
   $('outcomes').textContent='Видео: '+(shot.observedOutcome??'нет надёжной разметки')+(result?' Расчёт: '+(result.outcome??'не определено')+(eventList.length?' События модели: '+eventList.join(' → ')+'.':''):'');
  }
@@ -264,7 +269,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
   $('dot').setAttribute('cx',50+side*43);$('dot').setAttribute('cy',50-vertical*43);
   if(modeled){
    try{
-    result=runShot(shot,{vertical,side});
+    result=runShot(shot,{vertical,side,ballSet:evidenceSet});
     if(!result||!result.frames?.length)throw Error('Траектория не рассчитана');
    }catch(error){updateMetrics();$('outcomes').textContent+=' Не удалось рассчитать вариант. Попробуйте выбрать другой винт.';dynamic.replaceChildren();slide.disabled=play.disabled=true;return;}
    for(const f of result.frames){
@@ -301,7 +306,9 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
  $('reference').onchange=()=>{modeUI();calculate(true);};
  function choose(i){
   if(!shots[i])return;
-  index=i;shot=shots[i];mode='match';select.value=String(i);spin.querySelector('[value="model"]')?.remove();
+  index=i;shot=shots[i];
+  evidenceSet=normalizeBallSet(shot.ballSet,DEFAULT_BALL_SET);radius=ballRadiusPx(evidenceSet)/(scale*1000);board.dataset.ballSet=evidenceSet;
+  mode='match';select.value=String(i);spin.querySelector('[value="model"]')?.remove();
   if(Number.isFinite(shot.recommendedSpin?.vertical)&&Number.isFinite(shot.recommendedSpin?.side)){
    spin.prepend(new Option('Подбор модели: '+(shot.recommendedSpin.label??'проверенная гипотеза'),'model'));
    spin.value='model';
@@ -362,7 +369,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
   if(transfer.disabled||typeof onTransfer!=='function'||!shot)return;
   stop();transfer.disabled=true;transferStatus.hidden=true;
   try {
-   if(await onTransfer(shot,selectedSpin())===false)throw Error('transfer');
+   if(await onTransfer(shot,{...selectedSpin(),ballSet})===false)throw Error('transfer');
   }catch(_){transferStatus.textContent='Не удалось перенести расстановку. Попробуйте выбрать эпизод и повторить.';transferStatus.hidden=false;}
   finally{transfer.disabled=false;}
  };

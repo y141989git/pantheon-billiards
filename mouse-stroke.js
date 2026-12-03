@@ -15,9 +15,9 @@ export function strokeAdvance(state,deltaM,time){
  const speed=forward>0?dt>.08?forward:forward*.75+(state.speed??0)*.25:0;
  return {gap,time,speed,contact:state.gap>0&&state.gap+deltaM<=0&&deltaM<0};
 }
-export function powerForCueSpeed(cueSpeed,speedForPower,scale=1){
+export function powerForCueSpeed(cueSpeed,speedForPower,scale=1,transfer=1.10){
  // Conditional transfer coefficient for a ~550 g cue and 281 g ball; not empirically calibrated.
- const target=clamp(cueSpeed*1.10,0,speedForPower(4,scale));let lo=0,hi=4;
+ const target=clamp(cueSpeed*transfer,0,speedForPower(4,scale));let lo=0,hi=4;
  for(let i=0;i<40;i++){const m=(lo+hi)/2;if(speedForPower(m,scale)<target)lo=m;else hi=m;}
  return target>0?(lo+hi)/2:0;
 }
@@ -31,8 +31,8 @@ export function travelPointer(travel,contactY,bridge=BRIDGE_M){return travel>=0?
 export function smoothCueTravel(current,target,dt){const tau=target>current?.095:.060;return current+(target-current)*(1-Math.exp(-clamp(dt,0,.05)/tau));}
 // True longitudinal side profile: vertical tip offset in ball radii. The
 // height of a very long tilted cue is compressed independently for the strip.
-export function cueSideProfile(w,vertical=0,elevation=0,side=0){
- const scale=Math.min(430,(w-54)/2.43),r=.034*scale,ballX=12+.42*scale,ballY=57;
+export function cueSideProfile(w,vertical=0,elevation=0,side=0,radius=.034){
+ const scale=Math.min(430,(w-54)/2.43),r=radius*scale,ballX=12+.42*scale,ballY=57;
  const v=clamp(Number(vertical)||0,-.65,.65),h=clamp(Number(side)||0,-.65,.65);
  const elevationDeg=clamp(Number(elevation)||0,0,45),rad=elevationDeg*Math.PI/180;
  const slope=Math.tan(rad+1.6*Math.PI/180),verticalRoom=(ballY-v*r-9)/((1.55+.44)*scale),visibleSlope=slope/(1+slope/verticalRoom),angle=Math.atan(visibleSlope);
@@ -62,7 +62,7 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function pose(time=0){if(impact?.manual)return {gap:0,follow:Math.max(0,-travel),following:!!gesture||!!frame};if(gesture||settleTarget!==null)return {gap:Math.max(0,travel),follow:0,following:false};if(impact)return {gap:0,follow:followThrough(impact.cueSpeed??impact.speed,time,impact.power),following:time*1000<FOLLOW_MS};return null;}
  let width=760;
  const bed=svg.querySelector('[data-side-bed]'),axis=svg.querySelector('[data-side-axis]'),profileLabel=svg.querySelector('[data-side-profile]');
- function profile(){const p=impact?.profile??getProfile()??{};return cueSideProfile(width,p.vertical,p.elevation,p.side);}
+ function profile(){const p=impact?.profile??getProfile()??{};return cueSideProfile(width,p.vertical,p.elevation,p.side,p.radius);}
  function paint(){
   const motion=getMotion?.(),p=pose(motion?.time??0),g=profile();
   const {scale:s,r,ballX,ballY,cx,cy,angle}=g,ux=Math.cos(angle),uy=Math.sin(angle);
@@ -91,13 +91,13 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   paintMeasures(g);
  }
  function paintMeasures(g=profile()){
-  const x=g.ballX-targetM*g.scale,show=Number.isFinite(targetM)&&targetM>=.068-1e-8&&x-g.r>=6;
+  const x=g.ballX-targetM*g.scale,show=Number.isFinite(targetM)&&targetM>=2*g.r/g.scale-1e-8&&x-g.r>=6;
   targetBall.style.display=show&&!impact&&!departed?'':'none';if(show)targetBall.setAttribute('cx',x);
   targetBall.setAttribute('cy',g.ballY);targetBall.setAttribute('r',g.r);
   paintBall?.(targetBall,'target',targetId,x,g.ballY,g.r,show&&!impact&&!departed);
   targetLabel.textContent=targetM===null?'Биток → чужой: —':'Биток → чужой: '+cm(targetM)+' см';
   bridgeLabel.textContent='Мост → биток: '+cm(visualBridge+(g.cx-g.ballX)/g.scale)+' см';
-  const mm=g.vertical*34;
+  const mm=g.vertical*g.r/g.scale*1000;
   profileLabel.textContent='Сбоку · '+(Math.abs(mm)<.05?'центр':(mm>0?'+':'')+mm.toFixed(1)+' мм')+' · '+g.elevationDeg+'°';
  }
  function resize(){if(!svg.clientWidth||!svg.clientHeight)return;width=Math.max(760,94*svg.clientWidth/svg.clientHeight);svg.setAttribute('viewBox','0 0 '+width+' 94');svg.querySelector('[data-side-bg]')?.setAttribute('width',width-2);bridgeLabel.setAttribute('x',width-12);paint();}

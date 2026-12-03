@@ -377,7 +377,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             left_deep=page.locator("[data-side-tip-length='-2']")
             left_deep.click()
             expect(left_deep).to_have_attribute("aria-pressed","true")
-            expect(page.locator("#labTipMM")).to_contain_text("-21.6 мм по горизонтали")
+            expect(page.locator("#labTipMM")).to_contain_text("-21.3 мм по горизонтали")
             tip=page.locator("#labTipLarge")
             dot=tip.evaluate("""el=>{const p=new DOMPoint(54,48).matrixTransform(el.getScreenCTM());return [p.x,p.y]}""")
             page.mouse.dblclick(*dot)
@@ -432,7 +432,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 const butt=new DOMPoint(0,1550*.36).matrixTransform(tip.transform.baseVal.getItem(0).matrix);
                 return {ball,r,target,width:s.viewBox.baseVal.width,before,after,butt:[butt.x,butt.y]};
             }""")
-            assert abs((info["ball"]-info["target"])/info["r"] - .10/.034)<.01,info
+            assert abs((info["ball"]-info["target"])/info["r"] - .10/.0335)<.01,info
             assert info["ball"]<.28*info["width"] and info["after"]<info["before"],info
             assert info["ball"]<info["butt"][0]<info["width"] and 0<info["butt"][1]<info["after"],info
             page.locator("#labCueElevation").press("Home")
@@ -868,6 +868,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.close()
     page=browser.new_page(viewport={"width":1440,"height":900})
     page.goto(f"http://127.0.0.1:{server.server_port}/")
+    page.evaluate("localStorage.setItem('onbill-ball-set-v1','premier-68')")
     for offset,entry,color in [(0.005,"clean","#adf48a"),(0.010,"jaw","#ffe9a2"),(0.035,None,None)]:
         page.evaluate("""async off=>{
             const {field}=await import('./table.js?v=132');
@@ -887,6 +888,29 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.locator("#labPredict").click()
             expect(page.locator("#labStatus")).to_contain_text("без забитых шаров",timeout=10000)
             expect(page.locator("#labTable [data-pocket-preview]")).to_have_count(0)
+    page.close()
+    page=browser.new_page(viewport={"width":1440,"height":900})
+    page.goto(f"http://127.0.0.1:{server.server_port}/")
+    svg=page.locator("#labTable")
+    switch=page.locator("#labBallSet")
+    expect(svg).to_have_attribute("data-ball-set","super-pro-67")
+    expect(page.locator("#labBallDimensions")).to_contain_text("67 мм · 256 г")
+    expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("r",re.compile(r"^6[.]546"))
+    original_center=page.locator("#lab-cue").get_attribute("transform")
+    page.locator("#labSettingsToggle").click()
+    expect(switch).to_have_value("super-pro-67")
+    switch.select_option("premier-68")
+    expect(svg).to_have_attribute("data-ball-set","premier-68")
+    expect(page.locator("#labBallDimensions")).to_contain_text("68 мм · 280 г")
+    expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("r",re.compile(r"^6[.]644"))
+    expect(page.locator("#lab-cue")).to_have_attribute("transform",original_center)
+    page.locator("#labPyramid").click()
+    page.locator("#labSettingsToggle").click()
+    switch.select_option("super-pro-67")
+    expect(svg).to_have_attribute("data-ball-set","super-pro-67")
+    expect(page.locator("#lab-ball15")).to_be_visible()
+    page.reload()
+    expect(svg).to_have_attribute("data-ball-set","super-pro-67")
     page.close()
     browser.close()
     server.shutdown()

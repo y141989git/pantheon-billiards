@@ -307,7 +307,7 @@ import {targetedPracticeLayout,trainingPositionValid} from './practice-layout.js
 test('096 targeted layouts are physically bounded, nonoverlapping and have varied pockets',()=>{let seed=96;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const kind of ['object','self']){const seen=new Set();let last='';for(let i=0;i<80;i++){const q=targetedPracticeLayout(kind,MODEL,pockets,rand,{verify:false,exclude:last});assert.ok(trainingPositionValid(q.balls,MODEL,pockets));assert.equal(q.kind,kind);assert.notEqual(q.signature,last);last=q.signature;seen.add(q.pocket);}assert.equal(seen.size,6);}});
 
 import {readFileSync as readDesktopSource} from 'node:fs';
-test('Single fullscreen entry with CSS fallback; pocket gestures preserved',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(s.includes('await nativeFullscreenRoot.requestFullscreen()'));assert.ok(!h.includes('id="labNativeFullscreen"'));assert.ok(s.includes("if(immersive)exitImmersive();else void openImmersive();"));assert.ok(s.includes("svg.addEventListener('contextmenu',e=>{const id=pocketHit(e)"));assert.ok(s.includes("openPocketPlans(id)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(immersive"));});
+test('Single fullscreen entry with CSS fallback; pocket gestures preserved',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(s.includes('await nativeFullscreenRoot.requestFullscreen()'));assert.ok(!h.includes('id="labNativeFullscreen"'));assert.ok(s.includes("if(immersive)exitImmersive();else void openImmersive();"));assert.ok(s.includes("svg.addEventListener('contextmenu',e=>{const id=pocketHit(e)"));assert.ok(s.includes("openPocketPlans(id)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(!changingBallSet&&immersive"));});
 
 import {strikeAtSpeed} from './physics.js';
 
@@ -409,7 +409,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=132');
+  assert.equal(entry,'app.js?v=133');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -877,4 +877,25 @@ test('132 fast clean center pot reaches the back wall without touching a jaw',()
  assert.equal(event.captureDepth,event.backWallDepth);
  const iron=impactProfile('iron',event.entrySpeed),quiet=impactProfile('pocket',event.entrySpeed);
  assert.ok(iron.gain>1.5*quiet.gain && iron.cutoff>2*quiet.cutoff);
+});
+
+import {BALL_SETS,DEFAULT_BALL_SET,LEGACY_BALL_SET,ballRadiusPx,fitPositionBallSet,positionEquipment,snapshotBallSet} from './equipment-profiles.js';
+test('133 selecting a different set keeps legal centers and gently separates tangent balls',()=>{
+ const r=ballRadiusPx(DEFAULT_BALL_SET);
+ const layout={cue:[field.x+90,field.y+70],one:[field.x+90+2*r,field.y+70],two:[field.x+130,field.y+90]};
+ assert.deepEqual(fitPositionBallSet(layout,field,DEFAULT_BALL_SET),layout);
+ const large=fitPositionBallSet(layout,field,'premier-68'),d=2*ballRadiusPx('premier-68');
+ assert.ok(Math.hypot(large.cue[0]-large.one[0],large.cue[1]-large.one[1])>=d-1e-4);
+ assert.deepEqual(large.two,layout.two);
+ assert.equal(fitPositionBallSet({cue:layout.cue,one:layout.cue},field,'premier-68'),null);
+});
+test('133 position equipment is an explicit metric contract, archived shots stay legacy',()=>{
+ assert.equal(snapshotBallSet({params:{}}),LEGACY_BALL_SET);
+ assert.equal(snapshotBallSet({ballSet:'premier-68'}),'premier-68');
+ const v=positionEquipment();
+ assert.equal(v.schemaVersion,1);
+ assert.equal(v.coordinateUnit,'m');
+ assert.deepEqual(v.field,{width:3.5,height:1.75});
+ assert.equal(v.ballDiameter,BALL_SETS[DEFAULT_BALL_SET].diameter);
+ assert.equal(v.ballMass,.256);
 });
