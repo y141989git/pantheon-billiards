@@ -1,0 +1,456 @@
+{
+  "match": "Володин — Миронова",
+  "clock": "Local WEBM frame PTS in ms, live shots per independent official-source visual catalog. In each continuous live window a separate scoreboard region changes with 1-second cadence spanning the shot. ticks lists threshold transitions at 100ms sampling in the indicated native-image ROI [left,top,width,height]. This checks broadcast timing jointly with live classification, not individual capture cadence. Missed tick in 29 left as 2s gap.",
+  "source_sha256": "704a762d447862c160e32e60587e655d50872733d1608ff50f5317d5c2590bc5",
+  "rail": "lower long cushion; separate contacts at different x on the same physical table. 26 is closer to middle opening; local jaw geometry and equipment serial IDs unverified.",
+  "calibration": "Use shared trajectories.json homography on native 1920x1080; x increases right, y down. Same camera, nominal 3.5 x 1.75 m. Scale sensitivity +/-1.5%.",
+  "columns": [
+    "frame_nominal_zero_based",
+    "local_pts_ms",
+    "x_px",
+    "y_px",
+    "x_m",
+    "y_m"
+  ],
+  "method": "Chroma-grid compact 8-connected component, centroid times two +0.5 pixels. White: Y>162, abs(U-128)<26 and abs(V-128)<25; yellow: Y>125, U<90 and V>120. Fit x,y against actual PTS separately before and after contact. Angle from long-cushion normal. Sensitivities vary the fit by deleting either endpoint; speed range also includes scale sensitivity. Not statistical confidence intervals. No fit through impact.",
+  "episodes": [
+    {
+      "id": 26,
+      "rows": [
+        [
+          43056,
+          1435200,
+          1003.7,
+          698.5,
+          1.85689,
+          1.305
+        ],
+        [
+          43057,
+          1435233,
+          990.2,
+          719.2,
+          1.82054,
+          1.36094
+        ],
+        [
+          43058,
+          1435267,
+          984.3,
+          729.6,
+          1.80466,
+          1.38904
+        ],
+        [
+          43059,
+          1435300,
+          972.7,
+          750,
+          1.77343,
+          1.44415
+        ],
+        [
+          43060,
+          1435333,
+          961.2,
+          770.2,
+          1.74248,
+          1.49872
+        ],
+        [
+          43061,
+          1435367,
+          955.8,
+          780.1,
+          1.72795,
+          1.52546
+        ],
+        [
+          43062,
+          1435400,
+          945.4,
+          800.8,
+          1.69997,
+          1.58137
+        ],
+        [
+          43063,
+          1435433,
+          934.9,
+          821.6,
+          1.67172,
+          1.63754
+        ],
+        [
+          43064,
+          1435467,
+          931.2,
+          829.7,
+          1.66177,
+          1.65941
+        ],
+        [
+          43065,
+          1435500,
+          924,
+          849.3,
+          1.64241,
+          1.71234
+        ],
+        [
+          43066,
+          1435533,
+          921.8,
+          850,
+          1.63649,
+          1.71423
+        ],
+        [
+          43067,
+          1435567,
+          921.6,
+          842.2,
+          1.63592,
+          1.69317
+        ],
+        [
+          43068,
+          1435600,
+          922.4,
+          828.5,
+          1.63804,
+          1.65618
+        ],
+        [
+          43069,
+          1435633,
+          923.1,
+          815.7,
+          1.63989,
+          1.62162
+        ],
+        [
+          43070,
+          1435667,
+          923.1,
+          809.4,
+          1.63987,
+          1.60462
+        ],
+        [
+          43071,
+          1435700,
+          924.9,
+          798,
+          1.64469,
+          1.57384
+        ],
+        [
+          43072,
+          1435733,
+          926.1,
+          787.3,
+          1.64789,
+          1.54495
+        ],
+        [
+          43073,
+          1435767,
+          926.6,
+          782.7,
+          1.64923,
+          1.53253
+        ],
+        [
+          43074,
+          1435800,
+          928.7,
+          773,
+          1.65486,
+          1.50634
+        ],
+        [
+          43075,
+          1435833,
+          930.3,
+          763.8,
+          1.65915,
+          1.48151
+        ]
+      ],
+      "ticks": [
+        1429100,
+        1430100,
+        1431100,
+        1432100,
+        1433100,
+        1434100,
+        1435100,
+        1436200,
+        1437200,
+        1438200,
+        1439200,
+        1440100,
+        1441200,
+        1442200
+      ],
+      "roi": [
+        960,
+        944,
+        32,
+        16
+      ],
+      "ball": "white",
+      "contact_bracket_ms": [
+        1435500,
+        1435567
+      ],
+      "fits": [
+        {
+          "window": [
+            1435300,
+            1435467
+          ],
+          "n": 6,
+          "velocity_m_s": [
+            -0.683,
+            1.325
+          ],
+          "speed_m_s": 1.491,
+          "angle_to_normal_deg": 27.277,
+          "sensitivity_speed_m_s": [
+            1.429,
+            1.614
+          ],
+          "sensitivity_angle_deg": [
+            26.662,
+            27.651
+          ]
+        },
+        {
+          "window": [
+            1435567,
+            1435767
+          ],
+          "n": 7,
+          "velocity_m_s": [
+            0.069,
+            -0.806
+          ],
+          "speed_m_s": 0.809,
+          "angle_to_normal_deg": 4.896,
+          "sensitivity_speed_m_s": [
+            0.744,
+            0.879
+          ],
+          "sensitivity_angle_deg": [
+            4.536,
+            5.506
+          ]
+        }
+      ],
+      "windowed_normal_speed_ratio": 0.608
+    },
+    {
+      "id": 29,
+      "rows": [
+        [
+          50132,
+          1671067,
+          1427.1,
+          644.4,
+          3.00258,
+          1.157
+        ],
+        [
+          50133,
+          1671100,
+          1409.4,
+          684.4,
+          2.95474,
+          1.2654
+        ],
+        [
+          50134,
+          1671133,
+          1392.4,
+          722.7,
+          2.9088,
+          1.36918
+        ],
+        [
+          50135,
+          1671167,
+          1383.9,
+          742.1,
+          2.88584,
+          1.42174
+        ],
+        [
+          50136,
+          1671200,
+          1367.3,
+          780,
+          2.84099,
+          1.52442
+        ],
+        [
+          50137,
+          1671233,
+          1350.8,
+          817.2,
+          2.79641,
+          1.62519
+        ],
+        [
+          50138,
+          1671267,
+          1343,
+          834.9,
+          2.77534,
+          1.67314
+        ],
+        [
+          50139,
+          1671300,
+          1325.3,
+          842.9,
+          2.72738,
+          1.69481
+        ],
+        [
+          50140,
+          1671333,
+          1305.4,
+          812,
+          2.67328,
+          1.61117
+        ],
+        [
+          50141,
+          1671367,
+          1295,
+          796.3,
+          2.64502,
+          1.56868
+        ],
+        [
+          50142,
+          1671400,
+          1275.3,
+          766.8,
+          2.5915,
+          1.48887
+        ],
+        [
+          50143,
+          1671433,
+          1255.2,
+          737.1,
+          2.53691,
+          1.40855
+        ],
+        [
+          50144,
+          1671467,
+          1245.2,
+          722.8,
+          2.50977,
+          1.36989
+        ],
+        [
+          50145,
+          1671500,
+          1225.6,
+          695.2,
+          2.45658,
+          1.2953
+        ],
+        [
+          50146,
+          1671533,
+          1205.9,
+          668.1,
+          2.40315,
+          1.22209
+        ]
+      ],
+      "ticks": [
+        1665000,
+        1666000,
+        1667000,
+        1668000,
+        1669000,
+        1670000,
+        1671000,
+        1673000,
+        1674000,
+        1675000,
+        1676000,
+        1677000,
+        1678000
+      ],
+      "roi": [
+        352,
+        928,
+        32,
+        16
+      ],
+      "ball": "yellow",
+      "contact_bracket_ms": [
+        1671267,
+        1671333
+      ],
+      "fits": [
+        {
+          "window": [
+            1671100,
+            1671267
+          ],
+          "n": 6,
+          "velocity_m_s": [
+            -1.095,
+            2.49
+          ],
+          "speed_m_s": 2.72,
+          "angle_to_normal_deg": 23.731,
+          "sensitivity_speed_m_s": [
+            2.611,
+            2.911
+          ],
+          "sensitivity_angle_deg": [
+            23.711,
+            23.731
+          ]
+        },
+        {
+          "window": [
+            1671333,
+            1671533
+          ],
+          "n": 7,
+          "velocity_m_s": [
+            -1.36,
+            -1.964
+          ],
+          "speed_m_s": 2.389,
+          "angle_to_normal_deg": 34.695,
+          "sensitivity_speed_m_s": [
+            2.304,
+            2.5
+          ],
+          "sensitivity_angle_deg": [
+            34.384,
+            34.904
+          ]
+        }
+      ],
+      "windowed_normal_speed_ratio": 0.789
+    }
+  ],
+  "model_comparison": {
+    "engine_error": null,
+    "spin": null,
+    "reason": "Incoming center velocity is observable; angular velocity, sliding/rolling state and exact cushion contact are unresolved. Distinct shots and ball colors, incidence and speed differ. Ratios of average normal velocities over these windows are not a material coefficient. Keep second shot held out; for a single cushion-loss parameter first collect repeated head-on, confirmed rolling shots away from jaws spanning at least two speeds, with spin/rolling independently constrained. Compare normal velocity in identical frame windows, validate independently before changing the model."
+  }
+}
