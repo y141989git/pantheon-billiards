@@ -53,8 +53,14 @@ def check_replay_zoom(browser, url, output):
         expect(lens).to_have_attribute("data-focus", "pocket", timeout=8500)
         expect(lens).to_be_visible()
         expect(lens.locator("figcaption")).to_contain_text("Вход в лузу")
-        page.screenshot(path=output / "replay-pocket-lens.png")
-        page.locator("#labMissLensClose").click()
+        # A pocket-only shot can end immediately after the visible ball falls.
+        # Check dismissal on another replay while the approach window is still open.
+        if "Завершить" in page.locator("#labReplay").inner_text():
+            page.keyboard.press("s")
+        expect(table).not_to_have_attribute("data-replay-phase", "flight")
+        page.keyboard.press("s")
+        expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
+        page.locator("#labMissLensClose").click(timeout=2500)
         expect(lens).to_be_hidden()
         expect(page.locator("#labReplay")).to_contain_text("Завершить")
         page.keyboard.press("s")
