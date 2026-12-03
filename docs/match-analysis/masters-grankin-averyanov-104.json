@@ -3,6 +3,9 @@
   "shots": [
     {
       "id": "ga-normal-cushion",
+      "catalogSection": "reference",
+      "benchmarkId": "ga-normal-cushion",
+      "benchmarkUse": "exploratory",
       "title": "Белый после разбоя: отскок от короткого борта",
       "chapterS": 331.6,
       "scope": "Видимый отрезок после разбоя",

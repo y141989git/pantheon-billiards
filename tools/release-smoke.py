@@ -1111,6 +1111,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         expect(section).to_be_hidden()
         assert p.evaluate("location.hash")==""
         p.close()
+    for width,height,touch in [(1440,900,False),(390,844,True)]:
+        p=browser.new_page(viewport={"width":width,"height":height},has_touch=touch)
+        url=f"http://127.0.0.1:{server.server_port}/"
+        p.goto(url+"#master-references/ga-normal-cushion")
+        expect(p.locator(".masters-heading")).to_have_text("Эталонные удары")
+        expect(p.locator(".masters-option:not([hidden])")).to_have_count(7)
+        expect(p.locator('.masters-option[data-shot-id="ga-normal-cushion"][aria-pressed="true"]')).to_have_count(1)
+        p.locator(".masters-catalog-masters").click()
+        expect(p.locator(".masters-heading")).to_have_text("Удары мастеров")
+        expect(p.locator(".masters-option:not([hidden])")).to_have_count(6)
+        expect(p.locator('.masters-option[data-shot-id="ga-normal-cushion"]')).to_be_hidden()
+        p.close()
     check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_contrast(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_cue_flex(browser, f"http://127.0.0.1:{server.server_port}/")

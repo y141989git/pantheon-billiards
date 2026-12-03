@@ -12,11 +12,11 @@ import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGr
 import {mountPocketShotMenu} from './pocket-shot-menu.js?v=146';
 import {mountSidebar} from './sidebar-layout.js?v=139';
 import {flukePots} from './shot-outcome.js?v=116';
-import {mountMatchLab} from './lab-match.js?v=146';
+import {mountMatchLab} from './lab-match.js?v=150';
 import {MATCH_TABLE_PROFILE,MATCH_TABLE_PROFILE_50} from './match-table-profile.js?v=100';
 import {CUE_SKINS,cueSkinMarkup} from './cue-skins.js?v=095';
 import {stopMarker} from './stop-display.js?v=090';
-import {mountMouseStroke,powerForCueSpeed} from './mouse-stroke.js?v=148';
+import {mountMouseStroke,powerForCueSpeed} from './mouse-stroke.js?v=150';
 import {HISTORY_LIMIT,POSITION_LIMIT,recordShot,readWorkspace,saveWorkspace,validPosition,fineAimOffset,fineAngleStep,rightToLeftPower} from './workspace-state.js?v=143';
 import {keyboardEditMode,keyboardArrowAction,powerHoldTravel} from './keyboard-mode.js?v=117';
 import {mountMotionTrail} from './motion-trail.js?v=084';
@@ -26,8 +26,8 @@ import {shotVariation,aimFrameStep} from './shot-variation.js?v=078';
 import {makePocketDrop,pocketDropFrame} from './pocket-drop.js?v=133';
 import {mountReferenceLab} from './lab-reference.js?v=146';
 import {mountPocketLab} from './lab-pocket.js?v=146';
-import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance} from './cue-stroke.js?v=148';
-import {createImpactAudio} from './impact-audio.js?v=132';
+import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance} from './cue-stroke.js?v=150';
+import {createImpactAudio} from './impact-audio.js?v=150';
 import {mountChalk} from './chalk-effects.js?v=063';
 import {createShotClock} from './shot-analysis.js?v=071';
 import {mountShotAnalysis} from './lab-analysis.js?v=138';
@@ -1375,7 +1375,7 @@ function loadMaster(shot,spin,open){
  heading=s.heading;selects(s.striker,s.target);cut=aimGeometry()?.offset??0;
  $('labAngle').value=heading*180/Math.PI;$('labCut').value=cut;
  [side,vertical]=[s.side,s.vertical];$('labPower').value=s.power;$('labAuthor').checked=false;
- $('labSource').textContent='Удары мастеров · '+s.title;
+ $('labSource').textContent=(shot.catalogSection==='reference'?'Эталонные удары':'Удары мастеров')+' · '+s.title;
  shelf();draw();svg.focus({preventScroll:true});
  const note=s.label
   ?s.label+(s.kind==='position'?' Стартовая сила задана для тренировки.':'')

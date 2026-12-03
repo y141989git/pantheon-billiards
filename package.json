@@ -1,10 +1,10 @@
 {
   "name": "pantheon-billiards",
-  "version": "0.149.0",
+  "version": "0.150.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test.js tools/straight-setups.test.mjs tools/equipment-physics.test.mjs tools/cue-equipment.test.mjs tools/cue-warmup.test.mjs tools/physics-benchmark.test.mjs tools/sidebar-layout.test.mjs tools/rail-telemetry.test.mjs tools/replay-zoom.test.mjs tools/settings-search.test.mjs tools/replay-preshot.test.mjs tools/user-hotkeys.test.mjs tools/pocket-profiles.test.mjs tools/pocket-gallery.test.mjs",
+    "test": "node --test test.js tools/straight-setups.test.mjs tools/equipment-physics.test.mjs tools/cue-equipment.test.mjs tools/cue-warmup.test.mjs tools/physics-benchmark.test.mjs tools/sidebar-layout.test.mjs tools/rail-telemetry.test.mjs tools/replay-zoom.test.mjs tools/settings-search.test.mjs tools/replay-preshot.test.mjs tools/user-hotkeys.test.mjs tools/pocket-profiles.test.mjs tools/pocket-gallery.test.mjs tools/masters-catalog.test.mjs",
     "start": "python3 -m http.server 8080",
     "compare-equipment": "node tools/compare-ball-sets.mjs --check-deterministic",
     "accuracy": "node tools/physics-benchmark.mjs --strict --out physics-accuracy"

@@ -64,7 +64,14 @@ export function cueHandPose(p,angle,r,side,travel,scale,cueLengthMM=1550,bridgeM
 // Local origin is the cue axis in the V (or in the centre of the index-finger loop).
 // These drawings do not affect the strike, collision geometry or stored bridge length.
 export function bridgeHandMarkup(scale,closed=false){
- const index=closed?'M-42 17 Q-26 4 -14 -8 Q-1 -24 13 -15 Q19 -9 14 -1 Q10 5 5 1 Q2 -2 -1 3 L-8 12 Q-20 25 -34 31Z':'M-44 17 Q-28 9 -9 6 L30 7 Q42 7 42 17 Q42 25 29 26 L-9 24 Q-19 34 -35 36Z';
+ if(!closed)return '<g transform="scale('+scale+' '+(-scale)+')" stroke="#775746" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+
+ // A low wrist and five splayed digits; the two upper ridges leave the
+ // cuing channel at local y=0. The shaft is painted over this hand.
+ '<path d="M-94 78 C-83 70 -80 62 -73 53 C-65 41 -56 31 -44 24 L-21 11 Q-11 5 -8 -4 L-7 -19 Q-8 -29 -2 -30 Q4 -30 5 -22 L8 -7 Q10 -2 14 -2 Q20 -8 22 -17 L29 -35 Q32 -44 38 -42 Q45 -40 43 -33 L36 -13 Q34 -2 27 9 Q39 4 50 4 L69 7 Q78 8 77 14 Q76 21 68 21 L47 18 Q38 20 32 26 Q43 30 53 36 L67 46 Q73 51 69 56 Q65 62 57 57 L46 49 Q36 44 28 44 Q30 51 39 61 L44 71 Q48 78 42 81 Q36 83 32 76 L22 64 Q15 57 7 59 C-5 67 -20 74 -31 81 L-54 101 Q-76 99 -94 78Z" fill="#cfa286"/>'+
+ '<path d="M-84 78 Q-68 65 -55 48 Q-42 33 -21 21 Q-4 12 0 -2 L5 1 Q2 18 -11 25 Q-32 35 -44 50 Q-58 69 -72 84" fill="#e2b99b" stroke="none"/>'+
+ '<path d="M-51 67 Q-36 48 -19 43 M-36 70 Q-26 59 -13 57 M15 13 Q20 10 24 6 M17 31 Q20 28 25 27 M13 46 Q17 47 23 49" fill="none" stroke="#a6755a" stroke-width="1.8"/>'+
+ '<path d="M32 -36 Q36 -40 39 -37 M68 12 L72 13 M60 49 L65 53 M34 69 L39 75" fill="none" stroke="#efc8a9" stroke-width="2.6"/></g>';
+ const index='M-42 17 Q-26 4 -14 -8 Q-1 -24 13 -15 Q19 -9 14 -1 Q10 5 5 1 Q2 -2 -1 3 L-8 12 Q-20 25 -34 31Z';
  return '<g transform="scale('+scale+' '+(-scale)+')" stroke="#805f4d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M-116 53 Q-117 32 -98 20 Q-77 9 -52 14 L-34 19 L-15 13 L25 13 Q38 12 41 22 Q44 30 31 34 L5 38 L29 45 Q40 48 36 57 Q32 64 21 62 L-5 56 L11 69 Q18 74 12 81 Q5 87 -5 82 L-29 65 L-42 75 Q-66 89 -103 72 Z" fill="#cda487"/><path d="M-77 23 Q-63 7 -47 1 L-31 -5 Q-16 -9 -12 -3 Q-9 4 -19 8 L-36 17 L-47 32" fill="#e0b99c"/><path d="'+index+'" fill="#d9ae90"/><path d="M-88 47 Q-69 36 -56 41 M-82 60 Q-63 54 -52 56 M8 35 L18 33 M3 54 L11 57" fill="none" stroke="#a87860" stroke-width="2"/><path d="M-105 50 Q-101 32 -90 27" fill="none" stroke="#edcbb0" stroke-width="2.5"/></g>';
 }
 export function bridgeLoopMarkup(scale){

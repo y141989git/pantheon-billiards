@@ -194,7 +194,19 @@ test('legacy v075 draw in-off: reproduce pre-calibration approximate layout',()=
 
 import {impactProfile,synthesizeImpact} from './impact-audio.js';
 import {chalkPattern} from './chalk-effects.js';
-test('impact audio: stronger ball hit is louder, less bright, bounded and finite',()=>{const a=impactProfile('ball',.2),b=impactProfile('ball',3.5);assert.ok(b.gain>a.gain);assert.ok(b.cutoff<a.cutoff);assert.ok(b.rate<a.rate);for(const kind of ['ball','cue','rail','jaw','pocket'])for(const level of [0,5]){const s=synthesizeImpact(kind,level,44100);assert.ok(s.length>0);assert.ok(s.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.ok(s.some(x=>Math.abs(x)>.1));}});
+test('impact audio: harder ball contacts are louder and brighter, other effects stay bounded',()=>{
+ const soft=impactProfile('ball',.2),medium=impactProfile('ball',2),hard=impactProfile('ball',3.5),max=impactProfile('ball',4);
+ assert.equal(soft.gain,.90*(.2/3.4)**.72);
+ assert.equal(medium.cutoff,16000-4000*4/7);
+ assert.ok(hard.gain>medium.gain&&max.gain>.9&&max.gain<1);
+ assert.ok(hard.cutoff>medium.cutoff&&max.cutoff>hard.cutoff);
+ assert.ok(hard.rate<soft.rate);
+ for(const kind of ['ball','cue','rail','jaw','pocket','iron'])for(const level of [0,5]){
+  const data=synthesizeImpact(kind,level,44100);
+  assert.ok(data.length>0&&data.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));
+  assert.ok(data.some(x=>Math.abs(x)>.1));
+ }
+});
 test('chalk dust has deterministic bounded count and lifetime',()=>{const a=chalkPattern(1,2,.3,.2,12),b=chalkPattern(1,2,.3,4,12);assert.ok(a.length<b.length&&b.length<=14);assert.deepEqual(b,chalkPattern(1,2,.3,4,12));assert.ok(b.every(p=>p.life<=450&&p.r<.57&&Number.isFinite(p.dx)));});
 
 import {strokePlan,strokeDistance} from './cue-stroke.js';
@@ -290,7 +302,33 @@ test('091 bridge uses one physical distance and raised ball in both projections'
 import {strokeBallFlight} from './mouse-stroke.js';
 import {bridgeHandMarkup} from './cue-stroke.js';
 import {recordedBallImpact as originalCollision092} from './ball-impact-sample.js';
-test('092 collision is exact recorded waveform and pocket is damped and separate',()=>{for(const v of [0,5])assert.deepEqual(synthesizeImpact('ball',4,44100,v),originalCollision092(44100,v));for(const kind of ['pocket','iron']){const s=synthesizeImpact(kind,6);assert.ok(s.length>2000&&s.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.ok(impactProfile(kind,3).cutoff<(kind==='iron'?6000:2500));}});
+test('light ball taps use the exact recording; hard contacts gain a brief bright attack',()=>{
+ for(const sr of [44100,48000])for(let variant=0;variant<6;variant++){
+  const original=originalCollision092(sr,variant),weight=1-Math.exp(-2*Math.PI*2600/sr);
+  const energies=data=>{
+   let low=data[0],total=0,high=0;
+   for(const x of data){low+=weight*(x-low);total+=x*x;high+=(x-low)**2;}
+   return [total,high/total];
+  };
+  for(const level of [0,2,4])assert.deepEqual(synthesizeImpact('ball',level,sr,variant),original);
+  let [total,bright]=energies(original);
+  for(const level of [5,6,7]){
+   const changed=synthesizeImpact('ball',level,sr,variant),[nextTotal,nextBright]=energies(changed);
+   assert.equal(changed.length,original.length);
+   assert.ok(changed.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));
+   assert.ok(nextTotal>total&&nextBright>bright);
+   assert.equal(changed.at(-1),original.at(-1));
+   [total,bright]=[nextTotal,nextBright];
+  }
+ }
+});
+test('pocket and iron audio stay damped and separate',()=>{
+ for(const kind of ['pocket','iron']){
+  const data=synthesizeImpact(kind,6);
+  assert.ok(data.length>2000&&data.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));
+  assert.ok(impactProfile(kind,3).cutoff<(kind==='iron'?6000:2500));
+ }
+});
 test('092 panel flight cannot return after rebound and left bridge is mirrored',()=>{const a=strokeBallFlight(2,.3),b=strokeBallFlight(2,.35,a.distance,.05);assert.ok(b.y<=a.y);assert.ok(strokeBallFlight(2,.5).departed);assert.ok(bridgeHandMarkup(.36).includes('scale(0.36 -0.36)'));});
 
 import {pointerTravel,travelPointer,smoothCueTravel,MAX_FOLLOW,STROKE_TOP,STROKE_BOTTOM} from './mouse-stroke.js';

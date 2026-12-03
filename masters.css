@@ -77,3 +77,17 @@
 .masters-speed-check dd{margin:0;font-size:.95rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
 .masters-speed-check small{display:block;margin-top:.3rem}
 .masters-legend .masters-contact-key{width:.74rem;height:.74rem;border:1px solid currentColor;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent)}
+
+.masters-catalog{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .9rem}
+.masters-catalog a{color:inherit;text-decoration:none;background:var(--masters-paper);border:1px solid var(--masters-edge);border-radius:.65rem;padding:.58rem .8rem;font-size:.89rem;font-weight:750}
+.masters-catalog a:hover,.masters-catalog a[aria-current=page]{border-color:var(--masters-accent)}
+.masters-catalog a[aria-current=page]{box-shadow:inset 0 .15rem var(--masters-accent)}
+.masters-catalog a:focus-visible{outline:2px solid var(--masters-accent);outline-offset:2px}
+.masters-benchmark{background:var(--masters-paper);border-inline-start:.18rem solid var(--masters-accent);padding:.36rem .55rem;margin:.6rem 0;font-size:.81rem;line-height:1.4}
+.masters [hidden]{display:none!important}
+@media(max-width:420px){
+ .masters-catalog a{flex:1 1 7.6rem;padding:.5rem .42rem;text-align:center}
+ .masters-select-label{flex:none}
+}
+.masters-method{margin:-.3rem 0 .8rem;font-size:.82rem}
+.masters-method a{color:inherit;text-underline-offset:.17rem}

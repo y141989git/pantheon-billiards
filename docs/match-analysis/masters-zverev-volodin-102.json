@@ -5,6 +5,9 @@
   "shots": [
     {
       "id": "zv-five-cushions",
+      "catalogSection": "reference",
+      "benchmarkId": "zv-five-cushions",
+      "benchmarkUse": "exploratory",
       "title": "Длинный выход через пять бортов",
       "chapterS": 592.99,
       "scope": "Видимый отрезок, не удар кием",
@@ -1342,6 +1345,9 @@
     },
     {
       "id": "zv-short-cushion",
+      "catalogSection": "reference",
+      "benchmarkId": "zv-short-cushion",
+      "benchmarkUse": "exploratory",
       "title": "Контрольный отскок от короткого борта",
       "chapterS": 1794.15,
       "scope": "Видимый отрезок, не удар кием",

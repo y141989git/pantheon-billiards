@@ -1,8 +1,34 @@
 // Collision of two balls uses a recorded sample; remaining events use original procedural sounds.
 import {recordedBallImpact} from './ball-impact-sample.js?v=073';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function impactProfile(kind,velocity){const speed=clamp(Number.isFinite(velocity)?velocity:0,0,8),strength=clamp(speed/4,0,1),key=['ball','cue','rail','jaw','pocket','iron'].includes(kind)?kind:'rail',level=Math.min(7,Math.floor(strength*8)),tone=level/7;return {key,level,tone,gain:(key==='iron'?.94:key==='pocket'?.50:key==='ball'?.90:key==='cue'?.40:key==='rail'?.18:.23)*Math.min(1,(speed/3.4)**(key==='ball'?.72:key==='pocket'||key==='iron'?.62:1.05)),cutoff:key==='iron'?5650-700*tone:key==='ball'?16000-4000*tone:key==='cue'?4600-1400*tone:key==='jaw'?1600-550*tone:key==='pocket'?1480+290*tone:550-180*tone,rate:1-(key==='ball'?.022:.05)*tone};}
-export function synthesizeImpact(kind,level,sr=44100,variant=0){if(kind==='ball')return recordedBallImpact(sr,variant);if(kind==='pocket'||kind==='iron')return pocketImpact(kind,level,sr,variant);const q=clamp(level/7,0,1),ball=kind==='ball',cue=kind==='cue',pocket=kind==='pocket',jaw=kind==='jaw',iron=kind==='iron',duration=iron?.115:ball?.045:cue?.06:pocket?.18:.09,n=Math.ceil(sr*duration),data=new Float32Array(n);let seed=(1731+variant*374761393+level*101)|0,low=0,mid=0,peak=0;const modes=iron?[[520,.30,.008],[1120,.4,.006],[2430,.48,.003],[4110,.26,.0017],[155,.23,.023]]:ball?[[1050-240*q,.39+.19*q,.0025+.002*q],[2140-400*q,.30-.12*q,.0014+.0008*q],[3820-850*q,.20-.12*q,.00070+.0003*q],[370,.06+.25*q,.004+.004*q]]:cue?[[510,.34,.006],[1350,.22,.0029],[3140,.11,.0017],[205,.24+.18*q,.010]]:pocket?[[93,.57,.037],[175,.23,.014],[310,.10,.008]]:[[jaw?235:120,.45,jaw?.013:.019],[jaw?440:370,.24,.007],[85,.15+.13*q,.022]];for(let i=0;i<n;i++){const t=i/sr;seed=(Math.imul(seed,1664525)+1013904223)|0;const noise=seed/2147483648;low+=.055*(noise-low);mid+=.33*(noise-mid);let x=0;for(const [hz,amp,tau] of modes)x+=amp*Math.sin(2*Math.PI*hz*(1+(variant-2.5)*.007)*t)*Math.exp(-t/tau);x+=(iron?.65*(noise-mid)*Math.exp(-t/.0015):ball?(.32-.18*q)*(noise-mid)*Math.exp(-t/.00085):cue?(.38*(mid-low)*Math.exp(-t/.0024)+.22*(noise-mid)*Math.exp(-t/.0012)):.35*low*Math.exp(-t/(pocket?.035:.014)));const attack=1-Math.exp(-t/(iron?.00009:ball?.000085:cue?.00023:.0008));data[i]=x*attack;peak=Math.max(peak,Math.abs(data[i]));}if(peak>0)for(let i=0;i<n;i++)data[i]*=.84/peak;return data;}
+// Ball event velocity is normal relative closing speed (m/s), not the cue's power setting.
+export function impactProfile(kind,velocity){
+ const speed=clamp(Number.isFinite(velocity)?velocity:0,0,8),strength=clamp(speed/4,0,1),key=['ball','cue','rail','jaw','pocket','iron'].includes(kind)?kind:'rail',level=Math.min(7,Math.floor(strength*8)),tone=level/7,hard=key==='ball'?clamp((speed-2.5)/1.5,0,1):0;
+ return {key,level,tone,
+  gain:(key==='iron'?.94:key==='pocket'?.50:key==='ball'?.90+.065*hard:key==='cue'?.40:key==='rail'?.18:.23)*Math.min(1,(speed/3.4)**(key==='ball'?.72:key==='pocket'||key==='iron'?.62:1.05)),
+  cutoff:key==='iron'?5650-700*tone:key==='ball'?16000-4000*tone+6000*hard:key==='cue'?4600-1400*tone:key==='jaw'?1600-550*tone:key==='pocket'?1480+290*tone:550-180*tone,
+  rate:1-(key==='ball'?.022:.05)*tone};
+}
+function ballImpact(level,sr,variant){
+ const data=recordedBallImpact(sr,variant);
+ if(level<5)return data; // Keep light and medium contacts bit-for-bit unchanged.
+ const hardness=clamp((level-4)/3,0,1);
+ const pole=1-Math.exp(-2*Math.PI*2600/sr),pitch=1+(variant-2.5)*.006;
+ let low=data[0];
+ for(let i=0;i<data.length;i++){
+  const t=i/sr,raw=data[i];
+  low+=pole*(raw-low);
+  // Reinforce the recorded attack and two short, damped upper modes. No extra echo or tail.
+  const fade=Math.min(1,(data.length-i-1)/(sr*.003)),attack=1-Math.exp(-t/.0003);
+  const ring=.11*Math.sin(2*Math.PI*3050*pitch*t)*Math.exp(-t/.0045)
+             +.065*Math.sin(2*Math.PI*4800*pitch*t)*Math.exp(-t/.0028);
+  const x=raw+hardness*fade*(.68*(raw-low)*Math.exp(-t/.007)+attack*ring),abs=Math.abs(x);
+  // Soft knee keeps the brighter transient below 0.84 without reducing the whole waveform.
+  data[i]=abs<=.73?x:Math.sign(x)*(.73+.11*(-Math.expm1(-((abs-.73)/.11))));
+ }
+ return data;
+}
+export function synthesizeImpact(kind,level,sr=44100,variant=0){if(kind==='ball')return ballImpact(level,sr,variant);if(kind==='pocket'||kind==='iron')return pocketImpact(kind,level,sr,variant);const q=clamp(level/7,0,1),ball=kind==='ball',cue=kind==='cue',pocket=kind==='pocket',jaw=kind==='jaw',iron=kind==='iron',duration=iron?.115:ball?.045:cue?.06:pocket?.18:.09,n=Math.ceil(sr*duration),data=new Float32Array(n);let seed=(1731+variant*374761393+level*101)|0,low=0,mid=0,peak=0;const modes=iron?[[520,.30,.008],[1120,.4,.006],[2430,.48,.003],[4110,.26,.0017],[155,.23,.023]]:ball?[[1050-240*q,.39+.19*q,.0025+.002*q],[2140-400*q,.30-.12*q,.0014+.0008*q],[3820-850*q,.20-.12*q,.00070+.0003*q],[370,.06+.25*q,.004+.004*q]]:cue?[[510,.34,.006],[1350,.22,.0029],[3140,.11,.0017],[205,.24+.18*q,.010]]:pocket?[[93,.57,.037],[175,.23,.014],[310,.10,.008]]:[[jaw?235:120,.45,jaw?.013:.019],[jaw?440:370,.24,.007],[85,.15+.13*q,.022]];for(let i=0;i<n;i++){const t=i/sr;seed=(Math.imul(seed,1664525)+1013904223)|0;const noise=seed/2147483648;low+=.055*(noise-low);mid+=.33*(noise-mid);let x=0;for(const [hz,amp,tau] of modes)x+=amp*Math.sin(2*Math.PI*hz*(1+(variant-2.5)*.007)*t)*Math.exp(-t/tau);x+=(iron?.65*(noise-mid)*Math.exp(-t/.0015):ball?(.32-.18*q)*(noise-mid)*Math.exp(-t/.00085):cue?(.38*(mid-low)*Math.exp(-t/.0024)+.22*(noise-mid)*Math.exp(-t/.0012)):.35*low*Math.exp(-t/(pocket?.035:.014)));const attack=1-Math.exp(-t/(iron?.00009:ball?.000085:cue?.00023:.0008));data[i]=x*attack;peak=Math.max(peak,Math.abs(data[i]));}if(peak>0)for(let i=0;i<n;i++)data[i]*=.84/peak;return data;}
 // Original sound design: quiet catch versus short rear-wall crack and damped body, no long ring.
 export function pocketImpact(kind,level,sr=44100,variant=0){
  const hard=kind==='iron',q=clamp(level/7,0,1),n=Math.ceil(sr*(hard?.078:.060)),out=new Float32Array(n);let seed=(7919+variant*374761393+level*101)|0,lo=0,mid=0,peak=0;

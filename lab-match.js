@@ -1,7 +1,7 @@
 import {ballSetProfile} from './equipment-profiles.js?v=133';
 import {checkMatchShot,matchError,replayPocketApproach} from './match-diagnostics.js?v=146';
 
-import {createImpactAudio} from './impact-audio.js?v=100';
+import {createImpactAudio} from './impact-audio.js?v=150';
 
 const titles={corner_in_off:'46:22 · Свояк в угол',middle_object:'54:29 · Мягкий чужой в среднюю',fast_corner_object:'49:40 · Сильный чужой в угол'};
 const colors={striker:'#ffd25b',object:'#e4f7ff'};

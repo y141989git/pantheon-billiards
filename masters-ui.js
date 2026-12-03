@@ -1,6 +1,15 @@
 import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
 import {tableMarkup,field,scale} from './table.js?v=146';
 const NS='http://www.w3.org/2000/svg';
+const CATALOG={
+ masters:{title:'Удары мастеров',hash:'#masters',intro:'Подборка забитых ударов из реальных матчей. Смотрите то, что удалось измерить по видео, и сравнивайте с расчётом движка.'},
+ reference:{title:'Эталонные удары',hash:'#master-references',intro:'Отдельные замеры для проверки физики: скорость, отскоки от бортов, контакты с губками и движение после разбоя. Замер сам по себе не означает, что физика была изменена.'}
+};
+export function mastersCatalogSection(shot){return shot.catalogSection==='masters'?'masters':'reference';}
+export function mastersCatalogRoute(hash){
+ const match=/^#(masters|master-references)(?:\/([-a-z0-9]+))?$/.exec(hash??'');
+ return {section:match?.[1]==='master-references'?'reference':'masters',id:match?.[2]??null};
+}
 const SPINS=[
  ['Центр',0,0],['Верх',.36,0],['Верхний правый',.30,.30],['Правый',0,.36],
  ['Нижний правый',-.30,.30],['Низ',-.36,0],['Нижний левый',-.30,-.30],['Левый',0,-.36],['Верхний левый',.30,-.30],['Накат',.4,0]
@@ -82,15 +91,18 @@ export function masterContactMarkers(shot,events,mode,t){
     &&[e.t,e.x,e.y].every(Number.isFinite)&&e.t>=0&&e.t<=t+1e-8);
 }
 const kindName=k=>({ball:'соударение шаров',rail:'борт',jaw:'губка',pocket:'забитие'})[k]??k;
-export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,ballSet=readBallSet()}){
+export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,ballSet=readBallSet()}){
  let evidenceSet=DEFAULT_BALL_SET;
  let radius=ballRadiusPx(evidenceSet)/(scale*1000);
  root.classList.add('masters');
  root.tabIndex=-1;
- root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1>Удары мастеров</h1><p>Эпизоды из реальных матчей. Сравнивайте измеренную траекторию с расчётом движка и проверяйте, как меняет удар винт.</p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Официальная запись ↗</a></div>
- <div class="masters-layout"><div class="masters-picker"><h2>Эпизоды</h2><label>Выберите удар<select class="masters-select" aria-label="Выберите удар мастера"></select></label><div class="masters-options" role="group" aria-label="Эпизоды матча"></div></div>
+ root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1 class="masters-heading"></h1><p class="masters-intro-text"></p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Матч на Rutube ↗</a></div>
+ <nav class="masters-catalog" aria-label="Каталоги ударов"><a class="masters-catalog-masters" href="#masters">Удары мастеров</a><a class="masters-catalog-reference" href="#master-references">Эталонные удары</a></nav>
+ <p class="masters-method" hidden><a href="https://github.com/y141989git/pantheon-billiards/tree/main/docs/match-analysis/accuracy" target="_blank" rel="noopener noreferrer">Методика и полный набор проверки ↗</a></p>
+ <p class="masters-empty" hidden>В этом разделе пока нет эпизодов.</p>
+ <div class="masters-layout"><div class="masters-picker"><h2 class="masters-list-heading">Эпизоды</h2><label><span class="masters-select-label">Выберите эпизод</span><select class="masters-select" aria-label="Выберите эпизод"></select></label><div class="masters-options" role="group" aria-label="Эпизоды матча"></div></div>
  <div class="masters-main"><article class="masters-card masters-stage"><div class="masters-shothead"><div><div class="masters-chapter"></div><h2 class="masters-title"></h2></div><div class="masters-scope"></div></div>
- <p class="masters-evidence"></p>
+ <p class="masters-benchmark" hidden></p><p class="masters-evidence"></p>
  <div class="masters-modes" role="group" aria-label="Режим повтора"><button type="button" class="masters-mode-match" aria-pressed="true">По матчу</button><button type="button" class="masters-mode-model" aria-pressed="false">А если бы?</button><label class="masters-compare" hidden><input type="checkbox" class="masters-reference"> Показать след матча</label></div>
  <p class="masters-mode-note"></p>
  <svg class="masters-board" viewBox="12 13 764 422" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Траектории шаров на столе, измеренные и рассчитанные"></svg>
@@ -98,21 +110,22 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,ballSet=re
  <div class="masters-roles" aria-label="Роли шаров"></div>
  <div class="masters-controls"><button type="button" class="masters-play" aria-label="Воспроизвести">▶ Смотреть</button><button type="button" class="masters-reset">↺ Сначала</button><label>Темп <select class="masters-rate"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></label><output class="masters-clock" aria-live="off">0,00 с</output><input class="masters-range" aria-label="Время воспроизведения" type="range" min="0" max="1" step="0.001" value="0"></div>
  <div class="masters-action"><button type="button" class="masters-transfer" hidden>Перенести в симулятор →</button><span class="masters-shortcut"><kbd>Пробел</kbd> Смотреть / пауза</span><p class="masters-transfer-status" role="status" hidden></p></div></article>
- <article class="masters-card masters-tactics" hidden><h3>Тактический разбор</h3><div class="masters-analysis"></div></article>
+ <article class="masters-card masters-tactics" hidden><h3 class="masters-analysis-heading">Тактический разбор</h3><div class="masters-analysis"></div></article>
  <div class="masters-info"><article class="masters-card"><h3>Измерение и модель</h3><div class="masters-speed-checks"></div><dl class="masters-metrics"></dl><p class="masters-outcomes" role="status"></p></article><article class="masters-card masters-spin-card" hidden><h3>Точка на битке</h3><div class="masters-spin"><svg viewBox="0 0 100 100" width="94" height="94" role="img" aria-label="Выбранная точка на битке"><circle cx="50" cy="50" r="43" fill="#e8b754" stroke="#805b1d" stroke-width="2"/><path d="M14 50H86M50 14V86" stroke="#92651d" stroke-dasharray="3 4"/><circle class="masters-dot" cx="50" cy="50" r="5" fill="#b52832" stroke="#fff" stroke-width="2"/></svg><label>Гипотеза винта<select class="masters-spin-select"></select></label></div><p class="masters-spinnote"></p></article></div></div></div>`;
  const $=name=>root.querySelector('.masters-'+name);
  const board=$('board'), slide=$('range'),select=$('select'),options=$('options'),play=$('play'),spin=$('spin-select'),clock=$('clock');
- const source=$('source');source.href=sourceUrl;
+ const source=$('source'),bySection=Object.keys(CATALOG).map(key=>[key,$('catalog-'+key)]);
+ const defaultMatch=match??'Володин — Миронова';
+ const shotMatch=s=>s.match??defaultMatch;
  SPINS.forEach(([label],i)=>spin.append(new Option(label,i)));
  const gallery=shots.map((s,i)=>{
-  select.append(new Option((i+1)+'. '+s.title+(s.match?' · '+s.match:''),i));
-  const b=document.createElement('button');b.type='button';b.className='masters-option';b.setAttribute('aria-pressed','false');b.dataset.index=i;
-  const mark=document.createElement('strong');mark.className='masters-number';mark.textContent=String(i+1).padStart(2,'0');
+  const b=document.createElement('button');b.type='button';b.className='masters-option';b.setAttribute('aria-pressed','false');b.dataset.index=i;b.dataset.shotId=s.id;
+  const mark=document.createElement('strong');mark.className='masters-number';mark.textContent=String(i+1).padStart(2,'0');mark.title='Номер эпизода в каталоге, не номер шара';
   const name=document.createElement('span');name.textContent=s.title;
-  const stamp=document.createElement('small');stamp.textContent=time(s.chapterS);stamp.title=s.match??'Володин — Миронова';
-  b.append(mark,name,stamp);b.onclick=()=>choose(i);options.append(b);return b;
+  const stamp=document.createElement('small');stamp.textContent=time(s.chapterS);stamp.title=shotMatch(s);
+  b.append(mark,name,stamp);b.onclick=()=>choose(i,true);options.append(b);return b;
  });
- let index=0,t=0,end=0,shot=null,result=null,modelTracks={},ballRoles=new Map(),ballColors=new Map(),mode='match',playing=false,active=false,raf=0,last=null;
+ let section=null,index=-1,t=0,end=0,shot=null,result=null,modelTracks={},ballRoles=new Map(),ballColors=new Map(),mode='match',playing=false,active=false,raf=0,last=null;
  board.innerHTML=tableMarkup([],{free:true,ballSet}).replace(/id="([^"]+)"/g,(_,id)=>'id="master-'+id+'"').replace(/url\(#([^\)]+)\)/g,(_,id)=>'url(#master-'+id+')');
  function syncFurniture(){
   const lab=document.getElementById('labTable');
@@ -304,8 +317,9 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,ballSet=re
  $('mode-match').onclick=()=>setMode('match');
  $('mode-model').onclick=()=>setMode('model');
  $('reference').onchange=()=>{modeUI();calculate(true);};
- function choose(i){
-  if(!shots[i])return;
+ function choose(i,updateLink=false){
+  if(!shots[i]||mastersCatalogSection(shots[i])!==section)return;
+  if(updateLink)window.history.replaceState(window.history.state,'',CATALOG[section].hash+'/'+shots[i].id);
   index=i;shot=shots[i];
   evidenceSet=normalizeBallSet(shot.ballSet,DEFAULT_BALL_SET);radius=ballRadiusPx(evidenceSet)/(scale*1000);board.dataset.ballSet=evidenceSet;
   mode='match';select.value=String(i);spin.querySelector('[value="model"]')?.remove();
@@ -338,8 +352,15 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,ballSet=re
   const tactical=$('tactics');
   tactical.hidden=paragraphs.length===0;$('analysis').replaceChildren(...paragraphs);
   $('transfer-status').hidden=true;
-  source.href=shot.sourceUrl??sourceUrl;
-  $('chapter').textContent=(shot.match??'Володин — Миронова')+' · '+time(shot.chapterS)+' '+(shot.clockLabel??'в официальном повторе');
+  const link=shot.sourceUrl??sourceUrl;
+  source.hidden=!link;
+  if(link)source.href=link;else source.removeAttribute('href');
+  const benchmark=$('benchmark');benchmark.hidden=section!=='reference';
+  benchmark.textContent=shot.benchmarkId
+   ?'В наборе регрессии: движок автоматически сравнивается с видео по размеченным параметрам. Это не означает, что весь удар совпадает.'
+   :'Диагностический замер: пока не входит в автоматическую проверку движка.';
+  if(shot.benchmarkUse==='exploratory')benchmark.textContent+=' Разведочный эпизод, не независимая проверка калибровки.';
+  $('chapter').textContent=shotMatch(shot)+' · '+time(shot.chapterS)+' '+(shot.clockLabel??'в официальном повторе');
   $('title').textContent=shot.title;
   $('scope').textContent=shot.scope??(shot.sampleKind==='launch'?'Запуск с измеренной скорости':'Измеренный отрезок');
   $('evidence').textContent=shot.evidence??'';
@@ -348,7 +369,31 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,ballSet=re
    :' Точка на схеме задаёт гипотезу для модели, а не подтверждённую точку удара мастера.');
   modeUI();calculate();
  }
- select.onchange=()=>choose(Number(select.value));
+ function openCatalog(route){
+  const next=route.section,config=CATALOG[next];
+  if(section!==next){
+   stop();section=next;shot=null;index=-1;
+   $('heading').textContent=config.title;
+   $('intro-text').textContent=config.intro;
+   $('method').hidden=next!=='reference';
+   $('list-heading').textContent=next==='reference'?'Замеры':'Эпизоды';
+   $('analysis-heading').textContent=next==='reference'?'Что показывает замер':'Тактический разбор';
+   bySection.forEach(([key,link])=>{if(key===next)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+   select.replaceChildren();
+   shots.forEach((s,i)=>{
+    const visible=mastersCatalogSection(s)===next;
+    gallery[i].hidden=!visible;
+    if(visible)select.append(new Option((i+1)+'. '+s.title+' · '+shotMatch(s),i));
+   });
+   $('layout').hidden=!select.options.length;
+   $('empty').hidden=!!select.options.length;
+   if(!select.options.length)source.hidden=true;
+  }
+  const requested=route.id?shots.findIndex(s=>s.id===route.id&&mastersCatalogSection(s)===next):-1;
+  if(requested>=0&&requested!==index)choose(requested);
+  else if(!shot&&select.options.length)choose(Number(select.options[0].value));
+ }
+ select.onchange=()=>choose(Number(select.value),true);
  spin.onchange=()=>calculate(true);
  function toggle(){
   if(playing){stop();return;}
@@ -378,7 +423,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,ballSet=re
  return {
   open(){
    syncFurniture();
-   if(!shot)choose(index);
+   openCatalog(mastersCatalogRoute(window.location.hash));
    if(!active){active=true;document.addEventListener('keydown',spaceKey);}
    if(!root.contains(document.activeElement))root.focus({preventScroll:true});
   },
