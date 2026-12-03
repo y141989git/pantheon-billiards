@@ -237,3 +237,9 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn{grid-template-rows:au
 
 /* 077: power immediately below table, then controls and reserve balls. */
 body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important}body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labPullShot{grid-column:1!important;grid-row:1!important}body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom>.labControls{grid-column:1!important;grid-row:2!important}body.labActive:not(.labImmersive) #labPanel .labGameBottom .labShelfWrap{grid-column:1!important;grid-row:3!important;margin-top:8px;justify-self:start}body.labActive:not(.labImmersive) #labPanel #labAutoAimStatus{grid-row:4}body.labActive:not(.labImmersive) #labPanel #labStatus{grid-row:5!important}
+
+#labPanel .labAimToolbar>.labRealityModes{flex:0 1 auto;min-width:0;display:flex;gap:3px;flex-wrap:wrap}
+#labPanel .labRealityModes>select[hidden]{display:none!important}
+#labPanel .labRealityModes>button{max-width:100%;white-space:normal;line-height:1.15}
+#labPanel .labRealityModes>button[aria-pressed="true"]{background:#156653;color:white;border-color:#156653;font-weight:700}
+@media(max-width:700px){#labPanel .labAimToolbar{flex-wrap:wrap}#labPanel .labAimToolbar>.labRealityModes{width:100%;flex-basis:100%}}
