@@ -294,6 +294,53 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 page.keyboard.press("p")
                 expect(page.locator("#labStatus")).to_contain_text("восстановлены")
         if width >= 1024:
+            page.evaluate("""async () => {
+                const {field}=await import('./table.js?v=117'),{MODEL}=await import('./physics-russian.js?v=100');
+                const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+                const layout={cue:to(2.9,.38),one:to(.32,1.56)};
+                sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:2.7146057912131543,mode:'free',power:2,striker:'cue',target:'one',side:0,vertical:0,reality:'realistic',params:{...MODEL,cueElevation:0,squirtDegrees:0}}));
+            }""")
+            page.reload()
+            page.evaluate("Math.random=()=>1/4294967296")
+            expect(page.locator("#labPower")).to_have_value("2")
+            expect(page.locator("#labReality")).to_have_value("realistic")
+            page.keyboard.press("Space")
+            review=page.locator("#labMissReview")
+            expect(review).to_be_visible(timeout=14000)
+            expect(page.locator("#labMissReason")).to_contain_text("губку")
+            page.screenshot(path=output / f"{width}-miss-review.png")
+            page.locator("#labMissReplay").click()
+            expect(review).to_be_hidden()
+            lens=page.locator("#labMissLens")
+            expect(lens).to_be_visible(timeout=12000)
+            zoom=page.locator("#labMissLensTable").evaluate("""el=>{
+                const board=document.querySelector('#labTable');
+                const f=x=>Math.min(x.clientWidth/x.viewBox.baseVal.width,x.clientHeight/x.viewBox.baseVal.height);
+                return f(el)/f(board)
+            }""")
+            assert abs(zoom-2)<.02,zoom
+            page.screenshot(path=output / f"{width}-miss-lens.png")
+            page.locator("#labReplay").click()
+            expect(lens).to_be_hidden()
+            expect(review).to_be_visible()
+            page.locator("#labMissClose").click()
+            expect(review).to_be_hidden()
+            back=page.locator("#labShotBack")
+            forward=page.locator("#labShotForward")
+            expect(back).to_be_enabled()
+            expect(forward).to_be_disabled()
+            page.keyboard.press("[")
+            expect(forward).to_be_enabled()
+            page.keyboard.press("]")
+            expect(forward).to_be_disabled()
+            page.evaluate("document.body.insertAdjacentHTML('beforeend', '<input id=historyTyping>')")
+            page.locator("#historyTyping").focus()
+            page.keyboard.type("[]")
+            expect(page.locator("#historyTyping")).to_have_value("[]")
+            expect(forward).to_be_disabled()
+            page.locator("#historyTyping").evaluate("el=>el.remove()")
+
+        if width >= 1024:
             def load_pocket_fixture():
                 page.evaluate("""async () => {
                     const {field} = await import('./table.js?v=117');

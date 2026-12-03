@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=120');
+  assert.equal(entry,'app.js?v=121');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -733,4 +733,21 @@ test('practice presets return exact centre-ball pots and one-tip in-offs without
   const entry=w.events.findIndex(e=>e.kind==='pocket'&&e.ids.includes(id)&&e.pocket===q.pocket);
   assert.ok(firstContact>=0&&entry>firstContact);
  }
+});
+
+import {diagnoseMiss} from './miss-review.js';
+test('realistic missed pot uses recorded collision, not predicted ideal trajectory',()=>{
+ const p=pocketGeometry().find(x=>x.id==='BL'), cfg={...MODEL,railCueAssist:true,squirtDegrees:0,cueElevation:0};
+ const layout=[{id:'cue',x:2.9,y:.38},{id:'one',x:.32,y:1.56}],a=2.7146057912131543;
+ const run=e=>{const w=makeWorld(layout,{...cfg,...e.params,recordTrails:true});strike(w,'cue',e.angle,e.power,e.vertical,e.side);while(w.running)step(w);return w;};
+ const ideal=run(sampleExecution(a,2,0,0,cfg,1,false)),actual=run(sampleExecution(a,2,0,0,cfg,1,true));
+ const intent={ball:'one',pocket:'BL'},shot={striker:'cue',target:'one',reality:'realistic',intent,expectedCut:0};
+ assert.ok(ideal.potted.includes('one'));assert.ok(!actual.potted.includes('one'));
+ assert.equal(diagnoseMiss(ideal,shot),null);
+ assert.equal(diagnoseMiss(actual,{...shot,reality:'exact'}),null);
+ assert.equal(diagnoseMiss(actual,{...shot,intent:null}),null);
+ const reason=diagnoseMiss(actual,shot);
+ assert.match(reason.reason,/дальнюю губку/);assert.match(reason.detail,/резка/);
+ assert.equal(reason.time,actual.events.find(e=>e.kind==='jaw'&&e.pocket==='BL'&&e.ids.includes('one')).time);
+ assert.deepEqual(reason.center,[p.x,p.y]);
 });
