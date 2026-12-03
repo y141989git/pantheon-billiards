@@ -533,7 +533,7 @@ function stopTableStroke(commit=false){
  if(held===null&&g.active)mouseStroke.endExternal(g.id,commit&&!g.release);
  if(svg.hasPointerCapture(g.id))svg.releasePointerCapture(g.id);
  if(held!==null){
-  $('labPower').value=g.force;executeStrike(held*1000,false,null,{presetPower:g.force,release:true});
+  $('labPower').value=g.force;executeStrike(held*1000,false,null,null,{presetPower:g.force,release:true});
  }else if(g.active&&g.release&&commit){
   $('labStatus').textContent=g.force>0?'Удар не выполнен: отпускайте кий у моста.':'Сила 0: удара нет.';
  }
