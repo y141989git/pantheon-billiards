@@ -47,14 +47,15 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labFocusBar")).to_be_visible()
             expect(page.locator(".labGameTop")).to_be_hidden()
             board = page.locator("#labTable")
-            closed_size = board.evaluate("el => [el.clientWidth, el.clientHeight]")
             for selector in ("#labMouseStrokePanel", ".labPullShot"):
                 bounds = page.locator(selector).evaluate("el => [el.getBoundingClientRect().bottom, innerHeight]")
                 assert bounds[0] <= bounds[1], (selector, bounds)
             page.screenshot(path=output / f"{width}-focus-desk.png")
             page.locator("#labRevealHeader").click()
             expect(page.locator(".labGameTop")).to_be_visible()
-            assert closed_size == board.evaluate("el => [el.clientWidth, el.clientHeight]")
+            assert board.evaluate("el => el.clientHeight") > 0
+            bounds = page.locator(".labPullShot").bounding_box()
+            assert bounds["y"] + bounds["height"] <= page.evaluate("innerHeight")
             page.locator("#labRevealHeader").click()
             menu = page.locator("#labFocusMenu")
             page.locator("#labFocusMenuOpen").click()
@@ -80,6 +81,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.wait_for_function("document.body.classList.contains('labImmersive')")
             expect(page.locator("#labFocusBar")).to_be_visible()
             assert not page.evaluate("Boolean(document.fullscreenElement)")
+            for test_width, test_height in [(1366, 768), (1500, 620), (1920, 800)]:
+                page.set_viewport_size({"width": test_width, "height": test_height})
+                for header_open in (False, True):
+                    if header_open:
+                        page.locator("#labRevealHeader").click()
+                    for selector in ("#labTable", "#labMouseStrokePanel", ".labPullShot"):
+                        bounds = page.locator(selector).bounding_box()
+                        assert bounds and bounds["height"] > 0 and bounds["y"] >= 0
+                        assert bounds["y"] + bounds["height"] <= test_height, (test_width, test_height, header_open, selector, bounds)
+                    assert page.locator("#labTable").evaluate("el => { const m = el.getScreenCTM(); return m && Math.abs(m.a-m.d)<1e-5; }")
+                page.locator("#labRevealHeader").click()
+            page.set_viewport_size({"width": width, "height": height})
             page.locator("#labFocusExit").click()
             expect(page.locator("#labFocusBar")).to_be_hidden()
         realistic = page.get_by_role("button", name="Реалистичная игра с ошибками", exact=True)

@@ -274,3 +274,23 @@ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBottom,body
 #labCutPresets button[data-lab-cut-preset="0"]{margin-inline:2px}
 #labCutPresets button[aria-pressed="true"]{color:#fff;background:#196850;border-color:#196850;opacity:1}
 @media (pointer:coarse){#labCutPresets button{min-height:37px}}
+
+/* Desktop focus: reserve the stroke controls first, then fit the table into
+   the actual remaining window height without changing the table aspect. */
+@media(min-width:1001px) and (min-height:551px){
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBody{
+  grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;overflow:hidden!important
+ }
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labLeftColumn{
+  height:100%!important;grid-template-rows:minmax(0,1fr) max-content!important;overflow:hidden!important
+ }
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labLeftColumn .labBoardWrap{
+  height:100%!important;align-self:stretch!important;aspect-ratio:auto!important
+ }
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) #labTable{
+  max-height:100%!important;aspect-ratio:auto!important
+ }
+ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameTools{
+  position:static!important;height:100%!important;min-height:0;max-height:100%!important
+ }
+}
