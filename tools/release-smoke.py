@@ -67,6 +67,35 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(nap).to_be_visible()
             page.locator("#labClothWorn").click()
             expect(page.locator("#lab-clothWear")).to_be_visible()
+            table=page.locator("#labTable")
+            model=page.locator("#labTableModel")
+            expect(model).to_have_value("standard")
+            cue=table.locator("#lab-cue")
+            cue_transform=cue.get_attribute("transform")
+            model.select_option("liverpool-iii")
+            expect(table).to_have_attribute("data-table-model","liverpool-iii")
+            expect(nap).to_be_hidden()
+            expect(table.locator("[data-cloth-nap=liverpool]")).to_be_visible()
+            expect(page.locator("#labClassicFinishes")).to_be_hidden()
+            assert cue.get_attribute("transform")==cue_transform
+            assert table.locator("[data-pocket-hit]").count()==6
+            expect(table.locator("[data-pocket-shape] [data-table-decor=liverpool-iii] [data-pocket-surface]")).to_have_count(6)
+            page.keyboard.press("Escape")
+            table.screenshot(path=output / f"{width}-liverpool-iii.png")
+            prior=table.get_attribute("viewBox")
+            for pocket, crop in [("corner","21 22 107 62"),("middle","340 22 108 62")]:
+                table.evaluate("(el,crop)=>el.setAttribute('viewBox',crop)",crop)
+                table.screenshot(path=output / f"{width}-liverpool-{pocket}.png")
+            table.evaluate("(el,prior)=>el.setAttribute('viewBox',prior)",prior)
+            page.reload()
+            expect(table).to_have_attribute("data-table-model","liverpool-iii")
+            # Switch back without discarding the previous standard finish.
+            page.locator("#labClothToggle").click()
+            expect(model).to_have_value("liverpool-iii")
+            model.select_option("standard")
+            expect(table).to_have_attribute("data-table-model","standard")
+            expect(nap).to_be_visible()
+            expect(page.locator("#lab-clothWear")).to_be_visible()
             page.keyboard.press("Escape")
             for mode,table,material in [("russian","#labTable","pyramid"),("pool","#poolTable","pool")]:
                 if mode=="pool":
@@ -414,6 +443,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:2.7146057912131543,mode:'free',power:2,striker:'cue',target:'one',side:0,vertical:0,reality:'realistic',params:{...MODEL,cueElevation:0,squirtDegrees:0}}));
             }""")
             page.reload()
+            page.locator("#labClothToggle").click()
+            page.locator("#labTableModel").select_option("liverpool-iii")
+            page.keyboard.press("Escape")
             page.evaluate("Math.random=()=>1/4294967296")
             expect(page.locator("#labPower")).to_have_value("2")
             expect(page.locator("#labReality")).to_have_value("realistic")
@@ -426,6 +458,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(review).to_be_hidden()
             lens=page.locator("#labMissLens")
             expect(lens).to_be_visible(timeout=12000)
+            expect(page.locator("#labMissLensTable")).to_have_attribute("data-table-model","liverpool-iii")
+            expect(page.locator("#labMissLensTable [data-cloth-nap=liverpool]")).to_be_visible()
             zoom=page.locator("#labMissLensTable").evaluate("""el=>{
                 const board=document.querySelector('#labTable');
                 const f=x=>Math.min(x.clientWidth/x.viewBox.baseVal.width,x.clientHeight/x.viewBox.baseVal.height);
@@ -443,6 +477,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(review).to_be_visible()
             page.locator("#labMissClose").click()
             expect(review).to_be_hidden()
+            page.locator("#labClothToggle").click()
+            page.locator("#labTableModel").select_option("standard")
+            page.keyboard.press("Escape")
             back=page.locator("#labShotBack")
             forward=page.locator("#labShotForward")
             expect(back).to_be_enabled()

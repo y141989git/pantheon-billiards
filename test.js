@@ -6,6 +6,15 @@ test('pocket throats in scale',()=>{for(const [tips,mm] of [[cornerTips,72],[mid
 test('legacy tag and search',()=>{const e=structuredClone(sample);delete e.tags;assert.deepEqual(exerciseTags(e),['клап-штос']);assert.equal(matches(e,'клапштос','клап-штос'),true);assert.equal(matches(e,'','накат'),false);assert.equal(matches(e,'109',''),true)});
 test('unknown tag rejected',()=>{const e=structuredClone(sample);e.tags=['other'];assert.throws(()=>validate(e))});
 test('table markup includes all balls and zone',()=>{const s=tableMarkup(['cue','one','two']);for(const id of ['cue','one','two','zone','path'])assert.ok(s.includes('id="'+id+'"'));assert.ok(!s.includes('NaN'));});
+test('Liverpool render preserves all six standard mouth outlines',()=>{
+  const svg=tableMarkup(['cue','one'],{free:true,models:true});
+  const paths=[...svg.matchAll(/data-pocket-surface="1" d="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(paths.length,12);
+  for(let i=0;i<paths.length;i+=2)assert.equal(paths[i],paths[i+1]);
+  assert.equal((svg.match(/data-pocket-shape=/g)||[]).length,6);
+  assert.ok(svg.includes('id="liverpool-felt"'));
+  assert.ok(!tableMarkup(['cue'],{free:true}).includes('liverpool-felt'));
+});
 import {impactCenter,collision,quadratic,shotAt} from './motion.js';
 test('cue appears for yellow then white and disappears',()=>{assert.equal(shotAt(sample,.4).ball,'cue');assert.equal(shotAt(sample,3.8).ball,'two');assert.equal(shotAt(sample,2).ball,'cue')});
 test('quadratic bend and endpoints',()=>{assert.deepEqual(quadratic([0,0],[10,0],[5,4],.5),[5,2]);assert.deepEqual(quadratic([0,0],[10,0],[5,4],1),[10,0])});
@@ -400,7 +409,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=129');
+  assert.equal(entry,'app.js?v=130');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
