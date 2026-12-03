@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=121');
+  assert.equal(entry,'app.js?v=122');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -750,4 +750,14 @@ test('realistic missed pot uses recorded collision, not predicted ideal trajecto
  assert.match(reason.reason,/дальнюю губку/);assert.match(reason.detail,/резка/);
  assert.equal(reason.time,actual.events.find(e=>e.kind==='jaw'&&e.pocket==='BL'&&e.ids.includes('one')).time);
  assert.deepEqual(reason.center,[p.x,p.y]);
+});
+
+import {clothNapDef} from './cloth-nap.js';
+test('cloth nap is a deterministic pair of paths, with a denser pool material instead of a grid',()=>{
+ const russian=clothNapDef('testNap'),pool=clothNapDef('testNap','pool');
+ assert.equal(clothNapDef('testNap'),russian);
+ assert.equal((russian.match(/<path /g)||[]).length,2);
+ assert.ok(pool.length>1.3*russian.length);
+ assert.match(russian,/patternUnits="userSpaceOnUse"/);
+ assert.doesNotMatch(russian,/<rect|filter|feTurbulence/);
 });

@@ -56,6 +56,29 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             }""")
             page.evaluate("document.documentElement.style.removeProperty('zoom')")
             page.set_viewport_size({"width":width,"height":height})
+        if width >= 1024:
+            nap=page.locator("#labTable [data-cloth-nap=pyramid]")
+            expect(nap).to_be_visible()
+            expect(page.locator("#lab-clothWeave path")).to_have_count(2)
+            expect(page.locator("#lab-clothWear ellipse")).to_have_count(2)
+            page.locator("#labClothToggle").click()
+            page.locator("#labClothClean").click()
+            expect(page.locator("#lab-clothWear")).to_be_hidden()
+            expect(nap).to_be_visible()
+            page.locator("#labClothWorn").click()
+            expect(page.locator("#lab-clothWear")).to_be_visible()
+            page.keyboard.press("Escape")
+            for mode,table,material in [("russian","#labTable","pyramid"),("pool","#poolTable","pool")]:
+                if mode=="pool":
+                    page.locator("header [data-mode=pool]").click()
+                surface=page.locator(f"{table} [data-cloth-nap={material}]")
+                expect(surface).to_be_visible()
+                board=page.locator(table)
+                before=board.get_attribute("viewBox")
+                board.evaluate("el=>el.setAttribute('viewBox','170 160 240 132')")
+                board.screenshot(path=output / f"{width}-cloth-{material}-zoom.png")
+                board.evaluate("(el,v)=>el.setAttribute('viewBox',v)",before)
+            page.locator("header [data-mode=russian]").click()
         def capture(name, selector):
             element = page.locator(selector).first
             expect(element).to_be_visible()
