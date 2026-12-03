@@ -3,7 +3,7 @@ import {emptyBallSpot,isNewBallKey,clothLaunchMark} from './table-session.js?v=1
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw} from './table-stroke.js?v=126';
 import {diagnoseMiss,suggestedReviewPocket} from './miss-review.js?v=122';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient} from './ball-finish.js?v=117';
-import {mountPocketShotMenu} from './pocket-shot-menu.js?v=116';
+import {mountPocketShotMenu} from './pocket-shot-menu.js?v=129';
 import {flukePots} from './shot-outcome.js?v=116';
 import {mountMatchLab} from './lab-match.js?v=100';
 import {MATCH_TABLE_PROFILE,MATCH_TABLE_PROFILE_50} from './match-table-profile.js?v=100';
@@ -605,7 +605,7 @@ const pocketPlans=mountPocketShotMenu($('labPanel'),(args,key,label,plan)=>{
  [side,vertical]=tipOffset(plan.tip.side,plan.tip.vertical);
  $('labPower').value=plan.force;
  setHeading(plan.aim);
- goalPocket=args.pocketId;goalTarget=args.targetId;goalKind=key==='object'?'object':'self';
+ goalPocket=args.pocketId;goalTarget=plan.targetId??args.targetId;goalKind=key==='object'?'object':'self';
  $('labTarget').value=goalTarget;$('labPocketKind').value=goalKind;
  acceptedPocketPlan=pocketPlanKey(Number($('labPower').value));
  draw();$('labStatus').textContent=label+' · прицел, сила и точка выставлены.';
@@ -618,8 +618,8 @@ function openPocketPlans(id){
  const targetId=currentPocketPair(),strikerId=$('labStriker').value;
  const node=pocketNodes.get(id);
  node?.focus({preventScroll:true});
- pocketPlans.open(pocketName[id],targetId?{balls:inputLayout(),pocketId:id,gameKey:'russian',
-  strikerId,targetId,force:Number($('labPower').value),tip:{side,vertical},aim:heading,physicsOptions:config()}:null);
+ pocketPlans.open(pocketName[id],available().length>1?{balls:inputLayout(),pocketId:id,gameKey:'russian',
+  strikerId,targetId,ballLabels:Object.fromEntries(available().map(k=>[k,label(k)])),force:Number($('labPower').value),tip:{side,vertical},aim:heading,physicsOptions:config()}:null);
 }
 for(const [id,node] of pocketNodes){
  node.setAttribute('tabindex','0');

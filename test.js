@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=128');
+  assert.equal(entry,'app.js?v=129');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -831,4 +831,17 @@ test('speed-mode candidate selection checks shortest pocket distance first and s
  assert.equal(options.length,2);assert.equal(answer.object,options[1].id);
  assert.ok(options.every(q=>q.power===2&&q.v===0&&q.h===0&&q.adjust===false));
  assert.equal(quickPot(balls,'cue',2,0,0,MODEL).pocket,'BL');
+});
+
+test('pocket menu finds the in-off from the ball nearest the mouth, with and without side spin',()=>{
+ const balls=[{id:'cue',x:3.223823975720789,y:.8417047184170472},{id:'two',x:3.1282245827010624,y:1.6035007610350076},{id:'one',x:1.5,y:.65}];
+ const cfg={...MODEL,railCueAssist:true,squirtDegrees:1.8};
+ const plans=planPocketShots({balls,strikerId:'cue',targetId:'one',pocketId:'BR',gameKey:'russian',force:4,tip:{side:-.503,vertical:-.165},aim:1.64,physicsOptions:cfg});
+ assert.equal(plans.inOffThick?.targetId,'two');assert.ok(plans.inOffThick.tip.side<0);
+ assert.equal(plans.inOffAlternate?.targetId,'two');assert.equal(plans.inOffAlternate.tip.side,0);
+ for(const p of [plans.inOffThick,plans.inOffAlternate]){
+  const w=makeWorld(balls,cfg);strike(w,'cue',p.aim,p.force,p.tip.vertical,p.tip.side);
+  while(w.running&&!w.potted.includes('cue'))step(w);
+  assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='BR'&&e.ids.includes('cue')));
+ }
 });

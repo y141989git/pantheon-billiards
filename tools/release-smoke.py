@@ -566,6 +566,27 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.wait_for_function("""() => !document.querySelector('#labStatus').textContent.includes('Подбираю ближайшего')""",timeout=9000)
             page.locator("#labSpeedMode").evaluate("el=>el.click()")
         if width >= 1024:
+            page.evaluate("""async () => {
+                const {field}=await import('./table.js?v=122'),{MODEL}=await import('./physics-russian.js?v=100');
+                const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+                const layout={cue:to(3.2238239757,.8417047184),two:to(3.1282245827,1.6035007610),one:to(1.5,.65)};
+                sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:1.64,mode:'free',power:4,striker:'cue',target:'one',side:-.503,vertical:-.165,reality:'exact',params:{...MODEL,cueElevation:0,squirtDegrees:1.8}}));
+            }""")
+            page.reload()
+            page.locator('[data-pocket-hit="BR"]').dblclick()
+            menu=page.locator("#labPocketPlans")
+            left=menu.get_by_role("button",name="Свой 1",exact=True)
+            alternate=menu.get_by_role("button",name="Свой · другой винт",exact=True)
+            expect(left).to_be_enabled(timeout=14000)
+            expect(left).to_contain_text("Белый 2")
+            expect(left).to_contain_text("левый винт")
+            expect(alternate).to_contain_text("без бокового")
+            alternate.click()
+            expect(page.locator("#labStatus")).to_contain_text("прицел, сила и точка выставлены")
+            page.keyboard.press("Space")
+            expect(page.locator("#lab-cue")).to_be_hidden(timeout=12000)
+            page.keyboard.press("p")
+        if width >= 1024:
             def load_pocket_fixture():
                 page.evaluate("""async () => {
                     const {field} = await import('./table.js?v=117');
