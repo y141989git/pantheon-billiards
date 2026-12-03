@@ -222,15 +222,16 @@ function applyButtonTip(item){
  const svg=item.namespaceURI==='http://www.w3.org/2000/svg';
  const nativeTitle=svg?item.querySelector(':scope > title')?.textContent:item.getAttribute('title');
  const previous=state.get(item);
- if(previous&&nativeTitle===previous.title)return;
- const id=item.dataset.focusAction??item.id,key=shortcutFor(item,id),original=trimmed(nativeTitle)||previous?.original;
+ const id=item.dataset.focusAction??item.id,key=Object.hasOwn(item.dataset,'customShortcut')?(item.dataset.customShortcut||noShortcut):shortcutFor(item,id);
+ if(previous&&nativeTitle===previous.title&&key===previous.key)return;
+ const original=trimmed(nativeTitle)||previous?.original;
  const source=key!==noShortcut&&original?original.replace(/\s*·\s*(?:G|F(?:\s*\/\s*Esc)?|Esc|P\s*\/\s*З|\[|\]|Delete\s*\/\s*Backspace)$/,''):original;
  const label=source||actionText(item)||'Действие';
  const hotkeyDescription=item.dataset.hotkey&&(item.closest('.labKeyRow')?.querySelector('strong')?.textContent?.trim()||actionText(item));
  const help=(hotkeyDescription?'Выполняет команду «'+hotkeyDescription.replace(/^Выполнить:\s*/,'')+'».':null)||
   buttons[id]||groupHelp(item,label)||label;
  const title=help+' · '+key;
- state.set(item,{original,title});
+ state.set(item,{original,title,key});
  if(svg){let node=item.querySelector(':scope > title');if(!node){node=item.ownerDocument.createElementNS(item.namespaceURI,'title');item.prepend(node);}if(node.textContent!==title)node.textContent=title;}
  else if(nativeTitle!==title)item.title=title;
  // Escape cancels a pending selection; it does not open pocket selection.
@@ -240,7 +241,7 @@ function applyButtonTip(item){
 export function applySettingTips(root=document){
  for(const [id,help] of Object.entries(tips)){
   const item=root.getElementById?.(id)??root.querySelector('[id="'+id+'"]');if(!item)continue;
-  const title=help+' · '+(shortcuts[id]??noShortcut);
+  const title=help+' · '+(Object.hasOwn(item.dataset,'customShortcut')?(item.dataset.customShortcut||noShortcut):(shortcuts[id]??noShortcut));
   item.title=title;const label=item.closest('label')??root.querySelector('label[for="'+id+'"]');if(label)label.title=title;
  }
  for(const item of root.querySelectorAll('#labExtras input[name="labCueFinish"]')){
@@ -265,5 +266,5 @@ export function applySettingTips(root=document){
     node.querySelectorAll(buttonSelector).forEach(applyButtonTip);
    }
   }
- }).observe(observe,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});}
+ }).observe(observe,{subtree:true,childList:true,attributes:true,attributeFilter:['title','data-custom-shortcut']});}
 }

@@ -521,8 +521,20 @@ test('103 measured post-contact target moves independently and practice starts b
  assert.equal(s.transferStart.velocity,undefined);
  assert.ok(Math.hypot(...s.transferStart.direction)>0);
 });
-import {recordShot,fineAimOffset,fineAngleStep,rightToLeftPower,validPosition} from './workspace-state.js';
-test('104 recent five shots and replacement without duplicating',()=>{let h=[];for(let i=0;i<8;i++)h=recordShot(h,{i});assert.deepEqual(h.map(s=>s.i),[3,4,5,6,7]);h=recordShot(h,{i:8},4);assert.deepEqual(h.map(s=>s.i),[3,4,5,6,8]);h=recordShot(h,{i:9},2);assert.deepEqual(h.map(s=>s.i),[3,4,9]);});
+import {HISTORY_LIMIT,recordShot,fineAimOffset,fineAngleStep,rightToLeftPower,validPosition} from './workspace-state.js';
+test('most recent ten completed shots, retaining older data and replacing without duplication',()=>{
+ const old=Array.from({length:5},(_,i)=>({i}));let h=old;
+ assert.equal(HISTORY_LIMIT,10);
+ for(let i=5;i<10;i++)h=recordShot(h,{i});
+ assert.deepEqual(h.map(s=>s.i),[0,1,2,3,4,5,6,7,8,9]);
+ for(let i=10;i<13;i++)h=recordShot(h,{i});
+ assert.deepEqual(h.map(s=>s.i),[3,4,5,6,7,8,9,10,11,12]);
+ h=recordShot(h,{i:13},9);
+ assert.deepEqual(h.map(s=>s.i),[3,4,5,6,7,8,9,10,11,13]);
+ h=recordShot(h,{i:14},2);
+ assert.deepEqual(h.map(s=>s.i),[3,4,14]);
+ assert.deepEqual(old.map(s=>s.i),[0,1,2,3,4]);
+});
 test('104 right-to-left power and precise aiming',()=>{assert.equal(rightToLeftPower(0),4);assert.equal(rightToLeftPower(1),0);assert.equal(rightToLeftPower(.5),2);assert.ok(Math.abs(fineAimOffset(.5,1)-.5005)<1e-10);assert.ok(fineAngleStep(.034,1)<.00004);assert.ok(validPosition({layout:{cue:[100,100]},heading:0,power:2},['cue']));});
 test('104 corresponding rail windows expose paired speeds; unmatched pocket-lip event stays unknown',()=>{
  const ga=readMatch('masters-grankin-averyanov-104.json').shots[0];

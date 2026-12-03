@@ -1,5 +1,5 @@
 // Versioned, local-only workspace data. Store shots, not simulated world objects.
-export const HISTORY_LIMIT=5, POSITION_LIMIT=50,FINE_CUT_STEP=.0005;
+export const HISTORY_LIMIT=10, POSITION_LIMIT=50,FINE_CUT_STEP=.0005;
 export function recordShot(history,entry,replaceAt=null){
  const out=history.slice();
  if(Number.isInteger(replaceAt)&&replaceAt>=0&&replaceAt<out.length){out.splice(replaceAt, out.length-replaceAt,structuredClone(entry));}else out.push(structuredClone(entry));

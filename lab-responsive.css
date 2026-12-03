@@ -725,3 +725,22 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labLiveReplay:not([h
  box-shadow:0 2px 7px #10292055;white-space:nowrap;touch-action:manipulation
 }
 #labPanel .labLiveReplay[hidden]{display:none}
+
+#labPanel #labCustomKeys,#labPanel #labPresetKeyGuide{margin:5px 0;padding:4px 6px;border:1px solid var(--line,#c8dde7);border-radius:7px}
+#labPanel #labCustomKeys summary,#labPanel #labPresetKeyGuide summary{cursor:pointer;font-weight:750}
+#labPanel #labCustomKeysList{display:grid;gap:4px;min-width:0}
+#labPanel #labCustomKeysList label{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,max-content);align-items:center;gap:6px;font-size:.78rem}
+#labPanel #labCustomKeysList select{min-width:0}
+#labPanel #labCustomKeysStatus{min-height:1.2em;margin-block:5px;font-size:.76rem}
+#labPanel #labPresetNumbers{list-style:none;padding-left:0;font-size:.82rem}
+
+/* Use the same history buttons in both desks; the series action moves to the
+   scrollable controls on touch so the bottom strip never needs another row. */
+#labPanel .labShotHistoryLabel{padding-inline:3px;font-size:.77rem;font-weight:650}
+#labPanel #labShotHistory[data-viewing="true"] #labShotCounter{color:var(--ink-08766c,#126a57);font-weight:750}
+#labPanel.labLandscape #labShotHistory{flex:0 0 auto;gap:2px;padding:0 1px;box-sizing:border-box;height:var(--lab-power-height)}
+#labPanel.labLandscape #labShotHistory .labShotHistoryLabel{display:none}
+#labPanel.labLandscape #labShotHistory :is(#labShotBack,#labShotForward){
+ min-width:23px;min-height:24px!important;padding:0 3px!important;font-size:13px!important;line-height:1
+}
+#labPanel.labLandscape #labShotCounter{min-width:33px;font-size:10px}
