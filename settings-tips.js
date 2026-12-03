@@ -219,6 +219,8 @@ function groupHelp(item,text){
  return null;
 }
 function applyButtonTip(item){
+ // Touch layout supplies its own hold-to-strike hint, not a keyboard shortcut.
+ if(item.id==='labStrike'&&item.closest('#labPanel.labTouchPower'))return;
  const svg=item.namespaceURI==='http://www.w3.org/2000/svg';
  const nativeTitle=svg?item.querySelector(':scope > title')?.textContent:item.getAttribute('title');
  const previous=state.get(item);

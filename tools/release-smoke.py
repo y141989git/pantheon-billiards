@@ -11,6 +11,7 @@ from replay_zoom_smoke import check_replay_zoom
 from early_replay_smoke import check_early_replay
 from user_hotkeys_smoke import check_user_hotkeys
 from pocket_profiles_smoke import check_pocket_profiles
+from mobile_home_smoke import check_mobile_home
 from settings_search_smoke import check_settings_search
 
 root = Path(__file__).resolve().parents[1]
@@ -328,6 +329,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator(".labScaleLane .labPowerLabels span:visible")).to_have_count(9)
             expect(page.locator(".labScaleLane .labPowerLabels span:visible").first).to_have_text("4")
             expect(page.locator(".labScaleLane .labPowerLabels span:visible").last).to_have_text("0")
+            expect(page.locator("#labMobileSetupNav #labReadyToggle")).to_be_visible()
+            expect(page.locator("#labPullCaption")).to_contain_text("Держите кнопку")
+            assert page.evaluate("""() => {
+                const b=s=>document.querySelector(s).getBoundingClientRect();
+                return b('#labMobileSetupNav').right<=b('.labPullShot').left+1 && b('#labStrike').right<=innerWidth &&
+                       b('#labShotCounter').width<=2;
+            }""")
             alignment=page.evaluate("""() => {
                 const b=s=>document.querySelector(s).getBoundingClientRect();
                 const rail=b('#labTable [data-rail-furniture] > rect');
@@ -1084,6 +1092,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(guide).to_be_focused()
     guide_page.close()
     check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_profiles(browser, f"http://127.0.0.1:{server.server_port}/")
     check_user_hotkeys(browser, f"http://127.0.0.1:{server.server_port}/")
     check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")

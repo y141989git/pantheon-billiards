@@ -744,3 +744,32 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labLiveReplay:not([h
  min-width:23px;min-height:24px!important;padding:0 3px!important;font-size:13px!important;line-height:1
 }
 #labPanel.labLandscape #labShotCounter{min-width:33px;font-size:10px}
+
+/* Fullscreen touch desk: the positions/history cluster leads the same row;
+   the power lane and Strike still share their original interactive widget. */
+#labMobileSetupNav[hidden],.labReadyToggleMobileText{display:none}
+#labPanel.labTouchPower .labPowerKeyboardHelp{display:none}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom{
+ grid-template-columns:max-content minmax(0,1fr)!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labPullShot{
+ grid-column:2!important;min-width:0;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labControls{display:none!important}
+#labPanel.labLandscape #labMobileSetupNav:not([hidden]){
+ display:flex;align-items:center;gap:3px;grid-column:1;grid-row:2;align-self:stretch;min-width:0;
+}
+#labPanel.labLandscape #labReadyToggle{min-width:72px;padding-inline:5px!important;font-size:10px!important;line-height:1}
+#labPanel.labLandscape .labReadyToggleMobileText{display:inline}
+#labPanel.labLandscape #labReadyPositions{left:0;right:auto}
+#labPanel.labLandscape #labShotHistory{position:relative;gap:2px;padding:0;border:0}
+#labPanel.labLandscape #labShotHistory :is(#labShotBack,#labShotForward){
+ inline-size:24px;min-inline-size:24px;min-block-size:24px!important;padding:0!important;line-height:1;
+}
+#labPanel.labLandscape #labShotCounter{
+ position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%);pointer-events:none;
+}
+@container (max-height:285px) or (max-width:500px){
+ #labPanel.labLandscape #labReadyToggle{min-width:36px;font-size:14px!important}
+ #labPanel.labLandscape .labReadyToggleMobileText{display:none}
+}

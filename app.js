@@ -2,7 +2,7 @@ import {mountTheme} from './theme.js?v=136';
 mountTheme();
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
-import {mountLab} from './lab.js?v=144';
+import {mountLab} from './lab.js?v=145';
 import {mountPool} from './pool.js?v=127';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=137';
 import {tableMarkup,scale} from './table.js?v=144';
@@ -141,7 +141,7 @@ async function openCalibrationGuide(){
  guide.focus({preventScroll:true});guide.scrollIntoView({block:'start'});
 }
 $('labCalibrationGuide').onclick=openCalibrationGuide;
-$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=144');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=145');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};
@@ -157,6 +157,25 @@ for(const t of tags){const label=document.createElement('label'),c=document.crea
 // Coach tools: all edits share the exercise JSON and the same SVG coordinates.
 const HISTORY_KEY='pantheon-coach-history-v1';let coachHistory=[];try{const v=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(Array.isArray(v))coachHistory=v.filter(x=>x?.exercise&&Number.isFinite(x.savedAt)).slice(0,40);}catch(_){}
 const lab=mountLab();
+// Move the canonical button; one action keeps native fullscreen user activation.
+const tableLaunch=$('labFullscreen'),tableDock=$('mobileTableDock'),tableOrigin=document.createComment('table-launch-desktop');
+tableLaunch.before(tableOrigin);
+const mobileEntry=matchMedia('(max-width:720px), (pointer:coarse) and (max-width:1000px)');
+function placeTableLaunch(){
+ if(mobileEntry.matches){if(tableLaunch.parentNode!==tableDock)tableDock.append(tableLaunch);}
+ else if(tableLaunch.previousSibling!==tableOrigin)tableOrigin.after(tableLaunch);
+}
+mobileEntry.addEventListener('change',placeTableLaunch);
+const openTableFullscreen=tableLaunch.onclick;
+tableLaunch.onclick=function(event){
+ if(this.parentNode===tableDock&&page!=='lab'){
+  if(discipline!=='russian')switchDiscipline('russian');
+  setPage('lab');lab.free();window.scrollTo(0,0);
+ }
+ return openTableFullscreen.call(this,event);
+};
+placeTableLaunch();
+
 let coachArrowStart=null,coachArrows=false,selectedShape=null,shelfSelected=null,aimSource=null,shelfPointer=null,shapeDrag=null,suppressTableClick=false;
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs={}){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}

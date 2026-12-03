@@ -335,3 +335,46 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
  .siteHeader .disciplineSwitch button{font-size:.73rem;padding-inline:5px}
  .siteBrand img{width:90px;height:29px}
 }
+
+/* Open the Russian table from mobile, before the secondary navigation.
+   The same #labFullscreen button stays in its original desktop toolbar. */
+.siteHeader .mobileTableDock{display:none}
+@media (max-width:720px), (pointer:coarse) and (max-width:1000px){
+ body:not(.labImmersive)>.siteHeader{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand theme" "table table" "nav nav";
+  gap:7px 8px;align-items:center;padding:8px max(8px,env(safe-area-inset-right)) 9px max(8px,env(safe-area-inset-left));
+ }
+ .siteHeader .brandRow{grid-area:brand;min-width:0;justify-content:flex-start;gap:6px;flex-wrap:nowrap}
+ .siteHeader .siteBrand{min-width:0;flex:0 1 auto;gap:6px}
+ .siteHeader .siteBrand img{width:clamp(72px,23vw,101px);height:auto;max-height:30px;flex:none}
+ .siteHeader .siteTagline{min-width:0;line-height:1.12;white-space:normal;overflow-wrap:normal;font-size:clamp(11px,3.35vw,15px)}
+ .siteHeader .headerVersion{font-size:clamp(10px,2.7vw,12px);padding:3px 4px;line-height:1}
+ .siteHeader>.themeToggle{grid-area:theme;margin:0;min-width:34px;min-height:34px}
+ body:not([data-discipline=pool])>.siteHeader .mobileTableDock:not(:empty){grid-area:table;display:block;min-width:0}
+ body[data-discipline=pool]:not(.labImmersive)>.siteHeader{grid-template-areas:"brand theme" "nav nav"}
+ #mobileTableDock #labFullscreen:not([hidden]){
+  display:flex!important;width:100%;min-height:45px;padding:7px 12px!important;align-items:center;justify-content:center;
+  border:1px solid #fff9;border-radius:10px;background:#fff;color:#074864;font-size:clamp(16px,4.7vw,22px)!important;
+  line-height:1.15;font-weight:800;box-shadow:0 2px 6px #002c4e40
+ }
+ #mobileTableDock #labFullscreen:active{background:#e2f5fc}
+ .siteHeader .disciplineSwitch{grid-area:nav;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;min-width:0;margin:0}
+ .siteHeader .disciplineSwitch button{
+  min-width:0;max-width:100%;height:auto;min-height:34px;padding:4px 5px;
+  white-space:normal;line-height:1.14;overflow-wrap:normal;text-align:center;font-size:clamp(11px,3.3vw,15px)
+ }
+ .siteHeader .disciplineSwitch svg{flex:0 0 15px;width:15px;height:15px}
+ body:not(.labImmersive) #labPanel .labGameTop{min-width:0}
+ body:not(.labImmersive) #labPanel .labGameNav{max-width:100%;min-width:0;flex-wrap:wrap}
+ body:not(.labImmersive) #labPanel .labGameNav button{min-width:0;white-space:normal;overflow-wrap:normal}
+}
+@media(max-width:325px){
+ .siteHeader .siteTagline{font-size:10px}
+ .siteHeader .headerVersion{padding-inline:3px}
+ .siteHeader .brandRow,.siteHeader .siteBrand{gap:4px}
+}
+@media (max-width:720px), (pointer:coarse) and (max-width:1000px){
+ body.labActive:not(.labImmersive) #labPanel:not([hidden]) .labGameBody{
+  width:auto!important;max-inline-size:100%;min-inline-size:0;box-sizing:border-box;margin-inline:0!important
+ }
+}
