@@ -866,8 +866,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         capture("masters", "#mastersPanel article svg")
         assert not errors, errors
         page.close()
-    browser.close()
-    server.shutdown()
     page=browser.new_page(viewport={"width":1440,"height":900})
     page.goto(f"http://127.0.0.1:{server.server_port}/")
     for offset,entry,color in [(0.005,"clean","#adf48a"),(0.010,"jaw","#ffe9a2"),(0.035,None,None)]:
@@ -890,3 +888,5 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labStatus")).to_contain_text("без забитых шаров",timeout=10000)
             expect(page.locator("#labTable [data-pocket-preview]")).to_have_count(0)
     page.close()
+    browser.close()
+    server.shutdown()
