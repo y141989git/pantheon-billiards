@@ -298,7 +298,7 @@ import {targetedPracticeLayout,trainingPositionValid} from './practice-layout.js
 test('096 targeted layouts are physically bounded, nonoverlapping and have varied pockets',()=>{let seed=96;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const kind of ['object','self']){const seen=new Set();let last='';for(let i=0;i<80;i++){const q=targetedPracticeLayout(kind,MODEL,pockets,rand,{verify:false,exclude:last});assert.ok(trainingPositionValid(q.balls,MODEL,pockets));assert.equal(q.kind,kind);assert.notEqual(q.signature,last);last=q.signature;seen.add(q.pocket);}assert.equal(seen.size,6);}});
 
 import {readFileSync as readDesktopSource} from 'node:fs';
-test('Simulator desktop and native fullscreen are separate; pocket gestures preserved',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(s.includes('await nativeFullscreenRoot.requestFullscreen()'));assert.ok(h.indexOf('id="labNativeFullscreen"')<h.indexOf('id="labExitFullscreen"'));assert.ok(s.includes("if(immersive)exitImmersive(false);"));assert.ok(s.includes("svg.addEventListener('contextmenu',e=>{const id=pocketHit(e)"));assert.ok(s.includes("choosePocket(id,$('labPocketKind').value,k,true)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(immersive"));});
+test('Simulator desktop and native fullscreen are separate; pocket gestures preserved',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(s.includes('await nativeFullscreenRoot.requestFullscreen()'));assert.ok(h.indexOf('id="labNativeFullscreen"')<h.indexOf('id="labExitFullscreen"'));assert.ok(s.includes("if(immersive)exitImmersive(false);"));assert.ok(s.includes("svg.addEventListener('contextmenu',e=>{const id=pocketHit(e)"));assert.ok(s.includes("openPocketPlans(id)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(immersive"));});
 
 import {strikeAtSpeed} from './physics.js';
 
@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=115');
+  assert.equal(entry,'app.js?v=116');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -619,4 +619,50 @@ test('pure follow and draw do not change launch heading even with cue elevation'
     assert.ok(Math.abs(speed-Math.hypot(vx,vy))<1e-12);
     assert.ok(Math.abs(wz)<1e-12);
   }
+});
+
+import {planPocketShots} from './pocket-shot-planner.js';
+test('pocket planner supplies independently verified direct foreign, thick and thin routes',()=>{
+ const input={gameKey:'russian',strikerId:'cue',targetId:'one',pocketId:'TL',force:1.7,tip:{side:0,vertical:0},aim:-2.356194490192345,
+  physicsOptions:{railCueAssist:true},balls:[{id:'cue',x:.6479190750187263,y:.8326101195788942},{id:'one',x:.5598778735473752,y:.39910722841508683}]};
+ const plans=planPocketShots(input);
+ const offsets={};
+ for(const [kind,plan] of Object.entries(plans)){
+  assert.ok(plan,kind);
+  const world=makeWorld(input.balls,input.physicsOptions);
+  strike(world,'cue',plan.aim,plan.force,plan.tip.vertical,plan.tip.side);
+  for(let n=0;n<4000&&world.running;n++)step(world);
+  const first=world.events.find(e=>e.kind==='ball');
+  assert.deepEqual(first.ids,['cue','one']);
+  const expectedBall=kind==='object'?'one':'cue';
+  assert.ok(world.events.some(e=>e.kind==='pocket'&&e.ids[0]===expectedBall&&e.pocket==='TL'),kind);
+  const {vx,vy}=first.before.cue;
+  offsets[kind]=Math.abs(vx*first.normal[1]-vy*first.normal[0])/Math.hypot(vx,vy);
+ }
+ assert.equal(plans.object.force,input.force);
+ assert.deepEqual(plans.object.tip,input.tip);
+ assert.ok(offsets.inOffThick<=.60 && offsets.inOffThin>=.72,offsets);
+ assert.equal(planPocketShots({...input,balls:[input.balls[0]]}).object,null);
+ assert.equal(planPocketShots({...input,balls:[{id:'cue',x:.8,y:.8},{id:'one',x:.4,y:.4}]}).inOffThin,null);
+});
+
+test('foreign plans use the clicked pocket and current force for all six pockets',()=>{
+ for(const {id,x,y,nx,ny} of pocketGeometry()){
+  const balls=[{id:'cue',x:x-.85*nx,y:y-.85*ny},{id:'one',x:x-.40*nx,y:y-.40*ny}];
+  const params={railCueAssist:true};
+  const plans=planPocketShots({balls,strikerId:'cue',targetId:'one',pocketId:id,force:2.5,tip:{side:0,vertical:0},aim:Math.atan2(ny,nx),physicsOptions:params});
+  assert.ok(plans.object,id);
+  assert.equal(plans.object.force,2.5);
+  const w=makeWorld(balls,params);
+  strike(w,'cue',plans.object.aim,plans.object.force,0,0);
+  for(let n=0;n<4000&&w.running;n++)step(w);
+  assert.ok(w.events.some(e=>e.kind==='pocket'&&e.ids[0]==='one'&&e.pocket===id),id);
+ }
+});
+
+import {releases} from './history.js';
+test('release history ends at the version shown in the app',()=>{
+ const pkg=JSON.parse(readDesktopSource(new URL('./package.json',import.meta.url),'utf8'));
+ assert.equal(releases.at(-1).version,pkg.version.split('.').slice(0,2).join('.'));
+ assert.equal(new Set(releases.map(r=>r.version)).size,releases.length);
 });

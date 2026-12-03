@@ -271,3 +271,12 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-t
 .labTipLengthPresets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0}
 #labPanel .labTipLengthPresets button{min-width:0;padding:4px!important;white-space:nowrap;line-height:1.2}
 #labPanel .labTipLengthPresets button[aria-pressed="true"]{color:white;background:#156653;border-color:#156653}
+
+#labPocketPlans{width:min(360px,calc(100vw - 28px));max-height:calc(100dvh - 28px);border:1px solid var(--line,#c9dce7);border-radius:10px;padding:11px;color:var(--ink,#143550);background:var(--paper,#f6fbff)}
+#labPocketPlans::backdrop{background:#142c3a38}
+#labPocketPlans .labPlanHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#labPocketPlans .labPlanHeading button{font-size:17px;color:white;background:#a33236;border-color:#a33236;min-width:30px;padding:1px 7px}
+#labPocketPlans p{margin:6px 0;font-size:.82em}
+#labPocketPlans .labPlanChoices{display:grid;gap:4px}
+#labPocketPlans .labPlanChoices button{text-align:left}
+#labPocketPlans .labPlanChoices small{display:block;font-weight:400}

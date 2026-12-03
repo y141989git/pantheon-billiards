@@ -14,7 +14,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     for width, height in [(1440, 900), (390, 844)]:
-        page = browser.new_page(viewport={"width": width, "height": height})
+        page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 1024)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(f"http://127.0.0.1:{server.server_port}/")
@@ -176,6 +176,63 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.keyboard.press("p")
             expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
             assert shot_settings() == {**preset, "power": gesture_power}, [shot_settings(), preset, gesture_power]
+        if width >= 1024:
+            def load_pocket_fixture():
+                page.evaluate("""async () => {
+                    const {field} = await import('./table.js?v=083');
+                    const convert = ([x,y]) => [field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+                    const layout = {
+                        cue: convert([.6479190750187263,.8326101195788942]),
+                        one: convert([.5598778735473752,.39910722841508683])
+                    };
+                    sessionStorage.setItem('pantheon-lab-reload-v1', JSON.stringify({
+                        layout,initial:layout,heading:Math.atan2(.39910722841508683-.8326101195788942,.5598778735473752-.6479190750187263),mode:'free',
+                        power:1.7,striker:'cue',target:'one',side:0,vertical:0,reality:'exact'
+                    }));
+                }""")
+                page.reload()
+                expect(page.locator("#labPower")).to_have_value("1.7")
+            for option, potted in [("Чужой","one"),("Свой 1","cue"),("Свой 2","cue")]:
+                load_pocket_fixture()
+                pocket = page.locator('[data-pocket-hit="TL"]')
+                menu = page.locator("#labPocketPlans")
+                locate_ball = lambda key: page.locator(f"#lab-{key}")
+                centers = [locate_ball(k).get_attribute("transform") for k in ("cue","one")]
+                pocket.dblclick()
+                expect(menu).to_be_visible()
+                expect(menu.get_by_role("button", name=option, exact=True)).to_be_enabled()
+                if option == "Чужой":
+                    page.screenshot(path=output / f"{width}-pocket-plans.png")
+                    menu.get_by_role("button", name="Закрыть варианты удара").click()
+                    expect(menu).to_be_hidden()
+                    assert centers == [locate_ball(k).get_attribute("transform") for k in ("cue","one")]
+                    pocket.focus()
+                    page.keyboard.press("Enter")
+                    expect(menu.get_by_role("button", name=option, exact=True)).to_be_enabled()
+                menu.get_by_role("button", name=option, exact=True).click()
+                expect(menu).to_be_hidden()
+                expect(page.locator("#labStatus")).to_contain_text("прицел, сила и точка выставлены")
+                assert centers == [locate_ball(k).get_attribute("transform") for k in ("cue","one")]
+                page.locator("#labStrike").click()
+                expect(locate_ball(potted)).to_be_hidden(timeout=10000)
+                expect(page.locator("#labStatus")).to_contain_text("Забито:", timeout=18000)
+                page.locator("#labTable").focus()
+                page.keyboard.press("p")
+                assert centers == [locate_ball(k).get_attribute("transform") for k in ("cue","one")]
+        else:
+            pocket = page.locator('[data-pocket-hit="TL"]')
+            pocket.scroll_into_view_if_needed()
+            center = pocket.bounding_box()
+            assert center
+            x,y = center["x"]+center["width"]/2,center["y"]+center["height"]/2
+            menu = page.locator("#labPocketPlans")
+            assert page.evaluate("([x,y]) => document.elementFromPoint(x,y)?.closest('[data-pocket-hit]')?.getAttribute('data-pocket-hit')", [x,y]) == "TL"
+            page.touchscreen.tap(x,y)
+            assert not menu.is_visible()
+            page.touchscreen.tap(x,y)
+            expect(menu).to_be_visible()
+            menu.get_by_role("button", name="Закрыть варианты удара").tap()
+            expect(menu).to_be_hidden()
         navigate("#mastersTop", "#labMenuMasters")
         capture("masters", "#mastersPanel article svg")
         assert not errors, errors
