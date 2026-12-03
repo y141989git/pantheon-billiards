@@ -49,6 +49,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(native).to_have_attribute("aria-pressed", "false")
             assert page.evaluate("document.body.classList.contains('labImmersive') && !document.fullscreenElement")
             page.keyboard.press("f")
+        if width >= 1000:
+            expect(page.locator("#labPocketChooser")).to_have_count(0)
+            picker = page.locator("#labPocketMode")
+            if picker.is_enabled():
+                picker.click()
+                expect(picker).to_have_attribute("aria-pressed", "true")
+                page.keyboard.press("Escape")
+                expect(picker).to_have_attribute("aria-pressed", "false")
         navigate("#mastersTop", "#labMenuMasters")
         capture("masters", "#mastersPanel article svg")
         assert not errors, errors
