@@ -1182,21 +1182,25 @@ svg.addEventListener('pointerdown',e=>{
  if(!pair)return;
  const [id,[x,y]]=pair;consume(e);svg.focus({preventScroll:true});
  cancelCalculation();stopTableStroke();releaseCueAimLock();stopAimHold();stopCueMove();
- sandboxDrag={pointer:e.pointerId,id,offset:[x-p.x,y-p.y],samples:[{x,y,t:e.timeStamp}],moved:false,curve:sandboxCurve};
+ sandboxDrag={pointer:e.pointerId,id,offset:[x-p.x,y-p.y],samples:[{x:p.x,y:p.y,t:e.timeStamp}],moved:false,swept:false,curve:sandboxCurve};
  svg.classList.add('sandboxDragging');svg.setPointerCapture(e.pointerId);
 },true);
 function moveSandboxBall(e){
  const g=sandboxDrag,p=point(e),a=layout[g.id];
  if(!a)return;
  g.curve=e.shiftKey?(e.altKey?1:-1):sandboxCurve;
+ const latest=g.samples.at(-1),travel=Math.hypot(p.x-latest.x,p.y-latest.y);
+ if(travel>=(g.swept?.16:1.8)){
+  g.swept=true;g.samples.push({x:p.x,y:p.y,t:e.timeStamp});
+  while(g.samples.length>25||g.samples.length>2&&e.timeStamp-g.samples[0].t>170)g.samples.shift();
+ }
  const vector=[p.x+g.offset[0]-a[0],p.y+g.offset[1]-a[1]],length=Math.hypot(...vector);
  if(length<(g.moved?.16:1.8))return;
  const obstacles=Object.entries(layout).filter(([id])=>id!==g.id).map(([,q])=>q);
  let next=null;
  for(const fraction of [1,.75,.5,.25]){next=cueBallKeyboardPosition(a,vector,fraction,field,ballRadius,obstacles);if(next)break;}
  if(!next||!modify(g.id,{x:next[0],y:next[1]}))return;
- g.moved=true;g.samples.push({x:next[0],y:next[1],t:e.timeStamp});
- while(g.samples.length>25||g.samples.length>2&&e.timeStamp-g.samples[0].t>170)g.samples.shift();
+ g.moved=true;
  draw();
 }
 svg.addEventListener('pointermove',e=>{
@@ -1205,8 +1209,8 @@ svg.addEventListener('pointermove',e=>{
 for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,e=>{
  const g=sandboxDrag;if(g?.pointer!==e.pointerId)return;
  consume(e);
- if(type==='pointerup'&&g.moved)moveSandboxBall(e);
- const velocity=type==='pointerup'&&!$('labSandboxPlace').checked&&g.moved?gestureVelocity(g.samples,e.timeStamp,S):null;
+ if(type==='pointerup'&&g.swept)moveSandboxBall(e);
+ const velocity=type==='pointerup'&&!$('labSandboxPlace').checked&&g.swept?gestureVelocity(g.samples,e.timeStamp,S):null;
  cancelSandboxDrag();
  if(velocity)startSandboxThrow(g.id,{vx:velocity[0],vy:velocity[1],curve:g.curve});
  else if(g.moved){draw();saveFree();$('labStatus').textContent=label(g.id)+' · позиция выставлена.';}
