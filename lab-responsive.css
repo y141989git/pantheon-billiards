@@ -312,3 +312,15 @@ body.labImmersive #labPanel:not(.labLandscape):not([hidden]) .labGameBottom,body
 #labPanel .labGameBottom>.labMouseStrokePanel #labMouseStrokeReadout{margin:0}
 #labPanel:not(.labLandscape) .labLeftColumn :is(#labStatus,#labAutoAimStatus,#labRouteSequence){display:block!important;height:16px;min-height:16px;max-height:16px;box-sizing:border-box;line-height:16px!important;margin-block:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #labPanel .labTipLengthPresets+.labTipLengthPresets{margin-top:0}
+
+/* Keep the simulator label and its metadata to two lines. */
+#labPanel .labGameBrand{flex:none;gap:2px}
+#labPanel .labGameMeta{display:flex;align-items:baseline;gap:6px;white-space:nowrap;line-height:1}
+#labPanel .labGameMeta small:not([hidden]){display:inline;font-size:.70em;letter-spacing:0;color:var(--muted)}
+#labPanel .labGameMeta .labVersion{font-size:.7em}
+@media(min-width:1050px){
+ body.labActive:not(.labImmersive) #labPanel>.labGameTop{flex-wrap:nowrap}
+ body.labActive:not(.labImmersive) #labPanel>.labGameTop .labGameNav{justify-content:flex-end;column-gap:3px}
+ body.labActive:not(.labImmersive) #labPanel>.labGameTop .labGameNav button{padding-inline:6px!important}
+}
+@media(max-width:720px){#labPanel .labGameMeta small:not([hidden]){display:none}}

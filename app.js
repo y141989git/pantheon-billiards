@@ -9,6 +9,18 @@ import {tableMarkup,scale,ballRadius} from './table.js?v=117';
 import {shotAt,playbackTimeline,playerViewBox,guideAt,guideSegmentsAt,contactAt,shotProfile,shotPower,shotIndicator} from './motion.js?v=100';
 import {drawPlayer} from './player.js?v=058';
 const $=id=>document.getElementById(id);let library=mergeLibrary();try{const v=JSON.parse(localStorage.getItem('pantheon-billiards-v1')||'null');if(Array.isArray(v)&&v.length)library=mergeLibrary(v)}catch(e){console.warn(e)}
+const sidebar=$('siteSidebarToggle'),sidebarKey='onbill-sidebar-collapsed-v1';
+function setSiteSidebar(collapsed){
+ $('siteLayout').classList.toggle('sidebarCollapsed',collapsed);$('siteSidebarContent').hidden=collapsed;
+ sidebar.setAttribute('aria-expanded',String(!collapsed));
+ const label=collapsed?'Развернуть левое меню':'Свернуть левое меню';
+ sidebar.setAttribute('aria-label',label);sidebar.title=label;sidebar.firstElementChild.textContent=collapsed?'›':'‹';
+}
+let sidebarCollapsed=false;
+try{sidebarCollapsed=localStorage.getItem(sidebarKey)==='true';}catch(_){}
+setSiteSidebar(sidebarCollapsed);
+sidebar.onclick=()=>{sidebarCollapsed=!sidebarCollapsed;setSiteSidebar(sidebarCollapsed);try{localStorage.setItem(sidebarKey,String(sidebarCollapsed));}catch(_){}};
+
 let exercise=library[0],playback=playbackTimeline(exercise),time=0,playing=false,last=null,raf=0,autoRaf=0,edit=false,drag=null;
 const svg=$('table');svg.innerHTML=tableMarkup(keys);
 let discipline='russian',activeTag='',activeLevel=0,page='library',catalogScroll=0,returnFocusId=null;
@@ -105,7 +117,7 @@ async function openMasters(){
   }
 }
 $('mastersTop').onclick=$('mastersTab').onclick=$('labMenuMasters').onclick=openMasters;
-$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{setPage('engine');window.scrollTo(0,0);if(!engineReady){try{const m=await import('./engine-guide.js?v=100');if(!engineReady){m.renderEngineGuide($('engineContent'));engineReady=true;}}catch(e){$('engineContent').textContent='Не удалось загрузить паспорт движка. Откройте раздел повторно.';}}};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=119');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{setPage('engine');window.scrollTo(0,0);if(!engineReady){try{const m=await import('./engine-guide.js?v=100');if(!engineReady){m.renderEngineGuide($('engineContent'));engineReady=true;}}catch(e){$('engineContent').textContent='Не удалось загрузить паспорт движка. Откройте раздел повторно.';}}};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=120');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};

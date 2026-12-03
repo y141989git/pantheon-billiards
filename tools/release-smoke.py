@@ -18,6 +18,44 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(f"http://127.0.0.1:{server.server_port}/")
+        if width >= 1024:
+            # At 80% a 992px-wide content area exposes ~1240 CSS pixels.
+            page.set_viewport_size({"width":1240,"height":800})
+            expect(page.locator(".siteTagline")).to_have_text("Катай по красоте")
+            expect(page.locator(".siteBrand img")).to_have_attribute("alt","OnBill")
+            page.wait_for_function("document.querySelector('.siteBrand img').naturalWidth > 0")
+            header=page.evaluate("""() => {
+                const b=s=>document.querySelector(s).getBoundingClientRect();
+                const center=s=>b(s).y+b(s).height/2;
+                return {rows:['.siteBrand','#coachToggle','#mastersTop','.siteHeader>.themeToggle'].map(center),
+                        height:b('.siteHeader').height,over:document.documentElement.scrollWidth>innerWidth};
+            }""")
+            assert max(header["rows"])-min(header["rows"])<=3 and header["height"]<54 and not header["over"], header
+            simulator=page.evaluate("""() => {
+                const r=s=>document.querySelector(s).getBoundingClientRect();
+                return {meta:r('.labGameMeta').top,body:r('.labGameMeta small').top,
+                        version:r('#labRelease').top,height:r('.labGameBrand').height,visible:r('.labGameMeta small').height};
+            }""")
+            assert simulator["visible"] and abs(simulator["version"]-simulator["body"])<5 and simulator["height"]<40, simulator
+            left=page.locator("#siteSidebarToggle")
+            expect(left).to_have_attribute("aria-expanded","true")
+            initial_x=page.locator("main").bounding_box()["x"]
+            left.click()
+            expect(left).to_have_attribute("aria-expanded","false")
+            expect(page.locator("#siteSidebarContent")).to_be_hidden()
+            assert initial_x-page.locator("main").bounding_box()["x"]>80
+            page.reload()
+            expect(left).to_have_attribute("aria-expanded","false")
+            left.click()
+            expect(left).to_have_attribute("aria-expanded","true")
+            expect(page.locator("#siteSidebarContent")).to_be_visible()
+            page.evaluate("document.documentElement.style.zoom='80%'")
+            assert page.evaluate("""() => {
+                const y=e=>{const b=e.getBoundingClientRect();return b.top+b.height/2};
+                return Math.abs(y(document.querySelector('.siteBrand'))-y(document.querySelector('#mastersTop')))<4
+            }""")
+            page.evaluate("document.documentElement.style.removeProperty('zoom')")
+            page.set_viewport_size({"width":width,"height":height})
         def capture(name, selector):
             element = page.locator(selector).first
             expect(element).to_be_visible()

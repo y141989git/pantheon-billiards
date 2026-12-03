@@ -301,3 +301,37 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-t
 #labPanel .labCompactStrike[data-ball-color=burgundy]{background:linear-gradient(#8b3050,#491128);border-color:#58182f;color:#fff4f8}
 #labPanel .labCompactStrike[data-ball-color=white]{background:linear-gradient(#fffdf1,#e8ddb0);border-color:#aaa070;color:#322b1c}
 #labPanel .labCompactStrike.isCharging{box-shadow:inset 0 0 0 2px #fff8,0 0 0 1px #735621}
+
+/* OnBill brand and one-row navigation at desktop browser widths. */
+body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px;padding:8px clamp(10px,2.4vw,25px)}
+.siteHeader .brandRow,.siteBrand{display:flex;align-items:center;gap:8px;flex:none}
+.siteHeader .brandRow{order:0}
+.siteBrand img{display:block;width:103px;height:32px;padding:1px 5px;background:#fff;border-radius:6px}
+.siteTagline{color:#fff;font-size:clamp(13px,1.35vw,18px);font-weight:750;line-height:1.15;white-space:nowrap}
+.siteHeader .headerVersion{font-size:13px;font-weight:700;letter-spacing:0;padding:4px 6px;border-radius:6px}
+.siteHeader .disciplineSwitch{display:flex;gap:5px;order:2;width:100%;margin:0}
+.siteHeader .disciplineSwitch button{min-height:32px;padding:4px 9px;white-space:nowrap;font-size:.81rem;gap:4px}
+.siteHeader .disciplineSwitch svg{width:17px;height:17px}
+.siteHeader>.themeToggle{order:1;margin-left:auto;min-width:32px;min-height:32px;color:#fff;background:#ffffff18;border:1px solid #ffffff65;padding:2px 6px}
+.siteSidebarToggle{display:none}
+#siteSidebarContent[hidden]{display:none!important}
+@media(min-width:840px){
+ body>.siteHeader{flex-wrap:nowrap}
+ .siteHeader .disciplineSwitch{order:1;flex:0 1 auto;width:auto}
+ .siteHeader .disciplineSwitch button{flex:0 0 auto}
+ .siteHeader>.themeToggle{order:2}
+}
+@media(min-width:721px){
+ body:not(.labImmersive) #siteLayout.sidebarCollapsed{grid-template-columns:37px minmax(0,1fr)}
+ #siteLayout .siteSidebar{padding-top:8px}
+ .siteSidebarToggle{display:grid;place-items:center;margin:0 0 8px auto;width:28px;height:28px;padding:0;font-size:23px;line-height:1}
+ #siteLayout.sidebarCollapsed .siteSidebar{padding:8px 4px}
+ #siteLayout.sidebarCollapsed .siteSidebarToggle{margin-inline:auto}
+}
+@media(max-width:720px){
+ #siteSidebarContent[hidden]{display:block!important}
+}
+@media(max-width:400px){
+ .siteHeader .disciplineSwitch button{font-size:.73rem;padding-inline:5px}
+ .siteBrand img{width:90px;height:29px}
+}
