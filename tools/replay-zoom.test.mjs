@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialReplayZoom,saveReplayZoom,replayZoomCamera} from '../replay-zoom.js';
-import {makeWorld,step,strike} from '../physics-russian.js';
+import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCenter} from '../replay-zoom.js';
+import {makeWorld,step,strike,MODEL} from '../physics-russian.js';
 
 test('Slow Mo magnifier is on by default and remembers explicit off',()=>{
  const data=new Map(),store={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
@@ -12,34 +12,86 @@ test('Slow Mo magnifier is on by default and remembers explicit off',()=>{
  assert.equal(initialReplayZoom(store),true);
  assert.equal(initialReplayZoom({getItem(){throw Error()}}),true);
 });
-
-test('real straight-in replay shows distinct actual ball contact and pocket mouth',()=>{
- const world=makeWorld([{id:'cue',x:1.75,y:.93},{id:'one',x:1.75,y:.36}],{});
- strike(world,'cue',-Math.PI/2,1,0,0);
- const before=JSON.stringify(world),camera=replayZoomCamera(),seen=new Map();
- assert.equal(camera(world),null);
- assert.equal(JSON.stringify(world),before);
+const straight=[{id:'cue',x:1.75,y:.93},{id:'one',x:1.75,y:.36}];
+const shot={striker:'cue',target:'one'};
+function started(balls,angle,power){
+ const w=makeWorld(balls,MODEL);
+ strike(w,'cue',angle,power,0,0);
+ return w;
+}
+function compare(balls,angle,power,known=true,review=null){
+ const source=started(balls,angle,power);
+ while(source.running)step(source);
+ const world=started(balls,angle,power),camera=replayZoomCamera(),seen=new Map(),src=known?{events:source.events,shot}:{shot};
  while(world.running){
   step(world);
-  const focus=camera(world);
-  if(focus)seen.set(focus.kind,focus);
+  const focus=camera(world,review,undefined,src);
+  if(focus){
+   const row=seen.get(focus.kind)??[];
+   row.push({time:world.time,focus});
+   seen.set(focus.kind,row);
+  }
  }
- assert.deepEqual([...seen.keys()],['contact','pocket']);
- const impact=world.events.find(e=>e.kind==='ball');
- const mouth=world.pockets.find(p=>p.id==='TM');
- assert.deepEqual(seen.get('contact').center,[impact.x,impact.y]);
- assert.deepEqual(seen.get('pocket').center,[mouth.x,mouth.y]);
- assert.equal(seen.get('pocket').id,'one');
+ return {source,world,seen};
+}
+
+test('real distant contact does not cut away from the target-ball pocket replay',()=>{
+ const {source,world,seen}=compare(straight,-Math.PI/2,1);
+ const impact=source.events.find(e=>e.kind==='ball'),p=source.pockets.find(p=>p.id==='TM');
+ assert.ok(impact);
+ assert.deepEqual([...seen.keys()],['approach','pocket']);
+ assert.ok(seen.get('approach')[0].time>impact.time);
+ assert.deepEqual(seen.get('pocket')[0].focus.center,[p.x,p.y]);
+ assert.equal(seen.get('pocket')[0].focus.id,'one');
+ assert.deepEqual(world.events,source.events);
+});
+
+test('nearby real ball contact and both jaws precede object-ball entry in one steady shot',()=>{
+ const balls=[{id:'cue',x:1.76,y:.24},{id:'one',x:1.76,y:.14}];
+ const {source,seen}=compare(balls,-Math.PI/2,1.4);
+ const contact=source.events.find(e=>e.kind==='ball'),jaws=source.events.filter(e=>e.kind==='jaw');
+ const pot=source.events.find(e=>e.kind==='pocket'&&e.ids[0]==='one');
+ assert.ok(contact&&jaws.length>=2&&pot);
+ const near=seen.get('near-contact')[0].focus;
+ assert.deepEqual([...seen.keys()],['approach','near-contact','jaw','pocket']);
+ assert.deepEqual(near.points.slice(1),contact.ids.map(id=>contact.centers[id]));
+ for(const kind of ['jaw','pocket']){
+  const phase=seen.get(kind)[0];
+  assert.deepEqual(phase.focus.center,near.center);
+  assert.deepEqual(phase.focus.points,near.points);
+  assert.ok(phase.time>=(kind==='jaw'?jaws[0]:pot).time);
+ }
+ const shifted=replayZoomCenter(near,.45,.34,source.c.radius);
+ assert.notDeepEqual(shifted,near.center);
+ assert.ok([near.center,...near.points].every(p=>Math.abs(p[1]-shifted[1])+source.c.radius<.17));
+ assert.deepEqual(replayZoomCenter(near,.17,.10,source.c.radius),near.center);
+ assert.equal(compare(balls,-Math.PI/2,1.4,false).seen.has('jaw'),true);
+});
+
+test('real expelled object ball shows its jaw but never shows a pot in the lens',()=>{
+ const balls=[{id:'cue',x:1.77,y:.24},{id:'one',x:1.77,y:.14}];
+ const {source,seen}=compare(balls,-Math.PI/2,1.4);
+ assert.ok(source.events.some(e=>e.kind==='jaw'&&e.ids[0]==='one'));
+ assert.ok(!source.potted.includes('one'));
+ assert.ok(seen.has('jaw'));
+ assert.ok(!seen.has('pocket'));
+});
+
+test('completed shot without a pocket or jaw keeps the general contact fallback',()=>{
+ const balls=[{id:'cue',x:1.05,y:.75},{id:'one',x:1.22,y:.75}];
+ const {source,seen}=compare(balls,0,.32);
+ assert.deepEqual(source.events.map(e=>e.kind),['ball']);
+ assert.deepEqual([...seen.keys()],['contact']);
 });
 
 test('contact clusters hold the camera, and a known missed pocket stays reviewable',()=>{
  const world={time:.25,running:true,events:[
   {kind:'ball',time:.1,x:1,y:1},{kind:'ball',time:.2,x:2,y:1}],
   balls:[{id:'x',x:.1,y:.1}],pockets:[]};
- const camera=replayZoomCamera();
- assert.deepEqual(camera(world).center,[1,1]);
+ const camera=replayZoomCamera(),trace={events:world.events};
+ assert.deepEqual(camera(world,null,undefined,trace).center,[1,1]);
  world.time=.5;
- assert.equal(camera(world),null);
+ assert.equal(camera(world,null,undefined,trace),null);
  assert.equal(camera(world,{id:'x',center:[0,0],time:null,contactTime:.1}).kind,'miss');
  assert.equal(camera({...world,events:[]},null),null);
 });

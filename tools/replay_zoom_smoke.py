@@ -43,10 +43,9 @@ def check_replay_zoom(browser, url, output):
         expect(table).to_have_attribute("data-replay-phase", "setup")
         expect(table).to_have_attribute("data-replay-phase", "flight", timeout=5000)
         assert table.locator("[data-replay-aim]").evaluate("el=>getComputedStyle(el).display") == "none"
-        expect(lens).to_have_attribute("data-focus", "contact", timeout=7500)
-        expect(lens).to_be_visible()
-        expect(lens.locator("figcaption")).to_contain_text("Касание шаров")
-        page.screenshot(path=output / "replay-contact-lens.png")
+        expect(lens).to_be_hidden()
+        expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
+        expect(lens.locator("figcaption")).to_contain_text("Подход к лузе")
         expect(lens).to_have_attribute("data-focus", "pocket", timeout=8500)
         expect(lens).to_be_visible()
         expect(lens.locator("figcaption")).to_contain_text("Вход в лузу")
@@ -71,5 +70,49 @@ def check_replay_zoom(browser, url, output):
         assert not page.evaluate("window.replayZoomAppeared")
         page.reload()
         expect(zoom).not_to_be_checked()
+    finally:
+        page.close()
+
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    try:
+        page.goto(url)
+        page.evaluate("""async () => {
+            const {field}=await import('./table.js?v=136');
+            const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+            const layout={cue:to(1.7652,.24),one:to(1.7652,.14)};
+            sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({
+                layout,initial:layout,heading:-Math.PI/2,mode:'free',power:1.4,
+                striker:'cue',target:'one',side:0,vertical:0,reality:'exact',params:{rubberCompression:.002}
+            }));
+        }""")
+        page.reload()
+        page.locator("#labTable").focus()
+        page.keyboard.press("Space")
+        expect(page.locator("#labMissReview")).to_have_attribute("data-outcome", "pot", timeout=12000)
+        page.locator("#labReplayRate").select_option(".1")
+        page.evaluate("""() => {
+            const lens=document.querySelector('#labMissLens');
+            window.replayLensScenes=[];window.nearLensFrame=null;
+            new MutationObserver(() => {
+                const kind=lens.dataset.focus;
+                if(lens.hidden||window.replayLensScenes.at(-1)===kind)return;
+                window.replayLensScenes.push(kind);
+                if(kind==='near-contact'){
+                    const el=lens.querySelector('svg'), vb=el.viewBox.baseVal, mouth=el.querySelector('[data-pocket-shape=TM]');
+                    const balls=['cue','one'].map(k=>el.querySelector('#review-'+k).transform.baseVal.getItem(0).matrix);
+                    window.nearLensFrame={mouth:!!mouth,both:balls.every(b=>b.e>=vb.x&&b.e<=vb.x+vb.width&&b.f>=vb.y&&b.f<=vb.y+vb.height)};
+                }
+            }).observe(lens,{attributeFilter:['data-focus','hidden']});
+        }""")
+        page.keyboard.press("s")
+        lens = page.locator("#labMissLens")
+        page.wait_for_function("window.replayLensScenes.includes('jaw')", timeout=14000)
+        frame=page.evaluate("window.nearLensFrame")
+        assert frame and frame["mouth"] and frame["both"], frame
+        page.screenshot(path=output / "replay-near-pocket-lens.png")
+        expect(lens).to_have_attribute("data-focus", "pocket", timeout=5000)
+        expect(lens.locator("figcaption")).to_contain_text("Вход в лузу")
+        phases=page.evaluate("window.replayLensScenes")
+        assert phases[-3:]==["near-contact","jaw","pocket"], phases
     finally:
         page.close()

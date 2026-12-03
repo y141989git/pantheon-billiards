@@ -8,6 +8,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 from replay_zoom_smoke import check_replay_zoom
+from early_replay_smoke import check_early_replay
 from settings_search_smoke import check_settings_search
 
 root = Path(__file__).resolve().parents[1]
@@ -1081,6 +1082,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(guide).to_be_focused()
     guide_page.close()
     check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_zoom(browser, f"http://127.0.0.1:{server.server_port}/", output)
     browser.close()
     server.shutdown()

@@ -716,3 +716,12 @@ body.labImmersive #labPanel.labLandscape .labScaleLane .labPowerLabels{
 body.labImmersive #labPanel.labLandscape #labPullCaption{
  align-self:start;margin-top:2px;font-size:9px!important;line-height:1.08;
 }
+#labPanel .labBoardWrap:has(.labLiveReplay:not([hidden])){position:relative}
+body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labLiveReplay:not([hidden])){position:absolute}
+#labPanel .labLiveReplay{
+ position:absolute;inset-inline-start:12%;inset-block-end:6px;z-index:12;
+ box-sizing:border-box;min-height:29px;padding:3px 8px;border:1px solid #85ab9b;
+ border-radius:8px;background:#194a3b;color:#fff;font-size:.76rem;font-weight:700;
+ box-shadow:0 2px 7px #10292055;white-space:nowrap;touch-action:manipulation
+}
+#labPanel .labLiveReplay[hidden]{display:none}

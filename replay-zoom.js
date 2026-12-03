@@ -7,39 +7,127 @@ export function initialReplayZoom(storage){
 export function saveReplayZoom(storage,enabled){
  try{storage?.setItem(REPLAY_ZOOM_KEY,enabled?'on':'off');}catch(_){}
 }
-const contactHold=.31, pocketHold=.44;
+const contactHold=.31,pocketHold=.44,jawHold=.62,maxNearDistance=.29;
 const finitePoint=([x,y]=[])=>Number.isFinite(x)&&Number.isFinite(y);
-function location(event,world){
- if(event.kind==='pocket'){
-  const p=world.pockets?.find(p=>p.id===event.pocket);
-  if(p&&finitePoint([p.x,p.y]))return [p.x,p.y];
- }
- const center=[event.x,event.y];
- return finitePoint(center)?center:null;
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const idOf=e=>e.ids?.[0],pos=e=>[e.x,e.y],mouth=p=>[p.x,p.y];
+const lookup=(world,id)=>world.pockets?.find(p=>p.id===id);
+const eventPocket=(e,world)=>{
+ const p=lookup(world,e.pocket);
+ return p&&finitePoint(mouth(p))&&(e.kind==='pocket'||finitePoint(pos(e))&&dist(pos(e),mouth(p))<=.22)?p:null;
+};
+function nearbyImpact(event,id,center){
+ if(event.kind!=='ball'||!event.ids?.includes(id)||!finitePoint(pos(event))||dist(pos(event),center)>maxNearDistance)return null;
+ const centers=event.ids.map(k=>event.centers?.[k]).filter(finitePoint);
+ return {time:event.time,points:[pos(event),...centers]};
+}
+function pointsTowardPocket(position,velocity,p,radius,extent){
+ if(!finitePoint(position)||!Number.isFinite(velocity?.vx)||!Number.isFinite(velocity?.vy))return false;
+ const [dx,dy]=[p.x-position[0],p.y-position[1]],distance=Math.hypot(dx,dy),speed=Math.hypot(velocity.vx,velocity.vy);
+ if(distance>extent||speed<.055||distance<1e-9)return false;
+ return dx*velocity.vx+dy*velocity.vy>0&&Math.abs(dx*velocity.vy-dy*velocity.vx)/speed<=Math.max(p.m??0,2.1*radius);
+}
+function orderBall(e,shot){
+ if(shot?.goalPocket===e.pocket&&shot.goalTarget&&idOf(e)===(shot.goalKind==='self'?shot.striker:shot.goalTarget))return 0;
+ return idOf(e)===shot?.target?1:idOf(e)===shot?.striker?3:2;
+}
+function plannedRoute(events,world,review,shot){
+ const valid=events.filter(e=>(e.kind==='pocket'||e.kind==='jaw')&&Number.isFinite(e.time)&&eventPocket(e,world));
+ const pots=valid.filter(e=>e.kind==='pocket').sort((a,b)=>orderBall(a,shot)-orderBall(b,shot)||a.time-b.time);
+ // Prefer the reviewed target when a different ball fell by chance.
+ const reviewedJaw=review&&valid.find(e=>e.kind==='jaw'&&idOf(e)===review.id&&e.pocket===review.pocket);
+ const terminal=(review&&(!pots[0]||idOf(pots[0])!==review.id)?reviewedJaw:null)??pots[0]
+  ??valid.filter(e=>e.kind==='jaw').sort((a,b)=>orderBall(a,shot)-orderBall(b,shot)||a.time-b.time)[0];
+ if(!terminal)return null;
+ const id=idOf(terminal),p=eventPocket(terminal,world),center=mouth(p);
+ const jaws=valid.filter(e=>e.kind==='jaw'&&idOf(e)===id&&e.pocket===p.id&&e.time>=terminal.time-.85&&e.time<=terminal.time+(terminal.kind==='jaw'?.50:0));
+ const firstJaw=jaws[0]?.time??Infinity,lastJaw=jaws.at(-1)?.time??-Infinity;
+ const near=events.filter(e=>Number.isFinite(e.time)&&e.time<=Math.min(firstJaw,terminal.time)&&e.time>=terminal.time-2.20)
+  .map(e=>nearbyImpact(e,id,center)).findLast(Boolean);
+ const start=Math.min(terminal.time-(terminal.kind==='pocket'?.32:.20),firstJaw-.17,near?.time??Infinity);
+ const end=Math.max(terminal.time+(terminal.kind==='pocket'?pocketHold:jawHold),lastJaw+jawHold);
+ return {id,pocket:p.id,center,near,start,end,jaws,terminal};
+}
+function routeFocus(route,time,dropping){
+ if(time<Math.max(0,route.start)||time>route.end&&!dropping)return null;
+ const {near,terminal,jaws}=route;
+ const potted=terminal.kind==='pocket'&&time>=terminal.time;
+ const jawReached=jaws.some(e=>time>=e.time);
+ const kind=potted?'pocket':jawReached?'jaw':near&&time>=near.time&&time<=near.time+.20?'near-contact':'approach';
+ return {kind,center:route.center,points:near?.points??[],time:terminal.time,id:route.id,pocket:route.pocket};
+}
+// Aim the lens at the mouth, shifting only enough to include both contact
+// centers when the same fixed 2× crop can fit them. Small/phone crops keep
+// the mouth centered if there simply isn't room for the full collision.
+export function replayZoomCenter(focus,width,height,radius){
+ if(!focus.points?.length)return focus.center;
+ return focus.center.map((v,i)=>{
+  const points=[v,...focus.points.map(p=>p[i])];
+  const half=(i?height:width)/2-radius*1.17;
+  const lo=Math.max(...points)-half,hi=Math.min(...points)+half;
+  return lo<=hi?Math.max(lo,Math.min(hi,v)):v;
+ });
 }
 export function replayZoomCamera(){
- let activeWorld=null,cursor=0,contact=null,pocket=null;
- return (world,review=null,hasDrop=()=>false)=>{
+ let activeWorld=null,cursor=0,contact=null,local=null,jaw=null,pocket=null,plan=null,hasTrace=false,nearImpacts=[];
+ return (world,review=null,hasDrop=()=>false,{events=null,shot=null}={})=>{
   if(activeWorld!==world||cursor>(world?.events.length??0)){
-   activeWorld=world;cursor=0;contact=pocket=null;
+   activeWorld=world;cursor=0;contact=local=jaw=pocket=null;nearImpacts=[];
+   hasTrace=Array.isArray(events);plan=hasTrace&&world?plannedRoute(events,world,review,shot):null;
   }
   if(!world)return null;
+  const time=world.time;
+  if(plan){
+   // Prior live shot supplied the exact engine event track. By keeping this
+   // one scene, remote cue and unrelated balls cannot pull the lens away.
+   const drop=plan.terminal.kind==='pocket'&&time>=plan.terminal.time&&hasDrop(plan.id);
+   return routeFocus(plan,time,drop);
+  }
+  const radius=world.c?.radius??.0335;
   for(;cursor<world.events.length;cursor++){
    const e=world.events[cursor];
-   if(e.kind!=='ball'&&e.kind!=='pocket')continue;
-   const center=location(e,world);
-   if(!center||!Number.isFinite(e.time))continue;
-   if(e.kind==='ball'){
-    // Keep one steady view through a rack break's cluster of impacts.
-    if(!contact||e.time-contact.time>=contactHold)contact={kind:'contact',center,time:e.time};
-   }else pocket={kind:'pocket',center,time:e.time,id:e.ids?.[0]};
+   if(!Number.isFinite(e.time))continue;
+   if(e.kind==='ball'&&finitePoint(pos(e))){
+    if(!contact||e.time-contact.time>=contactHold)contact={kind:'contact',center:pos(e),time:e.time};
+    // A historical shot without a prior event track still starts near a
+    // pocket only from a real local collision and its measured exit vector.
+    for(const p of world.pockets??[])for(const id of e.ids??[]){
+     const center=mouth(p),near=nearbyImpact(e,id,center);
+     if(!near)continue;
+     nearImpacts.push({id,pocket:p.id,near});
+     if(pointsTowardPocket(e.centers?.[id]??pos(e),e.after?.[id],p,radius,maxNearDistance)){
+      local={kind:'near-contact',center,points:near.points,time:e.time,id,pocket:p.id};
+     }
+    }
+    continue;
+   }
+   if(e.kind!=='jaw'&&e.kind!=='pocket')continue;
+   const p=eventPocket(e,world);if(!p)continue;
+   const id=idOf(e),previous=nearImpacts.findLast(x=>x.id===id&&x.pocket===p.id&&e.time-x.near.time<=2.20);
+   const focus={kind:e.kind,center:mouth(p),points:previous?.near.points??[],time:e.time,id,pocket:p.id};
+   if(e.kind==='jaw')jaw=focus;else pocket=focus;
   }
-  const time=world.time;
   if(pocket&&time>=pocket.time&&(time-pocket.time<=pocketHold||hasDrop(pocket.id)))return pocket;
+  if(jaw&&time>=jaw.time&&time-jaw.time<=jawHold)return jaw;
+  if(local&&time>=local.time&&time-local.time<=contactHold)return local;
   if(review&&finitePoint(review.center)){
-   const ball=world.balls?.find(b=>b.id===review.id),near=ball&&Math.hypot(ball.x-review.center[0],ball.y-review.center[1])<.43;
+   const ball=world.balls?.find(b=>b.id===review.id),near=ball&&dist([ball.x,ball.y],review.center)<.43;
    const incident=Number.isFinite(review.time)&&time>=Math.max(0,review.time-.32)&&time<=review.time+.85;
    if(time>=Math.max(0,review.contactTime-.02)&&(incident||near||!world.running))return {kind:'miss',center:review.center};
+  }
+  if(!hasTrace){
+   // An ordinary replay loaded from history has no finished track. Follow
+   // the real approaching ball near a mouth, rather than cutting to a
+   // speculative distant collision before we know where the play goes.
+   let best=null,gap=Infinity;
+   for(const p of world.pockets??[])for(const b of world.balls??[]){
+    const center=mouth(p),position=[b.x,b.y],d=dist(center,position);
+    if(b.potted||d>=gap||!pointsTowardPocket(position,b,p,radius,.19))continue;
+    const prior=nearImpacts.findLast(x=>x.id===b.id&&x.pocket===p.id&&time-x.near.time<=2.20);
+    best={kind:'approach',center,points:prior?.near.points??[],time,id:b.id,pocket:p.id};gap=d;
+   }
+   if(best)return best;
+   return null;
   }
   return contact&&time>=contact.time&&time-contact.time<=contactHold?contact:null;
  };
