@@ -48,6 +48,15 @@ export function preparedStrokeAt(plan,tMs){
  const u=clamp(afterHold/plan.forwardMs,0,1);
  return Math.max(Number.EPSILON,plan.travel*(1-u*u*(.65+.35*u)));
 }
+// Presentation-only transverse cue deflection, measured from tip contact
+// in simulation time so that live play and Slow Mo share identical phases.
+export const CUE_FLEX_SECONDS=.225;
+export function cueImpactFlex(power,vertical,time,reducedMotion=false){
+ if(reducedMotion||![power,vertical,time].every(Number.isFinite)||power<3.45||time<=0||time>=CUE_FLEX_SECONDS)return 0;
+ const force=clamp((power-3.45)/.55,0,1),draw=clamp(-vertical/.65,0,1);
+ const phase=time/CUE_FLEX_SECONDS;
+ return (.002+.006*force)*(1+.55*draw)*Math.sin(2*Math.PI*13*time)*Math.exp(-9*time)*(1-phase*phase);
+}
 // Top-view cue axis is parallel to the nominal heading and offset by the actual side contact.
 export function cuePose(p,angle,r,side,travel=0){const h=Math.max(-.65,Math.min(.65,side)),gap=r*Math.sqrt(1-h*h)+Math.max(0,travel),ux=Math.cos(angle),uy=Math.sin(angle);return [p[0]-ux*gap-uy*r*h,p[1]-uy*gap+ux*r*h];}
 
@@ -78,13 +87,16 @@ export function mountCueHands(svg,stick,scale){
  function setClosed(value){closed=!!value;bridge.dataset.bridgeType=closed?'closed':'open';bridge.innerHTML=bridgeHandMarkup(scale,closed);}
  setClosed(false);
  return {bridge,setClosed,setBridgeMM(v){bridgeMM=clamp(Number(v)||BRIDGE_MM,150,440);},
- paint(p,a,r,side,travel,visible,showBridge=true,follow=0){
+ paint(p,a,r,side,travel,visible,showBridge=true,follow=0,flex=0){
   const ok=visible&&p&&[...p,a,r,side,travel].every(Number.isFinite);
-  bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&closed?'':'none';grip.style.display=ok?'':'none';if(!ok)return;
+  bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&closed?'':'none';grip.style.display=ok?'':'none';if(!ok){delete stick.dataset.cueFlex;return;}
   const h=cueHandPose(p,a,r,side,Math.min(travel,bridgeMM*scale),scale,1550,bridgeMM);
   if(follow>0){const x=Math.cos(a)*follow,y=Math.sin(a)*follow;h.tip[0]+=x;h.tip[1]+=y;h.grip[0]+=x;h.grip[1]+=y;}
   const pose=tr(h.bridge,a);bridge.setAttribute('transform',pose);loop.setAttribute('transform',pose);
-  grip.setAttribute('transform',tr(h.grip,a));fingers.setAttribute('transform','rotate('+gripRelease(travel/scale,bridgeMM)+' -30 16)');stick.setAttribute('transform',tr(h.tip,a));
+  grip.setAttribute('transform',tr(h.grip,a));fingers.setAttribute('transform','rotate('+gripRelease(travel/scale,bridgeMM)+' -30 16)');
+  const swing=flex*.75,pivot=bridgeMM*scale+follow;
+  stick.setAttribute('transform',tr(h.tip,a)+(swing?' matrix(1 '+swing+' 0 1 0 '+swing*pivot+')':''));
+  if(swing)stick.dataset.cueFlex=String(swing);else delete stick.dataset.cueFlex;
  }};
 }
 

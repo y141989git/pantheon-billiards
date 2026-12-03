@@ -1,6 +1,6 @@
 import {burgundyGradient} from './ball-finish.js?v=117';
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-import {BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease} from './cue-stroke.js?v=137';
+import {BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=148';
 export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.005,BALL_Y=159.28;
 export const BALL_R=12.24;
 export function sideTargetX(m){const x=BALL_Y-m*STROKE_SCALE;return Number.isFinite(m)&&m>=2*BALL_R/STROKE_SCALE-1e-9&&x>=BALL_R+4?x:null;}
@@ -75,9 +75,16 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  setClosed(false);let gesture=null,travel=INITIAL_GAP,impact=null,departed=false,frame=0,lastFrame=0,bridge=BRIDGE_M,baseBridge=BRIDGE_M,selectedPower=0,backMax=0,followMax=0,hitSpeed=0,autoTravel=null;
  let replayBridge=null,visualBridge=bridge,bridgeFrame=0,bridgeTick=0,bridgeReady=false,targetM=null,targetId=null,nextM=null;
  const targetBall=svg.querySelector('[data-side-target]'),targetLabel=svg.querySelector('[data-side-distance]'),nextLabel=svg.querySelector('[data-side-next]'),bridgeLabel=svg.querySelector('[data-side-bridge]');
+ const reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
  const setupGap=()=>INITIAL_GAP+.25*Math.max(0,visualBridge-baseBridge);
  const cm=x=>(Math.max(0,x)*100).toFixed(1);
- function pose(time=0){if(impact?.manual)return {gap:0,follow:Math.max(0,-travel),following:!!gesture||!!frame};if(gesture||settleTarget!==null)return {gap:Math.max(0,travel),follow:0,following:false};if(impact)return {gap:0,follow:followThrough(impact.cueSpeed??impact.speed,time,impact.power),following:time*1000<FOLLOW_MS};return null;}
+ function pose(time=0){
+  const flex=impact?cueImpactFlex(impact.power,impact.profile?.vertical??0,time,reducedMotion?.matches===true):0;
+  if(impact?.manual)return {gap:0,follow:Math.max(0,-travel),following:!!gesture||!!frame||!!flex,flex};
+  if(gesture||settleTarget!==null)return {gap:Math.max(0,travel),follow:0,following:false,flex:0};
+  if(impact)return {gap:0,follow:followThrough(impact.cueSpeed??impact.speed,time,impact.power),following:time*1000<FOLLOW_MS,flex};
+  return null;
+ }
  let width=760;
  const bed=svg.querySelector('[data-side-bed]'),axis=svg.querySelector('[data-side-axis]'),profileLabel=svg.querySelector('[data-side-profile]');
  function profile(){const p=impact?.profile??getProfile()??{};return cueSideProfile(width,p.vertical,p.elevation,p.side,p.radius,p.cueLength);}
@@ -97,7 +104,10 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   const t=p?p.gap-p.follow:autoTravel!==null?autoTravel:departed?-followMax:setupGap(),k=s/STROKE_SCALE;
   const ex=cx+t*s*ux,ey=cy-t*s*uy;
   const lengthScale=g.cueM/1.55;
-  tip.setAttribute('transform','matrix('+[uy*k*1.22,ux*k*1.22,ux*k*lengthScale,-uy*k*lengthScale,ex,ey].join(' ')+')');
+  const flex=p?.flex??0,pivot=(displayBridge-t)*STROKE_SCALE/lengthScale;
+  tip.setAttribute('transform','matrix('+[uy*k*1.22,ux*k*1.22,ux*k*lengthScale,-uy*k*lengthScale,ex,ey].join(' ')+')'+
+   (flex?' matrix(1 0 '+flex+' 1 '+(-flex*pivot)+' 0)':''));
+  if(flex)tip.dataset.cueFlex=String(flex);else delete tip.dataset.cueFlex;
   tip.dataset.tipX=String(ex);tip.dataset.tipY=String(ey);
   const gx=ex+g.gripM*s*ux,gy=ey-g.gripM*s*uy;
   grip.setAttribute('transform','translate('+gx+' '+gy+') rotate('+(-g.angle*180/Math.PI)+') scale('+k+')');

@@ -1,3 +1,4 @@
+import {cueImpactFlex,CUE_FLEX_SECONDS} from "../cue-stroke.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {preparedStrokePlan,preparedStrokeAt,strokeGeometry} from '../cue-stroke.js';
@@ -26,4 +27,14 @@ test('a large starting clearance can feather towards contact safely',()=>{
  assert.equal(preparedStrokeAt(p,0),p.travel);
  assert.equal(preparedStrokeAt(p,p.featherMs/2),p.travel-10);
  assert.ok(preparedStrokeAt(p,p.featherMs/2)>0);
+});
+
+test('strong draw rings down only after contact and respects reduced motion', () => {
+  assert.equal(cueImpactFlex(3, -.65, .02),0);
+  assert.equal(cueImpactFlex(4, -.65, 0),0);
+  assert.equal(cueImpactFlex(4, -.65, CUE_FLEX_SECONDS),0);
+  assert.equal(cueImpactFlex(4, -.65, .02, true),0);
+  assert.ok(cueImpactFlex(4, -.65, .02)>cueImpactFlex(4, .65, .02));
+  assert.ok(cueImpactFlex(4, -.65, .055)<0);
+  assert.ok(Math.abs(cueImpactFlex(4, -.65, .175))<Math.abs(cueImpactFlex(4, -.65, .02)));
 });
