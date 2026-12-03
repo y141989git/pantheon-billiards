@@ -1,4 +1,4 @@
-import {strokePlan,strokeDistance} from './cue-stroke.js?v=137';
+import {strokePlan,strokeDistance} from './cue-stroke.js?v=153';
 
 // Presentation time is separate from the 1 ms physics clock. Manual replays
 // reconstruct a smooth cue action; the stored execution is still applied once.

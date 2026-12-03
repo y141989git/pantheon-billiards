@@ -38,3 +38,13 @@ test('strong draw rings down only after contact and respects reduced motion', ()
   assert.ok(cueImpactFlex(4, -.65, .055)<0);
   assert.ok(Math.abs(cueImpactFlex(4, -.65, .175))<Math.abs(cueImpactFlex(4, -.65, .02)));
 });
+
+test('4.5 automatic stroke draws back farther and slower, holds longer and approaches faster than 4',()=>{
+ const a=preparedStrokePlan(4,4.59,5,350),b=preparedStrokePlan(4.5,5.24,5,350);
+ assert.ok(b.travel>a.travel&&b.backMs>a.backMs&&b.holdMs>a.holdMs&&b.forwardMs<a.forwardMs);
+ assert.ok(b.travel<strokeGeometry(4.5,350).bridgeMM);
+ const t=b.warmupMs+b.backMs;
+ assert.equal(preparedStrokeAt(b,t+b.holdMs/2),b.travel);
+ for(let i=0;i<4;i++)assert.ok(preparedStrokeAt(b,t+b.holdMs+b.forwardMs*i/4)>preparedStrokeAt(b,t+b.holdMs+b.forwardMs*(i+1)/4));
+ assert.equal(preparedStrokeAt(b,b.contactMs),0);
+});

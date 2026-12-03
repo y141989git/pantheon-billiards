@@ -20,6 +20,7 @@ from shot_lifecycle_smoke import check_shot_lifecycle
 from spin_effect_smoke import check_spin_effect
 from reality_mode_smoke import check_reality_mode
 from pocket_autofind_smoke import check_pocket_autofind
+from power45_smoke import check_power45
 from chak_chak_smoke import check_chak_chak
 
 root = Path(__file__).resolve().parents[1]
@@ -334,8 +335,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             data=page.evaluate(mobile)
             assert all(data[k] for k in ("wide","ordered","separate","static")),data
             expect(page.locator("#labExitFullscreen")).to_be_visible()
-            expect(page.locator(".labScaleLane .labPowerLabels span:visible")).to_have_count(9)
-            expect(page.locator(".labScaleLane .labPowerLabels span:visible").first).to_have_text("4")
+            expect(page.locator(".labScaleLane .labPowerLabels span:visible")).to_have_count(10)
+            expect(page.locator(".labScaleLane .labPowerLabels span:visible").first).to_have_text("4,5")
             expect(page.locator(".labScaleLane .labPowerLabels span:visible").last).to_have_text("0")
             expect(page.locator("#labMobileSetupNav #labReadyToggle")).to_be_visible()
             expect(page.locator("#labPullCaption")).to_contain_text("Держите кнопку")
@@ -1143,6 +1144,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_spin_effect(browser, f"http://127.0.0.1:{server.server_port}/")
     check_reality_mode(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_autofind(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_power45(browser, f"http://127.0.0.1:{server.server_port}/")
     check_chak_chak(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)

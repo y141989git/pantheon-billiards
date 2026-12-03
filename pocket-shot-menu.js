@@ -1,4 +1,5 @@
-import {createPhysicsClient} from './physics-client.js?v=152';
+import {MAX_POWER} from './physics-russian.js?v=153';
+import {createPhysicsClient} from './physics-client.js?v=153';
 
 const labels = {
   object: ['Чужой', 'Прицельный шар в лузу'],
@@ -8,7 +9,7 @@ const labels = {
 };
 
 export function mountPocketShotMenu(parent, apply) {
-  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=152', import.meta.url), {type: 'module'}));
+  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=153', import.meta.url), {type: 'module'}));
   const dialog = document.createElement('dialog');
   dialog.id = 'labPocketPlans';
   dialog.setAttribute('aria-labelledby', 'labPlanTitle');
@@ -37,7 +38,7 @@ export function mountPocketShotMenu(parent, apply) {
         const button = document.createElement('button');
         button.type = 'button';
         button.disabled = !plan || ![plan.aim, plan.force, plan.tip?.side, plan.tip?.vertical].every(Number.isFinite)
-          || plan.force <= 0 || plan.force > 4 || Math.hypot(plan.tip.side,plan.tip.vertical) > .650001;
+          || plan.force <= 0 || plan.force > MAX_POWER || Math.hypot(plan.tip.side,plan.tip.vertical) > .650001;
         button.textContent = label;
         button.setAttribute('aria-label',label);
         const detail = document.createElement('small');

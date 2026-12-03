@@ -1,5 +1,5 @@
 // Fixed independent test criteria; never derive expected values from the current result.
-import {MODEL,makeWorld,strike,step,cutAim,pyramidLayout,pocketGeometry,ballEnergy,angleBetween} from './physics-russian.js?v=146';
+import {MODEL,makeWorld,strike,step,cutAim,pyramidLayout,pocketGeometry,ballEnergy,angleBetween} from './physics-russian.js?v=153';
 export const REFERENCE_PROFILE=Object.freeze({rubberCompression:.002,railCueAssist:true,squirtDegrees:1.8,swerveElevation:3.2,cueElevation:0});
 const ball=(id,x,y)=>({id,x,y}),pair=[ball('cue',1.45,.875),ball('one',1.65,.875)],deg=x=>x*Math.PI/180,cut=f=>cutAim([1.45,.875],[1.65,.875],MODEL.radius,1-f).angle,keys=['cue','one','two',...Array.from({length:13},(_,i)=>'ball'+(i+3))];
 const ideal={slide:0,roll:0,ballFriction:0,restitution:1,squirtDegrees:0,spinDecay:0};

@@ -1,5 +1,5 @@
-import {MODEL, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
-  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=146';
+import {MODEL,MAX_POWER, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
+  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=153';
 
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.
@@ -7,7 +7,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   force, tip, aim, physicsOptions = {}}, onObjectReady) {
   const plans = {object: null, inOffThick: null, inOffThin: null};
   if (gameKey === 'pool' || !Array.isArray(balls) || !Number.isFinite(aim)
-      || !(force >= 0 && force <= 4) || !Number.isFinite(tip?.side)
+      || !(force >= 0 && force <= MAX_POWER) || !Number.isFinite(tip?.side)
       || !Number.isFinite(tip?.vertical)) return plans;
   const active = balls.filter(b => !b.potted);
   const cue = active.find(b => b.id === strikerId);
@@ -63,7 +63,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     return verify(heading,power,point,kind);
   }
 
-  const clampPower=n=>Math.max(.15,Math.min(4,n));
+  const clampPower=n=>Math.max(.15,Math.min(MAX_POWER,n));
   const directTargets=selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
   const directOffsets=[0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
   // Prefer keeping the current power and tip, even if another nearby ball is

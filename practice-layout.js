@@ -16,7 +16,7 @@ export function randomPracticeLayout(count,model,pockets=[],random=Math.random){
 
 // Targeted two-ball layouts. All coordinates in metres; only positions are returned to UI.
 // Archive text categories are inspiration, not digitized coordinates.
-import {makeWorld,strike,step,pocketAim,tipOffset,accessibleTip} from './physics.js?v=146';
+import {makeWorld,strike,step,pocketAim,tipOffset,accessibleTip} from './physics.js?v=153';
 const rot=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const add=(a,b,s=1)=>[a[0]+s*b[0],a[1]+s*b[1]];
 const pick=(a,r)=>a[Math.min(a.length-1,Math.floor(r()*a.length))];

@@ -1,5 +1,5 @@
-import {MODEL,makeWorld,strike,step} from './physics-russian.js?v=146';
-import {shotVariation} from './shot-variation.js?v=078';
+import {MODEL,makeWorld,strike,step} from './physics-russian.js?v=153';
+import {shotVariation} from './shot-variation.js?v=153';
 // Bounded triangular distributions, uncalibrated engineering assumptions.
 // Table coefficients are fixed within a realization, never redrawn on each collision.
 export const RISK_RANGES=Object.freeze({slide:.10,roll:.12,reverseSlideBoost:.15,spinDecay:.15,restitution:.008,ballFriction:.15,railRestitution:.035,railFriction:.12,jawRestitution:.045,jawFriction:.15,rubberCompression:.20});

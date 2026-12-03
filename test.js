@@ -90,7 +90,7 @@ test('cut geometry: half ball means 30 degrees of impact cut',()=>{const a=cutAi
 test('sphere orientation follows angular velocity',()=>{const w=makeWorld([{id:'cue',x:1,y:.8}]);strike(w,'cue',0,2.5,.4);for(let i=0;i<100;i++)step(w);const q=w.balls[0].q;assert.ok(Math.abs(Math.hypot(...q)-1)<1e-9);assert.ok(Math.abs(rotateSurface(q,[0,0,1])[0])>.01);});
 
 import {snapCut,pocketGeometry,MAX_POWER} from './physics.js';
-test('free table power and cut limits',()=>{assert.equal(MAX_POWER,4);assert.equal(speedForPower(0),0);assert.ok(speedForPower(4)>speedForPower(3.5));assert.equal(snapCut(.54),.5);assert.equal(snapCut(-.66),-.7);assert.equal(snapCut(1),.9);});
+test('free table power and cut limits',()=>{assert.equal(MAX_POWER,4.5);assert.equal(speedForPower(0),0);assert.ok(speedForPower(4)>speedForPower(3.5));assert.equal(snapCut(.54),.5);assert.equal(snapCut(-.66),-.7);assert.equal(snapCut(1),.9);});
 test('pockets use independent throats and ball must cross them',()=>{const c=pocketGeometry();assert.equal(c.length,6);const w=makeWorld([{id:'cue',x:1.75,y:.25}]);strike(w,'cue',-Math.PI/2,2.5);run(w);assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='TM'));});
 
 import {firstAimContact} from './physics.js';
@@ -105,10 +105,10 @@ test('keyboard cut and zero power',()=>{assert.equal(keyboardCut(.38,1),.39);ass
 test('physical pocket solver verifies actual pot',()=>{const l=[{id:'cue',x:1.75,y:1.47},{id:'one',x:1.856,y:.39}],m=Object.fromEntries(l.map(b=>[b.id,[b.x,b.y]])),g=pocketAim(m,'cue','one',[1.75,0],.034),s=solvePocket(l,'cue','one','TM',g.angle,2.5);assert.ok(s);const w=makeWorld(l);strike(w,'cue',s.angle,s.power);run(w);assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='TM'&&e.ids.includes('one')));});
 
 import {chargedPower,CHARGE_MS} from './physics.js';
-test('keyboard charge increments 1% every 18ms and caps at 4',()=>{assert.equal(CHARGE_MS,1800);assert.equal(chargedPower(0),0);assert.equal(chargedPower(17),0);assert.equal(chargedPower(18),.04);assert.equal(chargedPower(450),1);assert.equal(chargedPower(1125),2.48);assert.equal(chargedPower(1800),4);assert.equal(chargedPower(9000),4);});
+test('keyboard charge increments 1% every 18ms and caps at 4.5',()=>{assert.equal(CHARGE_MS,1800);assert.equal(chargedPower(0),0);assert.equal(chargedPower(17),0);assert.equal(chargedPower(18),.04);assert.equal(chargedPower(450),1.13);assert.equal(chargedPower(1125),2.79);assert.equal(chargedPower(1800),4.5);assert.equal(chargedPower(9000),4.5);});
 
 import {referenceDistance,MODEL} from './physics.js';
-test('trainer calibration: 0.5 through 4 traverses with default cloth and center hit',()=>{for(const power of [.5,1,1.5,2,2.5,3,3.5,4]){const w=makeWorld([{id:'cue',x:MODEL.radius+1e-6,y:MODEL.height/2}],{recordTrails:true});strike(w,'cue',0,power);run(w);assert.ok(Math.abs(w.balls[0].distance-referenceDistance(power))<.015);assert.equal(w.termination,'rest');if(power===2){assert.ok(w.balls[0].x<MODEL.radius+.015);assert.ok(w.trails.cue.length>=2);}}});
+test('trainer calibration: 0.5 through 4 traverses with default cloth and center hit',()=>{for(const power of [.5,1,1.5,2,2.5,3,3.5,4,4.25,4.5]){const w=makeWorld([{id:'cue',x:MODEL.radius+1e-6,y:MODEL.height/2}],{recordTrails:true});strike(w,'cue',0,power);run(w);assert.ok(Math.abs(w.balls[0].distance-referenceDistance(power))<.015);assert.equal(w.termination,'rest');if(power===2){assert.ok(w.balls[0].x<MODEL.radius+.015);assert.ok(w.trails.cue.length>=2);}}});
 test('scripted exercises use calibrated speeds without replacing positions',()=>{assert.equal(powerProfile(2).speed,speedForPower(2));assert.equal(powerProfile(3).referenceDistance,referenceDistance(3));assert.ok(powerProfile(3).travelFactor<powerProfile(2).travelFactor);});
 
 test('rail impact loses normal speed and emits measured impact',()=>{const w=makeWorld([{id:'cue',x:1,y:.4}]);strike(w,'cue',-Math.PI/2,2);while(w.running&&!w.rails)step(w);const ev=w.events.find(e=>e.kind==='rail');assert.ok(ev&&ev.speedAfter<ev.speedBefore&&ev.impact>0);assert.ok(Math.abs(ev.speedAfter/ev.speedBefore-.82)<.005);});
@@ -136,7 +136,7 @@ test('spot ruler four orthogonal directions',()=>{for(const [x,y] of [[1,0],[-1,
 test('running and reverse side spin differ from neutral at the same cushion',()=>{const b={vx:-1.2,vy:-1.6,rx:-1.2,ry:-1.6,wz:0},r=cushionResponse({...b,wz:2.2},0,1),n=cushionResponse(b,0,1),s=cushionResponse({...b,wz:-2.2},0,1);assert.ok(r.outAngle>n.outAngle&&n.outAngle>s.outAngle);assert.ok(Math.hypot(r.vx,r.vy)<=2.05+1e-9);});
 
 import {releasePower} from './physics.js';
-test('short space uses selected power, long space charges',()=>{assert.equal(releasePower(2.5,100),2.5);assert.equal(releasePower(2.5,900),2);assert.equal(releasePower(2.5,1800),4);});
+test('short space uses selected power, long space charges',()=>{assert.equal(releasePower(2.5,100),2.5);assert.equal(releasePower(2.5,900),2.25);assert.equal(releasePower(2.5,1800),4.5);});
 test('successive ordinary rails lose speed',()=>{const w=makeWorld([{id:'cue',x:1.52,y:.875}]);strike(w,'cue',-.73,3);run(w);const r=w.events.filter(e=>e.kind==='rail');assert.ok(r.length>=2);r.forEach((e,i)=>{assert.ok(e.speedAfter<=e.speedBefore*(e.english==='running'?1:.82)+1e-8);if(i)assert.ok(e.speedBefore<r[i-1].speedAfter);});});
 
 import {restGeometry,nextWhiteBall} from './physics.js';
@@ -516,7 +516,7 @@ test('101 masters catalog has ten unique real reference scenes, with comparable 
 });
 test('101 measured launch speed above training scale is not forced down; conversion is invertible up to the ceiling',()=>{
  assert.equal(equivalentPower(0).powerPercent,0);
- assert.equal(equivalentPower(speedForPower(2)).powerPercent,50);
+ assert.equal(equivalentPower(speedForPower(2.25)).powerPercent,50);
  assert.equal(equivalentPower(speedForPower(4)).beyondScale,false);
  assert.equal(equivalentPower(6.53).beyondScale,true);
  const shot=readMatch('masters-shots-101.json').shots.find(s=>s.id==='early-rails-24');
@@ -611,7 +611,7 @@ test('strong stroke temporarily moves the selected manual bridge and lengthens t
   assert.ok(a.backswingMM>strokeGeometry(3.49,manual).backswingMM&&b.backswingMM>a.backswingMM&&b.backswingMM<b.bridgeMM);
   const plan=strokePlan(4,4,0,manual);
   assert.equal(plan.travel,b.backswingMM);
-  assert.equal(chargeTravel(4,260,5,manual),plan.travel);
+  assert.equal(chargeTravel(4,305,5,manual),plan.travel);
   const side=strokePanelGeometry(0,b.bridgeMM/1000),top=cueHandPose([500,220],0,6.7,0,0,.195,1550,b.bridgeMM);
   assert.ok(Math.abs((side.bridgeY-side.y)/STROKE_SCALE*1000-(top.tip[0]-top.bridge[0])/.195)<1e-8);
   assert.equal(strokeGeometry(2,manual).bridgeMM,manual);

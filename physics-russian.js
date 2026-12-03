@@ -22,7 +22,7 @@ export function cueTransferRatio(cueMassKg,ballMassKg){
 }
 export const MODEL=Object.freeze({width:3.5,height:1.75,radius:.034,mass:.281,corner:.072,middle:.082,gravity:9.81,slide:.20,reverseSlideBoost:.30,roll:.018,restitution:.97,railRestitution:.82,ballFriction:.045,railFriction:.20,railSpinAngle:.025,railSpinCurve:.07,jawRestitution:.64,jawFriction:.22,rubberCompression:0,jawDepth:.075,jawFlare:.018,spinDecay:.045,speedScale:1,dt:.001,maxTime:25});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export const MAX_POWER=4;
+export const MAX_POWER=4.5;
 export const CHARGE_MS=1800;
 // One percent of the full scale per 18 ms; independent of keyboard repeat rate.
 export function chargedPower(ms){return Number((MAX_POWER*clamp(Math.floor(ms/(CHARGE_MS/100)),0,100)/100).toFixed(2));}
@@ -30,7 +30,7 @@ export function chargedPower(ms){return Number((MAX_POWER*clamp(Math.floor(ms/(C
 // Trainer's reference: center strike from the near short cushion, along the table,
 // one power unit = one center-to-center cushion traverse (3.432 m).
 // Inverse calibration of the same integrator at 0.25-unit intervals; interpolate energy.
-export const POWER_SPEEDS=Object.freeze([0,0.7394601,1.045623,1.2806746,1.4787531,1.7319407,1.9526238,2.1507215,2.3321166,2.5781524,2.8027542,3.0110749,3.2054476,3.4743648,3.7244368,3.9583502,4.1793749]);
+export const POWER_SPEEDS=Object.freeze([0,0.7394601,1.045623,1.2806746,1.4787531,1.7319407,1.9526238,2.1507215,2.3321166,2.5781524,2.8027542,3.0110749,3.2054476,3.4743648,3.7244368,3.9583502,4.1793749,4.4875945,4.7763274]);
 export const referenceDistance=(power,c=MODEL)=>clamp(power,0,MAX_POWER)*((c.width??MODEL.width)-2*(c.radius??MODEL.radius));
 export function speedForPower(p,factor=1,c=MODEL){const u=clamp(p,0,MAX_POWER)*4,i=Math.floor(u),j=Math.min(i+1,POWER_SPEEDS.length-1),t=u-i,referenceSpeed=Math.sqrt((1-t)*POWER_SPEEDS[i]**2+t*POWER_SPEEDS[j]**2)*factor;
  // For named sets, equal nominal power means the same delivered cue impulse

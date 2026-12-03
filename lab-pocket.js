@@ -1,4 +1,4 @@
-import {createPhysicsClient} from './physics-client.js?v=152';
+import {createPhysicsClient} from './physics-client.js?v=153';
 const labels={pot:'Забит',miss:'Не забит',invalid:'Старт вне поля',other:'Другая луза',limit:'Предел времени'};
 export function mountPocketLab({config,onChange}){
  const $=id=>document.getElementById(id),toggle=$('labPocketLabToggle'),body=$('labPocketLabBody'),rubber=$('labRubberCompression'),pocket=$('labPocketLabType'),offset=$('labPocketLabOffset'),spin=$('labPocketLabSpin'),run=$('labPocketLabRun'),status=$('labPocketLabStatus'),grid=$('labPocketLabGrid'),detail=$('labPocketLabDetail'),client=createPhysicsClient();let epoch=0,busy=false,lastConfig='',running=false;

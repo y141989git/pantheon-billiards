@@ -1,4 +1,4 @@
-import {roundedPocketJaw} from './pocket-jaws.js?v=146';
+import {roundedPocketJaw} from './pocket-jaws.js?v=153';
 import {tableLightingDefs,tableLightingMarkup} from './table-lighting.js?v=136';
 import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,roundedRailPath,tableDecor,setTableModel} from './liverpool-table.js?v=146';
 import {clothNapDef} from './cloth-nap.js?v=122';

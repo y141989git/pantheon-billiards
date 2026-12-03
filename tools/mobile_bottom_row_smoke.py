@@ -65,7 +65,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT)) as se
                 const order=rotated ? nav.bottom<=pull.top+1&&pull.bottom<=strike.top+1 : nav.right<=pull.left+1&&pull.right<=strike.left+1;
                 const align=rotated ? Math.abs(side.top-row.top)<2&&Math.abs(side.bottom-row.bottom)<2:
                                         Math.abs(side.left-row.left)<2&&Math.abs(side.right-row.right)<2;
-                const labels=[...e('.labPowerLabels').children],all=labels.every(x=>inside(x.getBoundingClientRect()))&&labels.length===9;
+                const labels=[...e('.labPowerLabels').children],all=labels.every(x=>inside(x.getBoundingClientRect()))&&labels.length===10;
                 return {order,align,all,inside:[row,side,power,nav,strike,pull].every(inside),width:e('#labPull').offsetWidth,
                     ready:e('#labReadyToggle').offsetWidth,arrows:[e('#labShotBack').offsetWidth,e('#labShotForward').offsetWidth]};
             }""")

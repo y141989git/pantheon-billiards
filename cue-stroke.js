@@ -1,33 +1,35 @@
+import {MAX_POWER} from './physics-russian.js?v=153';
 // Animation only: the engine still applies its calibrated impulse at tip contact.
-export const BRIDGE_MM=250,GRIP_FROM_BUTT_MM=175;
+export const BRIDGE_MM=250,MAX_BRIDGE_MM=480,GRIP_FROM_BUTT_MM=175;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // The slider is the player's baseline. A selected strong stroke moves the visual
 // bridge temporarily; it does not change the stored preference or the impulse.
 export function manualBridgeMM(value){return clamp(Number(value)||BRIDGE_MM,150,350);}
 export function strokeGeometry(power,baseBridge=BRIDGE_MM){
- const force=clamp(Number(power)||0,0,4),manual=manualBridgeMM(baseBridge);
+ const force=clamp(Number(power)||0,0,MAX_POWER),manual=manualBridgeMM(baseBridge);
  const strong=force>=3.5,extra=strong?50+80*(force-3.5):0;
  const bridgeMM=manual+extra,normalTravel=clamp(24+48*force,24,198);
  const backswingMM=Math.min(normalTravel+(strong?35+74*(force-3.5):0),bridgeMM-5);
  return {manualBridgeMM:manual,bridgeMM,backswingMM};
 }
 export function chargeDistance(power,baseBridge=BRIDGE_MM){return strokeGeometry(power,baseBridge).backswingMM;}
-export function chargeTravel(power,elapsed,idle=0,baseBridge=BRIDGE_MM){const t=clamp(elapsed/260,0,1);return idle+(chargeDistance(power,baseBridge)-idle)*(.5-.5*Math.cos(Math.PI*t));}
+export function chargeTravel(power,elapsed,idle=0,baseBridge=BRIDGE_MM){const t=clamp(elapsed/(260+90*Math.max(0,power-3.5)),0,1);return idle+(chargeDistance(power,baseBridge)-idle)*(.5-.5*Math.cos(Math.PI*t));}
 export function strokePlan(power,speed,heldDistance=0,baseBridge=BRIDGE_MM){const travel=chargeDistance(power,baseBridge),from=clamp(Number(heldDistance)||0,0,travel),remain=travel-from;return {travel,from,backMs:remain<1e-8?0:Math.max(85,(210+power*45)*Math.sqrt(remain/travel)),forwardMs:clamp(2.35*travel/Math.max(.3,speed),145,340)};}
 export function strokeDistance(plan,elapsed){if(elapsed>=plan.backMs+plan.forwardMs)return 0;if(elapsed<plan.backMs){const t=clamp(elapsed/plan.backMs,0,1);return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*t));}const t=clamp((elapsed-plan.backMs)/plan.forwardMs,0,1);return plan.travel*(1-t*t*(.65+.35*t));}
 // Prepared automatic presentation, in millimetres and milliseconds. Physics
 // still commits at contact. Real gestures and preloaded releases retain their
 // own motion and should not receive these practice strokes.
 export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE_MM){
- const power=clamp(Number(force)||0,0,4);
+ const power=clamp(Number(force)||0,0,MAX_POWER);
  const speed=Number.isFinite(actualLaunchSpeed)?Math.max(.3,actualLaunchSpeed):.3;
  const travel=chargeDistance(power,bridgeMM);
  const from=clamp(Number.isFinite(gap)?gap:5,1,travel);
  const preload=strokePlan(power,speed,from,bridgeMM);
  const featherDistanceMM=travel-from>=10?10:-Math.min(10,from-1);
  const featherMs=150,warmupMs=2*featherMs;
- const backMs=preload.backMs,forwardMs=preload.forwardMs;
- const holdMs=power>=3.5?50+66*(power-3.5):12;
+ const excess=Math.max(0,power-3.5);
+ const backMs=preload.backMs?preload.backMs+155*excess:0,forwardMs=preload.forwardMs/(1+.22*excess);
+ const holdMs=power>=3.5?100+130*excess:12;
  const contactMs=warmupMs+backMs+holdMs+forwardMs;
  return {from,travel,featherDistanceMM,featherMs,warmupMs,backMs,holdMs,forwardMs,contactMs,totalMs:contactMs};
 }
@@ -93,7 +95,7 @@ export function mountCueHands(svg,stick,scale){
  let bridgeMM=BRIDGE_MM,closed=false;
  function setClosed(value){closed=!!value;bridge.dataset.bridgeType=closed?'closed':'open';bridge.innerHTML=bridgeHandMarkup(scale,closed);}
  setClosed(false);
- return {bridge,setClosed,setBridgeMM(v){bridgeMM=clamp(Number(v)||BRIDGE_MM,150,440);},
+ return {bridge,setClosed,setBridgeMM(v){bridgeMM=clamp(Number(v)||BRIDGE_MM,150,MAX_BRIDGE_MM);},
  paint(p,a,r,side,travel,visible,showBridge=true,follow=0,flex=0){
   const ok=visible&&p&&[...p,a,r,side,travel].every(Number.isFinite);
   bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&closed?'':'none';grip.style.display=ok?'':'none';if(!ok){delete stick.dataset.cueFlex;return;}

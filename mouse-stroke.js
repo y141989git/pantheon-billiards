@@ -1,6 +1,7 @@
+import {MAX_POWER} from './physics-russian.js?v=153';
 import {burgundyGradient} from './ball-finish.js?v=117';
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-import {BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=150';
+import {BRIDGE_MM,MAX_BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=153';
 export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.005,BALL_Y=159.28;
 export const BALL_R=12.24;
 export function sideTargetX(m){const x=BALL_Y-m*STROKE_SCALE;return Number.isFinite(m)&&m>=2*BALL_R/STROKE_SCALE-1e-9&&x>=BALL_R+4?x:null;}
@@ -17,7 +18,7 @@ export function strokeAdvance(state,deltaM,time){
 }
 export function powerForCueSpeed(cueSpeed,speedForPower,scale=1,transfer=1.10){
  // Conditional transfer coefficient for a ~550 g cue and 281 g ball; not empirically calibrated.
- const target=clamp(cueSpeed*transfer,0,speedForPower(4,scale));let lo=0,hi=4;
+ const target=clamp(cueSpeed*transfer,0,speedForPower(MAX_POWER,scale));let lo=0,hi=MAX_POWER;
  for(let i=0;i<40;i++){const m=(lo+hi)/2;if(speedForPower(m,scale)<target)lo=m;else hi=m;}
  return target>0?(lo+hi)/2:0;
 }
@@ -35,10 +36,10 @@ export function cueSideProfile(w,vertical=0,elevation=0,side=0,radius=.034,cueLe
  const cueM=Number.isFinite(cueLength)&&cueLength>.175?cueLength:1.55;
  // Reserve the right lane for the selected cue, maximum automatic backstroke
  // (0.435 m), ball radius and a small border. Keep one metric scale along x.
- const ballX=w*.34,ballY=57,scale=Math.min(430,(w-ballX-12)/(cueM+.435+Math.max(.034,radius))),r=radius*scale;
+ const ballX=w*.34,ballY=57,scale=Math.min(430,(w-ballX-12)/(cueM+MAX_BRIDGE_MM/1000+Math.max(.034,radius))),r=radius*scale;
  const v=clamp(Number(vertical)||0,-.65,.65),h=clamp(Number(side)||0,-.65,.65);
  const elevationDeg=clamp(Number(elevation)||0,0,45),rad=elevationDeg*Math.PI/180;
- const cy=ballY-v*r,gripM=cueM-.175,gripDistance=gripM*scale,fullDistance=(cueM+.44)*scale;
+ const cy=ballY-v*r,gripM=cueM-.175,gripDistance=gripM*scale,fullDistance=(cueM+MAX_BRIDGE_MM/1000)*scale;
  const visibleSlope=Math.tan(rad+1.6*Math.PI/180);
  const neutralAngle=Math.atan(visibleSlope/(1+visibleSlope/((ballY-9)/fullDistance)));
  // Hold the neutral rear hand's height while setting the tip above or below
