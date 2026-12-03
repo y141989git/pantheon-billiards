@@ -1,0 +1,227 @@
+{
+  "match": "Володин — Миронова",
+  "catalog_id": 43,
+  "catalog_status": "replay_probable",
+  "original_live_episode_id": null,
+  "playback_rate_relative_to_live": null,
+  "independent_live_reference": false,
+  "source_sha256": "704a762d447862c160e32e60587e655d50872733d1608ff50f5317d5c2590bc5",
+  "clock": "Native local 1920x1080 WEBM frame PTS in milliseconds, nominal frame index round(PTS_ms*0.03). Official player samples around 2440–2445 s are on a different clock.",
+  "calibration": "Use trajectories.json homography_px_to_m, annotations.json 3.50 x 1.75 m field. Across x=710..818 px at local 2445633 ms the dark nose line is y=214 px, predicted y~213.6 px. This checks the local top rail registration only; earlier global scale uncertainty about 1.5%.",
+  "event": "White ball, upper long cushion. Closest sampled center at PTS 2445933 ms. Local y reverses, x keeps increasing. Contact time bracket [2445900,2445967] ms. Cloth-mask coverage remains ~99% of the inner table until the camera cut around 2447100–2447200 ms.",
+  "columns": [
+    "nominal_frame_0",
+    "pts_ms",
+    "x_px",
+    "y_px",
+    "x_m",
+    "y_m"
+  ],
+  "track": [
+    [
+      73369,
+      2445633,
+      719.7,
+      289.3,
+      1.09142,
+      0.20416
+    ],
+    [
+      73370,
+      2445667,
+      722.1,
+      284.6,
+      1.09785,
+      0.19148
+    ],
+    [
+      73371,
+      2445700,
+      727.4,
+      275.4,
+      1.11206,
+      0.16667
+    ],
+    [
+      73372,
+      2445733,
+      732.6,
+      266.4,
+      1.12601,
+      0.14239
+    ],
+    [
+      73373,
+      2445767,
+      735.1,
+      261.9,
+      1.13271,
+      0.13025
+    ],
+    [
+      73374,
+      2445800,
+      740.3,
+      252.7,
+      1.14666,
+      0.10543
+    ],
+    [
+      73375,
+      2445833,
+      745.2,
+      244.2,
+      1.1598,
+      0.0825
+    ],
+    [
+      73376,
+      2445867,
+      747.6,
+      239.4,
+      1.16624,
+      0.06956
+    ],
+    [
+      73377,
+      2445900,
+      753,
+      230.4,
+      1.18072,
+      0.04527
+    ],
+    [
+      73378,
+      2445933,
+      757.5,
+      227,
+      1.1928,
+      0.03606
+    ],
+    [
+      73379,
+      2445967,
+      759.2,
+      230.5,
+      1.19738,
+      0.04546
+    ],
+    [
+      73380,
+      2446000,
+      762.6,
+      237,
+      1.20653,
+      0.06291
+    ],
+    [
+      73381,
+      2446033,
+      766.2,
+      242.7,
+      1.21621,
+      0.0782
+    ],
+    [
+      73382,
+      2446067,
+      768.2,
+      245,
+      1.22159,
+      0.08437
+    ],
+    [
+      73383,
+      2446100,
+      772,
+      250.2,
+      1.23181,
+      0.09832
+    ],
+    [
+      73384,
+      2446133,
+      775.4,
+      254.5,
+      1.24095,
+      0.10985
+    ],
+    [
+      73385,
+      2446167,
+      777.2,
+      256.8,
+      1.2458,
+      0.11602
+    ],
+    [
+      73386,
+      2446200,
+      780.6,
+      261.6,
+      1.25494,
+      0.12889
+    ],
+    [
+      73387,
+      2446233,
+      784.2,
+      266.1,
+      1.26463,
+      0.14096
+    ],
+    [
+      73388,
+      2446267,
+      786,
+      268.7,
+      1.26947,
+      0.14794
+    ]
+  ],
+  "method": "White mask on chroma grid: Y>162 and |U-128|<26 and |V-128|<25. Mean of compact 8-connected component, x,y=2*grid mean+0.5 px. Linear regression per coordinate against actual PTS on each side, omitting closest sample. Angle from top rail normal (table y axis). Refit without each endpoint for window sensitivity; these estimates are not confidence bounds.",
+  "fits": [
+    {
+      "pts_ms": [
+        2445633,
+        2445900
+      ],
+      "n": 9,
+      "meters_per_media_second_and_angle_deg": [
+        0.692,
+        29.349
+      ],
+      "drop_first": [
+        0.703,
+        29.42
+      ],
+      "drop_last": [
+        0.688,
+        29.288
+      ]
+    },
+    {
+      "pts_ms": [
+        2445967,
+        2446267
+      ],
+      "n": 10,
+      "meters_per_media_second_and_angle_deg": [
+        0.411,
+        36.05
+      ],
+      "drop_first": [
+        0.397,
+        36.948
+      ],
+      "drop_last": [
+        0.421,
+        35.889
+      ]
+    }
+  ],
+  "physical_speed_before_m_s": null,
+  "physical_speed_after_m_s": null,
+  "spin": null,
+  "limitations": "No verified correspondence to an original live shot and no established replay time factor. Geometry angles are usable. Speeds use media time only. No independent count toward 100. Centroid choice, rail calibration, 30 fps sampling and fit window contribute further uncertainty."
+}
