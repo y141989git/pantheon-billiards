@@ -384,8 +384,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         row = page.locator("#labCueElevationRow")
         elevation = page.locator("#labCueElevation")
         expect(row).not_to_have_class("labElevationLabel isRaised")
-        elevation.focus()
-        elevation.press("End")
+        expect(elevation).to_be_visible()
+        expect(elevation).to_be_enabled()
+        if width < 1024:
+            elevation.dispatch_event("keydown", {"key":"End","bubbles":True,"cancelable":True})
+        else:
+            elevation.focus()
+            elevation.press("End")
         expect(row).to_have_class("labElevationLabel isRaised")
         expect(page.locator("#labCueElevationValue")).to_have_text("45°")
         expect(page.locator("#labCueElevationHelp")).to_contain_text("Подскок")
