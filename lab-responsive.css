@@ -380,3 +380,5 @@ body.labActive #labPanel.labFitDesk:not(.labLandscape) .labGameTools{
   display:block!important
  }
 }
+
+#labPanel #labTable.tableStrokeActive{cursor:grabbing}

@@ -398,6 +398,48 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.locator("#historyTyping").evaluate("el=>el.remove()")
 
         if width >= 1024:
+            page.evaluate("""async () => {
+                const {field}=await import('./table.js?v=122');
+                const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+                const layout={cue:to(1.1,.9),one:to(.7,1.3)};
+                sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:Math.PI*.75,mode:'free',power:2,striker:'cue',target:'one',side:0,vertical:0,reality:'exact'}));
+            }""")
+            page.reload()
+            table=page.locator("#labTable")
+            setting=page.locator("#labTableStroke")
+            expect(setting).to_be_checked()
+            points=table.evaluate("""async el=>{
+                const {field}=await import('./table.js?v=122');
+                const s=field.w/3.5,uv=Math.SQRT1_2;
+                return [0,.5,.006,.48,-.17].map(t=>{
+                    const p=new DOMPoint(field.x+(1.40+t*uv)*s,field.y+(1.16-t*uv)*s).matrixTransform(el.getScreenCTM());
+                    return [p.x,p.y]
+                });
+            }""")
+            aim=page.locator("#labAngle").input_value()
+            page.mouse.move(*points[0]);page.mouse.down()
+            page.mouse.move(*points[1],steps=9)
+            expect(page.locator("#labStatus")).to_contain_text("Замах на столе")
+            page.wait_for_timeout(140)
+            page.mouse.move(*points[2],steps=7)
+            page.wait_for_timeout(160)
+            expect(page.locator("#labStatus")).to_contain_text("Замах на столе")
+            page.mouse.move(*points[3],steps=8)
+            page.wait_for_timeout(200)
+            page.mouse.move(*points[4],steps=4);page.mouse.up()
+            expect(page.locator("#labStatus")).to_contain_text("Удар мышью")
+            expect(page.locator("#labAngle")).to_have_value(aim)
+            page.keyboard.press("p")
+            expect(page.locator("#labStatus")).to_contain_text("восстановлены")
+            setting.evaluate("el=>el.click()")
+            expect(setting).not_to_be_checked()
+            page.mouse.move(*points[0]);page.mouse.down()
+            page.mouse.move(*points[1],steps=8);page.mouse.move(*points[4],steps=8);page.mouse.up()
+            expect(page.locator("#labStatus")).not_to_contain_text("Начальная скорость")
+            page.reload()
+            expect(setting).not_to_be_checked()
+            setting.evaluate("el=>el.click()")
+        if width >= 1024:
             def load_pocket_fixture():
                 page.evaluate("""async () => {
                     const {field} = await import('./table.js?v=117');

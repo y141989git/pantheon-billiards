@@ -109,6 +109,18 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  travel=next;if(!impact)backMax=Math.max(backMax,travel);else if(impact.manual)followMax=Math.max(followMax,-travel);
  if(g||Math.abs(travel-target)>.00015)frame=requestAnimationFrame(tick);else settleTarget=null;paint();onMotion?.(pose(getMotion?.()?.time??0));}
  function setTarget(e){const t=sidePointerTravel(local(e).x,profile(),bridge);if(t>=.025)gesture.armed=true;gesture.target=impact?Math.min(0,t):gesture.armed?t:Math.max(INITIAL_GAP,t);if(!impact)settleTarget=null;}
+ function beginExternal(id,metres){
+  if(gesture||!canStart())return false;
+  halt();onGrab();impact=null;autoTravel=null;departed=false;
+  travel=Math.min(INITIAL_GAP,bridge);backMax=followMax=hitSpeed=0;
+  gesture={id,target:clamp(metres,.001,bridge),armed:true,external:true};
+  paint();onMotion?.(pose());schedule();return true;
+ }
+ function moveExternal(id,metres){
+  if(gesture?.id!==id||!gesture.external)return;
+  gesture.target=impact?Math.min(0,metres):clamp(metres,-MAX_FOLLOW,bridge);schedule();
+ }
+ function endExternal(id,commit){if(gesture?.id===id&&gesture.external)endGesture({pointerId:id,type:commit?'pointerup':'pointercancel'});}
  svg.addEventListener('pointerdown',e=>{if(!enabled.checked||!canStart()||gesture||e.button!==0||e.target.closest('[data-cue-bridge]'))return;e.preventDefault();halt();settleTarget=null;onGrab();impact=null;autoTravel=null;departed=false;travel=Math.min(INITIAL_GAP,bridge);backMax=0;followMax=hitSpeed=0;gesture={id:e.pointerId,target:travel,armed:false};svg.setPointerCapture(e.pointerId);paint();onMotion?.(pose());schedule();});
  svg.addEventListener('pointermove',e=>{if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();setTarget(e);schedule();});
  function endGesture(e){if(gesture?.id!==e.pointerId)return;const target=gesture.target;if(impact?.manual||gesture.armed&&target<0&&e.type==='pointerup'){settleTarget=Math.min(0,target);release();schedule();}else{settleTarget=null;cancel();}}
@@ -126,5 +138,5 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function visibility(){svg.closest('#labPanel').classList.toggle('labMouseStrokeOn',enabled.checked);svg.hidden=!enabled.checked;(readoutPanel??readout).hidden=!enabled.checked;bridgeInput.closest('label').hidden=!enabled.checked;}
  enabled.onchange=()=>{settleTarget=null;cancel();visibility();try{localStorage.setItem('pantheon-mouse-stroke-v1',enabled.checked?'on':'off');}catch(_){}};
  try{enabled.checked=localStorage.getItem('pantheon-mouse-stroke-v1')!=='off';}catch(_){}visibility();resize();new ResizeObserver(resize).observe(svg);bridgeReady=true;paint();
- return {setClosed,setupGap,setTargetDistance,paint,cancel,pose,startFlight,finish,setAutoTravel,setPower,bridgeMM:()=>bridge*1000,manualBridgeMM:()=>baseBridge*1000,active:()=>!!gesture||settleTarget!==null&&!impact};
+ return {beginExternal,moveExternal,endExternal,setClosed,setupGap,setTargetDistance,paint,cancel,pose,startFlight,finish,setAutoTravel,setPower,bridgeMM:()=>bridge*1000,manualBridgeMM:()=>baseBridge*1000,active:()=>!!gesture||settleTarget!==null&&!impact};
 }

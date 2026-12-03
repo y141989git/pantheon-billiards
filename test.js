@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=123');
+  assert.equal(entry,'app.js?v=124');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -781,4 +781,16 @@ test('side projection uses vertical contact and leaves room for the full cue and
    assert.ok(sidePointerTravel(p.cx-.3*p.scale,p)>0&&sidePointerTravel(p.cx+.3*p.scale,p)<0);
   }
  }
+});
+
+import {tableStrokeProjection,tableStrokeCommand} from './table-stroke.js';
+test('table drag follows heading without needing to start on the cue shaft',()=>{
+ const heading=3*Math.PI/4,start=[1.4,1.16],q=(t,offset=0)=>[start[0]+t*Math.SQRT1_2+offset,start[1]-t*Math.SQRT1_2+offset];
+ const state=(t,active,offset)=>{const d=tableStrokeProjection(start,q(t,offset),heading);return tableStrokeCommand(d.back,d.cross,active);};
+ assert.equal(state(.02,false).kind,'wait');
+ assert.equal(state(.4,false).kind,'start');
+ assert.ok(state(-.018,true).travel>0);
+ assert.ok(state(-.11,true).travel<0);
+ assert.equal(state(.12,true,.22).kind,'cancel');
+ assert.equal(state(-.4,false).kind,'cancel');
 });
