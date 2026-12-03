@@ -243,3 +243,7 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-t
 #labPanel .labRealityModes>button{max-width:100%;white-space:normal;line-height:1.15}
 #labPanel .labRealityModes>button[aria-pressed="true"]{background:#156653;color:white;border-color:#156653;font-weight:700}
 @media(max-width:700px){#labPanel .labAimToolbar{flex-wrap:wrap}#labPanel .labAimToolbar>.labRealityModes{width:100%;flex-basis:100%}}
+
+#labCueElevationValue{display:inline-flex;justify-content:center;min-width:3ch;padding:.08em .4em;border:1px solid transparent;border-radius:4px}
+#labCueElevationRow.isRaised #labCueElevationValue{color:white;background:#9c1e2b;border-color:#9c1e2b;font-weight:700}
+#labCueElevationRow.isRaised #labCueElevation{accent-color:#b52f3c}
