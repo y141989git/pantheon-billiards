@@ -1104,3 +1104,27 @@ test('locked cut retains exact signed offset as the cue moves around a fixed tar
  }
  assert.equal(headingForLockedCut([87,60],target,r,.5),null);
 });
+
+import {equipmentPhysics} from "./equipment-profiles.js";
+import {pocketProfileParams,DEFAULT_POCKET_PROFILE} from "./pocket-profiles.js";
+import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js';
+for(const ballSet of ['super-pro-67','premier-68'])test('match 101 training stop shot uses real backspin and pots · '+ballSet,()=>{
+ const c={...equipmentPhysics({ballSet}),...pocketProfileParams(DEFAULT_POCKET_PROFILE),railCueAssist:true,rubberCompression:.002,cueElevation:0,squirtDegrees:1.8,swerveElevation:3.2};
+ const scene=stopShotSetup(c),m=stopShotProbe(scene,c);
+ assert.ok(isStopShotPosition(scene.balls,c));assert.ok(!isStopShotPosition(scene.balls.slice(0,1),c));
+ assert.equal(m.pocket,STOP_SHOT.pocket);assert.ok(m.launch>3.56&&m.launch<3.60);
+ assert.ok(stopShotEquivalentPower(c)<scene.preset.power);
+ assert.ok(m.contact);assert.deepEqual(m.contact.ids,['cue','ball6']);
+ const {heading,power,vertical,side}=scene.preset,w=makeWorld(scene.balls,c);strike(w,'cue',heading,power,vertical,side);
+ const early=stopShotSpin(w.balls[0],heading,c.radius);
+ assert.ok(early.spin< -500);
+ while(w.running&&w.time<.25)step(w);
+ const sliding=stopShotSpin(w.balls[0],heading,c.radius);
+ assert.ok(sliding.spin<0&&sliding.spin>early.spin&&sliding.speed<early.speed);
+ const before=stopShotSpin(m.contact.before.cue,heading,c.radius),after=stopShotSpin(m.contact.after.cue,heading,c.radius);
+ assert.ok(before.speed>2.47&&before.speed<2.53);
+ assert.ok(after.speed>.075&&after.speed<.11);
+ assert.ok(m.rest>.009&&m.rest<.025);
+ assert.equal(m.termination,'rest');
+ assert.ok(!m.events.some(e=>['rail','jaw','pocket'].includes(e.kind)&&e.ids.includes('cue')));
+});

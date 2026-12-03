@@ -29,6 +29,8 @@ from dark_contrast_smoke import check_dark_contrast
 from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
 from table_field_markings_smoke import check_table_field_markings
+from stop_shot_101_smoke import check_stop_shot_101
+from cue_clock_smoke import check_cue_clock
 from personal_sound_smoke import check_personal_sound
 from cueball_move_smoke import check_cueball_move
 from chak_chak_smoke import check_chak_chak
@@ -1169,6 +1171,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_quick_pot(browser, f"http://127.0.0.1:{server.server_port}/")
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_field_markings(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_stop_shot_101(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_cue_clock(browser, f"http://127.0.0.1:{server.server_port}/")
     check_dark_contrast(browser, f"http://127.0.0.1:{server.server_port}/")
     check_personal_sound(browser, f"http://127.0.0.1:{server.server_port}/")
     check_cueball_move(browser, f"http://127.0.0.1:{server.server_port}/")
