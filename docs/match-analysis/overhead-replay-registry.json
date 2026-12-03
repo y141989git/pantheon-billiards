@@ -1,0 +1,46 @@
+{
+  "scope": "Incremental registry of top-camera replay examples. Counts refer only to verified entries in this registry; other published observations and previously reviewed windows are not counted here until cross-referenced.",
+  "matches": [
+    "Володин — Миронова",
+    "Зверев — Володин",
+    "Стороженко — Крыжановский",
+    "Каранеев — Зайцев",
+    "Гранкин — Аверьянов",
+    "Аверьянов — Миронова",
+    "Володин — Стороженко",
+    "Володин — Гранкин"
+  ],
+  "entries": [
+    {
+      "id": "vm-043",
+      "match_number": 1,
+      "catalog_windows": [
+        43
+      ],
+      "broadcast_classification": "probable_replay",
+      "local_windows_ms": [
+        [
+          2444400,
+          2447100
+        ]
+      ],
+      "measured_segment_ms": [
+        2445633,
+        2446267
+      ],
+      "linked_live_id": null,
+      "duplicate_review": "No other broadcast time verified for this shot; use this same entry for future matched views.",
+      "camera": "Fixed overhead for measured segment. Alternate angle follows.",
+      "visible_balls": "Yellow and multiple whites; one white uniquely tracked through its rebound.",
+      "event": "Rebound from upper long rail",
+      "outcome": "Reflected white continues across cloth. Overall shot outcome unknown.",
+      "visual_example": true,
+      "geometry_measurement": true,
+      "verified_physical_time": false,
+      "full_reference": false,
+      "initial_position_transfer": "partial_track_only",
+      "engine_playback": "Timed position samples available for a trajectory overlay in media time. Full layout, initial velocities, cue delivery and spin unresolved.",
+      "measurement": "reference-observations/volodin-mironova-043-replay-rail.json"
+    }
+  ]
+}
