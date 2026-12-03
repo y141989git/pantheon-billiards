@@ -280,3 +280,17 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-t
 #labPocketPlans .labPlanChoices{display:grid;gap:4px}
 #labPocketPlans .labPlanChoices button{text-align:left}
 #labPocketPlans .labPlanChoices small{display:block;font-weight:400}
+
+#labBallAppearance .labBallChoices{display:flex;flex-wrap:wrap;gap:6px}
+#labBallAppearance .labBallChoices label{display:flex;align-items:center;gap:5px;margin:0;padding:4px 6px;min-height:30px;border:1px solid var(--line,#c9dce7);border-radius:7px;cursor:pointer}
+#labBallAppearance .labBallChoices label:has(input:checked){outline:1px solid #278775;border-color:#278775}
+#labBallAppearance .labBallChoices input{margin:0;accent-color:#278775}
+.labCueSample{display:inline-block;width:16px;height:16px;flex:none;border-radius:50%;box-shadow:inset 0 0 1px #351821}
+.labCueSampleCurrent{background:radial-gradient(circle at 30% 25%,#fff5b9,#efc248 62%,#8d6015)}
+.labCueSampleBurgundy,#labPanel[data-cue-finish="burgundy"] .labShelf .cueBall,#labPanel[data-cue-finish="burgundy"] #labShelf .cueBall{background:radial-gradient(circle at 28% 25%,#c0708b,#641b36 57%,#250918);color:#fff1f4}
+#labPanel.labPowerHolding .labPullShot{outline:2px solid #278775;outline-offset:-2px}
+#labShelf .shelfBall:not(.cueBall){background:radial-gradient(circle at 30% 25%,#fffff8,#f4eac4 66%,#b5a667);color:#201e17}
+@media (prefers-reduced-motion:no-preference){
+ #labPanel.labPowerHolding #labPullFill{transition:width 40ms linear}
+ #labPanel.labPowerHolding #labPullKnob{transition:left 40ms linear}
+}

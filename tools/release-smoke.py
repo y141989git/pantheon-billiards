@@ -179,7 +179,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         if width >= 1024:
             def load_pocket_fixture():
                 page.evaluate("""async () => {
-                    const {field} = await import('./table.js?v=083');
+                    const {field} = await import('./table.js?v=117');
                     const convert = ([x,y]) => [field.x+x*field.w/3.5,field.y+y*field.h/1.75];
                     const layout = {
                         cue: convert([.6479190750187263,.8326101195788942]),
@@ -235,6 +235,67 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(menu).to_be_visible()
             menu.get_by_role("button", name="Закрыть варианты удара").tap()
             expect(menu).to_be_hidden()
+        if page.locator("#labFreeMode").is_visible():
+            page.locator("#labFreeMode").click()
+        if width >= 1024:
+            board = page.locator("#labTable")
+            power = page.locator("#labPower")
+            angle = page.locator("#labAngle")
+            power.evaluate("el => { el.value = 1.80; el.dispatchEvent(new Event('input')); }")
+            board.focus()
+            aim = angle.input_value()
+            page.keyboard.press("ArrowUp")
+            assert abs(float(power.input_value()) - 1.85) < .001
+            assert angle.input_value() == aim
+            page.keyboard.down("ArrowUp")
+            page.wait_for_timeout(240)
+            early = float(power.input_value())
+            page.wait_for_timeout(240)
+            later = float(power.input_value())
+            page.keyboard.up("ArrowUp")
+            assert 1.90 <= early < later < 2.8, (early,later)
+            after_hold = float(power.input_value())
+            page.wait_for_timeout(120)
+            assert float(power.input_value()) == after_hold and angle.input_value() == aim
+            page.keyboard.press("ArrowDown")
+            assert abs(float(power.input_value())-(after_hold-.05)) < .001
+            assert angle.input_value() == aim
+            previous_power = power.input_value()
+            page.keyboard.press("ArrowLeft")
+            assert angle.input_value() != aim
+            assert power.input_value() == previous_power
+        ball = page.locator("#lab-cue circle[stroke]")
+        white = page.locator("#lab-one")
+        expect(ball).to_have_attribute("fill", "url(#lab-yellow)")
+        radius = ball.get_attribute("r")
+        expect(white.locator("[data-surface] text").first).to_have_text("1")
+        expect(white.locator("[data-surface] circle").first).to_be_visible()
+        def cue_settings():
+            desktop = page.locator("#labSettingsToggle")
+            (desktop if desktop.is_visible() else page.locator("#labMenuToggle")).click()
+            expect(page.locator("#labBallAppearance")).to_be_visible()
+        cue_settings()
+        page.get_by_role("radio", name="Бордовый биток").check()
+        expect(ball).to_have_attribute("fill", "url(#lab-burgundy)")
+        expect(page.locator("#lab-cue [data-surface]")).to_have_css("visibility","hidden")
+        expect(page.locator("#labTipLargeBall")).to_have_attribute("fill", "url(#labTipBurgundy)")
+        expect(page.locator("#labCutGhost")).to_have_attribute("fill", "url(#labCutBurgundy)")
+        expect(page.locator("#labMouseStroke [data-cue-ball]")).to_have_attribute("fill","url(#mouseBallBurgundy)")
+        expect(ball).to_have_attribute("r", radius)
+        page.locator("#labExtrasClose").click()
+        page.reload()
+        expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("fill", "url(#lab-burgundy)")
+        if width >= 1024:
+            page.locator("#labPyramid").click()
+            expect(page.locator("#lab-ball6 [data-surface] line")).to_have_count(2)
+            expect(page.locator("#lab-ball9 [data-surface] line")).to_have_count(2)
+            page.locator("#labTable").scroll_into_view_if_needed()
+            page.screenshot(path=output / f"{width}-burgundy-and-ivory.png")
+        cue_settings()
+        page.get_by_role("radio", name="Текущий биток").check()
+        expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("fill", "url(#lab-yellow)")
+        expect(page.locator("#lab-cue [data-surface]")).to_have_css("visibility","visible")
+        page.locator("#labExtrasClose").click()
         navigate("#mastersTop", "#labMenuMasters")
         capture("masters", "#mastersPanel article svg")
         assert not errors, errors

@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=116');
+  assert.equal(entry,'app.js?v=117');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -691,4 +691,31 @@ test('Zverev–Volodin 224 rebound speeds and angles reproduce without assuming 
   assert.equal(shot.rear_wall_contact,null);
   assert.ok(shot.conditional_range_deg[1]>shot.conditional_range_deg[0]+20);
  }
+});
+
+import {displayedBallColor,normalizeCueFinish,burgundyGradient} from './ball-finish.js';
+test('burgundy cue is a display option, preserves held match colors and dimensions',()=>{
+ assert.equal(normalizeCueFinish('orange'),'current');
+ assert.equal(displayedBallColor('cue','current'),'yellow');
+ assert.equal(displayedBallColor('cue','burgundy'),'burgundy');
+ assert.equal(displayedBallColor('one','burgundy'),'white');
+ assert.equal(displayedBallColor('cue','burgundy',{cue:'yellow'}),'yellow');
+ assert.equal(displayedBallColor('cue','burgundy',{cue:'white'}),'white');
+ assert.equal(displayedBallColor('one','burgundy',{one:'yellow'}),'yellow');
+ assert.match(burgundyGradient('sample'),/<radialGradient id="sample"/);
+ assert.equal(equipment.ballDiameter,68);
+ assert.equal(MODEL.radius,.034);
+ assert.equal(MODEL.mass,.281);
+});
+
+import {powerHoldTravel} from './keyboard-mode.js';
+test('unmodified vertical arrows hold power, while horizontal arrows and tip modifiers keep their own controls',()=>{
+ assert.deepEqual(keyboardArrowAction({key:'ArrowUp'}),{mode:'power',continuous:true,direction:1,delta:.05});
+ assert.deepEqual(keyboardArrowAction({key:'ArrowDown',shiftKey:true}),{mode:'power',continuous:true,direction:-1,delta:-.01});
+ assert.equal(keyboardArrowAction({key:'ArrowLeft'}).mode,'aim');
+ assert.equal(keyboardArrowAction({key:'ArrowDown',altKey:true}).mode,'tip');
+ assert.equal(powerHoldTravel(100),0);
+ assert.ok(powerHoldTravel(500)>powerHoldTravel(300));
+ assert.equal(powerHoldTravel(700,true),powerHoldTravel(700)*.25);
+ assert.ok(powerHoldTravel(1016)-powerHoldTravel(1000)<.02);
 });
