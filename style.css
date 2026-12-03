@@ -267,3 +267,7 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-t
 }
 
 #labFocusMenuClose{font-size:20px;line-height:1;text-align:center!important;min-width:30px;color:white;background:#9c1e2b;border-color:#9c1e2b}
+
+.labTipLengthPresets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:4px 0}
+#labPanel .labTipLengthPresets button{min-width:0;padding:4px!important;white-space:nowrap;line-height:1.2}
+#labPanel .labTipLengthPresets button[aria-pressed="true"]{color:white;background:#156653;border-color:#156653}

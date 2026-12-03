@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=111');
+  assert.equal(entry,'app.js?v=112');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -561,4 +561,13 @@ test('side view distance is centre-to-centre in centimetres and calibrated diame
  assert.deepEqual(aimedBallDistance([200,60],[320,220],2000,40),t);
  assert.equal(aimedBallDistance([100,30],null,1000,20),null);
  assert.equal(aimedBallDistance([100,30],[NaN,40],1000,20),null);
+});
+
+import {verticalTipPreset} from './lab.js';
+test('tip-length presets use actual millimetres and stay inside the tip envelope',()=>{
+  assert.equal(verticalTipPreset(1)*.034,.0125);
+  assert.equal(verticalTipPreset(-2),-verticalTipPreset(2));
+  assert.ok(Math.abs(verticalTipPreset(2)*.034-.0216)<1e-12);
+  assert.ok(verticalTipPreset(2)<.65);
+  assert.equal(verticalTipPreset(3),0);
 });
