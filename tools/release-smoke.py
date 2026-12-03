@@ -533,6 +533,39 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(setting).not_to_be_checked()
             setting.evaluate("el=>el.click()")
         if width >= 1024:
+            def load_speed_fixture(enable):
+                page.evaluate("""async enable=>{
+                    const {field}=await import('./table.js?v=122');
+                    const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+                    const layout={cue:to(1.05,.81),one:to(2.4,.4),two:to(.32,1.56)};
+                    localStorage.setItem('onbill-speed-mode-v1',enable?'on':'off');
+                    sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:0,mode:'free',power:1.28,striker:'cue',target:'one',side:0,vertical:0,reality:'exact'}));
+                }""",enable)
+                page.reload()
+                expect(page.locator("#labPower")).to_have_value("1.28")
+            positions=lambda: page.evaluate("""()=>['cue','one','two'].map(id=>{
+                const b=document.getElementById('lab-'+id);
+                return b.style.display==='none'?null:b.getAttribute('transform');
+            })""")
+            load_speed_fixture(False)
+            page.keyboard.press("Space")
+            expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+            expect(page.locator("#labStatus")).to_contain_text("Следующий удар готов",timeout=17000)
+            normal=positions()
+            load_speed_fixture(True)
+            expect(page.locator("#labSpeedMode")).to_be_checked()
+            expect(page.locator("#labSpeedMode")).to_have_attribute("title",__import__("re").compile("пробел ещё раз"))
+            page.keyboard.press("Space")
+            expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+            page.keyboard.press("Space")
+            page.wait_for_function("""() => {
+                const s=document.querySelector('#labStatus').textContent;
+                return s.includes('Положение после остановки')||s.includes('Ближайший прямой чужой')||s.includes('Удар выставлен.');
+            }""",timeout=5000)
+            assert positions()==normal, (normal,positions())
+            page.wait_for_function("""() => !document.querySelector('#labStatus').textContent.includes('Подбираю ближайшего')""",timeout=9000)
+            page.locator("#labSpeedMode").evaluate("el=>el.click()")
+        if width >= 1024:
             def load_pocket_fixture():
                 page.evaluate("""async () => {
                     const {field} = await import('./table.js?v=117');

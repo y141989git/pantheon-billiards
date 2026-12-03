@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=127');
+  assert.equal(entry,'app.js?v=128');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -817,4 +817,18 @@ test('N spots balls without overlap; fast launch marks are short, directional, a
  const mark=clothLaunchMark(field,[223,224],Math.PI/2,4.2,195);
  assert.ok(mark.b[1]>mark.a[1]&&Math.abs(mark.b[0]-mark.a[0])<1e-8);
  assert.equal(clothLaunchMark(field,[733,224],0,4.2,195),null);
+});
+
+import {quickPot,quickPotCandidates} from './fast-table.js';
+test('speed-mode candidate selection checks shortest pocket distance first and skips misses without changing force or spin',()=>{
+ const balls=[{id:'cue',x:2.9,y:.38},{id:'one',x:.32,y:1.56},{id:'two',x:3.01,y:.16}];
+ const shots=quickPotCandidates(balls,'cue',MODEL);
+ assert.equal(shots[0].object,'one');assert.equal(shots[0].pocket,'BL');
+ const options=[],answer=quickPot(balls,'cue',2,0,0,MODEL,(l,s,id,p,k,a,power,v,h,c,adjust)=>{
+  options.push({id,p,power,v,h,adjust});
+  return options.length===2?{object:id,angle:a}:null;
+ });
+ assert.equal(options.length,2);assert.equal(answer.object,options[1].id);
+ assert.ok(options.every(q=>q.power===2&&q.v===0&&q.h===0&&q.adjust===false));
+ assert.equal(quickPot(balls,'cue',2,0,0,MODEL).pocket,'BL');
 });
