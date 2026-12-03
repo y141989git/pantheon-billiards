@@ -666,3 +666,29 @@ test('release history ends at the version shown in the app',()=>{
  assert.equal(releases.at(-1).version,pkg.version.split('.').slice(0,2).join('.'));
  assert.equal(new Set(releases.map(r=>r.version)).size,releases.length);
 });
+
+test('Zverev–Volodin 224 rebound speeds and angles reproduce without assuming spin',()=>{
+ const data=JSON.parse(readMatchFile(new URL('./docs/match-analysis/reference-observations/pocket-mouth-and-rail-224.json',import.meta.url)));
+ const rail=data.oblique_rail;
+ assert.equal(rail.spin,null);
+ assert.equal(rail.fits.length,2);
+ for(const [i,{window_ms:[start,end],speed_m_s,angle_from_rail_normal_deg}] of rail.fits.entries()){
+  const rows=rail.track.filter(r=>r[1]>=start&&r[1]<=end);
+  assert.ok(rows.length>=5);
+  assert.equal(rows[0][1],start);
+  assert.equal(rows.at(-1)[1],end);
+  assert.ok(i===0?end<=rail.contact_bracket_ms[0]:start>=rail.contact_bracket_ms[1]);
+  const t=rows.map(r=>(r[1]-start)/1000),m=t.reduce((a,b)=>a+b)/t.length;
+  const sumTT=t.reduce((a,b)=>a+(b-m)**2,0);
+  const d=col=>t.reduce((a,b,j)=>a+(b-m)*rows[j][col],0)/sumTT;
+  const [vx,vy]=[d(4),d(5)];
+  assert.ok(i===0?vx<0:vx>0);
+  assert.ok(Math.abs(Math.hypot(vx,vy)-speed_m_s)<.002);
+  assert.ok(Math.abs(Math.atan2(Math.abs(vy),Math.abs(vx))*180/Math.PI-angle_from_rail_normal_deg)<.03);
+ }
+ for(const shot of data.pocket_geometry.observations){
+  assert.equal(shot.far_jaw_contact,null);
+  assert.equal(shot.rear_wall_contact,null);
+  assert.ok(shot.conditional_range_deg[1]>shot.conditional_range_deg[0]+20);
+ }
+});
