@@ -1,6 +1,6 @@
 import {MODEL,makeWorld,strike,step,cutAim,pocketAim,firstAimContact,pocketGeometry,compensateCueHeading,tipOffset} from './physics-russian.js?v=155';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,power,vertical=0,side=0,params={},allowAdjust=false){
+export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,power,vertical=0,side=0,params={},allowAdjust=false,{directOnly=false}={}){
  const c={...MODEL,...params},map=Object.fromEntries(layout.map(b=>[b.id,[b.x,b.y]])),p=pocketGeometry(c).find(x=>x.id===pocketId),a=map[striker],b=map[object],ball=layout.find(x=>x.id===striker);
  if(!p||!a||!b||object===striker||!(power>0)||!['object','self'].includes(mode))return null;
  const self=mode==='self',potId=self?striker:object,base=pocketAim(map,striker,object,[p.x,p.y],c.radius),current=firstAimContact(map,striker,heading,c.radius),nominal=current?.id===object?current.offset:0,central=!base.error?base.offset:nominal;
@@ -9,7 +9,38 @@ export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,
   if(attempts>=maxAttempts)return null;const aim=cutAim(a,b,c.radius,clamp(offset,-.994,.994)),g=firstAimContact(map,striker,aim.angle,c.radius);if(exactAngle===null&&(!g||g.id!==object))return null;
   const angle=exactAngle??compensateCueHeading(ball,aim.angle,g?.distance??0,force,v,h,c),key=[angle,force,v,h].map(x=>x.toFixed(7)).join('/');if(seen.has(key))return null;seen.add(key);attempts++;
   const w=makeWorld(layout,{...params,recordTrails:false});strike(w,striker,angle,force,v,h);let checked=0,first=null;
-  while(w.running){step(w);for(;checked<w.events.length;checked++){const e=w.events[checked];if(e.kind==='ball'&&e.ids.includes(striker)&&!first){first=e;if(!e.ids.includes(object))return null;}if(e.kind==='pocket'&&e.ids.includes(potId)){if(first&&e.pocket===pocketId)return {angle,power:force,vertical:v,side:h,offset:clamp(offset,-.994,.994),object,potId,mode,attempts,entrySpeed:e.entrySpeed};return null;}}if(!first&&w.time>0.15){const q=w.balls.find(x=>x.id===striker);if(q.potted||Math.hypot(q.vx,q.vy,q.rx,q.ry)<.001)return null;}}
+  let cutAngle=null;
+  while(w.running){
+   step(w);
+   for(;checked<w.events.length;checked++){
+    const e=w.events[checked],hasStriker=e.ids.includes(striker),hasObject=e.ids.includes(object);
+    if(directOnly){
+     if(!first&&(hasStriker||hasObject)){
+      if(e.kind!=='ball'||!hasStriker||!hasObject)return null;
+      const v=e.before[striker],speed=Math.hypot(v.vx,v.vy);
+      cutAngle=Math.asin(clamp(Math.abs(v.vx*e.normal[1]-v.vy*e.normal[0])/Math.max(1e-9,speed),0,1))*180/Math.PI;
+     }else if(first&&hasObject){
+      // A graze at the chosen jaws is still direct. Banks, kisses or
+      // other pockets aren't the simple single-contact shot being ranked.
+      if(e.kind==='ball'||e.kind==='rail'||e.kind==='jaw'&&e.pocket!==pocketId)return null;
+     }
+    }
+    if(e.kind==='ball'&&hasStriker&&!first){
+     first=e;if(!hasObject)return null;
+    }
+    if(e.kind==='pocket'&&e.ids.includes(potId)){
+     if(first&&e.pocket===pocketId)return {
+      angle,power:force,vertical:v,side:h,offset:clamp(offset,-.994,.994),object,potId,mode,attempts,
+      entrySpeed:e.entrySpeed,...(cutAngle===null?{}:{cutAngle})
+     };
+     return null;
+    }
+   }
+   if(!first&&w.time>0.15){
+    const q=w.balls.find(x=>x.id===striker);
+    if(q.potted||Math.hypot(q.vx,q.vy,q.rx,q.ry)<.001)return null;
+   }
+  }
   return null;
  }
  let found=trial(nominal,power,vertical,side,heading);if(found)return found;

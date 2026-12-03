@@ -25,6 +25,8 @@ from speed_trace_smoke import check_speed_trace
 from cloth_roll_smoke import check_cloth_roll
 from break2615_smoke import check_break2615, check_lower_right_break
 from zlock_smoke import check_zlock
+from dark_contrast_smoke import check_dark_contrast
+from quick_pot_smoke import check_quick_pot
 from personal_sound_smoke import check_personal_sound
 from cueball_move_smoke import check_cueball_move
 from chak_chak_smoke import check_chak_chak
@@ -1162,6 +1164,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_break2615(browser, f"http://127.0.0.1:{server.server_port}/")
     check_lower_right_break(browser, f"http://127.0.0.1:{server.server_port}/")
     check_zlock(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_quick_pot(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_dark_contrast(browser, f"http://127.0.0.1:{server.server_port}/")
     check_personal_sound(browser, f"http://127.0.0.1:{server.server_port}/")
     check_cueball_move(browser, f"http://127.0.0.1:{server.server_port}/")
     check_chak_chak(browser, f"http://127.0.0.1:{server.server_port}/")

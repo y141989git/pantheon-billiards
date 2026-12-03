@@ -903,17 +903,41 @@ test('N spots balls without overlap; fast launch marks are short, directional, a
 });
 
 import {quickPot,quickPotCandidates} from './fast-table.js';
-test('speed-mode candidate selection checks shortest pocket distance first and skips misses without changing force or spin',()=>{
- const balls=[{id:'cue',x:2.9,y:.38},{id:'one',x:.32,y:1.56},{id:'two',x:3.01,y:.16}];
- const shots=quickPotCandidates(balls,'cue',MODEL);
- assert.equal(shots[0].object,'one');assert.equal(shots[0].pocket,'BL');
- const options=[],answer=quickPot(balls,'cue',2,0,0,MODEL,(l,s,id,p,k,a,power,v,h,c,adjust)=>{
-  options.push({id,p,power,v,h,adjust});
-  return options.length===2?{object:id,angle:a}:null;
+test('speed-mode prefers a nearby straight pot even if another object is much closer to a pocket',()=>{
+ const balls=[{id:'cue',x:1.75,y:1.1},{id:'one',x:3.40,y:1.62},{id:'two',x:1.75,y:.65}];
+ const shots=quickPotCandidates(balls,'cue',MODEL),nearPocket=shots.find(s=>s.object==='one'&&s.pocket==='BR');
+ assert.equal(shots[0].object,'two');assert.equal(shots[0].pocket,'TM');
+ assert.ok(nearPocket.pocketDistance<shots[0].pocketDistance&&nearPocket.cutAngle>shots[0].cutAngle+30);
+ assert.deepEqual(quickPotCandidates(balls.slice().reverse(),'cue',MODEL),shots);
+ const first=quickPot(balls,'cue',2.5,0,0,MODEL);
+ assert.equal(first.potId,'two');assert.equal(first.pocket,'TM');assert.ok(first.cutAngle<.1);
+ const w=makeWorld(balls);strike(w,'cue',first.angle,first.power,first.vertical,first.side);
+ while(w.running&&!w.potted.includes('two'))step(w);
+ assert.equal(w.events.find(e=>e.kind==='pocket'&&e.ids.includes('two'))?.pocket,'TM');
+});
+
+test('speed-mode removes blocked paths before checking a bounded shortlist and preserves settings',()=>{
+ const balls=[{id:'cue',x:1.75,y:1.1},{id:'one',x:3.40,y:1.62},{id:'two',x:1.75,y:.65}];
+ for(const y of [.31,.84]){
+  const blocked=[...balls,{id:'three',x:1.75,y}];
+  assert.ok(!quickPotCandidates(blocked,'cue',MODEL).some(s=>s.object==='two'&&s.pocket==='TM'));
+  const next=quickPot(blocked,'cue',2.5,0,0,MODEL);assert.equal(next?.object,'one');
+ }
+ const options=[],result=quickPot(balls,'cue',2,.1,-.2,MODEL,(l,s,id,p,k,a,power,v,h,c,adjust,opts)=>{
+  options.push({id,p,power,v,h,adjust,opts});return options.length===2?{object:id,angle:a}:null;
  });
- assert.equal(options.length,2);assert.equal(answer.object,options[1].id);
- assert.ok(options.every(q=>q.power===2&&q.v===0&&q.h===0&&q.adjust===false));
- assert.equal(quickPot(balls,'cue',2,0,0,MODEL).pocket,'BL');
+ assert.equal(options.length,2);assert.equal(result.object,options[1].id);
+ assert.ok(options.every(q=>q.power===2&&q.v===.1&&q.h===-.2&&q.adjust===false&&q.opts.directOnly));
+ assert.equal(quickPot(balls,'cue',0,0,0,MODEL),null);
+});
+
+test('speed-mode reassesses the actual layout after each successful shot',()=>{
+ const balls=[{id:'cue',x:1.75,y:.86},{id:'one',x:1.75,y:1.26},{id:'two',x:1.75,y:.62},{id:'three',x:.13,y:.18}];
+ const w=makeWorld(balls);strike(w,'cue',Math.PI/2,2,0,0);while(w.running)step(w);
+ assert.deepEqual(w.potted,['one']);
+ const next=quickPot(w.balls.filter(b=>!b.potted),'cue',2,0,0,MODEL);
+ assert.equal(next?.object,'two');assert.equal(next?.pocket,'TM');
+ assert.ok(next?.cueDistance>.5&&next?.cutAngle<.1);
 });
 
 test('pocket menu finds the in-off from the ball nearest the mouth, with and without side spin',()=>{
