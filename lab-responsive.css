@@ -401,3 +401,6 @@ body.labActive #labPanel.labFitDesk:not(.labLandscape) .labGameTools{
  body.labImmersive #labPanel.labFitDesk:not(.labLandscape) .labGameTools{padding-top:27px!important}
  body.labImmersive #labPanel.labFitDesk:not(.labLandscape) #labFocusBar button{min-height:21px!important;padding:1px 5px!important;font-size:11px!important}
 }
+
+#labPanel .labTableStrokeMode{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#labPanel .labTableStrokeMode select{min-width:0;max-width:100%;font-size:11px;padding:2px 4px}

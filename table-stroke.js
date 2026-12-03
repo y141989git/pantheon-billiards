@@ -13,3 +13,10 @@ export function tableStrokeCommand(back,cross,started){
  const travel=back< -TABLE_THROUGH?Math.max(-.3,back+TABLE_THROUGH):Math.max(.001,back*.55);
  return {kind:started?'move':'start',travel};
 }
+
+// Release mode maps the projected drag directly to the bridge. Returning
+// forward disarms the shot; only lifting at the end of the draw commits it.
+export function tableReleaseDraw(back,bridge){
+ const travel=Math.max(.001,Math.min(bridge,back));
+ return {travel,ready:bridge>0&&back>=bridge-.008};
+}

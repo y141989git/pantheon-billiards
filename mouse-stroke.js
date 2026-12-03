@@ -129,6 +129,11 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   if(gesture?.id!==id||!gesture.external)return;
   gesture.target=impact?Math.min(0,metres):clamp(metres,-MAX_FOLLOW,bridge);schedule();
  }
+ function releaseExternalDraw(id){
+  if(gesture?.id!==id||!gesture.external||impact)return null;
+  const gap=Math.max(.001,travel);release();halt();autoTravel=gap;paint();
+  return gap;
+ }
  function endExternal(id,commit){if(gesture?.id===id&&gesture.external)endGesture({pointerId:id,type:commit?'pointerup':'pointercancel'});}
  svg.addEventListener('pointerdown',e=>{if(!enabled.checked||!canStart()||gesture||e.button!==0||e.target.closest('[data-cue-bridge]'))return;e.preventDefault();halt();settleTarget=null;onGrab();impact=null;autoTravel=null;departed=false;travel=Math.min(INITIAL_GAP,bridge);backMax=0;followMax=hitSpeed=0;gesture={id:e.pointerId,target:travel,armed:false};svg.setPointerCapture(e.pointerId);paint();onMotion?.(pose());schedule();});
  svg.addEventListener('pointermove',e=>{if(!gesture||e.pointerId!==gesture.id)return;e.preventDefault();setTarget(e);schedule();});
@@ -147,5 +152,5 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function visibility(){svg.closest('#labPanel').classList.toggle('labMouseStrokeOn',enabled.checked);svg.hidden=!enabled.checked;(readoutPanel??readout).hidden=!enabled.checked;bridgeInput.closest('label').hidden=!enabled.checked;}
  enabled.onchange=()=>{settleTarget=null;cancel();visibility();try{localStorage.setItem('pantheon-mouse-stroke-v1',enabled.checked?'on':'off');}catch(_){}};
  try{enabled.checked=localStorage.getItem('pantheon-mouse-stroke-v1')!=='off';}catch(_){}visibility();resize();new ResizeObserver(resize).observe(svg);bridgeReady=true;paint();
- return {beginExternal,moveExternal,endExternal,setClosed,setupGap,setTargetDistance,paint,cancel,pose,startFlight,finish,setAutoTravel,setPower,bridgeMM:()=>bridge*1000,manualBridgeMM:()=>baseBridge*1000,active:()=>!!gesture||settleTarget!==null&&!impact};
+ return {beginExternal,moveExternal,releaseExternalDraw,endExternal,setClosed,setupGap,setTargetDistance,paint,cancel,pose,startFlight,finish,setAutoTravel,setPower,bridgeMM:()=>bridge*1000,manualBridgeMM:()=>baseBridge*1000,active:()=>!!gesture||settleTarget!==null&&!impact};
 }
