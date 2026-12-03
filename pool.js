@@ -1,3 +1,4 @@
+import {emptyBallSpot,isNewBallKey} from './table-session.js?v=127';
 import {clothNapDef} from './cloth-nap.js?v=122';
 // WPA 9-foot nominal playing surface; independent coordinate scale from pyramid.
 export const poolEquipment=Object.freeze({length:2540,width:1270,diameter:57.15,corner:114.3,side:127,diamond:317.5,rail:165,cushion:50.8});
@@ -32,5 +33,12 @@ export function mountPool(){
  function draw(){const g=svg.querySelector('#poolObjects'),ghost=svg.querySelector('#poolGhosts');ghost.innerHTML=reference?Array.from({length:7},(_,i)=>`<circle cx="${balls[3][0]}" cy="${balls[3][1]-(i+1)*2*poolRadius}" r="${poolRadius}" fill="#bce9f5" opacity=".27"/>`).join('')+`<circle cx="${balls[3][0]}" cy="${balls[3][1]}" r="${poolRadius*5.2}" fill="#bce9f5" opacity=".16"/>`:'';g.innerHTML=Object.entries(balls).map(([n,[x,y]])=>`<g transform="translate(${x} ${y})" data-pool-ball="${n}">${poolBall(Number(n),poolRadius,'on-table-'+n)}</g>`).join('');for(const b of palette.children)b.setAttribute('aria-pressed',String(Number(b.dataset.ball)===selected));$('poolSelection').textContent=selected===0?'Биток':'Шар №'+selected;}
  for(const n of poolKeys){const b=document.createElement('button');b.type='button';b.dataset.ball=n;b.setAttribute('aria-label',n?'Выбрать шар '+n:'Выбрать биток');b.innerHTML=`<svg viewBox="-16 -16 32 32" aria-hidden="true">${poolBall(n,14,'palette-'+n)}</svg><span>${n||'Биток'}</span>`;b.onclick=()=>{selected=n;draw()};palette.append(b);}
  svg.addEventListener('click',e=>{const old=e.target.closest('[data-pool-ball]');if(old){selected=Number(old.dataset.poolBall);draw();return;}const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),r=poolRadius,{x,y,w,h}=poolField;if(p.x<x+r||p.x>x+w-r||p.y<y+r||p.y>y+h-r)return;if(Object.entries(balls).some(([n,q])=>Number(n)!==selected&&Math.hypot(q[0]-p.x,q[1]-p.y)<2*r)){ $('poolSelection').textContent='Шары не должны пересекаться';return;}balls[selected]=[p.x,p.y];reference=false;draw();});
+ document.addEventListener('keydown',e=>{
+  if($('poolPanel').hidden||$('poolWorkspace').hidden||!isNewBallKey(e)||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||document.querySelector('dialog[open]'))return;
+  e.preventDefault();const n=poolKeys.find(id=>!Object.hasOwn(balls,id));
+  if(n===undefined){$('poolSelection').textContent='Все шары уже на столе';return;}
+  const p=emptyBallSpot(poolField,poolRadius,balls,n===0?[poolField.x+poolField.w/4,poolField.y+poolField.h/2]:undefined);
+  if(p){balls[n]=[p.x,p.y];selected=n;reference=false;draw();}
+ });
  $('poolRemove').onclick=()=>{delete balls[selected];reference=false;draw()};$('poolClear').onclick=()=>{balls={};reference=false;draw()};$('poolReference').onclick=()=>{balls=poolLayoutPreview();reference=true;draw()};draw();
 }

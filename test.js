@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=126');
+  assert.equal(entry,'app.js?v=127');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -802,4 +802,19 @@ test('release gesture only arms at the bridge and disarms when pulled forward',(
   assert.equal(tableReleaseDraw(bridge-.03,bridge).ready,false);
   assert.deepEqual(tableReleaseDraw(-.2,bridge),{travel:.001,ready:false});
  }
+});
+
+import {clothLaunchMark,emptyBallSpot,isNewBallKey} from './table-session.js';
+test('N spots balls without overlap; fast launch marks are short, directional, and clipped to cloth',()=>{
+ const field={x:52,y:53,w:684,h:342},positions={};
+ assert.ok(isNewBallKey({code:'KeyN',key:'т'}));assert.ok(!isNewBallKey({code:'KeyH',key:'н'}));
+ for(let id=0;id<16;id++){
+  const p=emptyBallSpot(field,6.6,positions,id===0?[223,224]:undefined);
+  assert.ok(p&&Object.values(positions).every(([x,y])=>Math.hypot(p.x-x,p.y-y)>13.2));
+  positions[id]=[p.x,p.y];
+ }
+ assert.equal(clothLaunchMark(field,[223,224],0,2.4,195),null);
+ const mark=clothLaunchMark(field,[223,224],Math.PI/2,4.2,195);
+ assert.ok(mark.b[1]>mark.a[1]&&Math.abs(mark.b[0]-mark.a[0])<1e-8);
+ assert.equal(clothLaunchMark(field,[733,224],0,4.2,195),null);
 });
