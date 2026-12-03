@@ -15,7 +15,7 @@ export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034){
 export function pocketDropFrame(d,now){
  const elapsed=Math.max(0,now-d.start);if(elapsed>=d.duration)return null;
  if(d.travel>0&&elapsed<d.travel){const u=elapsed/d.travel;return {point:mix(d.from,d.wall,1-(1-u)**2),scale:1,shade:0,opacity:1,clip:false};}
- if(elapsed<d.travel+d.hold){const u=(elapsed-d.travel)/Math.max(1,d.hold);return {point:mix(d.wall,d.settle,d.iron?.44*(1-(1-u)**2):0),scale:1,shade:.05,opacity:1,clip:false};}
+ if(elapsed<d.travel+d.hold){const u=(elapsed-d.travel)/Math.max(1,d.hold);return {point:mix(d.wall,d.settle,d.iron?.44*(1-(1-u)**2):0),scale:1,shade:.05,opacity:1,clip:d.iron};}
  const u=clamp((elapsed-d.travel-d.hold)/d.fall,0,1),z=u*u;
  return {point:mix(d.wall,d.settle,d.iron?.44+.56*(1-(1-u)**2):1-(1-u)**2),scale:1-.76*z,shade:.08+.72*z,opacity:1-.98*Math.pow(u,2.8),clip:true};
 }

@@ -31,8 +31,10 @@ function orderBall(e,shot){
  if(shot?.goalPocket===e.pocket&&shot.goalTarget&&idOf(e)===(shot.goalKind==='self'?shot.striker:shot.goalTarget))return 0;
  return idOf(e)===shot?.target?1:idOf(e)===shot?.striker?3:2;
 }
-function plannedRoute(events,world,review,shot){
- const valid=events.filter(e=>(e.kind==='pocket'||e.kind==='jaw')&&Number.isFinite(e.time)&&eventPocket(e,world));
+function plannedRoute(events,world,review,shot,required=null){
+ const valid=events.filter(e=>(e.kind==='pocket'||e.kind==='jaw')&&Number.isFinite(e.time)&&eventPocket(e,world)
+  &&(!required||e.pocket===required.pocket&&idOf(e)===required.id));
+
  const pots=valid.filter(e=>e.kind==='pocket').sort((a,b)=>orderBall(a,shot)-orderBall(b,shot)||a.time-b.time);
  // Prefer the reviewed target when a different ball fell by chance.
  const reviewedJaw=review&&valid.find(e=>e.kind==='jaw'&&idOf(e)===review.id&&e.pocket===review.pocket);
@@ -70,10 +72,10 @@ export function replayZoomCenter(focus,width,height,radius){
 }
 export function replayZoomCamera(){
  let activeWorld=null,cursor=0,contact=null,local=null,jaw=null,pocket=null,plan=null,hasTrace=false,nearImpacts=[];
- return (world,review=null,hasDrop=()=>false,{events=null,shot=null}={})=>{
+ return (world,review=null,hasDrop=()=>false,{events=null,shot=null,required=null}={})=>{
   if(activeWorld!==world||cursor>(world?.events.length??0)){
    activeWorld=world;cursor=0;contact=local=jaw=pocket=null;nearImpacts=[];
-   hasTrace=Array.isArray(events);plan=hasTrace&&world?plannedRoute(events,world,review,shot):null;
+   hasTrace=Array.isArray(events);plan=hasTrace&&world?plannedRoute(events,world,review,shot,required):null;
   }
   if(!world)return null;
   const time=world.time;
@@ -103,7 +105,8 @@ export function replayZoomCamera(){
    }
    if(e.kind!=='jaw'&&e.kind!=='pocket')continue;
    const p=eventPocket(e,world);if(!p)continue;
-   const id=idOf(e),previous=nearImpacts.findLast(x=>x.id===id&&x.pocket===p.id&&e.time-x.near.time<=2.20);
+   const id=idOf(e);if(required&&(p.id!==required.pocket||id!==required.id))continue;
+   const previous=nearImpacts.findLast(x=>x.id===id&&x.pocket===p.id&&e.time-x.near.time<=2.20);
    const focus={kind:e.kind,center:mouth(p),points:previous?.near.points??[],time:e.time,id,pocket:p.id};
    if(e.kind==='jaw')jaw=focus;else pocket=focus;
   }
@@ -121,6 +124,7 @@ export function replayZoomCamera(){
    // speculative distant collision before we know where the play goes.
    let best=null,gap=Infinity;
    for(const p of world.pockets??[])for(const b of world.balls??[]){
+    if(required&&(p.id!==required.pocket||b.id!==required.id))continue;
     const center=mouth(p),position=[b.x,b.y],d=dist(center,position);
     if(b.potted||d>=gap||!pointsTowardPocket(position,b,p,radius,.19))continue;
     const prior=nearImpacts.findLast(x=>x.id===b.id&&x.pocket===p.id&&time-x.near.time<=2.20);
@@ -130,5 +134,33 @@ export function replayZoomCamera(){
    return null;
   }
   return contact&&time>=contact.time&&time-contact.time<=contactHold?contact:null;
+ };
+}
+
+// Each pane follows the same replay clock. The collision pane uses the
+// actual first relevant impact; the pocket pane has its own fixed crop.
+export function replayZoomCameras(){
+ let activeWorld=null,impact=null,cursor=0;
+ const pocketCamera=replayZoomCamera();
+ const empty={contact:null,pocket:null};
+ return (world,review=null,hasDrop=()=>false,options={})=>{
+  if(activeWorld!==world||cursor>(world?.events.length??0)){
+   activeWorld=world;impact=null;cursor=0;pocketCamera(null);
+  }
+  if(!world)return empty;
+  const shot=options.shot;
+  for(;!impact&&cursor<world.events.length;cursor++){
+   const e=world.events[cursor];
+   if(e.kind!=='ball'||!Number.isFinite(e.time)||!finitePoint(pos(e)))continue;
+   if(shot?.striker&&e.ids?.length&&!e.ids.includes(shot.striker))continue;
+   impact={kind:'contact',center:pos(e),points:(e.ids??[]).map(id=>e.centers?.[id]).filter(finitePoint),time:e.time};
+  }
+  const called=shot?.intent?.pocket?shot.intent:shot?.goalPocket?{pocket:shot.goalPocket,ball:shot.goalKind==='self'?shot.striker:shot.goalTarget}:null;
+  const required=called?.ball?{id:called.ball,pocket:called.pocket}:null;
+  const p=pocketCamera(world,review,hasDrop,{...options,required});
+  return {
+   contact:impact&&world.time>=impact.time&&world.time-impact.time<=.48?impact:null,
+   pocket:p&&p.kind!=='contact'&&p.kind!=='miss'&&(!required||p.pocket===required.pocket&&p.id===required.id)?{...p,points:[]}:null,
+  };
  };
 }

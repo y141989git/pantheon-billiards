@@ -1,3 +1,4 @@
+import {hangingBalls} from './shot-outcome.js?v=151';
 const point=e=>Number.isFinite(e?.x)&&Number.isFinite(e?.y)?[e.x,e.y]:null;
 const dist=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):Infinity;
 function shotGoals(shot){
@@ -26,6 +27,8 @@ export function diagnoseMiss(world,shot){
  const result=(reason,e=null,at=pocket)=>({id,pocket:want.pocket,reason,detail:cutText,center:at,time:Number.isFinite(e?.time)?e.time:null,contactTime:hit?.time??0});
  const wrong=events.find(e=>e.kind==='pocket'&&has(e,id));
  if(wrong)return result('Шар ушёл в другую лузу.',wrong,point(wrong)??pocket);
+ const hung=hangingBalls(world).find(ball=>ball.id===id);
+ if(hung)return result('Шар качнулся на губках и остался в створе лузы.',hung.jaw,point(hung));
  const contactNear=events.filter(e=>(e.kind==='jaw'||e.kind==='rail')&&has(e,id)&&(!hit||e.time>=hit.time)&&dist(point(e),pocket)<.46);
  const off=e=>(e.x-p.x)*p.tx+(e.y-p.y)*p.ty;
  const jaw=contactNear.find(e=>e.kind==='jaw'&&e.pocket===p.id);

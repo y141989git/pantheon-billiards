@@ -160,6 +160,7 @@ return function roundedPocketJaw(p,sign,c){
  return {nominal,tip,railTangent,jawTangent,rear,points,radius};
 };
 })();
+const POCKET_SUPPORT_DEPTH=.012;
 export function pocketGeometry(c=MODEL){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,k=Math.SQRT1_2;return [
 {id:'TL',x:a/2,y:a/2,nx:-k,ny:-k,tx:k,ty:-k,m:c.corner/2},
 {id:'TR',x:W-a/2,y:a/2,nx:k,ny:-k,tx:k,ty:k,m:c.corner/2},
@@ -167,7 +168,7 @@ export function pocketGeometry(c=MODEL){const W=c.width,H=c.height,a=c.corner/Ma
 {id:'BR',x:W-a/2,y:H-a/2,nx:k,ny:k,tx:-k,ty:k,m:c.corner/2},
 {id:'TM',x:W/2,y:0,nx:0,ny:-1,tx:1,ty:0,m:c.middle/2},
 {id:'BM',x:W/2,y:H,nx:0,ny:1,tx:-1,ty:0,m:c.middle/2}
-].map(p=>({...p,depth:c.jawDepth,flare:c.jawFlare}));}
+].map(p=>({...p,depth:c.jawDepth,flare:c.jawFlare,supportDepth:POCKET_SUPPORT_DEPTH}));}
 function segments(c){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,m=c.middle/2,C=W/2,rails=[[a,0,C-m,0],[C+m,0,W-a,0],[a,H,C-m,H],[C+m,H,W-a,H],[0,a,0,H-a],[W,a,W,H-a]].map(s=>({s,kind:'rail'}));if(c.pocketProfile==='worn'&&Number.isFinite(c.jawRound)&&c.jawRound>0){
  const jaws=[];
  for(const p of pocketGeometry(c))for(const sign of [-1,1]){
@@ -232,7 +233,7 @@ function rail(b,w){const c=w.c,r=c.radius;for(const {s:[x,y,X,Y],kind:segmentKin
 function pocket(b,w){const c=w.c,W=c.width,H=c.height,r=c.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);if(d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r)corridor=true; // corridor is not itself a capture condition
 // Speed-dependent unsupported travel: the center cannot pass the rear wall minus its radius.
 
-const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=.012&&d<=p.depth+r&&clear&&forward>=-1e-8){const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:.012+(backDepth-.012)*clamp((forward-.55)/.90,0,.93);if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz,before=ballMotion(b);b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,entrySpeed,entryAngle,entrySpin,before:{[b.id]:before},entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}
+const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=p.supportDepth&&d<=p.depth+r&&clear&&forward>=-1e-8){const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-.55)/.90,0,.93);if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz,before=ballMotion(b);b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,entrySpeed,entryAngle,entrySpin,before:{[b.id]:before},entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}
 if(corridor)return; // Prevent numerical escape outside the modelled pocket corridors.
 if(b.x<0||b.x>W){b.x=clamp(b.x,r,W-r);b.vx=b.x<=r?Math.abs(b.vx)*c.railRestitution:-Math.abs(b.vx)*c.railRestitution;}if(b.y<0||b.y>H){b.y=clamp(b.y,r,H-r);b.vy=b.y<=r?Math.abs(b.vy)*c.railRestitution:-Math.abs(b.vy)*c.railRestitution;}}
 // Subdivide fast contacts to limit penetration to about 2 mm; preserve the external 1 ms clock.

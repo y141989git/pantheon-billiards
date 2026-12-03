@@ -44,6 +44,10 @@ def check_replay_zoom(browser, url, output):
         expect(table).to_have_attribute("data-replay-phase", "flight", timeout=5000)
         assert table.locator("[data-replay-aim]").evaluate("el=>getComputedStyle(el).display") == "none"
         expect(lens).to_be_hidden()
+        contact = page.locator("#labContactLens")
+        expect(contact).to_be_visible(timeout=5000)
+        expect(contact.locator("figcaption")).to_contain_text("Касание шаров")
+        expect(lens).to_be_hidden()
         expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
         expect(lens.locator("figcaption")).to_contain_text("Подход к лузе")
         expect(lens).to_have_attribute("data-focus", "pocket", timeout=8500)
@@ -59,10 +63,12 @@ def check_replay_zoom(browser, url, output):
         expect(zoom).not_to_be_checked()
         page.keyboard.press("Escape")
         page.evaluate("""() => {
-            const lens = document.querySelector('#labMissLens');
+            const lenses = [...document.querySelectorAll('.labMissLens')];
             window.replayZoomAppeared = false;
-            new MutationObserver(() => { if(!lens.hidden) window.replayZoomAppeared = true; })
-                .observe(lens, {attributeFilter:['hidden']});
+            const observer = new MutationObserver(() => {
+                if(lenses.some(lens=>!lens.hidden)) window.replayZoomAppeared = true;
+            });
+            lenses.forEach(lens=>observer.observe(lens, {attributeFilter:['hidden']}));
         }""")
         page.locator("#labReplay").click()
         expect(page.locator("#labReplay")).to_contain_text("Завершить")
@@ -73,7 +79,7 @@ def check_replay_zoom(browser, url, output):
     finally:
         page.close()
 
-    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    page = browser.new_page(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True)
     try:
         page.goto(url)
         page.evaluate("""async () => {
@@ -91,28 +97,33 @@ def check_replay_zoom(browser, url, output):
         expect(page.locator("#labMissReview")).to_have_attribute("data-outcome", "pot", timeout=12000)
         page.locator("#labReplayRate").select_option(".1")
         page.evaluate("""() => {
-            const lens=document.querySelector('#labMissLens');
+            const lens=document.querySelector('#labMissLens'), contact=document.querySelector('#labContactLens');
             window.replayLensScenes=[];window.nearLensFrame=null;
-            new MutationObserver(() => {
+            const observe = new MutationObserver(() => {
                 const kind=lens.dataset.focus;
-                if(lens.hidden||window.replayLensScenes.at(-1)===kind)return;
-                window.replayLensScenes.push(kind);
-                if(kind==='near-contact'){
-                    const el=lens.querySelector('svg'), vb=el.viewBox.baseVal, mouth=el.querySelector('[data-pocket-shape=TM]');
-                    const balls=['cue','one'].map(k=>el.querySelector('#review-'+k).transform.baseVal.getItem(0).matrix);
-                    window.nearLensFrame={mouth:!!mouth,both:balls.every(b=>b.e>=vb.x&&b.e<=vb.x+vb.width&&b.f>=vb.y&&b.f<=vb.y+vb.height)};
+                if(!lens.hidden&&window.replayLensScenes.at(-1)!==kind)window.replayLensScenes.push(kind);
+                if(!contact.hidden&&!lens.hidden&&!window.nearLensFrame){
+                    const el=contact.querySelector('svg'), vb=el.viewBox.baseVal;
+                    const mouth=lens.querySelector('[data-pocket-shape=TM]');
+                    const balls=['cue','one'].map(k=>el.querySelector('#review-contact-'+k).transform.baseVal.getItem(0).matrix);
+                    const a=contact.getBoundingClientRect(),b=lens.getBoundingClientRect();
+                    window.nearLensFrame={mouth:!!mouth,both:balls.every(ball=>ball.e>=vb.x&&ball.e<=vb.x+vb.width&&ball.f>=vb.y&&ball.f<=vb.y+vb.height),
+                        synced:!contact.hidden&&contact.dataset.replayTime===lens.dataset.replayTime,
+                        fits:a.left>=0&&a.right<=b.left&&b.right<=innerWidth};
                 }
-            }).observe(lens,{attributeFilter:['data-focus','hidden']});
+            });
+            [contact,lens].forEach(pane=>observe.observe(pane,{attributeFilter:['data-focus','hidden','data-replay-time']}));
+
         }""")
         page.keyboard.press("s")
         lens = page.locator("#labMissLens")
         page.wait_for_function("window.replayLensScenes.includes('jaw')", timeout=14000)
         frame=page.evaluate("window.nearLensFrame")
-        assert frame and frame["mouth"] and frame["both"], frame
+        assert frame and frame["mouth"] and frame["both"] and frame["synced"] and frame["fits"], (frame,page.evaluate("window.replayLensScenes"))
         page.screenshot(path=output / "replay-near-pocket-lens.png")
         expect(lens).to_have_attribute("data-focus", "pocket", timeout=5000)
         expect(lens.locator("figcaption")).to_contain_text("Вход в лузу")
         phases=page.evaluate("window.replayLensScenes")
-        assert phases[-3:]==["near-contact","jaw","pocket"], phases
+        assert phases[-2:]==["jaw","pocket"], phases
     finally:
         page.close()

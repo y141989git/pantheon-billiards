@@ -10,6 +10,7 @@ const tips={
  labFontSize:'Меняет размер текста и элементов сайта, не размеры стола и шаров в модели.',
  labAngle:'Поворачивает кий вокруг битка. Влево и вправо можно регулировать стрелками.',
  labPower:'Выбирает силу следующего удара. Вверх прибавляет, вниз убавляет.',
+ labSpinEffect:'Показывает направление и наклон оси бокового вращения во время движения и в Slow Mo. Не меняет физику.',
  labMotionTrail:'Показывает короткий шлейф за движущимися шарами. Он исчезает после остановки.',
  labTrace:'Оставляет линии пройденных траекторий после удара.',
  labAuthor:'Показывает размеченные автором линии упражнения поверх расчёта движка.',
@@ -121,7 +122,7 @@ const buttons={
  labEngine:'Показать параметры и ограничения физической модели.',
  mastersTop:'Открыть каталог ударов, разобранных по матчам.',
  labHistory:'Показать список изменений по версиям.',
- labFocusRealistic:'Считает удар с вариациями резки, силы, точки и параметров стола.',
+ labFocusRealistic:'Стрелки показывают расчёт без ошибок. Возможны небольшие отклонения: шар может упасть, остаться в губках или отскочить от них до падения. Оценка шансов: «Риск удара» (Монте-Карло).',
  labFocusExact:'Считает удар с выставленными параметрами без случайного разброса.',
  labRandomObject:'Создаёт тренировочную расстановку с проверенным ударом по чужому.',
  labRandomSelf:'Создаёт тренировочную расстановку с проверенным свояком.',
@@ -228,6 +229,7 @@ function applyButtonTip(item){
  if(previous&&nativeTitle===previous.title&&key===previous.key)return;
  const original=trimmed(nativeTitle)||previous?.original;
  const source=key!==noShortcut&&original?original.replace(/\s*·\s*(?:G|F(?:\s*\/\s*Esc)?|Esc|P\s*\/\s*З|\[|\]|Delete\s*\/\s*Backspace)$/,''):original;
+ if(item.hasAttribute('data-inline-tip'))return;
  const label=source||actionText(item)||'Действие';
  const hotkeyDescription=item.dataset.hotkey&&(item.closest('.labKeyRow')?.querySelector('strong')?.textContent?.trim()||actionText(item));
  const help=(hotkeyDescription?'Выполняет команду «'+hotkeyDescription.replace(/^Выполнить:\s*/,'')+'».':null)||

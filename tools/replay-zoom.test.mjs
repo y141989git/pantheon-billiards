@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCenter} from '../replay-zoom.js';
+import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCameras,replayZoomCenter} from '../replay-zoom.js';
 import {makeWorld,step,strike,MODEL} from '../physics-russian.js';
 
 test('Slow Mo magnifier is on by default and remembers explicit off',()=>{
@@ -94,4 +94,57 @@ test('contact clusters hold the camera, and a known missed pocket stays reviewab
  assert.equal(camera(world,null,undefined,trace),null);
  assert.equal(camera(world,{id:'x',center:[0,0],time:null,contactTime:.1}).kind,'miss');
  assert.equal(camera({...world,events:[]},null),null);
+});
+
+test('the dual views hand off a real shot without changing its event timeline',()=>{
+ const balls=[{id:'cue',x:1.76,y:.24},{id:'one',x:1.76,y:.14}];
+ const source=started(balls,-Math.PI/2,1.4);
+ while(source.running)step(source);
+ const world=started(balls,-Math.PI/2,1.4),camera=replayZoomCameras();
+ const seen={contact:false,both:false,pocket:false};
+ const hit=source.events.find(e=>e.kind==='ball'),pot=source.events.find(e=>e.kind==='pocket');
+ while(world.running){
+  step(world);
+  const {contact,pocket}=camera(world,null,undefined,{events:source.events,shot});
+  if(contact){
+   seen.contact=true;
+   assert.ok(world.time>=hit.time);
+   assert.deepEqual(contact.points,hit.ids.map(id=>hit.centers[id]));
+  }
+  if(contact&&pocket){seen.both=true;assert.notDeepEqual(contact.center,pocket.center);}
+  if(pocket?.kind==='pocket'){seen.pocket=true;assert.ok(world.time>=pot.time);}
+ }
+ assert.deepEqual(seen,{contact:true,both:true,pocket:true});
+ assert.deepEqual(world.events,source.events);
+});
+
+test('history with no terminal pocket event and a departed ball never shows a phantom entry',()=>{
+ const camera=replayZoomCameras();
+ const world={time:.1,events:[{kind:'ball',time:.1,x:1,y:.5,ids:['cue','one']}],balls:[],pockets:[]};
+ assert.equal(camera(world).contact.kind,'contact');
+ assert.equal(camera(world).pocket,null);
+ world.time=1;
+ assert.deepEqual(camera(world),{contact:null,pocket:null});
+});
+
+test('a cue ball entering on its own does not invent a ball-to-ball impact pane',()=>{
+ const world=started([{id:'cue',x:1.75,y:.36}],-Math.PI/2,1);
+ const camera=replayZoomCameras();
+ let entered=false;
+ while(world.running){
+  step(world);const {contact,pocket}=camera(world);
+  assert.equal(contact,null);
+  entered||=pocket?.kind==='pocket';
+ }
+ assert.equal(entered,true);
+});
+
+test('a wrong pocket pot is not substituted for an explicitly called pocket',()=>{
+ const world=started(straight,-Math.PI/2,1);
+ while(world.running)step(world);
+ const events=world.events;
+ assert.ok(events.some(e=>e.kind==='pocket'&&e.pocket==='TM'));
+ world.time=events.find(e=>e.kind==='pocket').time;
+ const otherCall={...shot,goalTarget:'one',goalPocket:'BL'};
+ assert.equal(replayZoomCameras()(world,null,undefined,{events,shot:otherCall}).pocket,null);
 });

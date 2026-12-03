@@ -440,6 +440,8 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
   const p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075};
   const d=makePocketDrop({x:1.75,y:-.041,entrySpeed:3,iron:true},p,q=>[q.x,q.y],1,100);
   assert.deepEqual(pocketDropFrame(d,100).point,d.from);
+  assert.ok(pocketDropFrame(d,100).clip);
+  for(let ms=0;ms<d.duration;ms++){const f=pocketDropFrame(d,100+ms);assert.ok(f.clip&&f.point[1]<=-.012);}
   assert.ok(pocketDropFrame(d,136).point[1]>d.from[1]);
   assert.ok(Math.abs(pocketDropFrame(d,136).point[1]-pocketDropFrame(d,135.999).point[1])<.00001);
   assert.ok(pocketDropFrame(d,145).clip);
@@ -983,4 +985,20 @@ test('137 first outgoing object distance distinguishes a ball from the cushion',
  assert.ok(Math.abs(near.distance-(.4-2*c.radius))<1e-8);
  const far=nextSideObject({cue:[.4,.9],one:[.8,.9]},'cue','one',[1,0],c);
  assert.equal(far.kind,'rail');assert.ok(far.distance>near.distance);
+});
+
+test('pocket capture is irreversible even while other balls are still moving',()=>{
+  const w=makeWorld([{id:'cue',x:1.75,y:.31},{id:'two',x:2.5,y:1.1}]);
+  strike(w,'cue',-Math.PI/2,3.5);
+  const b=w.balls[0];while(w.running&&!b.potted)step(w);
+  const event=w.events.find(e=>e.kind==='pocket'&&e.ids[0]==='cue');
+  assert.ok(b.potted&&event?.iron);
+  const point=[b.x,b.y];
+  w.balls[1].vx=1.7;w.running=true;
+  for(let i=0;i<240&&w.running;i++){
+    step(w);
+    assert.ok(b.potted);
+    assert.deepEqual([b.x,b.y,b.vx,b.vy,b.rx,b.ry,b.wz],[...point,0,0,0,0,0]);
+  }
+  assert.equal(w.events.filter(e=>e.ids.includes('cue')&&e.time>=event.time).length,1);
 });

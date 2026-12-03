@@ -822,3 +822,15 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labContro
 #labPanel #labPocketGallery .labPocketGalleryPiece svg{
  width:min(100%,66px);justify-self:center;
 }
+/* When both views are useful, place them on opposite sides without growing
+   the table layout. Single lenses keep the usual position away from the play. */
+#labPanel .labBoardWrap:has(#labMissLens:not([hidden])):has(#labContactLens:not([hidden])) #labContactLens{left:7px;right:auto}
+#labPanel .labBoardWrap:has(#labMissLens:not([hidden])):has(#labContactLens:not([hidden])) #labMissLens{left:auto;right:7px}
+
+/* Fullscreen mode switches stay beside the menu, without another header row. */
+#labFocusBar .labFocusModes{display:flex;align-items:center;gap:3px}
+#labFocusBar .labFocusMode{position:relative;display:flex}
+#labFocusBar [data-reality]{white-space:nowrap}
+#labFocusBar [data-reality][aria-pressed=true]{background:#156653;color:#fff;border-color:#65c1a3;font-weight:700}
+#labFocusBar .labFocusModeTip{display:none;position:absolute;z-index:2;top:calc(100% + 3px);right:0;width:min(240px,70vw);box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid #547486;background:#172831;color:#f5faff;box-shadow:0 5px 16px #0007;font-size:12px;line-height:1.35}
+#labFocusBar .labFocusMode:hover>.labFocusModeTip,#labFocusBar .labFocusMode:focus-within>.labFocusModeTip{display:block}

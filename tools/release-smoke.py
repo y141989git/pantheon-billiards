@@ -16,6 +16,10 @@ from mobile_home_smoke import check_mobile_home
 from settings_search_smoke import check_settings_search
 from mobile_contrast_smoke import check_mobile_contrast
 from cue_flex_smoke import check_cue_flex
+from shot_lifecycle_smoke import check_shot_lifecycle
+from spin_effect_smoke import check_spin_effect
+from reality_mode_smoke import check_reality_mode
+from chak_chak_smoke import check_chak_chak
 
 root = Path(__file__).resolve().parents[1]
 output = root / "physics-accuracy" / "smoke"
@@ -1134,6 +1138,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_contrast(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_cue_flex(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_shot_lifecycle(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_spin_effect(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_reality_mode(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_chak_chak(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_pocket_profiles(browser, f"http://127.0.0.1:{server.server_port}/")
