@@ -1,0 +1,339 @@
+{
+  "playback": "All listed IDs classified live in the existing catalog. Local WEBM native PTS, no slow-motion replay used. No independent timing signal for broadcast rate.",
+  "pocket_geometry": {
+    "method": "Approximate cloth-nose endpoints: intersect native chroma cloth silhouette (Y>55,U>104,V<90..110) with a strip around previously calibrated nose lines. Bounds include movement of detected edge with threshold and rail ordinate; shadow gaps contribute large uncertainty. Central estimate uses box midpoints projected to table via each track's calibration. Absolute angle from perpendicular to the connecting segment. Envelope varies both endpoints over box corners and omits first or last track sample; conditional sensitivity only, not a coverage interval or proof of contact.",
+    "observations": [
+      {
+        "match": "Володин — Миронова",
+        "id": 12,
+        "frame_pts_ms": 748200,
+        "jaw_boxes_x_min_max_y_min_max_px": [
+          [
+            1593,
+            1599,
+            214,
+            220
+          ],
+          [
+            1608,
+            1615,
+            232,
+            254
+          ]
+        ],
+        "approx_jaw_centers_px": [
+          [
+            1596,
+            217
+          ],
+          [
+            1611.5,
+            243
+          ]
+        ],
+        "angle_to_normal_deg": 29,
+        "conditional_range_deg": [
+          0,
+          48
+        ],
+        "fit_ms": [
+          749433,
+          749600
+        ],
+        "far_jaw_contact": null,
+        "rear_wall_contact": null,
+        "uncertainty_note": "Conservative envelope starts at zero to allow near-normal alignment; upper end is maximum over tested box corners and fit windows."
+      },
+      {
+        "match": "Зверев — Володин",
+        "id": 147,
+        "frame_pts_ms": 2505400,
+        "jaw_boxes_x_min_max_y_min_max_px": [
+          [
+            312,
+            320,
+            824,
+            840
+          ],
+          [
+            330,
+            338,
+            856,
+            862
+          ]
+        ],
+        "approx_jaw_centers_px": [
+          [
+            316,
+            832
+          ],
+          [
+            334,
+            859
+          ]
+        ],
+        "angle_to_normal_deg": 10,
+        "conditional_range_deg": [
+          0,
+          30
+        ],
+        "fit_ms": [
+          2505967,
+          2506200
+        ],
+        "far_jaw_contact": null,
+        "rear_wall_contact": null,
+        "uncertainty_note": "Conservative envelope starts at zero to allow near-normal alignment; upper end is maximum over tested box corners and fit windows."
+      }
+    ]
+  },
+  "screening": {
+    "match": "Володин — Миронова",
+    "catalog_id": 21,
+    "pocket": "TL",
+    "local_pts_ms": [
+      1111567,
+      1111967
+    ],
+    "observation": "Yellow leaves its stationary position (368,239) px, reaches (309,209) then (297,190). Compact detections intermittently return around (315,218) before vanishing. Projection past the cloth and subsequent reversal leave clean passage vs jaw vs back wall unresolved. Exclude from clean/no-jaw and confirmed-contact labels.",
+    "far_jaw_contact": null,
+    "rear_wall_contact": null
+  },
+  "oblique_rail": {
+    "match": "Зверев — Володин",
+    "catalog_id": 224,
+    "playback": "live, real-time per existing catalog; PTS in local WEBM",
+    "source_sha256": "49f9f3026954938ca1f5cf874a18c47f91bc96920127a89bae52db96987fe46d",
+    "rail": "left short cushion",
+    "contact_bracket_ms": [
+      4315467,
+      4315533
+    ],
+    "columns": [
+      "nominal_index_0",
+      "pts_ms",
+      "x_px",
+      "y_px",
+      "x_m",
+      "y_m"
+    ],
+    "track": [
+      [
+        129458,
+        4315267,
+        443.6,
+        591.9,
+        0.34213,
+        1.0226
+      ],
+      [
+        129459,
+        4315300,
+        433.6,
+        589.3,
+        0.315,
+        1.01554
+      ],
+      [
+        129460,
+        4315333,
+        414.8,
+        586.2,
+        0.26399,
+        1.00713
+      ],
+      [
+        129461,
+        4315367,
+        394.3,
+        582.8,
+        0.20837,
+        0.99791
+      ],
+      [
+        129462,
+        4315400,
+        384.2,
+        580.7,
+        0.18097,
+        0.99221
+      ],
+      [
+        129463,
+        4315433,
+        362.8,
+        578.2,
+        0.12291,
+        0.98543
+      ],
+      [
+        129464,
+        4315467,
+        342.3,
+        574.7,
+        0.06729,
+        0.97593
+      ],
+      [
+        129465,
+        4315500,
+        332.7,
+        573.3,
+        0.04124,
+        0.97213
+      ],
+      [
+        129466,
+        4315533,
+        338.3,
+        571.8,
+        0.05643,
+        0.96806
+      ],
+      [
+        129467,
+        4315567,
+        355.3,
+        571.9,
+        0.10256,
+        0.96833
+      ],
+      [
+        129468,
+        4315600,
+        363.5,
+        571.2,
+        0.12481,
+        0.96643
+      ],
+      [
+        129469,
+        4315633,
+        379.3,
+        570.1,
+        0.16767,
+        0.96345
+      ],
+      [
+        129470,
+        4315667,
+        392.1,
+        570.8,
+        0.2024,
+        0.96535
+      ],
+      [
+        129471,
+        4315700,
+        398.7,
+        571.1,
+        0.22031,
+        0.96616
+      ],
+      [
+        129472,
+        4315733,
+        410.5,
+        571.2,
+        0.25233,
+        0.96643
+      ],
+      [
+        129473,
+        4315767,
+        421.5,
+        569.4,
+        0.28217,
+        0.96155
+      ],
+      [
+        129474,
+        4315800,
+        426.8,
+        569.7,
+        0.29655,
+        0.96236
+      ],
+      [
+        129475,
+        4315833,
+        437.9,
+        569.5,
+        0.32667,
+        0.96182
+      ]
+    ],
+    "fits": [
+      {
+        "window_ms": [
+          4315267,
+          4315467
+        ],
+        "velocity_m_s": [
+          -1.385,
+          -0.231
+        ],
+        "speed_m_s": 1.404,
+        "angle_from_rail_normal_deg": 9.46,
+        "drop_first": {
+          "velocity_m_s": [
+            -1.446,
+            -0.23
+          ],
+          "speed_m_s": 1.465,
+          "angle_from_rail_normal_deg": 9.04
+        },
+        "drop_last": {
+          "velocity_m_s": [
+            -1.335,
+            -0.228
+          ],
+          "speed_m_s": 1.354,
+          "angle_from_rail_normal_deg": 9.68
+        }
+      },
+      {
+        "window_ms": [
+          4315567,
+          4315833
+        ],
+        "velocity_m_s": [
+          0.846,
+          -0.021
+        ],
+        "speed_m_s": 0.846,
+        "angle_from_rail_normal_deg": 1.39,
+        "drop_first": {
+          "velocity_m_s": [
+            0.832,
+            -0.017
+          ],
+          "speed_m_s": 0.832,
+          "angle_from_rail_normal_deg": 1.2
+        },
+        "drop_last": {
+          "velocity_m_s": [
+            0.863,
+            -0.02
+          ],
+          "speed_m_s": 0.864,
+          "angle_from_rail_normal_deg": 1.34
+        }
+      }
+    ],
+    "spin": null,
+    "method": "Compact white components in 2x chroma grid, Y>162, |U-128|<26, |V-128|<25, centroid convention from VM file; calibration from ZV 210 (2% scale sensitivity). Fit each projected axis against native decoded PTS. Angle is atan2(abs(vy),abs(vx)); image series cannot identify spin. Direction reversal bracket only; endpoints omitted near impact. Calibration residual and total speed uncertainty unknown."
+  },
+  "second_screen": {
+    "match": "Володин — Миронова",
+    "catalog_id": 65,
+    "pocket": "TR",
+    "local_pts_ms": [
+      3318000,
+      3318900
+    ],
+    "observation": "Yellow stationary at (1397,324) px, compact segmentation fails at 3318533 ms, recovers near (1607,224) at 3318633 ms, continues near (1614,217), then disappears. Gap across fast approach precludes continuous clearance check. Clean pot and rear/jaw contact unresolved.",
+    "far_jaw_contact": null,
+    "rear_wall_contact": null
+  }
+}
