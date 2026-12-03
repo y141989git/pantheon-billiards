@@ -45,47 +45,39 @@ export function liverpoolBase({x,y,w,h}){
   </g>`;
 }
 
-export function liverpoolRails({x,y,w,h},a,m,r,rm,flare){
+export function liverpoolRails({x,y,w,h},{a,m,j,f}){
   const X=x+w,Y=y+h,C=x+w/2;
-  // Each segment is drawn locally: +Y points onto the playing surface.
+  // Local rails join the same jaw endpoints as the physics: no bowing into
+  // the mouth or straightening the diagonal corner edge to screen pixels.
   const segment=(length,start,end)=>{
-    // A middle jaw recedes from the 82 mm throat as it goes into the
-    // pocket. Extending the rail into that opening narrowed it visually.
-    const tipStart=(start.middle?1:-1)*start.round,tipEnd=length+(end.middle?-1:1)*end.round;
-    const lipStart=(start.middle?1:-1)*start.flare,lipEnd=length+(end.middle?-1:1)*end.flare;
-    const d=`M0 0 H${length} Q${tipEnd} 0 ${length+(tipEnd-length)*1.3} -2.5
-      L${lipEnd} -12 H${lipStart} L${tipStart*1.3} -2.5 Q${tipStart} 0 0 0Z`;
-    const outerStart=lipStart+(start.middle?2.2:0),outerEnd=lipEnd-(end.middle?2.2:0);
-    return `<path d="M${outerStart} -11 H${outerEnd} L${outerEnd+2.6} -20.6 Q${outerEnd+2.9} -24 ${outerEnd+.5} -24
-      H${outerStart-.5} Q${outerStart-2.9} -24 ${outerStart-2.6} -20.6Z" fill="url(#liverpool-apron)" stroke="#141917" stroke-width=".5"/>
-      <path d="M${outerStart-1.6} -20.8 H${outerEnd+1.6} M${outerStart-1.1} -18.3 H${outerEnd+1.1}" stroke="#909990" stroke-opacity=".55" stroke-width=".42"/>
-      <path data-liverpool-cushion="1" d="${d}" fill="url(#liverpool-cushion)" stroke="#103b30" stroke-width=".5" stroke-linejoin="round"/>
-      <path d="${d}" fill="url(#clothWeave)" opacity=".35"/>
-      <path d="M1 -.75 H${length-1}" stroke="#a3d8b8" stroke-opacity=".24" stroke-width=".62" stroke-linecap="round"/>
-      <path d="M${outerStart+2} -11.2 H${outerEnd-2}" stroke="#080f0d" stroke-opacity=".7" stroke-width=".78"/>
-      <path d="M0 -.3 Q${tipStart} -.3 ${tipStart*1.3} -2.5 L${lipStart} -11.6
-       M${length} -.3 Q${tipEnd} -.3 ${length+(tipEnd-length)*1.3} -2.5 L${lipEnd} -11.6"
-       fill="none" stroke="#a2c6ad" stroke-opacity=".42" stroke-width=".65" stroke-linecap="round"/>`;
+    const d='M0 0 H'+length+' L'+(length+end.dx)+' '+(-end.depth)+' L'+start.dx+' '+(-start.depth)+'Z';
+    const outerStart=start.dx+1.8,outerEnd=length+end.dx-1.8;
+    return '<path d="M'+outerStart+' -11 H'+outerEnd+' L'+(outerEnd+2.6)+' -20.6 Q'+(outerEnd+2.9)+' -24 '+(outerEnd+.5)+' -24 H'+(outerStart-.5)+' Q'+(outerStart-2.9)+' -24 '+(outerStart-2.6)+' -20.6Z" fill="url(#liverpool-apron)" stroke="#141917" stroke-width=".5"/>'+
+      '<path d="M'+(outerStart-1.6)+' -20.8 H'+(outerEnd+1.6)+' M'+(outerStart-1.1)+' -18.3 H'+(outerEnd+1.1)+'" stroke="#909990" stroke-opacity=".55" stroke-width=".42"/>'+
+      '<path data-liverpool-cushion="1" d="'+d+'" fill="url(#liverpool-cushion)" stroke="#103b30" stroke-width=".46" stroke-linejoin="round"/>'+
+      '<path d="'+d+'" fill="url(#clothWeave)" opacity=".35"/>'+
+      '<path d="M1 -.75 H'+(length-1)+'" stroke="#a3d8b8" stroke-opacity=".24" stroke-width=".62" stroke-linecap="round"/>'+
+      '<path d="M'+(outerStart+2)+' -11.2 H'+(outerEnd-2)+'" stroke="#080f0d" stroke-opacity=".7" stroke-width=".78"/>';
   };
-  const corner={round:r,flare:a-4},middle={round:rm,flare,middle:true};
-  const long=C-m-x-a,left=segment(long,corner,middle),right=segment(long,middle,corner),short=segment(h-2*a,corner,corner);
-  return `<g pointer-events="none">
-    <g transform="translate(${x+a} ${y})">${left}</g><g transform="translate(${C+m} ${y})">${right}</g>
-    <g transform="translate(${x+a} ${Y}) scale(1 -1)">${left}</g><g transform="translate(${C+m} ${Y}) scale(1 -1)">${right}</g>
-    <g transform="translate(${x} ${Y-a}) rotate(-90)">${short}</g><g transform="translate(${X} ${y+a}) rotate(90)">${short}</g>
-  </g>`;
+  const corner={dx:(f-j)*Math.SQRT1_2,depth:(f+j)*Math.SQRT1_2},middle={dx:f,depth:j};
+  const end=p=>({...p,dx:-p.dx});
+  const long=C-m-x-a,left=segment(long,corner,end(middle)),right=segment(long,middle,end(corner)),short=segment(h-2*a,corner,end(corner));
+  return '<g pointer-events="none"><g transform="translate('+(x+a)+' '+y+')">'+left+'</g><g transform="translate('+(C+m)+' '+y+')">'+right+'</g>'+
+    '<g transform="translate('+(x+a)+' '+Y+') scale(1 -1)">'+left+'</g><g transform="translate('+(C+m)+' '+Y+') scale(1 -1)">'+right+'</g>'+
+    '<g transform="translate('+x+' '+(Y-a)+') rotate(-90)">'+short+'</g><g transform="translate('+X+' '+(y+a)+') rotate(90)">'+short+'</g></g>';
 }
 
 export function liverpoolPocket(g){
-  // Same projected throat as standard; leather lips, lip seams and shadow
-  // separate the rounded back seat from the diagonal/straight playing mouth.
-  return `<path data-pocket-surface="1" d="${g.cavity}" fill="url(#liverpool-well)" stroke="#0a1512" stroke-width=".7"/>
-    <path d="${g.wall}" fill="url(#liverpool-leather)" opacity=".74" pointer-events="none"/>
-    <path d="${g.rim}" fill="none" stroke="#141917" stroke-width="6.3" stroke-linecap="round"/>
-    <path d="${g.rim}" fill="none" stroke="url(#liverpool-bracket)" stroke-width="5.1" stroke-linecap="round" pointer-events="none"/>
-    <path d="${g.rim}" fill="none" stroke="#1b211d" stroke-width="2.9" stroke-linecap="round" pointer-events="none"/>
-    <path d="${g.rim}" fill="none" stroke="#a48c6a" stroke-opacity=".48" stroke-dasharray=".65 1.65" stroke-width=".55" pointer-events="none"/>`;
+  // Keep the leather bracket and the outer well visibly distinct from the
+  // playable mouth. The thin highlights do not paint the whole receiver.
+  return '<path data-pocket-surface="1" d="'+g.cavity+'" fill="url(#liverpool-well)" stroke="#18211e" stroke-width=".42"/>'+
+    '<path d="'+g.wall+'" fill="url(#liverpool-leather)" opacity=".60" pointer-events="none"/>'+
+    '<path d="'+g.rim+'" fill="none" stroke="#292b25" stroke-width="'+(g.middle?3.6:4.4)+'" stroke-linecap="round"/>'+
+    '<path d="'+g.rim+'" fill="none" stroke="url(#liverpool-bracket)" stroke-width="'+(g.middle?2.4:3.1)+'" stroke-linecap="round" pointer-events="none"/>'+
+    '<path d="'+g.edge+'" fill="none" stroke="#667160" stroke-opacity=".71" stroke-width=".56" pointer-events="none"/>'+
+    '<path d="'+g.rim+'" fill="none" stroke="#a48c6a" stroke-opacity=".44" stroke-dasharray=".65 1.65" stroke-width=".48" pointer-events="none"/>';
 }
+
 
 export function tableDecor(model,markup){
   return `<g data-table-decor="${model}"${model===liverpoolModel?' display="none"':''}>${markup}</g>`;

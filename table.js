@@ -1,5 +1,5 @@
 import {tableLightingDefs,tableLightingMarkup} from './table-lighting.js?v=136';
-import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,tableDecor} from './liverpool-table.js?v=136';
+import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,tableDecor,setTableModel} from './liverpool-table.js?v=144';
 import {clothNapDef} from './cloth-nap.js?v=122';
 import {burgundyGradient,ballEdge} from './ball-finish.js?v=117';
 import {playerMarkup} from './player.js?v=058';
@@ -16,39 +16,104 @@ export const middleGap=equipment.middlePocket*scale;
 export const cornerOffset=cornerGap/Math.SQRT2;
 export const cornerTips=[[cornerOffset,0],[0,cornerOffset]];
 export const middleTips=[[-middleGap/2,0],[middleGap/2,0]];
-// Visual bowl uses the same mouth tips and outward jaw direction as the planar physics.
-const jawDepth=75*scale,jawFlare=18*scale;
-export function pocketVisualGeometry(id){
- const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,a=cornerOffset,m=middleGap/2;
+// The physical model supplies metre units. The renderer projects them into
+// the existing SVG coordinates without applying a screen-only pocket multiplier.
+const fallbackPocket={corner:equipment.cornerPocket/1000,middle:equipment.middlePocket/1000,jawDepth:.075,jawFlare:.018};
+function pocketDimensions(config){
+ const metres=key=>Number.isFinite(config?.[key])&&config[key]>0?config[key]:fallbackPocket[key];
+ const gap=metres('corner')*1000*scale,m=metres('middle')*500*scale;
+ return {gap,a:gap*Math.SQRT1_2,m,j:metres('jawDepth')*1000*scale,f:metres('jawFlare')*1000*scale};
+}
+export function pocketVisualGeometry(id,config){
+ const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,{gap,a,m,j,f}=pocketDimensions(config);
  const middle=id==='TM'||id==='BM',sx=id==='TR'||id==='BR'?-1:1,sy=id==='BL'||id==='BR'||id==='BM'?-1:1,px=middle?C:sx===1?x:X,py=sy===1?y:Y;
- const k=Math.SQRT1_2,j=jawDepth,f=jawFlare,far=a/2-j*k+(cornerGap/2+f)*k,back=a/2-j*k-(cornerGap/2+f)*k;
- const cavity=middle?'M '+(-m)+' 0 L '+(-m-f)+' '+(-j)+' Q '+(-m-f-1.5)+' '+(-j-6)+' 0 '+(-j-6)+' Q '+(m+f+1.5)+' '+(-j-6)+' '+(m+f)+' '+(-j)+' L '+m+' 0 Z':'M '+a+' 0 L '+far+' '+back+' Q '+(far-3)+' '+(back-6)+' '+(back-3)+' '+(back-3)+' Q '+(back-6)+' '+(far-3)+' '+back+' '+far+' L 0 '+a+' Z';
- const rim=middle?'M '+(-m-f)+' '+(-j)+' Q '+(-m-f-1.5)+' '+(-j-6)+' 0 '+(-j-6)+' Q '+(m+f+1.5)+' '+(-j-6)+' '+(m+f)+' '+(-j):'M '+far+' '+back+' Q '+(far-3)+' '+(back-6)+' '+(back-3)+' '+(back-3)+' Q '+(back-6)+' '+(far-3)+' '+back+' '+far;
- const wall=middle?'M '+(-m-f+.8)+' '+(-j+.9)+' Q '+(-m-f+1)+' '+(-j-4)+' 0 '+(-j-4)+' Q '+(m+f-1)+' '+(-j-4)+' '+(m+f-.8)+' '+(-j+.9)+' L '+(m-1)+' -5 Q 0 -10 '+(-m+1)+' -5 Z':'M '+(far-.5)+' '+(back+1)+' Q '+(far-3)+' '+(back-4)+' '+(back-1)+' '+(back-1)+' Q '+(back-4)+' '+(far-3)+' '+(back+1)+' '+(far-.5)+' L -3 2 Q -9 -10 2 -3 Z';
- return {id,middle,px,py,sx,sy,cavity,rim,wall,transform:'translate('+px+' '+py+') scale('+sx+' '+sy+')'};
+ const k=Math.SQRT1_2,far=a/2-j*k+(gap/2+f)*k,back=a/2-j*k-(gap/2+f)*k;
+ const left=[-m,0],right=[m,0],lower=[0,a],upper=[a,0];
+ const tips=middle?[left,right]:[upper,lower],jawEnds=middle?[[-m-f,-j],[m+f,-j]]:[[far,back],[back,far]];
+ const backL=middle?jawEnds[0]:[far,back],backR=middle?jawEnds[1]:[back,far];
+ const backArc=middle?' Q '+(-m-f)+' '+(-j-3.7)+' 0 '+(-j-3.7)+' Q '+(m+f)+' '+(-j-3.7)+' '+backR.join(' ') :
+  ' Q '+(far-3)+' '+(back-6)+' '+(back-3)+' '+(back-3)+' Q '+(back-6)+' '+(far-3)+' '+backR.join(' ');
+ const rim='M '+backL.join(' ')+backArc;
+ const cavity='M '+tips[0].join(' ')+' L '+backL.join(' ')+backArc+' L '+tips[1].join(' ')+' Z';
+ const wall=middle?'M '+(-m-f+.8)+' '+(-j+.55)+' Q '+(-m-f+1)+' '+(-j-2.4)+' 0 '+(-j-2.4)+' Q '+(m+f-1)+' '+(-j-2.4)+' '+(m+f-.8)+' '+(-j+.55)+' L '+(m-1.2)+' -4.2 Q 0 -8 '+(-m+1.2)+' -4.2 Z':'M '+(far-.5)+' '+(back+1)+' Q '+(far-3)+' '+(back-4)+' '+(back-1)+' '+(back-1)+' Q '+(back-4)+' '+(far-3)+' '+(back+1)+' '+(far-.5)+' L -3 2 Q -9 -10 2 -3 Z';
+ const edge=tips.map((p,i)=>'M '+p.join(' ')+' L '+jawEnds[i].join(' ')).join(' ');
+ // Show the prediction at the actual entrance, not across the whole outer cup.
+ // End clear of the rubber and do not extend past the measured throat width.
+ const inset=1.15,t=.9,s=2.25,d1=middle?[1,0]:[-k,k],d2=middle?[0,-1]:[-k,-k];
+ const line=(p,along,depth)=>[p[0]+along*d1[0]+depth*d2[0],p[1]+along*d1[1]+depth*d2[1]].join(' ');
+ const highlight='M '+line(tips[0],inset,t)+' L '+line(tips[1],-inset,t)+' L '+line(tips[1],-inset,s)+' L '+line(tips[0],inset,s)+' Z';
+ return {id,middle,px,py,sx,sy,cavity,rim,wall,edge,highlight,tips,jawEnds,openingMm:Math.round((middle?2*m:gap)/scale*1000)/1000,
+  transform:'translate('+px+' '+py+') scale('+sx+' '+sy+')'};
 }
 function pocketBowl(g){
- const mouth=g.middle?middleGap/2:cornerOffset,f=jawFlare,j=jawDepth;
- const edge=g.middle?'M '+(-mouth)+' 0 L '+(-mouth-f)+' '+(-j)+' M '+mouth+' 0 L '+(mouth+f)+' '+(-j):'M '+mouth+' 0 L '+(mouth/2-j*Math.SQRT1_2+(cornerGap/2+f)*Math.SQRT1_2)+' '+(mouth/2-j*Math.SQRT1_2-(cornerGap/2+f)*Math.SQRT1_2)+' M 0 '+mouth+' L '+(mouth/2-j*Math.SQRT1_2-(cornerGap/2+f)*Math.SQRT1_2)+' '+(mouth/2-j*Math.SQRT1_2+(cornerGap/2+f)*Math.SQRT1_2);
+ const edge=g.edge;
  return '<path data-pocket-surface="1" d="'+g.cavity+'" fill="url(#pocketDepth)" stroke="#161a18" stroke-width=".45"/><path d="'+g.wall+'" fill="url(#pocketInnerWall)" opacity=".88"/><path d="'+g.rim+'" stroke="#100e0b" stroke-width="4.2" fill="none" stroke-linecap="round"/><path d="'+g.rim+'" stroke="url(#pocketMetal)" stroke-width="2.7" fill="none" stroke-linecap="round"/><path d="'+g.rim+'" stroke="#f0e2c5" stroke-opacity=".48" stroke-width=".55" fill="none"/><path d="'+edge+'" fill="none" stroke="#111c17" stroke-width="2.2" stroke-linecap="round"/><path d="'+edge+'" fill="none" stroke="#cbb99b" stroke-width="1.1" stroke-opacity=".84" stroke-linecap="round"/><path d="'+edge+'" fill="none" stroke="#fff5da" stroke-width=".32" stroke-opacity=".63"/>';
 }
+const tableLayers=(models,standard,liverpool)=>models?tableDecor('standard',standard)+tableDecor(liverpoolModel,liverpool):standard;
+function tablePocketLayers(g,free,models){
+ const {a,m}=pocketDimensions();
+ const standard=free?pocketBowl(g):g.middle?
+  '<path data-pocket-surface="1" d="M '+(-m)+' 0 L '+(-m-4)+' -11 Q '+(-m-5)+' -22 0 -22 Q '+(m+5)+' -22 '+(m+4)+' -11 L '+m+' 0 Z" fill="#071b22"/><path d="M '+(-m-4)+' -11 Q '+(-m-5)+' -22 0 -22 Q '+(m+5)+' -22 '+(m+4)+' -11" fill="none" stroke="#cda75c" stroke-width="2.1" stroke-linecap="round"/>':
+  '<path data-pocket-surface="1" d="M '+a+' 0 L 3 -13 Q -4 -22 -13 -18 Q -22 -13 -18 -4 L -13 3 L 0 '+a+' Q -3 -3 '+a+' 0Z" fill="#071b22"/><path d="M 3 -13 Q -4 -22 -13 -18 Q -22 -13 -18 -4 L -13 3" fill="none" stroke="#cda75c" stroke-width="2.1" stroke-linecap="round"/><path d="M '+a+' 0 Q '+(a-1)+' -1 '+(a-2)+' -4 M 0 '+a+' Q -1 '+(a-1)+' -4 '+(a-2)+'" fill="none" stroke="#082f43" stroke-width=".7"/>';
+ return tableLayers(models,standard,models?liverpoolPocket(g):'');
+}
+function tableRailShadows({a,m}){
+ const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2;
+ const horizontal='<rect x="'+(x+a)+'" y="'+y+'" width="'+(C-m-x-a)+'" height="4.4" fill="url(#railShade)"/><rect x="'+(C+m)+'" y="'+y+'" width="'+(X-a-C-m)+'" height="4.4" fill="url(#railShade)"/>';
+ const short='<rect x="0" y="0" width="'+(h-2*a)+'" height="4.4" fill="url(#railShade)"/>';
+ return horizontal+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+horizontal+'</g><g transform="translate('+x+' '+(Y-a)+') rotate(-90)">'+short+'</g><g transform="translate('+X+' '+(y+a)+') rotate(90)">'+short+'</g>';
+}
+function tableRailLayers(d,free,models){
+ const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,{a,m,j,f}=d;
+ const jawX=a+(f-j)*Math.SQRT1_2,jawY=-(j+f)*Math.SQRT1_2,r=equipment.cornerJawRadius*scale;
+ const longD=free?
+  'M'+(x+a)+' '+y+' H'+(C-m)+' L'+(C-m-f)+' '+(y-j)+' L'+(x+jawX)+' '+(y+jawY)+'Z M'+(C+m)+' '+y+' H'+(X-a)+' L'+(X-jawX)+' '+(y+jawY)+' L'+(C+m+f)+' '+(y-j)+'Z' :
+  'M'+(x+a)+' '+y+' H'+(C-m)+' L'+(C-m-f)+' '+(y-14)+' H'+(x+4)+' L'+(x+a-r)+' '+(y-3)+' L'+(x+a)+' '+y+'Z M'+(C+m)+' '+y+' H'+(X-a)+' L'+(X-a+r)+' '+(y-3)+' L'+(X-4)+' '+(y-14)+' H'+(C+m+f)+' L'+(C+m)+' '+y+'Z';
+ const shortD=free?'M'+x+' '+(y+a)+' V'+(Y-a)+' L'+(x+jawY)+' '+(Y-jawX)+' L'+(x+jawY)+' '+(y+jawX)+'Z':
+  'M'+x+' '+(y+a)+' V'+(Y-a)+' Q'+(x-1)+' '+(Y-a)+' '+(x-3)+' '+(Y-a+r)+' L'+(x-14)+' '+(Y-4)+' V'+(y+4)+' L'+(x-3)+' '+(y+a-r)+' Q'+(x-1)+' '+(y+a)+' '+x+' '+(y+a)+'Z';
+ const rails=(path,bevel,shine)=>'<path '+(free?'data-standard-cushion="1" ':'')+'d="'+path+'" fill="url(#rubber)" stroke="'+(free?'#172e24':'#073c57')+'" stroke-width=".7"/>'+
+  (free?'<path d="'+path+'" fill="url(#'+bevel+')" pointer-events="none"/><path d="'+path+'" fill="url(#clothWeave)" opacity=".45" pointer-events="none"/><path d="'+shine+'" stroke="#fff" stroke-opacity=".15" stroke-width=".65" fill="none"/>':'');
+ const L=rails(longD,'cushionBevel','M '+(x+a+1)+' '+(y-1.1)+' H '+(C-m-1)+' M '+(C+m+1)+' '+(y-1.1)+' H '+(X-a-1));
+ const Q=rails(shortD,'cushionBevelSide','M '+(x-1.1)+' '+(y+a+1)+' V '+(Y-a-1));
+ return tableLayers(models,L+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+L+'</g>'+Q+'<g transform="translate('+(x+X)+' 0) scale(-1 1)">'+Q+'</g>',models?liverpoolRails(field,d):'');
+}
+function pocketOpeningAttrs(g){return g.openingMm;}
+export function updateTablePocketGeometry(svg,config,prefix='lab-'){
+ const rail=svg.querySelector('[data-table-pocket-cushions]');
+ if(!rail||rail.dataset.tablePocketCushions==='classic')return; // an unopened replay preview has no geometry yet
+ const model=svg.dataset.tableModel===liverpoolModel?liverpoolModel:'standard';
+ const models=rail.dataset.tablePocketCushions==='models',d=pocketDimensions(config);
+ const ref=markup=>markup.replace(/url\(#([^)]+)\)/g,(_,id)=>'url(#'+prefix+id+')');
+ rail.innerHTML=ref(tableRailLayers(d,true,models));
+ const shadows=svg.querySelector('[data-table-pocket-shadows]');if(shadows)shadows.innerHTML=ref(tableRailShadows(d));
+ for(const node of svg.querySelectorAll('[data-pocket-shape]')){
+  const g=pocketVisualGeometry(node.dataset.pocketShape,config);
+  node.dataset.openingMm=pocketOpeningAttrs(g);
+  const skin=node.querySelector('[data-table-pocket-skin]');if(skin)skin.innerHTML=ref(tablePocketLayers(g,true,models));
+  node.querySelector('[data-table-pocket-highlight]')?.setAttribute('d',g.highlight);
+ }
+ if(models)setTableModel(svg,model);
+}
+
 // Top-down tournament furniture. All decorative layers are noninteractive.
 function tournamentDefs(){const grain=Array.from({length:44},(_,i)=>{const y=(i*17.73)%30,amp=.22+(i%7)*.21,shift=(i*31)%210;return '<path d="M-20 '+y+' C '+(35+shift/5)+' '+(y+amp)+' 95 '+(y-amp)+' 155 '+(y+amp/2)+' S 218 '+(y-amp)+' 264 '+y+'" stroke="'+(i%4===0?'#e4af78':'#21100b')+'" stroke-opacity="'+(.10+(i%5)*.045)+'" stroke-width="'+(.16+(i%4)*.13)+'" fill="none"/>';}).join('');return '<defs><linearGradient id="tournamentWood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#42251a"/><stop offset=".13" stop-color="#8e5637"/><stop offset=".27" stop-color="#a36d47"/><stop offset=".5" stop-color="#6b3926"/><stop offset=".78" stop-color="#75452f"/><stop offset=".94" stop-color="#3b2018"/><stop offset="1" stop-color="#251510"/></linearGradient><linearGradient id="woodSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#352018"/><stop offset=".18" stop-color="#8b583a"/><stop offset=".42" stop-color="#a16b47"/><stop offset=".7" stop-color="#603322"/><stop offset="1" stop-color="#301b15"/></linearGradient><linearGradient id="railInlay" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2b1912"/><stop offset=".3" stop-color="#c59c6c"/><stop offset=".46" stop-color="#f2d5a5"/><stop offset=".64" stop-color="#8f603a"/><stop offset="1" stop-color="#42251b"/></linearGradient><linearGradient id="pocketMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4f4539"/><stop offset=".22" stop-color="#f4e3bf"/><stop offset=".42" stop-color="#b2a08a"/><stop offset=".65" stop-color="#fff5df"/><stop offset=".84" stop-color="#746452"/><stop offset="1" stop-color="#362e26"/></linearGradient><radialGradient id="pocketDepth" cx=".48" cy=".72" r=".9"><stop stop-color="#151a18"/><stop offset=".36" stop-color="#242b28"/><stop offset=".68" stop-color="#3d413b"/><stop offset="1" stop-color="#151917"/></radialGradient><linearGradient id="pocketInnerWall" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#877a61"/><stop offset=".19" stop-color="#605948"/><stop offset=".48" stop-color="#383d36"/><stop offset=".8" stop-color="#1c2420"/><stop offset="1" stop-color="#101513"/></linearGradient><pattern id="woodGrain" width="244" height="30" patternUnits="userSpaceOnUse">'+grain+'</pattern><pattern id="woodGrainSide" width="244" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(90)">'+grain+'</pattern><pattern id="carbonWeave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#22282e"/><rect width="3" height="3" fill="#4a5056"/><rect x="3" y="3" width="3" height="3" fill="#4a5056"/><path d="M0 1.5H3 M3 4.5H6 M4.5 0V3 M1.5 3V6" stroke="#11161a" stroke-width=".6" opacity=".7"/></pattern>'+clothNapDef('clothWeave')+'<linearGradient id="cushionBevel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".23"/><stop offset=".16" stop-color="#fff" stop-opacity=".10"/><stop offset=".43" stop-color="#fff" stop-opacity=".19"/><stop offset=".72" stop-color="#000" stop-opacity=".07"/><stop offset=".91" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity=".54"/></linearGradient><linearGradient id="cushionBevelSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#000" stop-opacity=".23"/><stop offset=".16" stop-color="#fff" stop-opacity=".10"/><stop offset=".43" stop-color="#fff" stop-opacity=".19"/><stop offset=".72" stop-color="#000" stop-opacity=".07"/><stop offset=".91" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity=".54"/></linearGradient><radialGradient id="clothShade" cx=".46" cy=".42" r=".79"><stop stop-color="#e9f7d5" stop-opacity=".021"/><stop offset=".72" stop-color="#0d211e" stop-opacity="0"/><stop offset="1" stop-color="#12221b" stop-opacity=".13"/></radialGradient><radialGradient id="clothPolish" gradientTransform="translate(0 .22) scale(1 .56)"><stop stop-color="#f4ebcb" stop-opacity=".048"/><stop offset=".58" stop-color="#e2e6bf" stop-opacity=".016"/><stop offset="1" stop-opacity="0"/></radialGradient></defs>';}
 function tournamentBase(x,y,w,h){const X=x+w,Y=y+h;return `<g data-rail-furniture="1" pointer-events="none"><rect x="17" y="19" width="754" height="411" rx="18" fill="#241810" opacity=".22"/><rect x="20" y="21" width="748" height="406" rx="17" fill="#362119" stroke="#24130d" stroke-width="1"/><rect x="22" y="23" width="744" height="402" rx="15" fill="url(#tournamentWood)"/><path d="M37 24H751Q765 24 765 39L750 44H38L23 39Q23 24 37 24Z" fill="url(#tournamentWood)"/><path d="M37 24H751Q765 24 765 39L750 44H38L23 39Q23 24 37 24Z" fill="url(#woodGrain)" opacity=".74"/><g transform="translate(0 448) scale(1 -1)"><path d="M37 24H751Q765 24 765 39L750 44H38L23 39Q23 24 37 24Z" fill="url(#tournamentWood)"/><path d="M37 24H751Q765 24 765 39L750 44H38L23 39Q23 24 37 24Z" fill="url(#woodGrain)" opacity=".74"/></g><path d="M23 39L42 46V402L23 409Z" fill="url(#woodSide)"/><path d="M23 39L42 46V402L23 409Z" fill="url(#woodGrainSide)" opacity=".72"/><g transform="translate(788 0) scale(-1 1)"><path d="M23 39L42 46V402L23 409Z" fill="url(#woodSide)"/><path d="M23 39L42 46V402L23 409Z" fill="url(#woodGrainSide)" opacity=".72"/></g><rect x="25.5" y="26.5" width="737" height="395" rx="12" fill="none" stroke="#edba88" stroke-opacity=".32" stroke-width=".8"/><rect x="29" y="30" width="730" height="388" rx="10" fill="none" stroke="#26160f" stroke-opacity=".82" stroke-width="1.15"/><rect x="35" y="36" width="718" height="376" rx="9" fill="#17231c" stroke="#21150f" stroke-width="1"/><rect x="37" y="38" width="714" height="372" rx="8" fill="url(#rubber)"/><path d="M42 40H746 M42 408H746 M39 44V404 M749 44V404" fill="none" stroke="#dec19b" stroke-opacity=".6" stroke-width="1.35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#clothWeave)" pointer-events="none"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#clothShade)"/>${tableLightingMarkup({x,y,w,h})}<path d="M${x} ${y+1}H${X} M${x+1} ${y}V${Y}" stroke="#000" stroke-opacity=".20" stroke-width="1.3" fill="none"/></g>`;}
 export function tableMarkup(keys,options={}){
 const ballRadius=options.ballRadius??ballRadiusPx(options.ballSet);
-const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,a=cornerOffset,m=middleGap/2,r=equipment.cornerJawRadius*scale,rm=equipment.middleJawRadius*scale;
+const {x,y,w,h}=field;
+const geometry=options.free===true?options.pocketGeometry:undefined,dimensions=pocketDimensions(geometry);
 const free=options.free===true, models=free&&options.models===true;
-const layers=(standard,liverpool)=>models?tableDecor('standard',standard)+tableDecor(liverpoolModel,liverpool):standard;
+const layers=(standard,liverpool)=>tableLayers(models,standard,liverpool);
 const defs=`<defs><linearGradient id="wood" x2="0.8" y2="1"><stop stop-color="#88542c"/><stop offset="1" stop-color="#422417"/></linearGradient><linearGradient id="cloth" x2=".3" y2="1"><stop stop-color="#167cae"/><stop offset="1" stop-color="#075582"/></linearGradient><linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#085075"/><stop offset="1" stop-color="#0e6c95"/></linearGradient><radialGradient id="white" cx=".31" cy=".24" r=".82"><stop stop-color="#fffffb"/><stop offset=".26" stop-color="#fffdec"/><stop offset=".53" stop-color="#faf4d5"/><stop offset=".77" stop-color="#eae1aa"/><stop offset=".94" stop-color="#b9ac74"/><stop offset="1" stop-color="#827747"/></radialGradient>${burgundyGradient("burgundy")}<radialGradient id="yellow" cx=".29" cy=".23" r=".83"><stop stop-color="#fffbd0"/><stop offset=".23" stop-color="#ffe78a"/><stop offset=".58" stop-color="#efc23d"/><stop offset=".81" stop-color="#cda023"/><stop offset=".94" stop-color="#9e7419"/><stop offset="1" stop-color="#705413"/></radialGradient><radialGradient id="ballShadow"><stop stop-color="#07130e" stop-opacity=".48"/><stop offset=".57" stop-color="#07130e" stop-opacity=".32"/><stop offset="1" stop-color="#07130e" stop-opacity="0"/></radialGradient><linearGradient id="railShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#dcf8ba"/></marker></defs>`;
-const corner=free?pocketBowl(pocketVisualGeometry('TL')):`<path data-pocket-surface="1" d="M ${a} 0 L 3 -13 Q -4 -22 -13 -18 Q -22 -13 -18 -4 L -13 3 L 0 ${a} Q -3 -3 ${a} 0Z" fill="#071b22"/><path d="M 3 -13 Q -4 -22 -13 -18 Q -22 -13 -18 -4 L -13 3" fill="none" stroke="#cda75c" stroke-width="2.1" stroke-linecap="round"/><path d="M ${a} 0 Q ${a-1} -1 ${a-2} -4 M 0 ${a} Q -1 ${a-1} -4 ${a-2}" fill="none" stroke="#082f43" stroke-width=".7"/>`;
-const middle=free?pocketBowl(pocketVisualGeometry('TM')):`<path data-pocket-surface="1" d="M ${-m} 0 L ${-m-4} -11 Q ${-m-5} -22 0 -22 Q ${m+5} -22 ${m+4} -11 L ${m} 0 Z" fill="#071b22"/><path d="M ${-m-4} -11 Q ${-m-5} -22 0 -22 Q ${m+5} -22 ${m+4} -11" fill="none" stroke="#cda75c" stroke-width="2.1" stroke-linecap="round"/>`;
-const longRails=`<path d="M ${x+a} ${y} H ${C-m} L ${C-m-jawFlare} ${y-14} H ${x+4} L ${x+a-r} ${y-3} L ${x+a} ${y} Z M ${C+m} ${y} H ${X-a} L ${X-a+r} ${y-3} L ${X-4} ${y-14} H ${C+m+jawFlare} L ${C+m} ${y} Z" fill="url(#rubber)" stroke="#073c57" stroke-width=".7"/>`;
-const shortRail=`<path d="M ${x} ${y+a} V ${Y-a} Q ${x-1} ${Y-a} ${x-3} ${Y-a+r} L ${x-14} ${Y-4} V ${y+4} L ${x-3} ${y+a-r} Q ${x-1} ${y+a} ${x} ${y+a} Z" fill="url(#rubber)" stroke="#073c57" stroke-width=".7"/>`;
 const wear=free?`<g id="clothWear" pointer-events="none"><ellipse cx="${x+w*.39}" cy="${y+h*.51}" rx="${w*.30}" ry="${h*.23}" fill="url(#clothPolish)"/><ellipse cx="${x+w*.70}" cy="${y+h*.43}" rx="${w*.19}" ry="${h*.19}" fill="url(#clothPolish)" opacity=".6"/></g>`:'';
-const markings=free?'<path d="M223 53V395 M565 53V395" stroke="#fff" opacity=".29" stroke-width="1"/>'+[[223,224],[394,224],[565,224]].map(([cx,cy])=>'<circle cx="'+cx+'" cy="'+cy+'" r="2.35" fill="#e1e6e1" opacity=".46"/>').join(''):'<path d="M223 53V395 M394 53V395 M565 53V395 M52 224H736" stroke="#c3e6ee" opacity=".21" stroke-width="1.5"/>';const shadows=free?(()=>{const horizontal='<rect x="'+(x+a)+'" y="'+y+'" width="'+(C-m-x-a)+'" height="4.4" fill="url(#railShade)"/><rect x="'+(C+m)+'" y="'+y+'" width="'+(X-a-C-m)+'" height="4.4" fill="url(#railShade)"/>';const short='<rect x="0" y="0" width="'+(h-2*a)+'" height="4.4" fill="url(#railShade)"/>';return '<g pointer-events="none">'+horizontal+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+horizontal+'</g><g transform="translate('+x+' '+(Y-a)+') rotate(-90)">'+short+'</g><g transform="translate('+X+' '+(y+a)+') rotate(90)">'+short+'</g></g>';})():'';return defs+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+(models?liverpoolDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+(models?tableDecor('standard',wear):wear)+markings
-+[[x,y,1,1,"TL"],[X,y,-1,1,"TR"],[x,Y,1,-1,"BL"],[X,Y,-1,-1,"BR"]].map(([px,py,sx,sy,id])=>`<g data-pocket-shape="${id}" transform="translate(${px} ${py}) scale(${sx} ${sy})">${layers(corner,models?liverpoolPocket(pocketVisualGeometry(id)):'')}</g>`).join('')
-+`<g data-pocket-shape="TM" transform="translate(${C} ${y})">${layers(middle,models?liverpoolPocket(pocketVisualGeometry('TM')):'')}</g><g data-pocket-shape="BM" transform="translate(${C} ${Y}) scale(1 -1)">${layers(middle,models?liverpoolPocket(pocketVisualGeometry('BM')):'')}</g>`+layers((()=>{const bevel=(s,id)=>s.replace('fill="url(#rubber)"','fill="url(#'+id+')"').replace('stroke="#073c57" stroke-width=".7"','stroke="none" pointer-events="none"'),L=free?longRails.replace('stroke="#073c57"','stroke="#172e24"')+bevel(longRails,'cushionBevel')+bevel(longRails,'clothWeave').replace('pointer-events="none"','opacity=".45" pointer-events="none"')+`<path d="M ${x+a+1} ${y-1.1} H ${C-m-1} M ${C+m+1} ${y-1.1} H ${X-a-1}" stroke="#fff" stroke-opacity=".15" stroke-width=".65" fill="none"/>`:longRails,Q=free?shortRail.replace('stroke="#073c57"','stroke="#172e24"')+bevel(shortRail,'cushionBevelSide')+bevel(shortRail,'clothWeave').replace('pointer-events="none"','opacity=".45" pointer-events="none"')+`<path d="M ${x-1.1} ${y+a+1} V ${Y-a-1}" stroke="#fff" stroke-opacity=".15" stroke-width=".65" fill="none"/>`:shortRail;return L+`<g transform="translate(0 ${y+Y}) scale(1 -1)">${L}</g>`+Q+`<g transform="translate(${x+X} 0) scale(-1 1)">${Q}</g>`;})(),models?liverpoolRails(field,a,m,r,rm,jawFlare):'')
+const markings=free?'<path d="M223 53V395 M565 53V395" stroke="#fff" opacity=".29" stroke-width="1"/>'+[[223,224],[394,224],[565,224]].map(([cx,cy])=>'<circle cx="'+cx+'" cy="'+cy+'" r="2.35" fill="#e1e6e1" opacity=".46"/>').join(''):'<path d="M223 53V395 M394 53V395 M565 53V395 M52 224H736" stroke="#c3e6ee" opacity=".21" stroke-width="1.5"/>';const shadows=free?'<g data-table-pocket-shadows="" pointer-events="none">'+tableRailShadows(dimensions)+'</g>':'';
+const pockets=['TL','TR','BL','BR','TM','BM'].map(id=>{
+ const g=pocketVisualGeometry(id,geometry);
+ return '<g data-pocket-shape="'+id+'" data-opening-mm="'+pocketOpeningAttrs(g)+'" transform="'+g.transform+'"><g data-table-pocket-skin="">'+tablePocketLayers(g,free,models)+'</g></g>';
+}).join('');
+const rail='<g data-table-pocket-cushions="'+(models?'models':free?'free':'classic')+'" pointer-events="none">'+tableRailLayers(dimensions,free,models)+'</g>';
+return defs+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+(models?liverpoolDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+(models?tableDecor('standard',wear):wear)+markings
++pockets+rail
 +[1,2,3,5,6,7].flatMap(i=>[free?32:28,free?416:420].map(py=>`<circle cx="${x+w*i/8}" cy="${py}" r="${free?3.1:2.7}" fill="${free?"#fff":"#e1cfb1"}" ${models?'data-table-sight=""':''}/>`)).join('')+[1,2,3].flatMap(i=>[free?32:26,free?756:762].map(px=>`<circle cx="${px}" cy="${y+h*i/4}" r="${free?3.1:2.7}" fill="${free?"#fff":"#e1cfb1"}" ${models?'data-table-sight=""':''}/>`)).join('')
 +`<rect id="zone" fill="#b3df79" fill-opacity=".2" stroke="#def5a9" stroke-dasharray="5 4"/><polyline id="path" stroke="#dcf8ba" opacity=".65" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>`
 +playerMarkup(cueMarkup())

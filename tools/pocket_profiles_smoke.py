@@ -1,0 +1,57 @@
+"""Live pocket profile control, calibrated drawing and actual change in pot."""
+from playwright.sync_api import expect
+
+
+def check_pocket_profiles(browser,url):
+    page=browser.new_page(viewport={"width":1440,"height":900})
+    try:
+        page.goto(url)
+        table=page.locator("#labTable")
+        expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm","82")
+        expected={"strict":("71","81"),"normal":("72","82"),"worn":("79","90")}
+        for profile,(corner,middle) in expected.items():
+            page.locator("#labClothToggle").click()
+            page.locator("#labPocketProfile").select_option(profile)
+            expect(table.locator('[data-pocket-shape=TL]')).to_have_attribute("data-opening-mm",corner)
+            expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm",middle)
+            page.keyboard.press("Escape")
+        page.reload()
+        expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm","90")
+        page.locator("#labClothToggle").click()
+        model=page.locator("#labTableModel")
+        model.select_option("liverpool-iii")
+        expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm","90")
+        assert table.evaluate("""svg=>{
+          const p=svg.querySelector('[data-pocket-shape=TM]'), band=p.querySelector('[data-table-pocket-highlight]').getBBox();
+          return band.height<3 && band.width < +p.dataset.openingMm*684/3500;
+        }""")
+        page.keyboard.press("Escape")
+        for profile in ("strict","normal"):
+            page.evaluate("""async profile=>{
+                const {field}=await import('./table.js?v=144');
+                const {speedForPower}=await import('./physics-russian.js?v=137');
+                const {equipmentPhysics}=await import('./equipment-profiles.js?v=133');
+                const cfg=equipmentPhysics({ballSet:'super-pro-67'});
+                const angle=-155*Math.PI/180,u=[Math.cos(angle),Math.sin(angle)];
+                const a=.025455844,o=-.001;
+                const x=a-u[0]*.47+u[1]*o,y=a-u[1]*.47-u[0]*o;
+                const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+                const layout={cue:to(x-.23*u[0],y-.23*u[1]),one:to(x,y)};
+                let lo=0,hi=4;for(let i=0;i<32;i++){const m=(lo+hi)/2;if(speedForPower(m,1,cfg)<1.8)lo=m;else hi=m;}
+                localStorage.setItem('onbill-pocket-profile-v1',profile);
+                sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,mode:'free',params:{pocketProfile:profile,rubberCompression:0,cueElevation:0,squirtDegrees:0},striker:'cue',target:'one',heading:angle,power:(lo+hi)/2,side:0,vertical:0,reality:'exact'}));
+            }""",profile)
+            page.reload()
+            expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm",expected[profile][1])
+            table.focus()
+            page.keyboard.press("Space")
+            expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
+            report=page.locator("#labPocketReport").text_content()
+            assert ("Белый 1 → верхняя левая" in report)==(profile=="normal"),(profile,report)
+        # Fullscreen mirror operates on the same option and updates the canvas.
+        page.locator("#labFullscreen").click()
+        page.locator("#labSidebarAppearance summary").click()
+        page.locator("#labSidebarPocketProfile").select_option("strict")
+        expect(table.locator('[data-pocket-shape=BM]')).to_have_attribute("data-opening-mm","81")
+    finally:
+        page.close()
