@@ -1,6 +1,8 @@
 export const FAST_MODE_TIP='Нажмите пробел ещё раз, пока шары катятся: движок досчитает удар до конца. Затем предложит резку для ближайшего к лузе забиваемого чужого.';
 const tips={
  labSpeedMode:FAST_MODE_TIP,
+ labBallSet:'Выбирает комплект 67 или 68 мм для русской пирамиды: диаметр и масса используются в модели и на рисунке.',
+ labTableModel:'Меняет внешний вид стола, не свойства бортов, сукна и луз в расчёте.',
  labShowCueHands:'Показывает мост и бьющую руку одновременно сверху и сбоку.',
  labPocketKind:'Выберите, какой шар нужно забить: прицельный или свой биток.',
  labPocketAdjust:'Позволяет подбору удара менять силу и винт. Без флажка меняется только прицел.',
@@ -54,6 +56,64 @@ const tips={
  labMarkColor:'Выбирает цвет следующей тренировочной отметки.'
 };
 const buttons={
+ labFocusMenuOpen:'Открывает меню полноэкранного стола.',
+ labFocusMenuClose:'Закрывает меню, не меняя положение шаров.',
+ labFocusExit:'Закрывает полноэкранный стол и возвращает обычную страницу.',
+ labFullscreen:'Открывает стол на весь экран; на телефоне управление остаётся справа.',
+ labExitFullscreen:'Закрывает полноэкранный стол и возвращает обычную страницу.',
+ labMenuToggle:'Открывает меню симулятора и настройки.',
+ labToolsToggle:'Показывает панель прицела и точки на битке.',
+ labStrokeMenuButton:'Открывает параметры бокового вида: мост, расстояние и положение кия.',
+ labStrokeDetailsClose:'Закрывает параметры бокового вида.',
+ labEquipmentReport:'Открывает сравнение комплектов шаров и методику замеров.',
+ engineOpenHistory:'Открывает историю изменений OnBill с перечислением версий.',
+ labReplay:'Воспроизводит последний удар в Slow Mo или останавливает повтор.',
+ labMissReplay:'Повторяет промах в Slow Mo и приближает место касания у лузы.',
+ labMissClose:'Закрывает разбор промаха, не меняя расстановку.',
+ labMissLensClose:'Убирает приближение у лузы, не прерывая повтор.',
+ labStrike:'Клик выполняет удар с текущей силой. Удержание набирает силу с нуля.',
+ labReset:'Возвращает шары, прицел и силу к моменту перед последним ударом.',
+ labShotBack:'Возвращает исходную позицию предыдущего удара в истории.',
+ labShotForward:'Открывает следующую сохранённую позицию в истории.',
+ labSeriesReplay:'Воспроизводит записанные удары подряд.',
+ labPhotoPosition:'Сохраняет снимок и параметры текущей расстановки в архив.',
+ labPositionArchive:'Открывает сохранённые снимки и расстановки.',
+ labArchiveClose:'Закрывает архив и возвращает к текущему столу.',
+ labCutDock:'Возвращает панель резки на место справа от стола.',
+ labFineClose:'Закрывает подробную настройку резки.',
+ labBridgeType:'Переключает открытый и закрытый мост.',
+ labExercises:'Открывает выбор тренировочного упражнения.',
+ labFreeMode:'Возвращает к свободной расстановке симулятора.',
+ labExerciseReplay:'Возвращает упражнение к начальной расстановке.',
+ labExerciseCard:'Открывает карточку и описание текущего упражнения.',
+ labExerciseClose:'Закрывает список упражнений, не выбирая новое.',
+ labPredict:'Показывает результат расчёта без изменения текущей расстановки.',
+ labNext:'Продолжает упражнение со следующего удара.',
+ labClear:'Снимает все шары и разметку с текущего стола.',
+ labAnchorClose:'Закрывает настройки лузы и привязки.',
+ labAnchorAttach:'Привязывает опорную точку выбранного шара к этой лузе.',
+ labAnchorPot:'Подбирает прицел для забития выбранного шара в эту лузу.',
+ labAnchorDetach:'Снимает привязку шара к лузе.',
+ labTipPopupCenter:'Сбрасывает боковой и вертикальный винт, ставит наклейку в центр битка.',
+ labCenter:'Сбрасывает боковой и вертикальный винт, ставит наклейку в центр битка.',
+ labClothClose:'Закрывает оформление стола.',
+ labClothClean:'Убирает следы и потёртости с рисунка сукна.',
+ labClothWorn:'Показывает естественные следы игры на рисунке сукна.',
+ labExtrasClose:'Закрывает настройки, сохраняя уже выбранные параметры.',
+ labHotkeysClose:'Закрывает справочник горячих клавиш.',
+ coachToggle:'Открывает симулятор или конструктор текущей дисциплины.',
+ libraryTab:'Открывает каталог упражнений текущей дисциплины.',
+ labTab:'Открывает симулятор с рабочей расстановкой.',
+ mastersTab:'Открывает каталог реальных матчевых ударов.',
+ editorTab:'Открывает редактор упражнений и расстановок.',
+ engineTab:'Открывает справочник по физическому движку.',
+ manualTab:'Открывает методические материалы текущей дисциплины.',
+ historyTab:'Открывает журнал изменений сайта.',
+ expandTable:'Увеличивает стол в карточке текущего упражнения.',
+ exerciseGame:'Переносит упражнение в симулятор.',
+ closeWide:'Закрывает увеличенный вид упражнения.',
+ backToList:'Возвращает к списку упражнений.',
+
  labFocusStay:'Закрыть меню и продолжить текущую расстановку.',
  labLibrary:'Открыть библиотеку упражнений русского бильярда.',
  labEditor:'Открыть редактор расстановок и упражнений.',
@@ -110,21 +170,99 @@ const sections={
  'Physics Lab · Эталонные удары':'Запустить тесты против зафиксированных контрольных ударов.',
  'Как читать колесо и зоны 1–6':'Открыть объяснение зон и направлений на схеме свояка.'
 };
+const noShortcut='Нет отдельной горячей клавиши';
+const shortcuts={
+ labFullscreen:'F',labExitFullscreen:'F / Esc',labFocusExit:'F / Esc',
+ labFocusMenuClose:'Esc',labFocusStay:'Esc',
+ labQuickGuides:'G',labContactGuides:'G',labStrike:'Пробел',
+ labReplay:'S / Ы',labMissReplay:'S / Ы',labPower:'↑ / ↓',labAngle:'← / →',
+ labReset:'P / З',labShotBack:'[',labShotForward:']',
+ labMarkDelete:'Delete / Backspace',labClothClose:'Esc',labHotkeysClose:'Esc',
+ labExtrasClose:'Esc',labStrokeDetailsClose:'Esc',labArchiveClose:'Esc',closeWide:'Esc'
+};
+const names={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Пробел',Escape:'Esc',Backspace:'Backspace',Enter:'Enter',p:'P / З',n:'N / Т',s:'S / Ы'};
+const buttonSelector='button, input[type=button], input[type=submit], [role=button]';
+const state=new WeakMap(),installed=new WeakSet();
+const actionText=item=>item.getAttribute('aria-label')||item.value||item.textContent?.trim().replace(/\s+/g,' ');
+const trimmed=s=>s?.replace(/\s*·\s*Нет отдельной горячей клавиши\.?$/i,'').trim();
+function shortcutFor(item,id){
+ const {hotkey,meta,alt,shift}=item.dataset;
+ if(hotkey)return [meta==='true'?'⌘ / Ctrl':'',alt==='true'?'Alt':'',shift==='true'?'Shift':'',names[hotkey]??hotkey.toUpperCase()].filter(Boolean).join(' + ');
+ if(item.matches('.masters-play'))return 'Пробел';
+ if(item.matches('#labPocketPlans .labPlanHeading button'))return 'Esc';
+ return shortcuts[id]??noShortcut;
+}
+function groupHelp(item,text){
+ if(item.matches('[data-mode]'))return text+' — переключает дисциплину, сохраняя её настройки отдельно.';
+ if(item.matches('[data-theme-toggle]'))return 'Переключает светлую и тёмную темы оформления.';
+ if(item.matches('[data-reality]'))return item.dataset.reality==='realistic'?buttons.labFocusRealistic:buttons.labFocusExact;
+ if(item.matches('[data-cloth]'))return 'Выбирает цвет сукна: '+text+'.';
+ if(item.matches('[data-rail-theme]'))return 'Выбирает отделку бортов: '+text+'.';
+ if(item.matches('[data-cue-skin]'))return 'Меняет рисунок кия: '+text+'.';
+ if(item.matches('[data-lab-cut-preset], [data-cut-preset]'))return 'Устанавливает резку: '+text+'.';
+ if(item.matches('[data-tip-length], [data-side-tip-length], [data-spin-tip]'))return 'Перемещает точку удара на битке: '+text+'.';
+ if(item.matches('[data-audio-test], [data-sound-test], [data-impact-preview], [data-match-sound]'))return 'Прослушать отдельный звук без выполнения удара: '+text+'.';
+ if(item.matches('.labPlanChoices button'))return 'Подставляет параметры варианта «'+text+'», но не выполняет удар.';
+ if(item.matches('[data-pocket-hit]'))return text+'. Двойное нажатие показывает варианты забития.';
+ if(item.matches('.exerciseOpen'))return 'Открывает карточку упражнения: '+text+'.';
+ if(item.matches('.attemptMark'))return text+'. Повторное нажатие снимает отметку.';
+ if(item.matches('.attemptReset'))return 'Сбрасывает отметки о выполнении текущей серии подходов.';
+ if(item.matches('.masters-play'))return 'Воспроизводит выбранный эпизод или ставит его на паузу.';
+ if(item.matches('.masters-transfer'))return 'Переносит расстановку и параметры удара в рабочий симулятор.';
+ if(item.matches('.masters-mode-match'))return 'Показывает измеренное движение шаров по видеозаписи.';
+ if(item.matches('.masters-mode-model'))return 'Пересчитывает удар по модели с выбранной точкой на битке.';
+ if(item.matches('#labArchiveList button'))return 'Действие с выбранной записью архива: '+text+'.';
+ if(item.matches('.masters-reset'))return 'Возвращает эпизод к первому кадру.';
+ if(item.matches('.masters-options button'))return 'Открывает матчевый эпизод: '+text+'.';
+ if(item.matches('#labShelf button, #poolPalette button, #shelfBalls button'))return text+'. Выберите шар, затем укажите его место на столе.';
+ return null;
+}
+function applyButtonTip(item){
+ const svg=item.namespaceURI==='http://www.w3.org/2000/svg';
+ const nativeTitle=svg?item.querySelector(':scope > title')?.textContent:item.getAttribute('title');
+ const previous=state.get(item);
+ if(previous&&nativeTitle===previous.title)return;
+ const id=item.dataset.focusAction??item.id,key=shortcutFor(item,id),original=trimmed(nativeTitle)||previous?.original;
+ const source=key!==noShortcut&&original?original.replace(/\s*·\s*(?:G|F(?:\s*\/\s*Esc)?|Esc|P\s*\/\s*З|\[|\]|Delete\s*\/\s*Backspace)$/,''):original;
+ const label=source||actionText(item)||'Действие';
+ const hotkeyDescription=item.dataset.hotkey&&(item.closest('.labKeyRow')?.querySelector('strong')?.textContent?.trim()||actionText(item));
+ const help=(hotkeyDescription?'Выполняет команду «'+hotkeyDescription.replace(/^Выполнить:\s*/,'')+'».':null)||
+  buttons[id]||groupHelp(item,label)||label;
+ const title=help+' · '+key;
+ state.set(item,{original,title});
+ if(svg){let node=item.querySelector(':scope > title');if(!node){node=item.ownerDocument.createElementNS(item.namespaceURI,'title');item.prepend(node);}if(node.textContent!==title)node.textContent=title;}
+ else if(nativeTitle!==title)item.title=title;
+ // Escape cancels a pending selection; it does not open pocket selection.
+ if(id==='labPocketMode')item.removeAttribute('aria-keyshortcuts');
+}
+
 export function applySettingTips(root=document){
  for(const [id,help] of Object.entries(tips)){
-  const item=root.getElementById(id);if(!item)continue;
-  item.title=help;const label=item.closest('label')??root.querySelector('label[for="'+id+'"]');if(label)label.title=help;
- }
- for(const item of root.querySelectorAll('button[id], [data-focus-action]')){
-  const help=buttons[item.dataset.focusAction??item.id];if(help)item.title=help;
+  const item=root.getElementById?.(id)??root.querySelector('[id="'+id+'"]');if(!item)continue;
+  const title=help+' · '+(shortcuts[id]??noShortcut);
+  item.title=title;const label=item.closest('label')??root.querySelector('label[for="'+id+'"]');if(label)label.title=title;
  }
  for(const item of root.querySelectorAll('#labExtras input[name="labCueFinish"]')){
-  item.closest('label').title=item.value==='burgundy'?'Тёмно-бордовый биток без точек; физические свойства прежние.':'Жёлтый биток с красными метками вращения.';
+  const label=item.closest('label');
+  if(label)label.title=(item.value==='burgundy'?'Тёмно-бордовый биток без точек; физические свойства прежние.':'Жёлтый биток с красными метками вращения.')+' · '+noShortcut;
  }
  for(const item of root.querySelectorAll('#labPanel summary')){
-  const help=sections[item.textContent.trim()];if(help)item.title=help;
+  const help=sections[item.textContent.trim()];if(help)item.title=help+' · '+noShortcut;
  }
- for(const item of root.querySelectorAll('#labPanel [data-audio-test], #labPanel [data-sound-test]')){
-  item.title='Прослушать: '+item.textContent.trim().toLowerCase()+'.';
- }
+ root.querySelectorAll(buttonSelector).forEach(applyButtonTip);
+ if(installed.has(root))return;
+ installed.add(root);
+ // Buttons inserted with archive rows, pocket plans, Masters and editor
+ // badges must receive tips before hover, including disabled buttons.
+ const doc=root.nodeType===9?root:root.ownerDocument,observe=root.nodeType===9?root.documentElement:root;
+ const Observer=doc.defaultView?.MutationObserver;
+ if(Observer){new Observer(records=>{
+  for(const record of records){
+   if(record.type==='attributes'){if(record.target.matches(buttonSelector))applyButtonTip(record.target);continue;}
+   for(const node of record.addedNodes)if(node.nodeType===1){
+    if(node.matches(buttonSelector))applyButtonTip(node);
+    node.querySelectorAll(buttonSelector).forEach(applyButtonTip);
+   }
+  }
+ }).observe(observe,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});}
 }

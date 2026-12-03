@@ -409,7 +409,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=133');
+  assert.equal(entry,'app.js?v=134');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -781,7 +781,7 @@ import {cueSideProfile,sidePointerTravel} from './mouse-stroke.js';
 test('side projection uses vertical contact and leaves room for the full cue and follow',()=>{
  for(const w of [760,1024,1800]){
   const level=cueSideProfile(w),high=cueSideProfile(w,.4,45,.1),low=cueSideProfile(w,-.4);
-  assert.ok(high.cy<level.cy&&level.cy<low.cy&&high.ballX<w*.28&&level.angle>0&&high.angle>level.angle);
+  assert.ok(high.cy<level.cy&&level.cy<low.cy&&Math.abs(high.ballX/w-.34)<1e-10&&level.angle>0&&high.angle>level.angle);
   for(const p of [level,high,low]){
    assert.ok(p.cx+(1.55+.44)*p.scale*Math.cos(p.angle)<w);
    assert.ok(p.cy-(1.55+.44)*p.scale*Math.sin(p.angle)>0);

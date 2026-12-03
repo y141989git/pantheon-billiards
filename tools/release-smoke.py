@@ -314,7 +314,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         expect(row).to_have_class("labElevationLabel isRaised")
         expect(page.locator("#labCueElevationValue")).to_have_text("45°")
         expect(page.locator("#labCueElevationHelp")).to_contain_text("Подскок")
-        elevation.press("Home")
+        if width < 1024:
+            elevation.dispatch_event("keydown", {"key":"Home","bubbles":True,"cancelable":True})
+        else:
+            elevation.press("Home")
         expect(row).not_to_have_class("labElevationLabel isRaised")
         expect(page.locator("#labCueElevationValue")).to_have_text("0°")
         if width >= 1000:
@@ -433,7 +436,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 return {ball,r,target,width:s.viewBox.baseVal.width,before,after,butt:[butt.x,butt.y]};
             }""")
             assert abs((info["ball"]-info["target"])/info["r"] - .10/.0335)<.01,info
-            assert info["ball"]<.28*info["width"] and info["after"]<info["before"],info
+            assert abs(info["ball"]/info["width"]-.34)<.005 and info["after"]<info["before"],info
             assert info["ball"]<info["butt"][0]<info["width"] and 0<info["butt"][1]<info["after"],info
             page.locator("#labCueElevation").press("Home")
             page.locator("#labCenter").evaluate("el=>el.click()")
@@ -444,6 +447,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 xy=finger.evaluate("""el=>{const b=el.getBBox(),m=el.getScreenCTM();const p=new DOMPoint(b.x+b.width*.34,b.y+b.height*.53).matrixTransform(m);return [p.x,p.y]}""")
                 page.mouse.dblclick(*xy)
             expect(top_bridge).to_have_attribute("data-bridge-type","open")
+            grip_base=page.locator("#labMouseStroke [data-side-bridge-base]")
+            grip_base.scroll_into_view_if_needed()
+            start=grip_base.evaluate("""el=>{const b=el.getBBox(),m=el.getScreenCTM();const p=new DOMPoint(b.x+b.width*.52,b.y+b.height*.7).matrixTransform(m);return [p.x,p.y];}""")
+            page.mouse.move(*start)
+            expect(page.locator("#labMouseStroke [data-side-bridge-hint]")).to_be_visible()
+            old=float(page.locator("#labBridgeLength").input_value())
+            page.mouse.down()
+            page.mouse.move(start[0]+34,start[1],steps=8)
+            page.mouse.up()
+            assert float(page.locator("#labBridgeLength").input_value())>old
+            page.locator("#labBridgeLength").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('change'))}",str(old))
             click_bridge(top_bridge)
             expect(top_bridge).to_have_attribute("data-bridge-type","closed")
             expect(side_bridge).to_have_attribute("data-bridge-type","closed")
@@ -496,11 +510,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labPower")).to_have_value("2")
             expect(page.locator("#labReality")).to_have_value("realistic")
             page.keyboard.press("Space")
+            expect(page.locator("#labMouseStroke [data-side-model=striker]")).to_be_hidden(timeout=2500)
             review=page.locator("#labMissReview")
             expect(review).to_be_visible(timeout=14000)
             expect(page.locator("#labMissReason")).to_contain_text("губку")
             page.screenshot(path=output / f"{width}-miss-review.png")
-            page.locator("#labMissReplay").click()
+            slow_button=page.locator("#labMissReplay")
+            slow_button.hover()
+            expect(slow_button).to_have_attribute("aria-keyshortcuts","S")
+            expect(slow_button).to_have_attribute("title",re.compile(r"Slow Mo.*(?:S|Ы)",re.IGNORECASE))
+            page.keyboard.press("s")
             expect(review).to_be_hidden()
             lens=page.locator("#labMissLens")
             expect(lens).to_be_visible(timeout=12000)
@@ -518,7 +537,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             }""",timeout=5000)
 
             page.screenshot(path=output / f"{width}-miss-lens.png")
-            page.locator("#labReplay").click()
+            page.locator("#labTable").dispatch_event("keydown", {"key":"ы","bubbles":True,"cancelable":True})
             expect(lens).to_be_hidden()
             expect(review).to_be_visible()
             page.locator("#labMissClose").click()
@@ -912,5 +931,26 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     page.reload()
     expect(svg).to_have_attribute("data-ball-set","super-pro-67")
     page.close()
+    for report_width in (390,1440):
+        page=browser.new_page(viewport={"width":report_width,"height":820})
+        page.goto(f"http://127.0.0.1:{server.server_port}/#equipment-report")
+        report=page.locator("#engineEquipmentReport")
+        expect(report).to_be_visible(timeout=12000)
+        expect(report.get_by_role("table")).to_have_count(2)
+        expect(report.get_by_role("table").first).to_contain_text("3,170")
+        expect(report.get_by_role("table").last).to_contain_text("59,04")
+        expect(report.locator("svg")).to_have_count(2)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        page.locator("#engineOpenHistory").click()
+        expect(page.locator("#historyEntries")).to_contain_text("0.134")
+        page.locator("#historyToEquipment").click()
+        expect(report).to_be_visible()
+        if report_width>1024:
+            page.locator("#engineBack").click()
+            page.locator("#labSettingsToggle").click()
+            page.locator("#labEquipmentReport").click()
+            expect(report).to_be_visible()
+            assert page.evaluate("location.hash")=="#equipment-report"
+        page.close()
     browser.close()
     server.shutdown()
