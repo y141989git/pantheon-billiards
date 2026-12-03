@@ -1,4 +1,4 @@
-import {applySettingTips} from './settings-tips.js?v=128';
+import {applySettingTips} from './settings-tips.js?v=131';
 import {emptyBallSpot,isNewBallKey,clothLaunchMark} from './table-session.js?v=127';
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw} from './table-stroke.js?v=126';
 import {diagnoseMiss,suggestedReviewPocket} from './miss-review.js?v=122';
@@ -270,7 +270,7 @@ $('labStrokeDetailsClose').onclick=()=>{closePopup('labStrokeDetails');$('labStr
 document.addEventListener('pointerdown',e=>{if($('labPanel').hidden)return;const target=e.target;if(!(target instanceof Node))return;for(const [id,triggers] of Object.entries(popupTriggers)){if(!$(id).hidden&&!$(id).contains(target)&&!triggers.some(key=>$(key).contains(target)))closePopup(id);}if(!$('labAnchorMenu').hidden&&!$('labAnchorMenu').contains(target))$('labAnchorClose').click();if(!$('labExercisePicker').hidden&&!$('labExercisePicker').contains(target)&&!$('labExercises').contains(target))$('labExercisePicker').hidden=true;if($('labPanel').classList.contains('toolsOpen')&&!$('labGameTools').contains(target)&&!$('labToolsToggle').contains(target))compactTools(false);},true);
 document.addEventListener('keydown',e=>{if($('labPanel').hidden||e.key!=='Escape')return;if(tableStroke){e.preventDefault();e.stopImmediatePropagation();stopTableStroke();return;}if(spaceCharge){e.preventDefault();e.stopImmediatePropagation();cancelCharge(true);draw();$('labStatus').textContent='Набор силы отменён.';return;}const open=Object.keys(popupTriggers).filter(id=>!$(id).hidden);if(!open.length)return;e.preventDefault();e.stopImmediatePropagation();closeSettingsPopups();svg.focus({preventScroll:true});},true);
 // F switches the CSS desk. The adjacent button controls native fullscreen separately.
-let immersive=false,returnScroll=0,nativeOpenedDesk=false;
+let immersive=false,returnScroll=0,tableOwnsFullscreen=false;
 const deskMenu=$('labFocusMenu'),deskArrow=$('labRevealHeader'),deskMenuOpen=$('labFocusMenuOpen');
 function revealDeskHeader(show){
  $('labPanel').classList.toggle('labDeskHeaderOpen',show);
@@ -311,28 +311,42 @@ deskMenu.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(!deskMenu.open)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();closeDeskMenu();}},true);
 function immersiveUI(on){if(immersive===on)return;closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);immersive=on;document.body.classList.toggle('labImmersive',on);$('labFullscreen').hidden=on;$('labExitFullscreen').hidden=!on;compactTools(false);scheduleBoardScale();}
-const nativeFullscreenButton=$('labNativeFullscreen'),nativeFullscreenRoot=document.documentElement;
+const nativeFullscreenRoot=document.documentElement;
 function labIsNativeFullscreen(){return document.fullscreenElement===nativeFullscreenRoot;}
 async function exitLabNativeFullscreen(){
- if(!labIsNativeFullscreen())return;
+ if(!labIsNativeFullscreen()||!tableOwnsFullscreen)return;
  try{await document.exitFullscreen();}catch(_){$('labStatus').textContent='Не удалось выйти из полноэкранного режима.';}
 }
-function exitImmersive(closeNative=true){if(closeNative)void exitLabNativeFullscreen();if(!immersive)return;immersiveUI(false);window.scrollTo(0,returnScroll);}
-nativeFullscreenButton.disabled=!document.fullscreenEnabled||typeof nativeFullscreenRoot.requestFullscreen!=='function';
-if(nativeFullscreenButton.disabled)nativeFullscreenButton.title='Браузер не поддерживает полноэкранный режим';
-nativeFullscreenButton.onclick=async()=>{
- if(labIsNativeFullscreen()){await exitLabNativeFullscreen();return;}
- try{await nativeFullscreenRoot.requestFullscreen();if($('labPanel').hidden)await exitLabNativeFullscreen();else if(!immersive){nativeOpenedDesk=true;returnScroll=window.scrollY;immersiveUI(true);}}
- catch(_){$('labStatus').textContent='Браузер не разрешил включить полноэкранный режим.';}
-};
+function exitImmersive(closeNative=true){
+ if(!immersive)return;
+ if(closeNative)void exitLabNativeFullscreen();
+ immersiveUI(false);window.scrollTo(0,returnScroll);
+}
+async function openImmersive(){
+ if(immersive)return;
+ returnScroll=window.scrollY;
+ dockPopup($('labCutPanel'));
+ immersiveUI(true);
+ svg.focus({preventScroll:true});
+ if(!document.fullscreenEnabled||typeof nativeFullscreenRoot.requestFullscreen!=='function'||document.fullscreenElement)return;
+ try{
+  tableOwnsFullscreen=true;
+  await nativeFullscreenRoot.requestFullscreen();
+  if(!immersive||$('labPanel').hidden){await exitLabNativeFullscreen();return;}
+  if(tableMobile.matches&&typeof screen.orientation?.lock==='function'){
+   try{await screen.orientation.lock('landscape');}catch(_){/* CSS landscape fallback. */}
+  }
+ }catch(_){tableOwnsFullscreen=false;/* Browser-in-page fallback remains open. */}
+}
 document.addEventListener('fullscreenchange',()=>{
- const active=labIsNativeFullscreen();if(!active&&nativeOpenedDesk){nativeOpenedDesk=false;exitImmersive(false);}const label=active?'Выйти из полного экрана браузера':'На весь экран браузера';
- nativeFullscreenButton.setAttribute('aria-pressed',String(active));
- nativeFullscreenButton.setAttribute('aria-label',label);
- nativeFullscreenButton.title=nativeFullscreenButton.disabled?'Браузер не поддерживает полноэкранный режим':label;
+ if(!labIsNativeFullscreen()&&tableOwnsFullscreen){
+  tableOwnsFullscreen=false;
+  try{screen.orientation?.unlock?.();}catch(_){}
+  exitImmersive(false);
+ }
  if(!$('labPanel').hidden)scheduleBoardScale();
 });
-$('labFullscreen').onclick=()=>{if(immersive)return;returnScroll=window.scrollY;immersiveUI(true);svg.focus({preventScroll:true});};
+$('labFullscreen').onclick=openImmersive;
 $('labExitFullscreen').onclick=()=>exitImmersive();
 function saveDesktopReload(){try{const snap={layout,initial,orientations,marks,trainingMarks,lastShot,mode:mode==='demo'?'exercise':mode,source,...masterContext(),heading,side,vertical,cut,power:Number($('labPower').value),striker:$('labStriker').value,target:$('labTarget').value,params:config(),reality:$('labReality').value,goalPocket,goalTarget,goalKind,immersive,pocketKind:$('labPocketKind').value};sessionStorage.setItem(REFRESH,JSON.stringify(snap));saveFree();return true;}catch(_){return false;}}
 $('labRefresh').onclick=()=>{if(world||strokeRun||spaceCharge||demoRunning||replaying){$('labStatus').textContent='Обновление доступно после завершения удара.';return;}stopAimHold();if(saveDesktopReload())location.reload();else $('labStatus').textContent='Не удалось сохранить расстановку перед обновлением.';};
@@ -461,7 +475,7 @@ for(const button of cutPresetButtons)button.addEventListener('click',()=>{
 });
 
 const surface=createBallSurfaceRenderer({ns,ballRadius,keys});
-const landscapeConsole=matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1000px)');
+const tableMobile=matchMedia('(pointer:coarse) and (max-width:720px), (pointer:coarse) and (max-height:550px) and (max-width:1000px)');
 const mobileLayout=matchMedia('(max-width:720px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1000px)');
 const shortDesktop=matchMedia('(min-width:840px) and (pointer:fine)');
 let scaleFrame=0,lastBoardScale='';
@@ -478,7 +492,7 @@ function syncBoardScale(){
   const height=Math.max(150,Math.floor(innerHeight-top-side.offsetHeight-shot.offsetHeight-bottomTools-16));
   const size=height+'px';if(root.style.getPropertyValue('--lab-fit-board')!==size)root.style.setProperty('--lab-fit-board',size);
  }else root.style.removeProperty('--lab-fit-board');
- const align=immersive&&landscapeConsole.matches?'xMinYMin meet':mobile||fit?'xMidYMid meet':'xMinYMid meet';
+ const align=immersive&&tableMobile.matches?'xMinYMin meet':mobile||fit?'xMidYMid meet':'xMinYMid meet';
  if(svg.getAttribute('preserveAspectRatio')!==align)svg.setAttribute('preserveAspectRatio',align);
  if(mobile){if(lastBoardScale!=='mobile'){lastBoardScale='mobile';root.style.removeProperty('--lab-ball-size');root.style.removeProperty('--lab-board-width');}return;}
  const m=svg.getScreenCTM();if(!m||!svg.clientWidth)return;const s=Math.hypot(m.a,m.b);if(!Number.isFinite(s)||s<=0)return;
@@ -486,7 +500,7 @@ function syncBoardScale(){
  lastBoardScale=key;root.style.setProperty('--lab-ball-size',diameter+'px');root.style.setProperty('--lab-board-width',width+'px');
 }
 const originalControlOrder=[...$('labPanel').querySelector('.labGameBottom>.labControls').children];
-function arrangeLandscape(){const active=immersive&&landscapeConsole.matches,root=$('labPanel');if(root.classList.contains('labLandscape')===active)return;root.classList.toggle('labLandscape',active);const dock=$('labLandscapeDock'),bottom=root.querySelector('.labGameBottom'),controls=bottom.querySelector('.labControls');if(active){dock.append(root.querySelector('.labGameTop'),root.querySelector('.labAimToolbar'));for(const b of [...controls.children])if(b.id!=='labStrike')dock.append(b);dock.append($('labStatus'));}else{const body=root.querySelector('.labGameBody');root.insertBefore(dock.querySelector('.labGameTop'),body);root.insertBefore(dock.querySelector('.labAimToolbar'),body);for(const b of originalControlOrder)controls.append(b);bottom.append($('labStatus'));}}function scheduleBoardScale(){if(!scaleFrame)scaleFrame=requestAnimationFrame(()=>{arrangeLandscape();syncBoardScale();});}if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(scheduleBoardScale);ro.observe(svg);ro.observe($('labMouseStrokePanel'));ro.observe($('labPanel').querySelector('.labPullShot'));ro.observe($('labPanel').querySelector('.labAimToolbar'));}window.addEventListener('resize',scheduleBoardScale,{passive:true});mobileLayout.addEventListener?.('change',scheduleBoardScale);scheduleBoardScale();
+function arrangeLandscape(){const active=immersive&&tableMobile.matches,root=$('labPanel');if(root.classList.contains('labLandscape')===active)return;root.classList.toggle('labLandscape',active);const dock=$('labLandscapeDock'),toolsHome=$('labGameTools'),bottom=root.querySelector('.labGameBottom'),controls=bottom.querySelector('.labControls'),shelfWrap=root.querySelector('.labShelfWrap'),statusNodes=['labRouteSequence','labAutoAimStatus','labStatus'].map($);if(active){dockPopup($('labCutPanel'));toolsHome.prepend(root.querySelector('.labGameTop'));dock.prepend(root.querySelector('.labAimToolbar'));for(const b of [...controls.children])if(b.id!=='labStrike')dock.append(b);dock.append(shelfWrap,...statusNodes);}else{const body=root.querySelector('.labGameBody');root.insertBefore(toolsHome.querySelector('.labGameTop'),body);root.insertBefore(dock.querySelector('.labAimToolbar'),body);for(const b of originalControlOrder)controls.append(b);bottom.append(shelfWrap,...statusNodes);}}function scheduleBoardScale(){if(!scaleFrame)scaleFrame=requestAnimationFrame(()=>{arrangeLandscape();syncBoardScale();});}if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(scheduleBoardScale);ro.observe(svg);ro.observe($('labMouseStrokePanel'));ro.observe($('labPanel').querySelector('.labPullShot'));ro.observe($('labPanel').querySelector('.labAimToolbar'));}window.addEventListener('resize',scheduleBoardScale,{passive:true});mobileLayout.addEventListener?.('change',scheduleBoardScale);tableMobile.addEventListener?.('change',scheduleBoardScale);scheduleBoardScale();
 function shelf(){const root=$('labShelf');root.replaceChildren();const racks=[0,1].map(i=>{const rack=document.createElement('div');rack.className='labWoodRack';rack.setAttribute('aria-label','Полка '+(i+1));root.append(rack);return rack;});for(const k of keys){const b=document.createElement('button');b.type='button';b.className='shelfSlot';b.disabled=!!layout[k];b.setAttribute('aria-label',label(k));b.setAttribute('aria-pressed',String(selected===k));const x=document.createElement('span');x.className='shelfBall'+(k==='cue'?' cueBall':'');x.textContent=k==='cue'?'Б':keys.indexOf(k);b.append(x);b.onclick=()=>{if(strokeRun||world?.running||spaceCharge)return;markMode='';markSelected=-1;markStart=null;selected=k;renderMarks();shelf();};b.onpointerdown=e=>{if(!b.disabled&&!world?.running&&!spaceCharge){document.getSelection()?.removeAllRanges();shelfDrag={k,id:e.pointerId,x:e.clientX,y:e.clientY};}};racks[Math.floor(keys.indexOf(k)/8)].append(b);}}
 // One solver-derived route, no geometric duplicate arrows or stale power previews.
 // Interactive aim uses geometric guides and a single asynchronous physical exit, never full predict().
@@ -676,7 +690,7 @@ const panelHome=$('labPanel'),floatingWindows=new Map();let popupZ=40;
 function popupLocal(x,y){const r=panelHome.getBoundingClientRect(),rotated=getComputedStyle(panelHome).getPropertyValue('--lab-rotated').trim()==='1',sx=panelHome.clientWidth/(rotated?r.height:r.width||1),sy=panelHome.clientHeight/(rotated?r.width:r.height||1);return rotated?[(y-r.top)*sx,(r.right-x)*sy]:[(x-r.left)*sx,(y-r.top)*sy];}
 function constrainPopup(el,x,y){const pad=4;el.style.left=clamp(x,pad,Math.max(pad,panelHome.clientWidth-el.offsetWidth-pad))+'px';el.style.top=clamp(y,pad,Math.max(pad,panelHome.clientHeight-el.offsetHeight-pad))+'px';}
 function dockPopup(el){const home=floatingWindows.get(el);if(!home)return;home.parent.insertBefore(el,home.next?.parentNode===home.parent?home.next:null);el.classList.remove('labFloating');for(const k of ['left','top','zIndex','width','transform','right','bottom'])el.style[k]='';floatingWindows.delete(el);if(el.id==='labCutPanel')$('labCutDock').hidden=true;}
-function installPopup(id,selector){const el=$(id),head=el.querySelector(selector);if(!head)return;head.classList.add('labDragTitle');head.title='Перетащите за заголовок; двойное нажатие — вернуть на место';let dragWindow=null;head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,input,select,textarea'))return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect(),rot=getComputedStyle(panelHome).getPropertyValue('--lab-rotated').trim()==='1',origin=popupLocal(rot?r.right:r.left,r.top),p=popupLocal(e.clientX,e.clientY),width=el.offsetWidth;if(!floatingWindows.has(el)){floatingWindows.set(el,{parent:el.parentNode,next:el.nextSibling});panelHome.append(el);el.classList.add('labFloating');el.style.width=width+'px';el.style.transform='none';el.style.right='auto';el.style.bottom='auto';if(id==='labCutPanel')$('labCutDock').hidden=false;}el.style.zIndex=String(++popupZ);constrainPopup(el,origin[0],origin[1]);dragWindow={id:e.pointerId,dx:p[0]-parseFloat(el.style.left),dy:p[1]-parseFloat(el.style.top)};head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(dragWindow?.id!==e.pointerId)return;const p=popupLocal(e.clientX,e.clientY);constrainPopup(el,p[0]-dragWindow.dx,p[1]-dragWindow.dy);});for(const type of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(type,()=>{dragWindow=null;});head.addEventListener('dblclick',e=>{if(e.target.closest('button,input,select'))return;dockPopup(el);});}
+function installPopup(id,selector){const el=$(id),head=el.querySelector(selector);if(!head)return;head.classList.add('labDragTitle');head.title='Перетащите за заголовок; двойное нажатие — вернуть на место';let dragWindow=null;head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,input,select,textarea')||(id==='labCutPanel'&&mobileLayout.matches))return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect(),rot=getComputedStyle(panelHome).getPropertyValue('--lab-rotated').trim()==='1',origin=popupLocal(rot?r.right:r.left,r.top),p=popupLocal(e.clientX,e.clientY),width=el.offsetWidth;if(!floatingWindows.has(el)){floatingWindows.set(el,{parent:el.parentNode,next:el.nextSibling});panelHome.append(el);el.classList.add('labFloating');el.style.width=width+'px';el.style.transform='none';el.style.right='auto';el.style.bottom='auto';if(id==='labCutPanel')$('labCutDock').hidden=false;}el.style.zIndex=String(++popupZ);constrainPopup(el,origin[0],origin[1]);dragWindow={id:e.pointerId,dx:p[0]-parseFloat(el.style.left),dy:p[1]-parseFloat(el.style.top)};head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(dragWindow?.id!==e.pointerId)return;const p=popupLocal(e.clientX,e.clientY);constrainPopup(el,p[0]-dragWindow.dx,p[1]-dragWindow.dy);});for(const type of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(type,()=>{dragWindow=null;});head.addEventListener('dblclick',e=>{if(e.target.closest('button,input,select'))return;dockPopup(el);});}
 for(const [id,sel] of [['labAnchorMenu','.labExtrasHead'],['labExercisePicker','.labExtrasHead'],['labClothMenu','.labExtrasHead'],['labExtras','.labExtrasHead']])installPopup(id,sel);
 $('labCutDock').onclick=() => dockPopup($('labCutPanel'));
 window.addEventListener('resize',()=>{for(const el of floatingWindows.keys())if(!el.hidden)constrainPopup(el,parseFloat(el.style.left)||4,parseFloat(el.style.top)||4);});
@@ -700,7 +714,7 @@ const realityButtons=[...document.querySelectorAll('[data-reality]')];
 function syncRealityButtons(busy){const mode=$('labReality').value;for(const btn of realityButtons){btn.disabled=busy;btn.setAttribute('aria-pressed',String(btn.dataset.reality===mode));}}
 for(const btn of realityButtons)btn.onclick=()=>{if(btn.disabled||$('labReality').value===btn.dataset.reality)return;$('labReality').value=btn.dataset.reality;$('labReality').dispatchEvent(new Event('change',{bubbles:true}));};
 $('labReality').onchange=()=>{invalidateRisk();hideReview(true);if(world||strokeRun||spaceCharge)return;try{localStorage.setItem('pantheon-reality-v1',$('labReality').value);}catch(_){}draw();};try{if(localStorage.getItem('pantheon-reality-v1')==='realistic')$('labReality').value='realistic';}catch(_){}
-$('labSquirt').onchange=()=>{prepareAim();goalPocket=goalTarget=null;resetPrediction();draw();};$('labCueElevation').oninput=()=>{prepareAim();goalPocket=goalTarget=null;resetPrediction();draw();};$('labCenter').onclick=()=>{prepareAim();side=vertical=0;resetPrediction();draw();};$('labCalSave').onclick=()=>{if(strokeRun||world?.running)return;try{localStorage.setItem(CAL,JSON.stringify({...calibrationFields(),matchProfile:matchProfile.checked}));$('labStatus').textContent='Калибровка сохранена.';}catch(_){$('labStatus').textContent='Не удалось сохранить калибровку.';}resetPrediction();draw();};$('labCalReset').onclick=()=>{if(strokeRun||world?.running)return;applyCalibration(MODEL,false);pocketLab.reset();$('labCalSave').click();};for(const id of Object.values(fields))$(id).oninput=()=>{resetPrediction();draw();};matchProfile.onchange=()=>{resetPrediction();draw();};$('labReset').onclick=()=>{if(lastShot||strikeUndo)restorePrevious();else restore(true);};$('labNext').onclick=()=>{if(world?.running||!lastResult)return;lastResult=null;draw();svg.focus({preventScroll:true});$('labStatus').textContent='Готово к следующему удару.';};$('labRemove').onclick=()=>{if(!chosenBall||world?.running)return;lastShot=lastResult=null;delete orientations[chosenBall];dropFrames.clear();goalPocket=null;delete layout[chosenBall];initial=JSON.parse(JSON.stringify(layout));chosenBall=null;world=null;trace={};resetPrediction();selects();shelf();draw();};function cancelStroke(){if(!strokeRun)return;const s=strokeRun;strokeRun=null;cancelAnimationFrame(s.raf);s.resolve(false);}
+$('labSquirt').onchange=()=>{prepareAim();goalPocket=goalTarget=null;resetPrediction();draw();};$('labCueElevation').oninput=()=>{prepareAim();goalPocket=goalTarget=null;resetPrediction();draw();};$('labCueElevation').addEventListener('keydown',e=>{if(e.key!=='Home'&&e.key!=='End')return;e.preventDefault();e.currentTarget.value=e.key==='Home'?e.currentTarget.min:e.currentTarget.max;e.currentTarget.oninput();});$('labCenter').onclick=()=>{prepareAim();side=vertical=0;resetPrediction();draw();};$('labCalSave').onclick=()=>{if(strokeRun||world?.running)return;try{localStorage.setItem(CAL,JSON.stringify({...calibrationFields(),matchProfile:matchProfile.checked}));$('labStatus').textContent='Калибровка сохранена.';}catch(_){$('labStatus').textContent='Не удалось сохранить калибровку.';}resetPrediction();draw();};$('labCalReset').onclick=()=>{if(strokeRun||world?.running)return;applyCalibration(MODEL,false);pocketLab.reset();$('labCalSave').click();};for(const id of Object.values(fields))$(id).oninput=()=>{resetPrediction();draw();};matchProfile.onchange=()=>{resetPrediction();draw();};$('labReset').onclick=()=>{if(lastShot||strikeUndo)restorePrevious();else restore(true);};$('labNext').onclick=()=>{if(world?.running||!lastResult)return;lastResult=null;draw();svg.focus({preventScroll:true});$('labStatus').textContent='Готово к следующему удару.';};$('labRemove').onclick=()=>{if(!chosenBall||world?.running)return;lastShot=lastResult=null;delete orientations[chosenBall];dropFrames.clear();goalPocket=null;delete layout[chosenBall];initial=JSON.parse(JSON.stringify(layout));chosenBall=null;world=null;trace={};resetPrediction();selects();shelf();draw();};function cancelStroke(){if(!strokeRun)return;const s=strokeRun;strokeRun=null;cancelAnimationFrame(s.raf);s.resolve(false);}
 function animateStroke(force,held=0,fromRelease=false){const p=layout[$('labStriker').value];if(!p)return Promise.resolve(false);const speed=speedForPower(force,config().speedScale),distance=Math.max(1,held);const plan=fromRelease?{from:distance,travel:distance,backMs:0,forwardMs:clamp(2.35*distance/Math.max(.3,speed),145,340)}:strokePlan(force,speed,held||5,mouseStroke.manualBridgeMM());return new Promise(resolve=>{const s={force,distance:plan.from,raf:0,resolve,start:performance.now()};strokeRun=s;draw();function frame(now){if(strokeRun!==s)return;s.distance=Math.min(strokeDistance(plan,now-s.start),mouseStroke.bridgeMM());mouseStroke.setAutoTravel(s.distance/1000);const tip=accessibleTip({x:(p[0]-field.x)/S,y:(p[1]-field.y)/S},heading,side,vertical,config());cueHands.paint(p,heading,ballRadius,tip.side,s.distance*scale,true,!restEnabled);if(now-s.start>=plan.backMs+plan.forwardMs){strokeRun=null;resolve(true);}else s.raf=requestAnimationFrame(frame);}s.raf=requestAnimationFrame(frame);});}
 function cancelCharge(restorePower=false){
  cancelAnimationFrame(chargeRaf);chargeRaf=0;
@@ -785,7 +799,7 @@ if(ordered||legacy){
  }
  return;
 }
-if(e.code==='KeyF'||e.key.toLowerCase()==='f'){if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]'))return;e.preventDefault();if(immersive)exitImmersive(false);else $('labFullscreen').click();return;}
+if(e.code==='KeyF'||e.key.toLowerCase()==='f'){if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]'))return;e.preventDefault();if(immersive)exitImmersive();else void openImmersive();return;}
 const edit=keyboardEditMode(e),action=keyboardArrowAction(e);
 setKeyboardMode(edit);
 if(action&&edit!=='aim'){

@@ -180,9 +180,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         if width >= 1024:
             page.keyboard.press("p")
             expect(page.locator("#labReality")).to_be_enabled()
-            native = page.locator("#labNativeFullscreen")
-            assert native.evaluate("el => el.nextElementSibling.id") == "labExitFullscreen"
-            native.click()
+            expect(page.locator("#labNativeFullscreen")).to_have_count(0)
+            page.locator("#labFullscreen").click()
             page.wait_for_function("document.fullscreenElement === document.documentElement")
             expect(page.locator("#labFocusBar")).to_be_visible()
             expect(page.locator(".labGameTop")).to_be_hidden()
@@ -224,7 +223,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.keyboard.press("f")
             page.wait_for_function("document.body.classList.contains('labImmersive')")
             expect(page.locator("#labFocusBar")).to_be_visible()
-            assert not page.evaluate("Boolean(document.fullscreenElement)")
+            page.wait_for_function("document.fullscreenElement === document.documentElement")
             for test_width, test_height in [(1366, 768), (1500, 620), (1920, 800)]:
                 page.set_viewport_size({"width": test_width, "height": test_height})
                 for header_open in (False, True):
@@ -239,6 +238,40 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.set_viewport_size({"width": width, "height": height})
             page.locator("#labFocusExit").click()
             expect(page.locator("#labFocusBar")).to_be_hidden()
+        else:
+            expect(page.locator("#labNativeFullscreen")).to_have_count(0)
+            page.locator("#labFullscreen").tap()
+            page.wait_for_function("document.fullscreenElement === document.documentElement")
+            expect(page.locator("#labPanel")).to_have_class(re.compile("labLandscape"))
+            mobile = """() => {
+                const b=s=>document.querySelector(s), panel=b('#labPanel');
+                const board=b('.labBoardWrap'), right=b('#labGameTools'), left=b('.labLeftColumn');
+                const side=b('#labMouseStrokePanel'), pull=b('.labPullShot');
+                return {rotated:getComputedStyle(panel).getPropertyValue('--lab-rotated').trim()==='1',
+                        left: left.offsetWidth, right: right.offsetWidth, wide: panel.clientWidth > panel.clientHeight,
+                        board:board.clientHeight, side: side.clientHeight, pull:pull.clientHeight,
+                        ordered: board.getBoundingClientRect().right <= right.getBoundingClientRect().left+1 ||
+                           board.getBoundingClientRect().bottom <= right.getBoundingClientRect().top+1,
+                        separate:side.getBoundingClientRect().bottom<=pull.getBoundingClientRect().top+1 ||
+                           side.getBoundingClientRect().left>=pull.getBoundingClientRect().right-1,
+                        static:getComputedStyle(b('#labCutPanel')).position!=='absolute'};
+            }"""
+            data=page.evaluate(mobile)
+            assert all(data[k] for k in ("rotated","wide","ordered","separate","static")),data
+            assert data["left"]>data["right"] and data["board"]>140 and data["side"]>25 and data["pull"]>24,data
+            page.locator("#labMenuToggle").tap()
+            expect(page.locator("#labExtras")).to_be_visible()
+            page.locator("#labExtrasClose").tap()
+            page.screenshot(path=output / f"{width}-table-portrait-fallback.png")
+            page.set_viewport_size({"width":844,"height":390})
+            page.wait_for_function("getComputedStyle(document.querySelector('#labPanel')).getPropertyValue('--lab-rotated').trim()!=='1'")
+            data=page.evaluate(mobile)
+            assert all(data[k] for k in ("wide","ordered","separate","static")),data
+            expect(page.locator("#labExitFullscreen")).to_be_visible()
+            page.screenshot(path=output / f"{width}-table-landscape.png")
+            page.locator("#labExitFullscreen").tap()
+            page.wait_for_function("!document.fullscreenElement && !document.body.classList.contains('labImmersive')")
+            page.set_viewport_size({"width":width,"height":height})
         realistic = page.get_by_role("button", name="Реалистичная игра с ошибками", exact=True)
         ideal = page.get_by_role("button", name="Идеальная игра на движке", exact=True)
         expect(ideal).to_have_attribute("aria-pressed", "true")

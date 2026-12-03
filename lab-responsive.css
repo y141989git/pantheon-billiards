@@ -404,3 +404,76 @@ body.labActive #labPanel.labFitDesk:not(.labLandscape) .labGameTools{
 
 #labPanel .labTableStrokeMode{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #labPanel .labTableStrokeMode select{min-width:0;max-width:100%;font-size:11px;padding:2px 4px}
+
+/* One landscape workspace on touch devices. The right side scrolls; the board
+   and stroke controls do not. In portrait, rotate this single workspace only. */
+body.labImmersive #labPanel.labLandscape:not([hidden]){
+ --lab-short-edge:100dvh;
+ box-sizing:border-box;isolation:isolate;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBody{
+ grid-template-columns:minmax(0,1fr) clamp(154px,26%,245px)!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn{
+ display:grid!important;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr) auto!important;gap:3px;padding:3px;box-sizing:border-box;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labBoardWrap{
+ position:relative!important;inset:auto!important;margin:0!important;height:100%!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom{
+ position:static;inset:auto;height:auto!important;overflow:visible!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-rows:auto auto!important;gap:3px!important;padding:0!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labMouseStrokePanel{
+ grid-column:1/-1!important;grid-row:1!important;min-height:0;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom #labMouseStroke{
+ height:clamp(35px,calc(var(--lab-short-edge) * .125),59px)!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labPullShot{
+ grid-column:1!important;grid-row:2!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom>.labControls{
+ grid-column:2!important;grid-row:2!important;
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom :is(.labShelfWrap,#labRouteSequence){display:none!important}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameTools{
+ position:static!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:4px!important;overflow-y:auto!important;overflow-x:hidden!important;
+ width:100%!important;height:100%!important;max-height:100%!important;
+ min-width:0;min-height:0;box-sizing:border-box;touch-action:pan-y;
+}
+#labPanel.labLandscape .labGameTools>*{flex:none}
+#labPanel.labLandscape #labLandscapeDock{order:10}
+#labPanel.labLandscape #labGameTools>.labGameTop{
+ position:sticky;top:0;z-index:3;order:-3;display:flex!important;flex-wrap:nowrap;
+ margin:0!important;min-height:0!important;background:var(--surface-f4faff,#f4faff);
+}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav{
+ width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:2px!important;
+}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav button{min-width:25px;min-height:25px!important;padding:2px 4px!important}
+#labPanel.labLandscape #labGameTools>.labGameTop #labExitFullscreen{order:-2;min-width:28px}
+#labPanel.labLandscape #labGameTools>.labGameTop #labMenuToggle{order:-1}
+#labPanel.labLandscape #labCutPanel{order:-2}
+#labPanel.labLandscape #labTipPopup.labTipDock{order:-1;gap:3px;padding:4px}
+#labPanel.labLandscape #labTipPopup #labTipMM{font-size:10px;margin:2px 0}
+#labPanel.labLandscape #labTipPopup .labTipLengthPresets button{min-height:22px!important;padding-block:2px!important}
+#labPanel.labLandscape #labTipPopup small{line-height:1.15}
+#labPanel.labLandscape #labCutPresets{gap:1px}
+#labPanel.labLandscape #labCutPresets button{min-height:27px;font-size:10px}
+#labPanel.labLandscape #labTipLarge{max-height:95px!important}
+@media (orientation:portrait){
+ body.labImmersive #labPanel.labLandscape:not([hidden]){
+  --lab-rotated:1;--lab-short-edge:100dvw;
+  inset:0 auto auto 100dvw!important;transform-origin:top left;transform:rotate(90deg)!important;
+  width:100dvh!important;height:100dvw!important;max-height:none!important;
+  padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)!important;
+ }
+ /* On a rotated panel the swipe is horizontal in browser coordinates. */
+ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameTools{touch-action:auto}
+ #labPanel.labLandscape :is(.labHotkeysPopup,#labClothMenu,#labExtras){max-height:calc(100dvw - 45px)}
+}
