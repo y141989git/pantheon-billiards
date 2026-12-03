@@ -294,3 +294,10 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-t
  #labPanel.labPowerHolding #labPullFill{transition:width 40ms linear}
  #labPanel.labPowerHolding #labPullKnob{transition:left 40ms linear}
 }
+
+#labPanel .labShotRow{display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,8.5vw,116px);gap:7px;align-items:start}
+#labPanel .labScaleLane{min-width:0}
+#labPanel .labCompactStrike{width:100%;min-height:clamp(24px,4.2vh,38px);padding:3px 6px;font-weight:750;white-space:nowrap;touch-action:none;user-select:none;background:linear-gradient(#ffdf80,#e9af31);color:#322304;border:1px solid #a87a19}
+#labPanel .labCompactStrike[data-ball-color=burgundy]{background:linear-gradient(#8b3050,#491128);border-color:#58182f;color:#fff4f8}
+#labPanel .labCompactStrike[data-ball-color=white]{background:linear-gradient(#fffdf1,#e8ddb0);border-color:#aaa070;color:#322b1c}
+#labPanel .labCompactStrike.isCharging{box-shadow:inset 0 0 0 2px #fff8,0 0 0 1px #735621}

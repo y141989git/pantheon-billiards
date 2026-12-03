@@ -264,6 +264,77 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.keyboard.press("ArrowLeft")
             assert angle.input_value() != aim
             assert power.input_value() == previous_power
+        if width >= 1024:
+            shot = page.locator("#labStrike")
+            slider = page.locator("#labPull")
+            power = page.locator("#labPower")
+            layout = shot.evaluate("""el => {
+                const b=el.getBoundingClientRect(),s=document.getElementById('labPull').getBoundingClientRect();
+                return [b.left,s.right,b.top,s.top,b.width,s.width];
+            }""")
+            assert layout[0]>=layout[1] and abs(layout[2]-layout[3])<=1 and layout[4]<layout[5]/2, layout
+            def set_force(v):
+                power.evaluate("(el,v) => { el.value=v; el.dispatchEvent(new Event('input')); }",str(v))
+            def rollback():
+                page.keyboard.press("p")
+                expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
+            set_force(3.2)
+            shot.click()
+            expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+            assert abs(float(power.input_value())-3.2)<.01
+            rollback()
+            set_force(3.2)
+            shot.scroll_into_view_if_needed()
+            b=shot.bounding_box()
+            page.mouse.move(b["x"]+b["width"]/2,b["y"]+b["height"]/2)
+            page.mouse.down()
+            page.wait_for_timeout(450)
+            held_force=float(power.input_value())
+            assert 0<held_force<1.6, held_force
+            page.mouse.up()
+            expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+            assert held_force<=float(power.input_value())<1.8
+            rollback()
+            set_force(2.6)
+            checkbox=page.locator("#labMouseStrokeEnabled")
+            enabled=checkbox.is_checked()
+            checkbox.focus()
+            page.keyboard.press("Space")
+            expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+            assert checkbox.is_checked()==enabled
+            assert abs(float(power.input_value())-2.6)<.01
+            # Space while the balls are already moving must not restore the position.
+            page.keyboard.press("Space")
+            expect(shot).to_be_disabled()
+            rollback()
+            set_force(2.3)
+            slider.focus()
+            page.keyboard.press("Space")
+            expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+            assert abs(float(power.input_value())-2.3)<.01
+            rollback()
+            page.evaluate("""() => {
+                const editor=document.createElement('input');
+                editor.type='text';editor.id='stroke-space-test-input';
+                document.getElementById('labPanel').append(editor);
+                editor.focus({preventScroll:true});
+            }""")
+            page.keyboard.press("Space")
+            expect(page.locator("#stroke-space-test-input")).to_have_value(" ")
+            expect(shot).to_be_enabled()
+            page.locator("#stroke-space-test-input").evaluate("el=>el.remove()")
+            set_force(3.0)
+            shot.scroll_into_view_if_needed()
+            b=shot.bounding_box()
+            page.mouse.move(b["x"]+b["width"]/2,b["y"]+b["height"]/2)
+            page.mouse.down()
+            page.wait_for_timeout(350)
+            assert float(power.input_value())<1.6
+            page.keyboard.press("Escape")
+            page.mouse.up()
+            expect(page.locator("#labStatus")).to_contain_text("Набор силы отменён")
+            assert abs(float(power.input_value())-3.0)<.01
+            expect(shot).to_be_enabled()
         ball = page.locator("#lab-cue circle[stroke]")
         white = page.locator("#lab-one")
         expect(ball).to_have_attribute("fill", "url(#lab-yellow)")
@@ -277,6 +348,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         cue_settings()
         page.get_by_role("radio", name="Бордовый биток").check()
         expect(ball).to_have_attribute("fill", "url(#lab-burgundy)")
+        expect(page.locator("#labStrike")).to_have_attribute("data-ball-color","burgundy")
         expect(page.locator("#lab-cue [data-surface]")).to_have_css("visibility","hidden")
         expect(page.locator("#labTipLargeBall")).to_have_attribute("fill", "url(#labTipBurgundy)")
         expect(page.locator("#labCutGhost")).to_have_attribute("fill", "url(#labCutBurgundy)")
