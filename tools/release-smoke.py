@@ -530,8 +530,16 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             top_bridge=page.locator('[data-cue-hand="bridge"]')
             side_bridge=page.locator('#labMouseStroke [data-cue-bridge]')
             def click_bridge(bridge):
-                finger=bridge.locator('path').first
-                xy=finger.evaluate("""el=>{const b=el.getBBox(),m=el.getScreenCTM();const p=new DOMPoint(b.x+b.width*.34,b.y+b.height*.53).matrixTransform(m);return [p.x,p.y]}""")
+                bridge.scroll_into_view_if_needed()
+                xy=bridge.evaluate("""el=>{
+                    const r=el.getBoundingClientRect();
+                    for (const y of [.70,.58,.78,.48,.34,.87,.22]) for (const x of [.34,.45,.25,.60,.72,.15,.83]) {
+                        const p=[r.left+x*r.width,r.top+y*r.height],hit=document.elementFromPoint(...p);
+                        if(hit&&el.contains(hit))return p;
+                    }
+                    return null;
+                }""")
+                assert xy is not None, "The visible bridge has no clickable painted point"
                 page.mouse.dblclick(*xy)
             expect(top_bridge).to_have_attribute("data-bridge-type","open")
             grip_base=page.locator("#labMouseStroke [data-side-bridge-base]")
