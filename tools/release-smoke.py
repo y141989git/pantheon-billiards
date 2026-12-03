@@ -195,14 +195,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labTipLargeDot")).to_have_attribute("cy","50")
             side_data=page.evaluate("""async () => {
                 const b=document.querySelector('[data-cue-bridge]'), t=document.querySelector('[data-cue-motion]');
-                const top=document.querySelector('[data-cue-hand="bridge"]');
+                const top=document.querySelector('[data-cue-hand="bridge"]'),fingers=document.querySelector('[data-grip-fingers]');
                 const power=document.querySelector('#labPower'), box=s=>document.querySelector(s).getBoundingClientRect();
                 const set=v=>{power.value=v;power.dispatchEvent(new Event('input'))};
                 const delay=ms=>new Promise(r=>setTimeout(r,ms));
                 const y=n=>Number(n.getAttribute('transform').match(/translate\\([^ ]+ ([^)]+)/)[1]);
-                set(3.49);await delay(400);const before=[y(b),y(t),top.getAttribute('transform')];
+                set(3.49);await delay(400);const before=[y(b),y(t),top.getAttribute('transform'),fingers.getAttribute('transform')];
                 set(4);const immediate=[y(b),y(t)];await delay(85);const mid=[y(b),y(t)];
-                await delay(350);const after=[y(b),y(t),top.getAttribute('transform')];
+                await delay(350);const after=[y(b),y(t),top.getAttribute('transform'),fingers.getAttribute('transform')];
                 const xy=()=>['#labMouseStroke','.labPullShot'].map(s=>box(s).y);
                 const start=xy();document.querySelector('#labStatus').textContent='Очень длинная строка '.repeat(60);
                 document.querySelector('#labAutoAimStatus').textContent='Проверка положения шкалы '.repeat(60);
@@ -212,6 +212,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert side_data["immediate"] == side_data["before"][:2], side_data
             assert all(side_data["before"][i] < side_data["mid"][i] < side_data["after"][i] for i in range(2)), side_data
             assert side_data["before"][2] != side_data["after"][2] and side_data["start"]==side_data["end"], side_data
+            assert side_data["before"][3] != side_data["after"][3], side_data
             assert abs(side_data["widths"][0]-side_data["widths"][1])<=2.1, side_data
             page.locator("#labAngle").evaluate("(el) => { el.value = 180; el.dispatchEvent(new Event('input')); }")
             expect(page.locator("#labCutValue")).to_have_text("100%")
