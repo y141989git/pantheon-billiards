@@ -440,3 +440,13 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
 #labPanel .labSessionModes button[aria-pressed=true]{background:#145565;color:#fff;border-color:#5ba5b8;font-weight:700}
 #labPanel[data-session-type=game] #labTable [data-ball]{cursor:pointer}
 #labPanel.labLandscape .labAimToolbar .labSessionModes button{font-size:11px;min-height:28px}
+
+#labSandboxOptions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:3px 0;color:var(--text)}
+#labSandboxOptions button{white-space:nowrap;padding:4px 9px}
+#labSandboxOptions button[aria-pressed=true]{background:#145565;color:#fff;border-color:#5ba5b8}
+#labSandboxOptions label{font-size:.85rem;white-space:nowrap;display:inline-flex;align-items:center;gap:.25em}
+#labPanel[data-session-type=sandbox] #labTable [data-ball]{cursor:grab}
+#labPanel[data-session-type=sandbox] #labTable.sandboxDragging,
+#labPanel[data-session-type=sandbox] #labTable.sandboxDragging [data-ball]{cursor:grabbing}
+#labPanel.labLandscape .labSessionModes{gap:2px;padding-left:3px}
+#labPanel.labLandscape .labSessionModes button{font-size:10px;padding-inline:4px}
