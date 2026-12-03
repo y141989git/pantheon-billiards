@@ -81,7 +81,7 @@ export function runMasterShot(shot,options=shot.recommendedSpin??{}){
     }
     if(n<limit&&world.running)step(world);
   }
-  const events=world.events.map(e=>({kind:e.kind,t:e.time,ids:e.ids,pocket:e.pocket,iron:!!e.iron}));
+  const events=world.events.map(e=>({kind:e.kind,t:e.time,ids:e.ids,pocket:e.pocket,iron:!!e.iron,...(['rail','jaw'].includes(e.kind)?{x:e.x,y:e.y}:{} )}));
   const speedChecks=(shot.speedChecks??[]).map(check=>{
     const ref=check.event;
     if(!ref||!['speedBefore','speedAfter','window'].includes(check.phase))return {id:check.id,label:check.label,model:null};

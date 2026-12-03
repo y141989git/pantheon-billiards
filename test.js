@@ -206,8 +206,8 @@ test('partial cue parameters retain the physical table dimensions and finite tip
 test('theme and overhead lamp honor explicit choice and system defaults',()=>{assert.equal(resolveTheme(null,true),'dark');assert.equal(resolveTheme('light',true),'light');assert.equal(resolveTheme('dark',false),'dark');assert.equal(resolveLamp(null,'dark'),'on');assert.equal(resolveLamp(null,'light'),'off');assert.equal(resolveLamp('off','dark'),'off');});
 test('audio has eight bounded levels and six distinct variants',()=>{assert.equal(impactProfile('ball',4).level,7);assert.equal(impactProfile('ball',.05).level,0);const a=synthesizeImpact('ball',7,44100,0),b=synthesizeImpact('ball',7,44100,5);assert.ok(a.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.notDeepEqual(a,b);});
 
-import {cueHandPose,chargeTravel,chargeDistance,BRIDGE_MM,GRIP_FROM_BUTT_MM} from './cue-stroke.js';
-test('strong stroke has long smooth backswing and stationary bridge with moving grip',()=>{const p=strokePlan(3.5,2.5,10),a=cueHandPose([500,220],0,6.7,.4,2,.195),b=cueHandPose([500,220],0,6.7,.4,p.travel*.195,.195),c=cueHandPose([500,220],0,6.7,.4,0,.195);assert.equal(p.travel,192);assert.ok(chargeDistance(.5)<chargeDistance(3.5));assert.ok(p.travel<BRIDGE_MM);assert.deepEqual(a.bridge,b.bridge);assert.deepEqual(b.bridge,c.bridge);assert.ok(Math.abs(Math.hypot(b.tip[0]-b.grip[0],b.tip[1]-b.grip[1])/.195-(1550-GRIP_FROM_BUTT_MM))<1e-9);assert.ok(b.grip[0]<a.grip[0]);assert.equal(strokeDistance(p,0),p.from);assert.equal(strokeDistance(p,p.backMs),p.travel);assert.equal(strokeDistance(p,p.backMs+p.forwardMs),0);const q=strokePlan(3.5,2.5,chargeTravel(3.5,170,10));assert.equal(strokeDistance(q,0),q.from);const d=[0,.25,.5,.75,1].map(t=>strokeDistance(p,p.backMs+p.forwardMs*t));assert.ok(d.every((x,i)=>i===0||x<d[i-1]));assert.ok(d[0]-d[1]<d[3]-d[4]);});
+import {cueHandPose,chargeTravel,chargeDistance,BRIDGE_MM,GRIP_FROM_BUTT_MM,strokeGeometry,aimedBallDistance} from './cue-stroke.js';
+test('strong stroke has long smooth backswing and stationary bridge with moving grip',()=>{const p=strokePlan(3.5,2.5,10),a=cueHandPose([500,220],0,6.7,.4,2,.195),b=cueHandPose([500,220],0,6.7,.4,p.travel*.195,.195),c=cueHandPose([500,220],0,6.7,.4,0,.195);assert.equal(p.travel,227);assert.ok(chargeDistance(.5)<chargeDistance(3.5));assert.ok(p.travel<BRIDGE_MM);assert.deepEqual(a.bridge,b.bridge);assert.deepEqual(b.bridge,c.bridge);assert.ok(Math.abs(Math.hypot(b.tip[0]-b.grip[0],b.tip[1]-b.grip[1])/.195-(1550-GRIP_FROM_BUTT_MM))<1e-9);assert.ok(b.grip[0]<a.grip[0]);assert.equal(strokeDistance(p,0),p.from);assert.equal(strokeDistance(p,p.backMs),p.travel);assert.equal(strokeDistance(p,p.backMs+p.forwardMs),0);const q=strokePlan(3.5,2.5,chargeTravel(3.5,170,10));assert.equal(strokeDistance(q,0),q.from);const d=[0,.25,.5,.75,1].map(t=>strokeDistance(p,p.backMs+p.forwardMs*t));assert.ok(d.every((x,i)=>i===0||x<d[i-1]));assert.ok(d[0]-d[1]<d[3]-d[4]);});
 test('coach follow shot: physical contact angles match event velocities',()=>{const l=[{id:'cue',x:1.8677494199535962,y:.7349187935034802},{id:'four',x:.2314385150812065,y:1.136890951276102}],p={squirtDegrees:1.8,swerveElevation:3.2,railCueAssist:true};let prev=0;for(const overlap of [.5,.55,.6]){const a=cutAim([l[0].x,l[0].y],[l[1].x,l[1].y],MODEL.radius,overlap-1),angle=compensateCueHeading(l[0],a.angle,Math.hypot(a.ghost[0]-l[0].x,a.ghost[1]-l[0].y),3.4,15.9/34,-15.4/34,p),g=cueApproachGuide(l,'cue',angle,3.4,15.9/34,-15.4/34,p),e=predict(l,'cue',angle,3.4,15.9/34,-15.4/34,p).world.events.find(x=>x.kind==='ball'),a0=Math.atan2(e.before.cue.vy,e.before.cue.vx),a1=Math.atan2(e.after.cue.vy,e.after.cue.vx),expect=Math.abs(Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0)))*180/Math.PI,c=g.exit.contactAngles;assert.ok(Math.abs(c.initialCue-expect)<1e-9);assert.ok(c.initialCue>prev&&c.initialCue>50&&c.initialCue<75);assert.ok(c.separation>80&&c.separation<100);assert.ok(Number.isFinite(c.preRail));prev=c.initialCue;}});
 
 test('v068 cushion dissipates energy and does not boost translational speed',()=>{for(const speed of [.2,1,2,4])for(const a of [0,15,45,70,85])for(const spin of [-1.6,0,1.6])for(const side of [-2,0,2]){const t=a*Math.PI/180,b={vx:speed*Math.sin(t),vy:-speed*Math.cos(t),rx:spin*speed*Math.sin(t),ry:-spin*speed*Math.cos(t),wz:side*speed};const r=cushionResponse(b,0,1);assert.ok(Math.hypot(r.vx,r.vy)<speed);const E=q=>q.vx*q.vx+q.vy*q.vy+.4*(q.rx*q.rx+q.ry*q.ry+q.wz*q.wz);assert.ok(E(r)<=E(b)+1e-9);}});
@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=104');
+  assert.equal(entry,'app.js?v=105');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -525,4 +525,40 @@ test('104 corresponding rail windows expose paired speeds; unmatched pocket-lip 
  const lip=readMatch('masters-shots-101.json').shots.find(s=>s.id==='early-rails-23');
  assert.deepEqual(lip.balls.map(b=>b.color),['white','white']);
  assert.ok(runMasterShot(lip).speedChecks.every(s=>s.model===null));
+});
+import {masterContactMarkers} from './masters-ui.js';
+test('105 contact ghosts use ball centres, respect time, and never infer measured contacts from kinks',()=>{
+ const s=readMatch('masters-shots-101.json').shots.find(x=>x.id==='early-rails-23');
+ const hits=masterContactMarkers(s,[],'match',8);
+ assert.deepEqual(hits.map(e=>[e.ball,e.kind,e.t]),[['cue','lip',2.78],['target','rail',4.1]]);
+ assert.equal(masterContactMarkers(s,[],'match',2.75).length,0);
+ assert.equal(masterContactMarkers(s,[],'match',2.8).length,1);
+ assert.ok(s.track.cue.some(([t,x,y])=>t===hits[0].t&&x===hits[0].x&&y===hits[0].y));
+ assert.equal(masterContactMarkers({...s,observedContacts:undefined},runMasterShot(s).events,'match',20).length,0);
+ const model=masterContactMarkers(s,runMasterShot(s).events,'model',10);
+ assert.ok(model.length>0&&model.every(e=>[e.x,e.y,e.t].every(Number.isFinite)));
+ assert.ok(model.every(e=>e.kind==='rail'||e.kind==='jaw'));
+});
+
+test('strong stroke temporarily moves the selected manual bridge and lengthens the shared stroke',()=>{
+ for(const manual of [150,200,250,350]){
+  assert.equal(strokeGeometry(3.49,manual).bridgeMM,manual);
+  const a=strokeGeometry(3.5,manual),b=strokeGeometry(4,manual);
+  assert.equal(a.manualBridgeMM,manual);assert.equal(b.manualBridgeMM,manual);
+  assert.ok(a.bridgeMM>manual&&b.bridgeMM>a.bridgeMM&&b.bridgeMM<=440);
+  assert.ok(a.backswingMM>strokeGeometry(3.49,manual).backswingMM&&b.backswingMM>a.backswingMM&&b.backswingMM<b.bridgeMM);
+  const plan=strokePlan(4,4,0,manual);
+  assert.equal(plan.travel,b.backswingMM);
+  assert.equal(chargeTravel(4,260,5,manual),plan.travel);
+  const side=strokePanelGeometry(0,b.bridgeMM/1000),top=cueHandPose([500,220],0,6.7,0,0,.195,1550,b.bridgeMM);
+  assert.ok(Math.abs((side.bridgeY-side.y)/STROKE_SCALE*1000-(top.tip[0]-top.bridge[0])/.195)<1e-8);
+  assert.equal(strokeGeometry(2,manual).bridgeMM,manual);
+ }
+});
+test('side view distance is centre-to-centre in centimetres and calibrated diameters',()=>{
+ const t=aimedBallDistance([100,30],[160,110],1000,20);
+ assert.deepEqual(t,{centimetres:10,diameters:5});
+ assert.deepEqual(aimedBallDistance([200,60],[320,220],2000,40),t);
+ assert.equal(aimedBallDistance([100,30],null,1000,20),null);
+ assert.equal(aimedBallDistance([100,30],[NaN,40],1000,20),null);
 });

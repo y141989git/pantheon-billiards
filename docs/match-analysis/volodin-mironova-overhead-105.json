@@ -1,0 +1,229 @@
+{
+  "source": "https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/",
+  "summary": {
+    "indexed_overhead_intervals": 70,
+    "indexed_overhead_union_seconds": 1543.977,
+    "overhead_frames": 46396,
+    "total_source_frames": 163650,
+    "reported_candidates": 109,
+    "drive_seconds_candidate_union_within_overhead": 448.162,
+    "overhead_gap_windows_ge_0_2_seconds": 160,
+    "overhead_gap_seconds_ge_0_2": 1094.511,
+    "catalog_counts": {
+      "lag": 1,
+      "shot": 58,
+      "setup": 37,
+      "unresolved": 4,
+      "replay_probable": 2,
+      "partial": 3,
+      "replay": 4
+    },
+    "numeric_rows": 15,
+    "numeric_live_rows": 13,
+    "observational_live_rows": 45,
+    "overhead_intervals_with_no_candidates": [
+      13,
+      16,
+      18,
+      30,
+      52,
+      56
+    ],
+    "new_numeric_live_rows": 2,
+    "numeric_live_rows_after": 15,
+    "observational_live_rows_after": 43
+  },
+  "method": "Cross-referenced committed catalogs and underlying numeric sources by stable candidate ID or largest overlapping exact clock interval. Union uses visible continuous recognized overhead windows only. Not a complete manual audit of all head-on/overhead views by itself. Video-gap audit is separate. Numeric means at least one fitted physical speed or trace, not full calibrated launch, spin, collision, rail and pot.",
+  "pass_360p": {
+    "resolution_px": [
+      640,
+      360
+    ],
+    "analysis_sample_hz": 10,
+    "decoded_segments": 458,
+    "decoded_frames_at_this_rate": 18320,
+    "gaps_with_samples": 160,
+    "samples_in_gap_windows": 10978,
+    "visually_reviewed_motion_flags": 16,
+    "new_distinct_confirmed_shots": 0,
+    "flag_dispositions": [
+      {
+        "overhead_interval": 5,
+        "official_motion_window_s": [
+          486.9,
+          487.3
+        ],
+        "status": "setup",
+        "catalog_id": null,
+        "observation_ru": "Кий и рукав двигаются; шары стоят.",
+        "trigger_frames": 5
+      },
+      {
+        "overhead_interval": 7,
+        "official_motion_window_s": [
+          725.3,
+          726.0
+        ],
+        "status": "existing_shot",
+        "catalog_id": 11,
+        "observation_ru": "Белый явно движется к жёлтому до старого начала окна; нативный 50 fps анализ привязал точный запуск.",
+        "trigger_frames": 4
+      },
+      {
+        "overhead_interval": 8,
+        "official_motion_window_s": [
+          744.7,
+          745.2
+        ],
+        "status": "camera_transition",
+        "catalog_id": 12,
+        "observation_ru": "Наложение боковой и верхней камеры; затем стойка, положение шаров не меняется.",
+        "trigger_frames": 4
+      },
+      {
+        "overhead_interval": 14,
+        "official_motion_window_s": [
+          1265.8,
+          1266.2
+        ],
+        "status": "setup",
+        "catalog_id": null,
+        "observation_ru": "Кий справа перемещается; два шара стоят. Это подготовка перед №22.",
+        "trigger_frames": 5
+      },
+      {
+        "overhead_interval": 27,
+        "official_motion_window_s": [
+          2068.4,
+          2068.7
+        ],
+        "status": "existing_tail",
+        "catalog_id": 38,
+        "observation_ru": "Белый в нижней части продолжает идти, нового контакта кия нет.",
+        "trigger_frames": 4
+      },
+      {
+        "overhead_interval": 28,
+        "official_motion_window_s": [
+          2123.5,
+          2124.3
+        ],
+        "status": "existing_tail",
+        "catalog_id": 40,
+        "observation_ru": "Два белых продолжают движение после прежнего удара.",
+        "trigger_frames": 7
+      },
+      {
+        "overhead_interval": 31,
+        "official_motion_window_s": [
+          2406.9,
+          2407.3
+        ],
+        "status": "setup_or_edit",
+        "catalog_id": 42,
+        "observation_ru": "Верхняя подготовка, затем монтажная склейка на крупный план; нового верхнего запуска не подтверждено.",
+        "trigger_frames": 5
+      },
+      {
+        "overhead_interval": 35,
+        "official_motion_window_s": [
+          2653.5,
+          2654.1
+        ],
+        "status": "setup",
+        "catalog_id": 49,
+        "observation_ru": "Кий приближается, белый в точке удара остаётся на месте; №50 начинается позже.",
+        "trigger_frames": 4
+      },
+      {
+        "overhead_interval": 37,
+        "official_motion_window_s": [
+          2713.5,
+          2714.3
+        ],
+        "status": "existing_shot",
+        "catalog_id": 53,
+        "observation_ru": "Новый таймкод видимого запуска слева относится к №53, не второй удар.",
+        "trigger_frames": 5
+      },
+      {
+        "overhead_interval": 44,
+        "official_motion_window_s": [
+          3287.6,
+          3288.0
+        ],
+        "status": "setup",
+        "catalog_id": 63,
+        "observation_ru": "Стойка сверху, движения кия у белого; компоновка остаётся неизменной.",
+        "trigger_frames": 4
+      },
+      {
+        "overhead_interval": 45,
+        "official_motion_window_s": [
+          3312.6,
+          3313.7
+        ],
+        "status": "setup",
+        "catalog_id": 64,
+        "observation_ru": "Смена положения кия, две белые позиции около левого центра остаются стабильными.",
+        "trigger_frames": 6
+      },
+      {
+        "overhead_interval": 62,
+        "official_motion_window_s": [
+          4651.6,
+          4652.1
+        ],
+        "status": "setup",
+        "catalog_id": 87,
+        "observation_ru": "Следующий игрок наводит кий снизу.",
+        "trigger_frames": 6
+      },
+      {
+        "overhead_interval": 62,
+        "official_motion_window_s": [
+          4689.6,
+          4690.3
+        ],
+        "status": "setup",
+        "catalog_id": 91,
+        "observation_ru": "Верхняя стойка с опорой, одиночный белый не перемещается.",
+        "trigger_frames": 5
+      },
+      {
+        "overhead_interval": 66,
+        "official_motion_window_s": [
+          5060.1,
+          5060.9
+        ],
+        "status": "existing_shot",
+        "catalog_id": 99,
+        "observation_ru": "Игрок снизу слева запускает белый до старого порога окна; тот же №99.",
+        "trigger_frames": 6
+      },
+      {
+        "overhead_interval": 66,
+        "official_motion_window_s": [
+          5064.1,
+          5064.8
+        ],
+        "status": "existing_tail",
+        "catalog_id": 99,
+        "observation_ru": "Белые расходятся после того же №99, без нового удара.",
+        "trigger_frames": 7
+      },
+      {
+        "overhead_interval": 67,
+        "official_motion_window_s": [
+          5089.5,
+          5089.8
+        ],
+        "status": "existing_shot",
+        "catalog_id": 101,
+        "observation_ru": "Запуск из верхнего левого сектора до старого порога окна, тот же №101 каталога (не путать с карточкой match-101).",
+        "trigger_frames": 4
+      }
+    ],
+    "limits": "A conservative compact-bright-centroid screen within known overhead gaps. Discards graphic cuts and heavily covered cloth; may miss small slow motion, motion close to rails, rapid occluded/smeared balls, and overhead clips not in the original index. Each machine flag was visually checked at five frames; this is not a continuous manual review of all 18320 frames. Existing candidate windows are not counted as new shots when launch extends just outside. Merge old candidate windows by identity; keep uncertainty."
+  }
+}

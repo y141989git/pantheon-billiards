@@ -76,3 +76,4 @@
 .masters-speed-check dt,.masters-speed-check small{font-size:.71rem;line-height:1.25;opacity:.82}
 .masters-speed-check dd{margin:0;font-size:.95rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
 .masters-speed-check small{display:block;margin-top:.3rem}
+.masters-legend .masters-contact-key{width:.74rem;height:.74rem;border:1px solid currentColor;border-radius:50%;background:color-mix(in srgb,currentColor 18%,transparent)}

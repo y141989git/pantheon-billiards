@@ -72,6 +72,14 @@ function drawBall(b,type,source,color){
  }
  return group;
 }
+// A ghost marks a recorded ball centre, not a guessed line kink or the impact point on rubber.
+export function masterContactMarkers(shot,events,mode,t){
+  const modeled=mode==='model';
+  const hits=modeled?(events??[]).map(e=>({...e,ball:e.ids?.[0]})):(shot.observedContacts??[]);
+  const ids=new Set((shot.balls??[]).map(b=>b.id));
+  return hits.filter(e=>['rail','jaw','lip'].includes(e.kind)&&ids.has(e.ball)
+    &&[e.t,e.x,e.y].every(Number.isFinite)&&e.t>=0&&e.t<=t+1e-8);
+}
 const kindName=k=>({ball:'соударение шаров',rail:'борт',jaw:'губка',pocket:'забитие'})[k]??k;
 export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
  root.classList.add('masters');
@@ -83,7 +91,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
  <div class="masters-modes" role="group" aria-label="Режим повтора"><button type="button" class="masters-mode-match" aria-pressed="true">По матчу</button><button type="button" class="masters-mode-model" aria-pressed="false">А если бы?</button><label class="masters-compare" hidden><input type="checkbox" class="masters-reference"> Показать след матча</label></div>
  <p class="masters-mode-note"></p>
  <svg class="masters-board" viewBox="12 13 764 422" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Траектории шаров на столе, измеренные и рассчитанные"></svg>
- <div class="masters-legend"><span class="masters-legend-match"><i class="masters-solid"></i> Путь по видео</span><span class="masters-legend-model" hidden><i class="masters-dash"></i> Путь модели</span><span class="masters-legend-ring" hidden><i class="masters-ring"></i> Положение по видео</span><span class="masters-legend-gap">Разрыв линии: нет замера</span></div>
+ <div class="masters-legend"><span class="masters-legend-match"><i class="masters-solid"></i> Путь по видео</span><span class="masters-legend-model" hidden><i class="masters-dash"></i> Путь модели</span><span class="masters-legend-ring" hidden><i class="masters-ring"></i> Положение по видео</span><span class="masters-legend-gap">Разрыв линии: нет замера</span><span class="masters-legend-contacts" hidden><i class="masters-contact-key"></i> Шар в момент контакта</span></div>
  <div class="masters-roles" aria-label="Роли шаров"></div>
  <div class="masters-controls"><button type="button" class="masters-play" aria-label="Воспроизвести">▶ Смотреть</button><button type="button" class="masters-reset">↺ Сначала</button><label>Темп <select class="masters-rate"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></label><output class="masters-clock" aria-live="off">0,00 с</output><input class="masters-range" aria-label="Время воспроизведения" type="range" min="0" max="1" step="0.001" value="0"></div>
  <div class="masters-action"><button type="button" class="masters-transfer" hidden>Перенести в симулятор →</button><span class="masters-shortcut"><kbd>Пробел</kbd> Смотреть / пауза</span><p class="masters-transfer-status" role="status" hidden></p></div></article>
@@ -183,7 +191,18 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
     if(!b.potted)modelBalls.push(drawBall(b,type,'model',actual));
    }
   }
-  dynamic.replaceChildren(...layers,...modelBalls,...videoMarkers);
+  const allContacts=masterContactMarkers(shot,result?.events,mode,Infinity);
+  $('legend-contacts').hidden=!allContacts.length;
+  const contacts=allContacts.filter(e=>e.t<=t+1e-8).map(hit=>{
+    const type=ballRoles.get(hit.ball)??'other',color=ballAppearance(type,ballColors.get(hit.ball)).fill;
+    const mark=svg('circle',{cx:hit.x,cy:hit.y,r:.034,fill:color,'fill-opacity':.21,
+      stroke:color,'stroke-opacity':.82,'stroke-width':.007,
+      'data-contact-ball':hit.ball,'data-contact-kind':hit.kind,'data-contact-source':modeled?'model':'video',
+      'pointer-events':'none'});
+    const title=svg('title',{});title.textContent=hit.label??(hit.kind==='jaw'?'Положение шара при контакте с губкой.':'Положение шара при контакте с бортом.');
+    mark.append(title);return mark;
+  });
+  dynamic.replaceChildren(...layers,...contacts,...modelBalls,...videoMarkers);
  }
  function tick(now){
   if(!playing)return;
