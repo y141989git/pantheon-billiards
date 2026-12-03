@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=113');
+  assert.equal(entry,'app.js?v=114');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -570,4 +570,16 @@ test('tip-length presets use actual millimetres and stay inside the tip envelope
   assert.ok(Math.abs(verticalTipPreset(2)*.034-.0216)<1e-12);
   assert.ok(verticalTipPreset(2)<.65);
   assert.equal(verticalTipPreset(3),0);
+});
+
+import {flukePots} from './shot-outcome.js';
+test('fluke notices only unexpected pots in realistic play',()=>{
+ const pot=(id,pocket)=>({kind:'pocket',ids:[id],pocket});
+ const intended=pot('one','BL'), extras=[pot('two','BL'),pot('one','BR')];
+ const events=[intended,...extras,{kind:'jaw',ids:['cue'],pocket:'BL'}];
+ assert.deepEqual(flukePots(events,{reality:'realistic',intent:{ball:'one',pocket:'BL'}}),extras);
+ assert.deepEqual(flukePots(events,{reality:'realistic',intent:{nominal:[{id:'one',pocket:'BL'}]}}),extras);
+ assert.deepEqual(flukePots(events,{reality:'realistic',intent:{nominal:[]}}),[intended,...extras]);
+ assert.deepEqual(flukePots(events,{reality:'realistic',intent:null}),[]);
+ assert.deepEqual(flukePots(events,{reality:'exact',intent:{nominal:[]}}),[]);
 });
