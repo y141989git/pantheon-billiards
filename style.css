@@ -435,3 +435,8 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
  opacity:1;color:var(--onbill-disabled-fg);background:var(--onbill-disabled-bg);
  border-color:var(--line);font-weight:500;
 }
+#labPanel .labSessionModes{display:flex;gap:3px;align-items:center;padding-left:5px;border-left:1px solid var(--line);flex:0 0 auto}
+#labPanel .labSessionModes button{white-space:nowrap}
+#labPanel .labSessionModes button[aria-pressed=true]{background:#145565;color:#fff;border-color:#5ba5b8;font-weight:700}
+#labPanel[data-session-type=game] #labTable [data-ball]{cursor:pointer}
+#labPanel.labLandscape .labAimToolbar .labSessionModes button{font-size:11px;min-height:28px}
