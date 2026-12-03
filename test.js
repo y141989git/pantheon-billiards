@@ -298,7 +298,7 @@ import {targetedPracticeLayout,trainingPositionValid} from './practice-layout.js
 test('096 targeted layouts are physically bounded, nonoverlapping and have varied pockets',()=>{let seed=96;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const kind of ['object','self']){const seen=new Set();let last='';for(let i=0;i<80;i++){const q=targetedPracticeLayout(kind,MODEL,pockets,rand,{verify:false,exclude:last});assert.ok(trainingPositionValid(q.balls,MODEL,pockets));assert.equal(q.kind,kind);assert.notEqual(q.signature,last);last=q.signature;seen.add(q.pocket);}assert.equal(seen.size,6);}});
 
 import {readFileSync as readDesktopSource} from 'node:fs';
-test('097 simulator desktop never requests browser fullscreen; pocket gestures separated',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(!s.includes('requestFullscreen'));assert.ok(!h.includes('id="labNativeFullscreen"'));assert.ok(s.includes("svg.addEventListener('contextmenu',e=>{const id=pocketHit(e)"));assert.ok(s.includes("choosePocket(id,$('labPocketKind').value,k,true)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(immersive"));});
+test('Simulator desktop and native fullscreen are separate; pocket gestures preserved',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(s.includes('await nativeFullscreenRoot.requestFullscreen()'));assert.ok(h.indexOf('id="labNativeFullscreen"')<h.indexOf('id="labExitFullscreen"'));assert.ok(s.includes("if(immersive)exitImmersive(false);"));assert.ok(s.includes("svg.addEventListener('contextmenu',e=>{const id=pocketHit(e)"));assert.ok(s.includes("choosePocket(id,$('labPocketKind').value,k,true)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(immersive"));});
 
 import {strikeAtSpeed} from './physics.js';
 
@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=107');
+  assert.equal(entry,'app.js?v=108');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));

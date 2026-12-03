@@ -151,12 +151,32 @@ function togglePopup(id){const open=$(id).hidden;closeSettingsPopups();if(open){
 $('labSettingsToggle').onclick=()=>togglePopup('labExtras');$('labExtrasClose').onclick=()=>closePopup('labExtras');
 document.addEventListener('pointerdown',e=>{if($('labPanel').hidden)return;const target=e.target;if(!(target instanceof Node))return;for(const [id,triggers] of Object.entries(popupTriggers)){if(!$(id).hidden&&!$(id).contains(target)&&!triggers.some(key=>$(key).contains(target)))closePopup(id);}if(!$('labAnchorMenu').hidden&&!$('labAnchorMenu').contains(target))$('labAnchorClose').click();if(!$('labExercisePicker').hidden&&!$('labExercisePicker').contains(target)&&!$('labExercises').contains(target))$('labExercisePicker').hidden=true;if($('labPanel').classList.contains('toolsOpen')&&!$('labGameTools').contains(target)&&!$('labToolsToggle').contains(target))compactTools(false);},true);
 document.addEventListener('keydown',e=>{if($('labPanel').hidden||e.key!=='Escape')return;const open=Object.keys(popupTriggers).filter(id=>!$(id).hidden);if(!open.length)return;e.preventDefault();e.stopImmediatePropagation();closeSettingsPopups();svg.focus({preventScroll:true});},true);
-// Simulator desktop is strictly a CSS viewport mode; never request browser fullscreen.
+// F switches the CSS desk. The adjacent button controls native fullscreen separately.
 let immersive=false,returnScroll=0;
 function immersiveUI(on){if(immersive===on)return;closeSettingsPopups();immersive=on;document.body.classList.toggle('labImmersive',on);$('labFullscreen').hidden=on;$('labExitFullscreen').hidden=!on;compactTools(false);scheduleBoardScale();}
-function exitImmersive(){if(!immersive)return;immersiveUI(false);window.scrollTo(0,returnScroll);}
+const nativeFullscreenButton=$('labNativeFullscreen'),nativeFullscreenRoot=document.documentElement;
+function labIsNativeFullscreen(){return document.fullscreenElement===nativeFullscreenRoot;}
+async function exitLabNativeFullscreen(){
+ if(!labIsNativeFullscreen())return;
+ try{await document.exitFullscreen();}catch(_){$('labStatus').textContent='Не удалось выйти из полноэкранного режима.';}
+}
+function exitImmersive(closeNative=true){if(closeNative)void exitLabNativeFullscreen();if(!immersive)return;immersiveUI(false);window.scrollTo(0,returnScroll);}
+nativeFullscreenButton.disabled=!document.fullscreenEnabled||typeof nativeFullscreenRoot.requestFullscreen!=='function';
+if(nativeFullscreenButton.disabled)nativeFullscreenButton.title='Браузер не поддерживает полноэкранный режим';
+nativeFullscreenButton.onclick=async()=>{
+ if(labIsNativeFullscreen()){await exitLabNativeFullscreen();return;}
+ try{await nativeFullscreenRoot.requestFullscreen();if($('labPanel').hidden)await exitLabNativeFullscreen();}
+ catch(_){$('labStatus').textContent='Браузер не разрешил включить полноэкранный режим.';}
+};
+document.addEventListener('fullscreenchange',()=>{
+ const active=labIsNativeFullscreen(),label=active?'Выйти из полного экрана браузера':'На весь экран браузера';
+ nativeFullscreenButton.setAttribute('aria-pressed',String(active));
+ nativeFullscreenButton.setAttribute('aria-label',label);
+ nativeFullscreenButton.title=nativeFullscreenButton.disabled?'Браузер не поддерживает полноэкранный режим':label;
+ if(!$('labPanel').hidden)scheduleBoardScale();
+});
 $('labFullscreen').onclick=()=>{if(immersive)return;returnScroll=window.scrollY;immersiveUI(true);svg.focus({preventScroll:true});};
-$('labExitFullscreen').onclick=exitImmersive;
+$('labExitFullscreen').onclick=()=>exitImmersive();
 function saveDesktopReload(){try{const snap={layout,initial,orientations,marks,trainingMarks,lastShot,mode:mode==='demo'?'exercise':mode,source,...masterContext(),heading,side,vertical,cut,power:Number($('labPower').value),striker:$('labStriker').value,target:$('labTarget').value,params:config(),reality:$('labReality').value,goalPocket,goalTarget,goalKind,immersive,pocketKind:$('labPocketKind').value};sessionStorage.setItem(REFRESH,JSON.stringify(snap));saveFree();return true;}catch(_){return false;}}
 $('labRefresh').onclick=()=>{if(world||strokeRun||spaceCharge||demoRunning||replaying){$('labStatus').textContent='Обновление доступно после завершения удара.';return;}stopAimHold();if(saveDesktopReload())location.reload();else $('labStatus').textContent='Не удалось сохранить расстановку перед обновлением.';};
 window.addEventListener('pagehide',()=>{if(immersive&&!$('labPanel').hidden)saveDesktopReload();});
@@ -165,7 +185,7 @@ $('labQuickKeys').onclick=()=>togglePopup('labHotkeys');$('labSettingsKeys').onc
 for(const b of document.querySelectorAll('[data-hotkey]'))b.onclick=()=>{const key=b.dataset.hotkey,shiftKey=b.dataset.shift==='true',altKey=b.dataset.alt==='true',metaKey=b.dataset.meta==='true';closeSettingsPopups();svg.focus({preventScroll:true});if(key==='Space'){$('labStrike').click();return;}if(key==='Escape'){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));return;}const code=key.length===1?'Key'+key.toUpperCase():key;const options={key,code,shiftKey,altKey,metaKey,bubbles:true,cancelable:true};svg.dispatchEvent(new KeyboardEvent('keydown',options));svg.dispatchEvent(new KeyboardEvent('keyup',options));};
 $('labQuickGuides').onclick=()=>{const el=$('labContactGuides');el.checked=!el.checked;draw();};
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&immersive&&!spaceCharge){e.preventDefault();exitImmersive();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!labIsNativeFullscreen()&&immersive&&!spaceCharge){e.preventDefault();exitImmersive(false);}});
 // Audio is synthesized locally; events are emitted by the actual physics integrator.
 const impactAudio=createImpactAudio();let soundEnabled=true, soundCursor=0, impactEffects=[],pocketEffects=[],lastBallTap=null;
 try{soundEnabled=localStorage.getItem('pantheon-sound-v1')!=='off';}catch(_){}
@@ -359,7 +379,7 @@ if(action&&edit!=='aim'){
 if(edit!=='aim'||e.target?.closest?.('input'))return;
 if(e.key==='Shift'&&aimHeld){aimHeld.fine=true;return;}
 if(e.code==='KeyH'||e.key.toLowerCase()==='h'||e.key.toLowerCase()==='н'){e.preventDefault();if(e.repeat||strokeRun||world||spaceCharge||replaying)return;const k=nextWhiteBall(keys,layout);if(!k){$('labStatus').textContent='Все 15 белых шаров на столе.';return;}const center=[field.x+field.w/2,field.y+field.h/2],step=ballRadius*2.4;let pos=null;for(let ring=0;ring<15&&!pos;ring++)for(let j=0;j<Math.max(1,ring*8);j++){const a=j*2*Math.PI/Math.max(1,ring*8),x=center[0]+ring*step*Math.cos(a),y=center[1]+ring*step*Math.sin(a);if(x<field.x+ballRadius||x>field.x+field.w-ballRadius||y<field.y+ballRadius||y>field.y+field.h-ballRadius||Object.values(layout).some(q=>Math.hypot(q[0]-x,q[1]-y)<2*ballRadius+.5))continue;pos={x,y};break;}if(pos&&modify(k,pos)){selected=null;chosenBall=k;selects();shelf();draw();$('labStatus').textContent='Добавлен '+label(k)+' · перетащите его в нужную точку.';svg.focus({preventScroll:true});}return;}
-if(e.code==='KeyF'||e.key.toLowerCase()==='f'){e.preventDefault();if(e.repeat)return;if(immersive)exitImmersive();else $('labFullscreen').click();return;}
+if(e.code==='KeyF'||e.key.toLowerCase()==='f'){e.preventDefault();if(e.repeat)return;if(immersive)exitImmersive(false);else $('labFullscreen').click();return;}
 if(e.code==='KeyG'||e.key.toLowerCase()==='g'){e.preventDefault();if(e.repeat)return;const el=$('labContactGuides');el.checked=!el.checked;draw();$('labStatus').textContent=el.checked?'Стрелки после контактов включены.':'Стрелки после контактов скрыты.';return;}
 if(e.key==='Escape'&&replaying){e.preventDefault();endReplay();return;}if(e.code==='Space'){stopAimHold();e.preventDefault();if(replaying){endReplay();return;}if(e.repeat||spaceDown||e.shiftKey||strokeRun)return;if(world?.running){restore(true);spaceDown=true;svg.focus({preventScroll:true});$('labStatus').textContent='Расстановка восстановлена. Зажмите пробел для нового удара.';return;}if(world&&!world.running)finishShot();spaceDown=true;svg.focus({preventScroll:true});startCharge();return;}if(e.key==='Escape'&&strokeRun){e.preventDefault();cancelCalculation();draw();$('labStatus').textContent='Удар отменён.';return;}if(e.key==='Escape'&&spaceCharge){e.preventDefault();cancelCharge(true);draw();$('labStatus').textContent='Удар отменён.';return;}if(strokeRun||world?.running||spaceCharge)return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(!e.repeat)startAimHold(e.key,e.shiftKey);}});
 document.addEventListener('keyup',e=>{if(aimHeld&&e.key===aimHeld.key)stopAimHold();else if(aimHeld&&e.key==='Shift')aimHeld.fine=false;if(!e.isTrusted&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){setKeyboardMode('aim');return;}setKeyboardMode($('labPanel').hidden?'aim':keyboardEditMode(e,true));});

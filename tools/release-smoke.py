@@ -37,6 +37,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.locator("#play").click()
         expect(page.locator("#labPanel")).to_be_visible()
         capture("simulator", "#labTable circle")
+        if width >= 1024:
+            page.keyboard.press("f")
+            assert page.evaluate("document.body.classList.contains('labImmersive') && !document.fullscreenElement")
+            native = page.locator("#labNativeFullscreen")
+            assert native.evaluate("el => el.nextElementSibling.id") == "labExitFullscreen"
+            native.click()
+            expect(native).to_have_attribute("aria-pressed", "true")
+            assert page.evaluate("document.fullscreenElement === document.documentElement")
+            native.click()
+            expect(native).to_have_attribute("aria-pressed", "false")
+            assert page.evaluate("document.body.classList.contains('labImmersive') && !document.fullscreenElement")
+            page.keyboard.press("f")
         navigate("#mastersTop", "#labMenuMasters")
         capture("masters", "#mastersPanel article svg")
         assert not errors, errors
