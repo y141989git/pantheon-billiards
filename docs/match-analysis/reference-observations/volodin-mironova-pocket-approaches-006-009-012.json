@@ -121,7 +121,10 @@
       "angle_to_mouth_normal_deg": null,
       "distance_to_mouth_m": null,
       "far_jaw_contact": null,
-      "note": "Partial readable approach along left cushion. No assertion that selected end is the last visible frame."
+      "note": "Partial readable approach along left cushion. No assertion that selected end is the last visible frame.",
+      "classification": "along_cushion",
+      "pocket_entry_speed_m_s": null,
+      "confirmed_mouth_entry": null
     },
     {
       "catalog_id": 9,
@@ -421,5 +424,6 @@
       "far_jaw_contact": null,
       "note": "Six consecutive samples on the upward-moving track after two whites separate near right cushion. Other white moves down-left. Missing detection after this run does not establish a pot."
     }
-  ]
+  ],
+  "playback": "Indexed live, local WEBM PTS in ms; no replay used."
 }
