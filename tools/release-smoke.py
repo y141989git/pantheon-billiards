@@ -127,6 +127,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 expect(page.locator(f'#poolTable [data-pool-ball="{ball}"]')).to_be_visible()
             page.locator("header [data-mode=russian]").click()
             page.locator("#coachToggle").click()
+            page.evaluate("localStorage.removeItem('pantheon-free-table-v1'); sessionStorage.removeItem('pantheon-lab-reload-v1')")
+            page.reload()
         def capture(name, selector):
             element = page.locator(selector).first
             expect(element).to_be_visible()
