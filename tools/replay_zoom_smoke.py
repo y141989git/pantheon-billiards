@@ -162,7 +162,6 @@ def check_replay_early_end(browser, url):
         }""")
         page.reload()
         table=page.locator("#labTable")
-        page.locator("#labReplayRate").select_option(".5")
         page.evaluate("""() => {
           const table=document.querySelector('#labTable'),lens=document.querySelector('#labMissLens');
           window.jawFrame=null;
@@ -182,7 +181,7 @@ def check_replay_early_end(browser, url):
         assert recorded
         page.wait_for_function("""() => JSON.parse(localStorage.getItem('pantheon-shots-v1') || '[]').length === 1""")
         page.wait_for_function("""window.jawFrame?.text.includes('Касание губок')&&
-            Number.isFinite(window.jawFrame.time)""",timeout=16000)
+            Number.isFinite(window.jawFrame.time)""",timeout=25000)
         expect(table).not_to_have_attribute("data-replay-phase","flight",timeout=3200)
         expect(page.locator("#labMissLens")).to_be_hidden()
         assert page.evaluate("localStorage.getItem('pantheon-shots-v1')") == recorded

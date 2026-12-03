@@ -195,6 +195,13 @@ export function replayPocketResolution(finished,shot,review=null){
    }
   }
  }
+ // An inferred aim or post-shot explanation is not an explicit pocket call.
+ // If it found no event, a recorded jaw/pot of the two shot balls still counts.
+ if(goal&&!explicit){
+  const actual=e=>(idOf(e)===shot?.striker||idOf(e)===shot?.target)&&eventPocket(e,finished);
+  const fallback=es.find(e=>e.kind==='pocket'&&actual(e))??es.findLast(e=>e.kind==='jaw'&&actual(e));
+  if(fallback)return result(fallback,eventPocket(fallback,finished));
+ }
  return null;
 }
 

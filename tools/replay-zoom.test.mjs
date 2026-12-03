@@ -169,6 +169,11 @@ test('automatic replay end waits for the last decisive jaw on a confirmed reject
  assert.equal(decision.time,source.events.filter(e=>e.kind==='jaw'&&e.ids[0]==='one').at(-1).time);
  assert.ok(source.time-decision.time>4);
  assert.equal(replayResolutionReached(decision,source.events),true);
+ // A tentative (not called) goal can name the wrong ball during an early replay.
+ const fallback=replayPocketResolution(source,shot,{id:'cue',pocket:'BL'});
+ assert.equal(fallback.kind,'jaw');assert.equal(fallback.pocket,'TM');
+ assert.equal(replayResolutionReached(fallback,source.events),true);
+ assert.equal(replayPocketResolution(source,{...shot,intent:{ball:'cue',pocket:'BL'}}),null);
 });
 
 test('automatic replay end does not stop at a remote rail, tangential pass or uncalled rail',()=>{
