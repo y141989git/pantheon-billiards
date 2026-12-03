@@ -1,7 +1,7 @@
 import {MAX_POWER} from './physics-russian.js?v=155';
 import {burgundyGradient} from './ball-finish.js?v=117';
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-import {BRIDGE_MM,MAX_BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=155';
+import {BRIDGE_MM,MAX_BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=156';
 export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.005,BALL_Y=159.28;
 export const BALL_R=12.24;
 export function sideTargetX(m){const x=BALL_Y-m*STROKE_SCALE;return Number.isFinite(m)&&m>=2*BALL_R/STROKE_SCALE-1e-9&&x>=BALL_R+4?x:null;}
@@ -72,9 +72,17 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function setClosed(value){
   closed=!!value;hand.dataset.bridgeType=closed?'closed':'open';
   const handShape=closed?'<path d="M-49 14 Q-45 11 -36 11 L-26 8 Q-20 1 -12 1 L-3 2 L8 5 Q14 6 17 10 L31 13 Q36 15 33 18 H-42 Q-48 18 -49 14Z" fill="#bf9479"/><path d="M-34 12 L-25 9 Q-18 5 -11 5 Q-7 5 -5 9 L3 13 L22 14 Q27 14 29 17 L-24 17" fill="#d9aa8b"/><path d="M-6 10 Q1 9 10 12 L25 13 M-3 12 L12 15 M-15 10 L-9 13" fill="none" stroke="#986957"/><path d="M-12 9 Q-15 5 -11 0 Q-8 -5 -3 -5 Q4 -6 7 -2 Q11 3 6 6 L3 5 Q4 1 1 0 Q-3 -1 -4 3 L-6 8Z" fill="#e3b697"/>':
-   '<path d="M-47 15 Q-46 13 -38 13 L-26 12 Q-16 10 -11 7 L-5 3 Q-2 1 2 4 L9 9 Q14 12 17 13 L26 13 Q33 13 36 16 Q37 18 32 18 H-41 Q-46 18 -47 15Z" fill="#cfa286"/>'+
-   '<path d="M-19 12 Q-12 9 -8 4 Q-6 1 -3 0 Q0 0 1 2 L3 5 Q8 10 13 12 L29 14 Q33 15 32 17 H16 Q7 17 1 13 L-5 9 Q-9 12 -15 14" fill="#e2b99b"/>'+
-   '<path d="M-31 15 Q-22 14 -15 12 M-8 13 Q-5 14 1 15 M15 15 L23 16" fill="none" stroke="#a6755a"/>';
+   // The side projection shoots to the left. Keep the finger pads level
+   // with the cloth and the thumb-index saddle at the existing pivot.
+   '<g data-open-side-bridge-art>'+
+   '<path d="M-52 17 Q-43 14 -25 14 H32 Q40 16 37 18 H-49 Q-54 18 -52 17Z" fill="#64392d" opacity=".26" stroke="none"/>'+
+   '<path d="M-42 14 Q-40 12 -32 12 L-20 11 Q-14 9 -10 7 Q-5 4 0 6 L7 10 Q17 12 29 12 Q35 13 35 15 Q35 17 30 17 H-37 Q-43 16 -42 14Z" fill="#bc896e"/>'+
+   '<path d="M-49 16 Q-48 14 -42 14 L-26 12 Q-21 11 -17 8 Q-12 5 -8 6 Q-4 7 1 10 L6 12 L17 13 Q22 13 23 15 Q23 17 19 17 L8 17 L-3 15 L-22 17 H-43 Q-49 18 -49 16Z" fill="#d4a185"/>'+
+   '<path d="M34 13 Q30 11 22 11 Q15 10 9 8 Q5 7 3 4 Q1 1 0 1 Q-1 2 -3 2 Q-5 2 -9 6 L-16 11 Q-21 12 -27 12 L-39 13 Q-45 13 -47 15 Q-47 17 -42 17 L-28 17 Q-21 17 -15 14 L-9 12 Q-5 11 -2 13 L6 16 Q10 18 17 18 H32 Q39 18 39 16 Q38 14 34 13Z" fill="#dfad8f"/>'+
+   '<path d="M4 8 Q11 11 20 12 L30 13 Q35 13 37 15 M-6 7 Q-12 11 -20 13 L-27 14 M-25 15 L-20 14 M13 15 L21 16" fill="none" stroke="#f2c7ab" stroke-width=".85"/>'+
+   '<path d="M-32 14 L-28 14 M-20 13 L-16 11 M-8 11 Q-5 10 -3 11 M1 13 Q7 16 12 16" fill="none" stroke="#a7755e" stroke-width=".72"/>'+
+   '<path d="M-44 14.4 Q-41 14 -39 14.4 L-39 15.7 Q-42 16.3 -45 15.8Z M-50 15.7 Q-47 15.3 -45 15.7 L-45 16.7 Q-48 17 -50 16.6Z" fill="#f1c2ae" stroke="#bd8b74" stroke-width=".55"/>'+
+   '</g>';
   hand.innerHTML='<rect data-side-bridge-base="" x="-48" y="5" width="82" height="19" fill="transparent" pointer-events="all"/><g stroke="#775746" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">'+handShape+'</g><g data-side-support-point pointer-events="none" transform="translate(0 1.6)"><circle r="3.3" fill="#624e2f" fill-opacity=".72" stroke="#fff1a7" stroke-width="1.1"/><circle r="1.1" fill="#ffdf72"/></g>';
  }
  setClosed(false);let gesture=null,travel=INITIAL_GAP,impact=null,departed=false,frame=0,lastFrame=0,bridge=BRIDGE_M,baseBridge=BRIDGE_M,selectedPower=0,backMax=0,followMax=0,hitSpeed=0,autoTravel=null;
@@ -177,7 +185,7 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function release(){if(gesture){const id=gesture.id;gesture=null;try{if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}catch(_){}}}
  function halt(){if(frame)cancelAnimationFrame(frame);frame=0;lastFrame=0;settleTarget=null;}
  function cancel(notify=true){if(bridgeDrag)endBridgeDrag({pointerId:bridgeDrag.id});release();halt();if(!notify){impact=null;departed=false;autoTravel=null;backMax=followMax=hitSpeed=0;}if(!impact)travel=Math.min(INITIAL_GAP,bridge);paint();if(notify)onMotion?.(null);}
- function startFlight(cueSpeed,ballSpeed=cueSpeed,power=null){if(!impact){impact={speed:cueSpeed,manual:false};travel=0;hitSpeed=cueSpeed;}impact.cueSpeed=cueSpeed;impact.ballSpeed=ballSpeed;impact.power=power;impact.profile=getProfile();autoTravel=null;departed=false;paint();}
+ function startFlight(cueSpeed,ballSpeed=cueSpeed,power=null,showCueSpeed=true){if(!impact){impact={speed:cueSpeed,manual:false};travel=0;hitSpeed=showCueSpeed?cueSpeed:0;}impact.cueSpeed=cueSpeed;impact.ballSpeed=ballSpeed;impact.power=power;impact.profile=getProfile();autoTravel=null;departed=false;paint();}
  function setAutoTravel(metres=null){if(impact||gesture||settleTarget!==null)return;const next=metres===null?null:clamp(metres,0,replayBridge??bridge);if(next!==null&&autoTravel===null){departed=false;backMax=followMax=hitSpeed=0;}autoTravel=next;if(next!==null)backMax=Math.max(backMax,next);paint();}
  function finish(){release();halt();if(impact?.manual)followMax=Math.max(followMax,-travel);autoTravel=null;impact=null;departed=false;travel=Math.min(INITIAL_GAP,bridge);paint();}
  function local(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());}
@@ -244,5 +252,5 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function visibility(){svg.closest('#labPanel').classList.toggle('labMouseStrokeOn',enabled.checked);svg.hidden=!enabled.checked;(readoutPanel??readout).hidden=!enabled.checked;bridgeInput.closest('label').hidden=!enabled.checked;}
  enabled.onchange=()=>{if(bridgeDrag)endBridgeDrag({pointerId:bridgeDrag.id});settleTarget=null;cancel();visibility();try{localStorage.setItem('pantheon-mouse-stroke-v1',enabled.checked?'on':'off');}catch(_){}};
  try{enabled.checked=localStorage.getItem('pantheon-mouse-stroke-v1')!=='off';}catch(_){}visibility();resize();new ResizeObserver(resize).observe(svg);bridgeReady=true;paint();
- return {beginExternal,moveExternal,releaseExternalDraw,endExternal,setClosed,setupGap,setTargetDistance,paint,cancel,pose,startFlight,finish,setAutoTravel,setReplayBridge(mm){replayBridge=Number.isFinite(mm)?mm/1000:null;paint();},setPower,bridgeMM:()=>bridge*1000,manualBridgeMM:()=>baseBridge*1000,active:()=>!!bridgeDrag||!!gesture||settleTarget!==null&&!impact};
+ return {beginExternal,moveExternal,releaseExternalDraw,endExternal,setClosed,setupGap,setTargetDistance,paint,cancel,pose,startFlight,finish,setAutoTravel,setSessionBridgeMM(mm){setBridge(mm/10);},setReplayBridge(mm){replayBridge=Number.isFinite(mm)?mm/1000:null;paint();},setPower,bridgeMM:()=>bridge*1000,manualBridgeMM:()=>baseBridge*1000,active:()=>!!bridgeDrag||!!gesture||settleTarget!==null&&!impact};
 }
