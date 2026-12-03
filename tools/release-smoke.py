@@ -220,6 +220,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 page.keyboard.press("p")
                 assert centers == [locate_ball(k).get_attribute("transform") for k in ("cue","one")]
         else:
+            page.locator("#labFreeMode").click()
+            expect(page.locator("#labStatus")).to_contain_text("Готово к удару")
             pocket = page.locator('[data-pocket-hit="TL"]')
             pocket.scroll_into_view_if_needed()
             center = pocket.bounding_box()
