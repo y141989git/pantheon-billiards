@@ -609,7 +609,7 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) #labExtras .labExtrasHead
  background:var(--surface-f4faff,#f4faff);color:var(--text,#193e51);box-shadow:0 8px 24px #092a3d44;
 }
 #labReadyPositions[hidden],#labReadyArchiveMobile[hidden]{display:none!important}
-#labReadyPositions header{position:sticky;top:-7px;display:flex;justify-content:space-between;align-items:center;
+#labReadyPositions .labReadyHead{position:sticky;top:-7px;display:flex;justify-content:space-between;align-items:center;
  z-index:1;margin:-7px -7px 6px;padding:5px 7px;gap:6px;background:var(--surface-f4faff,#f4faff);
  border-bottom:1px solid var(--line,#d5e5ee);font-size:.84em}
 #labReadyPositions .labReadyChoices{display:grid;gap:5px}
