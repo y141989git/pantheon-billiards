@@ -79,6 +79,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 board.screenshot(path=output / f"{width}-cloth-{material}-zoom.png")
                 board.evaluate("(el,v)=>el.setAttribute('viewBox',v)",before)
             page.locator("header [data-mode=russian]").click()
+            page.locator("#coachToggle").click()
         def capture(name, selector):
             element = page.locator(selector).first
             expect(element).to_be_visible()
