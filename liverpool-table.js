@@ -48,21 +48,25 @@ export function liverpoolRails({x,y,w,h},a,m,r,rm,flare){
   const X=x+w,Y=y+h,C=x+w/2;
   // Each segment is drawn locally: +Y points onto the playing surface.
   const segment=(length,start,end)=>{
-    const d=`M0 0 H${length} Q${length+end.round} 0 ${length+end.round*1.3} -2.5
-      L${length+end.flare} -12 H${-start.flare} L${-start.round*1.3} -2.5 Q${-start.round} 0 0 0Z`;
-    const outerStart=-start.flare+(start.trim??0),outerEnd=length+end.flare-(end.trim??0);
+    // A middle jaw recedes from the 82 mm throat as it goes into the
+    // pocket. Extending the rail into that opening narrowed it visually.
+    const tipStart=(start.middle?1:-1)*start.round,tipEnd=length+(end.middle?-1:1)*end.round;
+    const lipStart=(start.middle?1:-1)*start.flare,lipEnd=length+(end.middle?-1:1)*end.flare;
+    const d=`M0 0 H${length} Q${tipEnd} 0 ${length+(tipEnd-length)*1.3} -2.5
+      L${lipEnd} -12 H${lipStart} L${tipStart*1.3} -2.5 Q${tipStart} 0 0 0Z`;
+    const outerStart=lipStart+(start.middle?2.2:0),outerEnd=lipEnd-(end.middle?2.2:0);
     return `<path d="M${outerStart} -11 H${outerEnd} L${outerEnd+2.6} -20.6 Q${outerEnd+2.9} -24 ${outerEnd+.5} -24
       H${outerStart-.5} Q${outerStart-2.9} -24 ${outerStart-2.6} -20.6Z" fill="url(#liverpool-apron)" stroke="#141917" stroke-width=".5"/>
       <path d="M${outerStart-1.6} -20.8 H${outerEnd+1.6} M${outerStart-1.1} -18.3 H${outerEnd+1.1}" stroke="#909990" stroke-opacity=".55" stroke-width=".42"/>
-      <path d="${d}" fill="url(#liverpool-cushion)" stroke="#103b30" stroke-width=".5" stroke-linejoin="round"/>
+      <path data-liverpool-cushion="1" d="${d}" fill="url(#liverpool-cushion)" stroke="#103b30" stroke-width=".5" stroke-linejoin="round"/>
       <path d="${d}" fill="url(#clothWeave)" opacity=".35"/>
       <path d="M1 -.75 H${length-1}" stroke="#a3d8b8" stroke-opacity=".24" stroke-width=".62" stroke-linecap="round"/>
       <path d="M${outerStart+2} -11.2 H${outerEnd-2}" stroke="#080f0d" stroke-opacity=".7" stroke-width=".78"/>
-      <path d="M0 -.3 Q${-start.round} -.3 ${-start.round*1.3} -2.5 L${-start.flare} -11.6
-       M${length} -.3 Q${length+end.round} -.3 ${length+end.round*1.3} -2.5 L${length+end.flare} -11.6"
+      <path d="M0 -.3 Q${tipStart} -.3 ${tipStart*1.3} -2.5 L${lipStart} -11.6
+       M${length} -.3 Q${tipEnd} -.3 ${length+(tipEnd-length)*1.3} -2.5 L${lipEnd} -11.6"
        fill="none" stroke="#a2c6ad" stroke-opacity=".42" stroke-width=".65" stroke-linecap="round"/>`;
   };
-  const corner={round:r,flare:a-4},middle={round:rm,flare,trim:4.7};
+  const corner={round:r,flare:a-4},middle={round:rm,flare,middle:true};
   const long=C-m-x-a,left=segment(long,corner,middle),right=segment(long,middle,corner),short=segment(h-2*a,corner,corner);
   return `<g pointer-events="none">
     <g transform="translate(${x+a} ${y})">${left}</g><g transform="translate(${C+m} ${y})">${right}</g>
@@ -75,7 +79,7 @@ export function liverpoolPocket(g){
   // Same projected throat as standard; leather lips, lip seams and shadow
   // separate the rounded back seat from the diagonal/straight playing mouth.
   return `<path data-pocket-surface="1" d="${g.cavity}" fill="url(#liverpool-well)" stroke="#0a1512" stroke-width=".7"/>
-    <path d="${g.wall}" fill="url(#liverpool-leather)" opacity=".86" pointer-events="none"/>
+    <path d="${g.wall}" fill="url(#liverpool-leather)" opacity=".74" pointer-events="none"/>
     <path d="${g.rim}" fill="none" stroke="#141917" stroke-width="6.3" stroke-linecap="round"/>
     <path d="${g.rim}" fill="none" stroke="url(#liverpool-bracket)" stroke-width="5.1" stroke-linecap="round" pointer-events="none"/>
     <path d="${g.rim}" fill="none" stroke="#1b211d" stroke-width="2.9" stroke-linecap="round" pointer-events="none"/>

@@ -77,6 +77,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(table).to_have_attribute("data-table-model","liverpool-iii")
             expect(nap).to_be_hidden()
             expect(table.locator("[data-cloth-nap=liverpool]")).to_be_visible()
+            # At the throat and 8 SVG units into the pocket both sides clear the
+            # same 82 mm opening. A cushion still exists just outside the jaw.
+            assert table.evaluate("""async el=>{
+                const {field,middleGap}=await import('./table.js?v=132');
+                const c=field.x+field.w/2,m=middleGap/2;
+                const pt=(x,y)=>new DOMPoint(x,y).matrixTransform(el.getScreenCTM());
+                const paths=[...el.querySelectorAll('[data-liverpool-cushion]')];
+                const filled=(x,y)=>paths.some(p=>p.isPointInFill(pt(x,y).matrixTransform(p.getScreenCTM().inverse())));
+                return [field.y,field.y-8,field.y+field.h+8,field.y+field.h].every(y=>
+                    [c-m+.10,c,c+m-.10].every(x=>!filled(x,y))) &&
+                    filled(c-m-12,field.y-8) && filled(c+m+12,field.y+field.h+8);
+            }""")
             expect(page.locator("#labClassicFinishes")).to_be_hidden()
             assert cue.get_attribute("transform")==cue_transform
             assert table.locator("[data-pocket-hit]").count()==6
@@ -856,3 +868,25 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.close()
     browser.close()
     server.shutdown()
+    page=browser.new_page(viewport={"width":1440,"height":900})
+    page.goto(f"http://127.0.0.1:{server.server_port}/")
+    for offset,entry,color in [(0.005,"clean","#adf48a"),(0.010,"jaw","#ffe9a2"),(0.035,None,None)]:
+        page.evaluate("""async off=>{
+            const {field}=await import('./table.js?v=132');
+            const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+            const layout={cue:to(1.75+off,.63),one:to(1.75+off,.28)};
+            sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:-Math.PI/2,
+                mode:'free',power:3.8,striker:'cue',target:'one',side:0,vertical:0,reality:'exact'}));
+            localStorage.setItem('onbill-table-model','liverpool-iii');
+        }""",offset)
+        page.reload()
+        expect(page.locator("#labTable")).to_have_attribute("data-table-model","liverpool-iii")
+        if entry:
+            glow=page.locator(f'#labTable [data-pocket-shape="TM"] [data-pocket-preview="{entry}"]')
+            expect(glow).to_have_attribute("fill",color,timeout=10000)
+            expect(glow).to_have_attribute("opacity",".66")
+        else:
+            page.locator("#labPredict").click()
+            expect(page.locator("#labStatus")).to_contain_text("без забитых шаров",timeout=10000)
+            expect(page.locator("#labTable [data-pocket-preview]")).to_have_count(0)
+    page.close()

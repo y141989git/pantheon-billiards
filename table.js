@@ -1,4 +1,4 @@
-import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,tableDecor} from './liverpool-table.js?v=130';
+import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,tableDecor} from './liverpool-table.js?v=132';
 import {clothNapDef} from './cloth-nap.js?v=122';
 import {burgundyGradient,ballEdge} from './ball-finish.js?v=117';
 import {playerMarkup} from './player.js?v=058';

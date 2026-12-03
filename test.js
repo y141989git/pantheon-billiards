@@ -290,7 +290,7 @@ test('091 bridge uses one physical distance and raised ball in both projections'
 import {strokeBallFlight} from './mouse-stroke.js';
 import {bridgeHandMarkup} from './cue-stroke.js';
 import {recordedBallImpact as originalCollision092} from './ball-impact-sample.js';
-test('092 collision is exact recorded waveform and pocket is damped and separate',()=>{for(const v of [0,5])assert.deepEqual(synthesizeImpact('ball',4,44100,v),originalCollision092(44100,v));for(const kind of ['pocket','iron']){const s=synthesizeImpact(kind,6);assert.ok(s.length>2000&&s.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.ok(impactProfile(kind,3).cutoff<2500);}});
+test('092 collision is exact recorded waveform and pocket is damped and separate',()=>{for(const v of [0,5])assert.deepEqual(synthesizeImpact('ball',4,44100,v),originalCollision092(44100,v));for(const kind of ['pocket','iron']){const s=synthesizeImpact(kind,6);assert.ok(s.length>2000&&s.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.ok(impactProfile(kind,3).cutoff<(kind==='iron'?6000:2500));}});
 test('092 panel flight cannot return after rebound and left bridge is mirrored',()=>{const a=strokeBallFlight(2,.3),b=strokeBallFlight(2,.35,a.distance,.05);assert.ok(b.y<=a.y);assert.ok(strokeBallFlight(2,.5).departed);assert.ok(bridgeHandMarkup(.36).includes('scale(0.36 -0.36)'));});
 
 import {pointerTravel,travelPointer,smoothCueTravel,MAX_FOLLOW,STROKE_TOP,STROKE_BOTTOM} from './mouse-stroke.js';
@@ -409,7 +409,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=131');
+  assert.equal(entry,'app.js?v=132');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -853,4 +853,28 @@ test('pocket menu finds the in-off from the ball nearest the mouth, with and wit
   while(w.running&&!w.potted.includes('cue'))step(w);
   assert.ok(w.events.some(e=>e.kind==='pocket'&&e.pocket==='BR'&&e.ids.includes('cue')));
  }
+});
+
+import {pocketEntryPredictions,entryTints} from './pocket-entry.js';
+test('132 forecasts distinguish clean entry from a jaw and ignore unrelated contacts',()=>{
+ const e=(kind,ids,pocket,iron)=>({kind,ids,pocket,iron});
+ const hits=pocketEntryPredictions([e('jaw',['white'],'TM'),e('ball',['white','cue']),e('jaw',['cue'],'BR'),
+   e('pocket',['white'],'TM',true),e('pocket',['cue'],'BR'),e('jaw',['one'],'BL'),e('pocket',['one'],'TR')]);
+ assert.deepEqual(hits.map(x=>[x.pocket,x.entry,x.iron]),[['TM','clean',true],['BR','jaw',false],['TR','clean',false]]);
+ assert.deepEqual([...entryTints(hits)],[['TM','clean'],['BR','jaw'],['TR','clean']]);
+});
+test('132 fast clean center pot reaches the back wall without touching a jaw',()=>{
+ const shoot=off=>{
+   const layout=[{id:'cue',x:1.75+off,y:.63},{id:'one',x:1.75+off,y:.28}],w=makeWorld(layout,MODEL);
+   strike(w,'cue',-Math.PI/2,3.8,0,0);
+   for(let i=0;i<2000&&w.running;i++)step(w);
+   return w.events;
+ };
+ const events=shoot(.005),[pot]=pocketEntryPredictions(events),event=events.find(e=>e.kind==='pocket');
+ assert.deepEqual(pot,{id:'one',pocket:'TM',entry:'clean',iron:true});
+ assert.equal(pocketEntryPredictions(shoot(.010))[0].entry,'jaw');
+ assert.equal(pocketEntryPredictions(shoot(.015)).length,0);
+ assert.equal(event.captureDepth,event.backWallDepth);
+ const iron=impactProfile('iron',event.entrySpeed),quiet=impactProfile('pocket',event.entrySpeed);
+ assert.ok(iron.gain>1.5*quiet.gain && iron.cutoff>2*quiet.cutoff);
 });
