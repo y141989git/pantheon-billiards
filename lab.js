@@ -624,7 +624,7 @@ function renderStrokeTargetDistance(striker,target,targetId){
  const m=aimedBallDistance(striker,target,S,2*ballRadius),out=$('labStrokeTargetDistance');
  let next=null;
  const g=targetId&&aimGeometry(),id=$('labStriker').value;
- if(g?.id===targetId&&g.ghost&&target){
+ if(g?.ghost&&g.id===targetId&&target){
   const board=Object.fromEntries(inputLayout().map(({id,x,y})=>[id,[x,y]]));
   next=nextSideObject(board,id,targetId,[target[0]-g.ghost[0],target[1]-g.ghost[1]],config());
  }
