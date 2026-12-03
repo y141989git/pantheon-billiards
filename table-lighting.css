@@ -1,0 +1,6 @@
+/* Off/on also follows the user's existing theme unless explicitly set. */
+:root{--table-lamp-rgb:246, 251, 255}
+:root[data-lamp-tint=warm]{--table-lamp-rgb:255, 216, 150}
+:root[data-lamp-style=three] [data-lamp-layout=three],
+:root[data-lamp-style=four] [data-lamp-layout=four],
+:root[data-lamp-style=perimeter] [data-lamp-layout=perimeter]{display:inline}

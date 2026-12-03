@@ -27,11 +27,12 @@ import {mountShotAnalysis} from './lab-analysis.js?v=071';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
 import {createBallSurfaceRenderer} from './lab-render.js?v=133';
-import {tableMarkup,field,scale,pocketVisualGeometry} from './table.js?v=133';
+import {tableMarkup,field,scale,pocketVisualGeometry} from './table.js?v=136';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints} from './pocket-entry.js?v=132';
-import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=132';
-import {keys,ballAt} from './exercises.js?v=133';
+import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=136';
+import {frenchSpinPosition} from './french-spin.js?v=136';
+import {keys,ballAt} from './exercises.js?v=136';
 import {MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=133';
 const ns='http://www.w3.org/2000/svg',S=scale*1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Tip marks are measured in mm from the centre; legacy callers retain 68 mm.
@@ -1041,6 +1042,18 @@ function loadMaster(shot,spin,open){
  return true;
 }
 function loadReference(s){if(strokeRun||world?.running||spaceCharge)return;stop();trainingMarks=[];mode='reference';source=null;lastShot=lastResult=null;orientations={};marks=[];markMode='';markSelected=-1;markStart=markDrag=null;goalPocket=goalTarget=null;pocketMode=fineOpen=false;selected=chosenBall=null;world=null;layout=Object.fromEntries(s.layout.map(b=>[b.id,coords(b)]));initial=structuredClone(layout);trace={};resetPrediction();restoreCalibration({...MODEL,...s.params});$('labRubberCompression').value=s.params.rubberCompression??0;$('labSquirt').value=s.params.squirtDegrees??0;$('labCueElevation').value=s.params.cueElevation??0;heading=normalizeHeading(s.angle);$('labAngle').value=heading*180/Math.PI;$('labPower').value=s.power;[side,vertical]=tipOffset(s.side,s.vertical);$('labAuthor').checked=false;selects('cue');$('labSource').textContent='Эталон '+s.id+' · '+s.title;shelf();draw();$('labStatus').textContent='Эталон загружен. Параметры сеанса установлены по эталону; нажмите «Удар».';}
+for(const button of $('labFrenchDrill').querySelectorAll('[data-french-spin]'))button.onclick=()=>{
+ if(world?.running||strokeRun||spaceCharge||replaying||demoRunning)return;
+ const corner=$('labFrenchCorner').value,variant=button.dataset.frenchSpin;
+ const spec=frenchSpinPosition(ballSet,corner,variant);
+ const edge=corner==='BR'?'правый':'левый';
+ const twist=variant==='no-side'?'накат без бокового':(variant==='follow'?'верхний ':'нижний ')+edge+' винт';
+ loadReference({...spec,id:'ФР',title:'Француз · '+twist});
+ selects('cue','one');
+ $('labReality').value='exact';
+ closePopup('labExtras');svg.focus({preventScroll:true});draw();
+ $('labStatus').textContent='Француз · '+twist+' · сила '+spec.power.toLocaleString('ru-RU')+'. Пробел — удар, P — вернуть позицию, S — Slow Mo.';
+};
 function rack(){historyCursor=shotHistory.length;replaceShotIndex=null;stop();trainingMarks=[];mode='pyramid';source=null;lastShot=lastResult=null;orientations={};marks=[];markMode='';markSelected=-1;markStart=markDrag=null;goalPocket=goalTarget=null;pocketMode=fineOpen=false;selected=chosenBall=null;world=null;layout=Object.fromEntries(pyramidLayout(keys,equipment).map(b=>[b.id,coords(b)]));initial=structuredClone(layout);trace={};resetPrediction();side=vertical=0;heading=0;$('labAngle').value=0;$('labPower').value=3.5;$('labAuthor').checked=false;selects('cue',keys[1]);$('labSource').textContent='Пирамида · 15 белых + биток на левой точке дома';shelf();draw();$('labStatus').textContent='Пирамида готова. Выберите силу и выполните разбой.';}
 $('labPyramid').onclick=rack;
 let lastPracticeSignature='';

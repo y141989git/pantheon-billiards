@@ -1,3 +1,4 @@
+import {tableLightingMarkup} from './table-lighting.js?v=136';
 // Top-down interpretation of new «Ливерпуль III». Only SVG styling belongs here;
 // mouth tips and playing field are supplied by the common table renderer.
 export const liverpoolModel='liverpool-iii';
@@ -40,7 +41,7 @@ export function liverpoolBase({x,y,w,h}){
     <rect x="${x-13}" y="${y-13}" width="${w+26}" height="${h+26}" rx="3" fill="#1e2822"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#liverpool-felt)"/>
     <rect data-cloth-nap="liverpool" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#clothWeave)" opacity=".74"/>
-    <rect data-table-lamp="1" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#overheadLight)"/>
+    ${tableLightingMarkup({x,y,w,h})}
   </g>`;
 }
 

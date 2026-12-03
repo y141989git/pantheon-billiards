@@ -409,7 +409,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=135');
+  assert.equal(entry,'app.js?v=136');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -898,4 +898,20 @@ test('133 position equipment is an explicit metric contract, archived shots stay
  assert.deepEqual(v.field,{width:3.5,height:1.75});
  assert.equal(v.ballDiameter,BALL_SETS[DEFAULT_BALL_SET].diameter);
  assert.equal(v.ballMass,.256);
+});
+
+import {checkFrenchSpin,FRENCH_VARIANTS} from './french-spin.js';
+test('136 French in-off depends on follow and running english, with mirrored jaws',()=>{
+ for(const [ballSet,duration] of [['super-pro-67',.536],['premier-68',.763]]){
+  for(const pocket of ['BL','BR']){
+   const results=FRENCH_VARIANTS.map(kind=>checkFrenchSpin(ballSet,pocket,kind));
+   const [follow,...control]=results;
+   assert.deepEqual(follow.pots,['cue']);
+   assert.equal(follow.termination,'rest');
+   assert.ok(follow.whiteJaw.time<follow.cueJaw.time&&follow.cueJaw.time<follow.cuePot.time);
+   assert.ok(Math.abs(follow.cuePot.time-duration)<.004);
+   assert.equal(follow.ballContacts,2,'on these positions the balls meet again after the object rebounds');
+   assert.ok(control.every(x=>!x.cuePot&&x.whiteJaw));
+  }
+ }
 });
