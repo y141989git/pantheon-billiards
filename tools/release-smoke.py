@@ -263,7 +263,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.wait_for_function("document.body.classList.contains('labImmersive')")
             expect(page.locator("#labFocusBar")).to_be_visible()
             page.wait_for_function("document.fullscreenElement === document.documentElement")
-            for test_width, test_height in [(1366, 768), (1500, 620), (1920, 800)]:
+            for test_width, test_height in [(1024, 640), (1366, 768), (1500, 620), (1920, 800)]:
                 page.set_viewport_size({"width": test_width, "height": test_height})
                 for header_open in (False, True):
                     if header_open:
@@ -273,6 +273,15 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                         assert bounds and bounds["height"] > 0 and bounds["y"] >= 0
                         assert bounds["y"] + bounds["height"] <= test_height, (test_width, test_height, header_open, selector, bounds)
                     assert page.locator("#labTable").evaluate("el => { const m = el.getScreenCTM(); return m && Math.abs(m.a-m.d)<1e-5; }")
+                    fit=page.evaluate("""() => {
+                        const b=s=>document.querySelector(s).getBoundingClientRect();
+                        const left=b('.labLeftColumn'), rail=b('#labTable [data-rail-furniture] > rect'), side=b('#labMouseStrokePanel'), scale=b('.labPullShot');
+                        return {use:rail.width/left.width,ordered:rail.bottom<=side.top+1 && side.bottom<=scale.top+1,
+                                full:rail.left>=left.left && rail.right<=left.right && scale.bottom<=innerHeight};
+                    }""")
+                    assert fit["ordered"] and fit["full"], (test_width,test_height,header_open,fit)
+                    if test_width==1024 and not header_open:
+                        assert fit["use"]>.92,fit
                 page.locator("#labRevealHeader").click()
             page.set_viewport_size({"width": width, "height": height})
             page.locator("#labFocusExit").click()
@@ -313,6 +322,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             data=page.evaluate(mobile)
             assert all(data[k] for k in ("wide","ordered","separate","static")),data
             expect(page.locator("#labExitFullscreen")).to_be_visible()
+            expect(page.locator(".labScaleLane .labPowerLabels span:visible")).to_have_count(9)
+            expect(page.locator(".labScaleLane .labPowerLabels span:visible").first).to_have_text("4")
+            expect(page.locator(".labScaleLane .labPowerLabels span:visible").last).to_have_text("0")
             alignment=page.evaluate("""() => {
                 const b=s=>document.querySelector(s).getBoundingClientRect();
                 const rail=b('#labTable [data-rail-furniture] > rect');

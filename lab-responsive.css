@@ -436,7 +436,7 @@ body.labImmersive #labPanel.labLandscape:not([hidden]){
 body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBody{
  /* The frame's viewBox is 764 × 422, rather than the cloth's 2:1. Keep the
     power strip under the drawn frame, not under its otherwise empty SVG area. */
- --lab-side-height:clamp(31px,calc(var(--lab-short-edge) * .097),43px);
+ --lab-side-height:clamp(27px,calc(var(--lab-short-edge) * .083),38px);
  --lab-power-height:28px;
  --lab-bottom-height:calc(var(--lab-side-height) + var(--lab-power-height) + 6px);
  --lab-right-min:clamp(148px,23%,210px);
@@ -658,3 +658,61 @@ body.labImmersive #labPanel:not([hidden])>#labFullscreenVersion,#labPanel:fullsc
 .engineCalibration h3{margin-top:14px}
 .engineCalibration :is(ul,ol){padding-inline-start:1.5em}
 .engineCalibration li+li{margin-top:6px}
+
+/* In full screen, the table and the two shot scales take priority over the
+   auxiliary readouts. Keep a single uniform SVG scale (no stretching). */
+@media(min-width:840px) and (pointer:fine){
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBody{
+  grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;min-height:0!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labLeftColumn{
+  height:100%!important;min-height:0!important;grid-template-rows:minmax(0,1fr) max-content!important;gap:2px!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive :is(.labBoardWrap,#labTable){
+  height:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom{
+  display:grid!important;grid-template-columns:minmax(0,max-content) minmax(0,1fr) minmax(0,.7fr) minmax(0,1.5fr)!important;
+  grid-template-rows:auto auto auto auto!important;gap:3px 5px!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labMouseStrokePanel{
+  grid-area:1/1/2/-1!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labMouseStroke{
+  height:clamp(44px,6.85dvh,68px)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labLeftColumn .labPullShot{
+  grid-area:2/1/3/-1!important;min-width:0;margin:0!important;padding:3px 5px!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labPull{
+  height:clamp(29px,4.4dvh,38px)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labStrike{
+  min-height:clamp(29px,4.4dvh,38px)!important;height:clamp(29px,4.4dvh,38px)!important;padding-block:1px!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labControls{
+  grid-area:3/1/4/-1!important;gap:2px 4px!important;margin:0!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labControls :is(button,select){
+  min-height:23px!important;padding:2px 5px!important;font-size:clamp(10px,.85vw,13px)!important;line-height:1.18!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labShelfWrap{
+  grid-area:4/1/5/2!important;gap:3px!important;margin:0!important;flex-wrap:nowrap!important;align-self:center;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labShelfWrap>.shelfTitle{font-size:.66rem!important}
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>#labRouteSequence{grid-area:4/2/5/3!important}
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>#labAutoAimStatus{grid-area:4/3/5/4!important}
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>#labStatus{grid-area:4/4/5/5!important}
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>:is(#labRouteSequence,#labAutoAimStatus,#labStatus){
+  min-width:0;align-self:center;font-size:clamp(9px,.74vw,11px)!important;
+ }
+}
+
+body.labImmersive #labPanel.labLandscape .labScaleLane{position:relative}
+body.labImmersive #labPanel.labLandscape .labScaleLane .labPowerLabels{
+ display:flex!important;position:absolute;inset:auto 4px 2px;z-index:2;pointer-events:none;
+ color:#102e41;text-shadow:0 0 3px #eaf5fc,0 0 4px #fff;font-size:9px!important;font-weight:750;line-height:1;
+}
+body.labImmersive #labPanel.labLandscape #labPullCaption{
+ align-self:start;margin-top:2px;font-size:9px!important;line-height:1.08;
+}
