@@ -489,3 +489,7 @@ test('102 two independent Zverev–Volodin references compare observed rails wit
  }
  assert.ok(runMasterShot(shots[1]).comparison.rmsM<.05);
 });
+
+import {recordShot,fineAimOffset,fineAngleStep,rightToLeftPower,validPosition} from './workspace-state.js';
+test('104 recent five shots and replacement without duplicating',()=>{let h=[];for(let i=0;i<8;i++)h=recordShot(h,{i});assert.deepEqual(h.map(s=>s.i),[3,4,5,6,7]);h=recordShot(h,{i:8},4);assert.deepEqual(h.map(s=>s.i),[3,4,5,6,8]);h=recordShot(h,{i:9},2);assert.deepEqual(h.map(s=>s.i),[3,4,9]);});
+test('104 right-to-left power and precise aiming',()=>{assert.equal(rightToLeftPower(0),4);assert.equal(rightToLeftPower(1),0);assert.equal(rightToLeftPower(.5),2);assert.ok(Math.abs(fineAimOffset(.5,1)-.5005)<1e-10);assert.ok(fineAngleStep(.034,1)<.00004);assert.ok(validPosition({layout:{cue:[100,100]},heading:0,power:2},['cue']));});
