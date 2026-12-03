@@ -14,6 +14,7 @@ from pocket_profiles_smoke import check_pocket_profiles
 from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
 from settings_search_smoke import check_settings_search
+from mobile_contrast_smoke import check_mobile_contrast
 
 root = Path(__file__).resolve().parents[1]
 output = root / "physics-accuracy" / "smoke"
@@ -1098,6 +1099,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(guide).to_be_focused()
     guide_page.close()
     check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_mobile_contrast(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_pocket_profiles(browser, f"http://127.0.0.1:{server.server_port}/")

@@ -786,3 +786,33 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labContro
 #labPanel #labPocketGallery .labPocketGalleryPiece{display:grid;min-width:0;gap:2px;font-size:10px;color:var(--muted,#3c5867)}
 #labPanel #labPocketGallery .labPocketGalleryPiece svg{display:block;width:100%;height:auto;border-radius:5px;background:#263b30;aspect-ratio:62/54}
 #labPanel #labPocketGallery .labPocketGalleryPiece b{display:block;font-size:10px;color:var(--text,#173747)}
+
+/* Settings surfaces must follow the same theme as their inherited text. */
+#labPanel :is(#labExtras,#labClothMenu) .labExtrasHead{
+ background:var(--panel);color:var(--text);border-bottom:1px solid var(--line);
+}
+#labPanel #labExtras fieldset{
+ color:var(--text);border:1px solid var(--line);border-radius:8px;
+}
+#labPanel #labExtras legend{font-weight:700;padding-inline:5px}
+#labPanel :is(#labExtras,#labClothMenu) :is(p,small){color:var(--muted)}
+#labPanel #labClothMenu .labPaletteGroup>small{opacity:1;font-weight:700}
+#labPanel #labClothMenu .labClothColors button{color:var(--text)}
+#historySearch::placeholder,#labPanel :is(#labExtras,#labClothMenu,#labFocusMenu) input::placeholder{color:var(--muted);opacity:1}
+#labPanel #labClothMenu .labClothCondition button[aria-pressed=true]{
+ background:#156653;color:#fff;border-color:#156653;
+}
+@media(max-width:720px),(pointer:coarse) and (max-width:1000px){
+ #labPanel :is(#labExtras,#labClothMenu,#labFocusMenu){font-size:14px;line-height:1.4}
+ #labPanel :is(#labExtras,#labClothMenu,#labFocusMenu) :is(button,select,input,summary,label,legend){font-size:13px}
+ #labPanel :is(#labExtras,#labClothMenu) :is(p,small){font-size:12px;line-height:1.4}
+ #labPanel.labLandscape #labMobileQuickActions button[data-mobile-label]::after{font-size:12px}
+ #labPanel #labClothMenu .labClothColors button,
+ #labPanel #labPocketGallery .labPocketGalleryCard,
+ #labPanel #labPocketGallery .labPocketGalleryPiece,
+ #labPanel #labPocketGallery .labPocketGalleryPiece b{font-size:12px;line-height:1.25}
+ #historyEntries details p{font-size:.9375rem}
+}
+/* The oak finish is a light swatch, even in dark theme. */
+#labPanel #labClothMenu .labRailColors [data-rail-theme=oak]{color:#16100b;text-shadow:none}
+#labPanel #labExtras output{color:var(--text)}
