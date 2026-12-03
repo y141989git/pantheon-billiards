@@ -1,5 +1,5 @@
-import {pocketGeometry,pocketAim,MODEL} from './physics-russian.js?v=137';
-import {solveSelectedPocket} from './pocket-solver.js?v=137';
+import {pocketGeometry,pocketAim,MODEL} from './physics-russian.js?v=146';
+import {solveSelectedPocket} from './pocket-solver.js?v=146';
 
 export function quickPotCandidates(layout,striker,model=MODEL){
  const c={...MODEL,...model},map=Object.fromEntries(layout.map(b=>[b.id,[b.x,b.y]]));

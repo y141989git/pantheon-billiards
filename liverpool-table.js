@@ -45,12 +45,18 @@ export function liverpoolBase({x,y,w,h}){
   </g>`;
 }
 
-export function liverpoolRails({x,y,w,h},{a,m,j,f}){
+// Both real-table skins use exactly the sampled physical cut at each end.
+export function roundedRailPath(length,start,end){
+ const right=end.map(([x,y])=>[length-x,y]);
+ return 'M'+start[0].join(' ')+' L'+right.map(p=>p.join(' ')).join(' L')+' L'+start.slice().reverse().map(p=>p.join(' ')).join(' L')+'Z';
+}
+export function liverpoolRails({x,y,w,h},{a,m,j,f,round}){
   const X=x+w,Y=y+h,C=x+w/2;
   // Local rails join the same jaw endpoints as the physics: no bowing into
   // the mouth or straightening the diagonal corner edge to screen pixels.
   const segment=(length,start,end)=>{
-    const d='M0 0 H'+length+' L'+(length+end.dx)+' '+(-end.depth)+' L'+start.dx+' '+(-start.depth)+'Z';
+    const d=round?roundedRailPath(length,start.points,end.points):
+      'M0 0 H'+length+' L'+(length+end.dx)+' '+(-end.depth)+' L'+start.dx+' '+(-start.depth)+'Z';
     const outerStart=start.dx+1.8,outerEnd=length+end.dx-1.8;
     return '<path d="M'+outerStart+' -11 H'+outerEnd+' L'+(outerEnd+2.6)+' -20.6 Q'+(outerEnd+2.9)+' -24 '+(outerEnd+.5)+' -24 H'+(outerStart-.5)+' Q'+(outerStart-2.9)+' -24 '+(outerStart-2.6)+' -20.6Z" fill="url(#liverpool-apron)" stroke="#141917" stroke-width=".5"/>'+
       '<path d="M'+(outerStart-1.6)+' -20.8 H'+(outerEnd+1.6)+' M'+(outerStart-1.1)+' -18.3 H'+(outerEnd+1.1)+'" stroke="#909990" stroke-opacity=".55" stroke-width=".42"/>'+
@@ -59,7 +65,9 @@ export function liverpoolRails({x,y,w,h},{a,m,j,f}){
       '<path d="M1 -.75 H'+(length-1)+'" stroke="#a3d8b8" stroke-opacity=".24" stroke-width=".62" stroke-linecap="round"/>'+
       '<path d="M'+(outerStart+2)+' -11.2 H'+(outerEnd-2)+'" stroke="#080f0d" stroke-opacity=".7" stroke-width=".78"/>';
   };
-  const corner={dx:(f-j)*Math.SQRT1_2,depth:(f+j)*Math.SQRT1_2},middle={dx:f,depth:j};
+  const nose=(plan,offset)=>plan?.points.map(([x,y])=>[x-offset,y]);
+  const corner={dx:(f-j)*Math.SQRT1_2,depth:(f+j)*Math.SQRT1_2,points:nose(round?.corner[0],a)};
+  const middle={dx:f,depth:j,points:nose(round?.middle[1],m)};
   const end=p=>({...p,dx:-p.dx});
   const long=C-m-x-a,left=segment(long,corner,end(middle)),right=segment(long,middle,end(corner)),short=segment(h-2*a,corner,end(corner));
   return '<g pointer-events="none"><g transform="translate('+(x+a)+' '+y+')">'+left+'</g><g transform="translate('+(C+m)+' '+y+')">'+right+'</g>'+

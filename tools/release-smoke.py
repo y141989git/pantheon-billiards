@@ -11,6 +11,7 @@ from replay_zoom_smoke import check_replay_zoom
 from early_replay_smoke import check_early_replay
 from user_hotkeys_smoke import check_user_hotkeys
 from pocket_profiles_smoke import check_pocket_profiles
+from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
 from settings_search_smoke import check_settings_search
 
@@ -1093,6 +1094,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     guide_page.close()
     check_settings_search(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_pocket_profiles(browser, f"http://127.0.0.1:{server.server_port}/")
     check_user_hotkeys(browser, f"http://127.0.0.1:{server.server_port}/")
     check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")

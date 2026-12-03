@@ -1,5 +1,5 @@
 import {pocketEntryPredictions} from './pocket-entry.js?v=132';
-import {MODEL,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=137';
+import {MODEL,makeWorld,strike,step,tipOffset} from './physics-russian.js?v=146';
 // Nominal full trajectories with samples at collisions; zones are sensitivity indicators, not confidence intervals.
 export function cueStopZone(layout,id,angle,power,vertical,side,params={},sample=true,target=null){
  if(!(power>0)||!layout.some(b=>b.id===id))return null;const c={...MODEL,...params};

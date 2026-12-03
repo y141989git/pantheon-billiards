@@ -1,5 +1,6 @@
+import {roundedPocketJaw} from './pocket-jaws.js?v=146';
 import {tableLightingDefs,tableLightingMarkup} from './table-lighting.js?v=136';
-import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,tableDecor,setTableModel} from './liverpool-table.js?v=144';
+import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,roundedRailPath,tableDecor,setTableModel} from './liverpool-table.js?v=146';
 import {clothNapDef} from './cloth-nap.js?v=122';
 import {burgundyGradient,ballEdge} from './ball-finish.js?v=117';
 import {playerMarkup} from './player.js?v=058';
@@ -22,27 +23,44 @@ const fallbackPocket={corner:equipment.cornerPocket/1000,middle:equipment.middle
 function pocketDimensions(config){
  const metres=key=>Number.isFinite(config?.[key])&&config[key]>0?config[key]:fallbackPocket[key];
  const gap=metres('corner')*1000*scale,m=metres('middle')*500*scale;
- return {gap,a:gap*Math.SQRT1_2,m,j:metres('jawDepth')*1000*scale,f:metres('jawFlare')*1000*scale};
+ const d={gap,a:gap*Math.SQRT1_2,m,j:metres('jawDepth')*1000*scale,f:metres('jawFlare')*1000*scale};
+ if(!(config?.jawRound>0))return d;
+ const toSvg=1000*scale,k=Math.SQRT1_2,width=field.w/toSvg,height=field.h/toSvg;
+ const c={width,height,jawRound:config.jawRound},depth=metres('jawDepth'),flare=metres('jawFlare');
+ const a=d.a/toSvg,C=width/2;
+ const corner={id:'TL',x:a/2,y:a/2,nx:-k,ny:-k,tx:k,ty:-k,m:metres('corner')/2,depth,flare};
+ const middle={id:'TM',x:C,y:0,nx:0,ny:-1,tx:1,ty:0,m:metres('middle')/2,depth,flare};
+ const local=(p,sign,x0)=>{
+  const cut=roundedPocketJaw(p,sign,c),xy=([x,y])=>[(x-x0)*toSvg,y*toSvg];
+  return {tip:xy(cut.tip),points:cut.points.map(xy)};
+ };
+ return {...d,round:{corner:[local(corner,1,0),local(corner,-1,0)],middle:[local(middle,-1,C),local(middle,1,C)]}};
 }
 export function pocketVisualGeometry(id,config){
- const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,{gap,a,m,j,f}=pocketDimensions(config);
+ const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,{gap,a,m,j,f,round}=pocketDimensions(config);
  const middle=id==='TM'||id==='BM',sx=id==='TR'||id==='BR'?-1:1,sy=id==='BL'||id==='BR'||id==='BM'?-1:1,px=middle?C:sx===1?x:X,py=sy===1?y:Y;
  const k=Math.SQRT1_2,far=a/2-j*k+(gap/2+f)*k,back=a/2-j*k-(gap/2+f)*k;
  const left=[-m,0],right=[m,0],lower=[0,a],upper=[a,0];
- const tips=middle?[left,right]:[upper,lower],jawEnds=middle?[[-m-f,-j],[m+f,-j]]:[[far,back],[back,far]];
- const backL=middle?jawEnds[0]:[far,back],backR=middle?jawEnds[1]:[back,far];
- const backArc=middle?' Q '+(-m-f)+' '+(-j-3.7)+' 0 '+(-j-3.7)+' Q '+(m+f)+' '+(-j-3.7)+' '+backR.join(' ') :
-  ' Q '+(far-3)+' '+(back-6)+' '+(back-3)+' '+(back-3)+' Q '+(back-6)+' '+(far-3)+' '+backR.join(' ');
+ const rounded=round?.[middle?'middle':'corner'];
+ const nominalTips=middle?[left,right]:[upper,lower],nominalBack=middle?[[-m-f,-j],[m+f,-j]]:[[far,back],[back,far]];
+ const tips=rounded?.map(jaw=>jaw.tip)??nominalTips;
+ const contours=rounded?.map(jaw=>jaw.points)??nominalTips.map((point,i)=>[point,nominalBack[i]]);
+ const jawEnds=contours.map(points=>points.at(-1));
+ const [backL,backR]=jawEnds;
+ const [lx,ly]=backL,[rx,ry]=backR;
+ const backArc=middle?' Q '+lx+' '+(ly-3.7)+' 0 '+(ly-3.7)+' Q '+rx+' '+(ry-3.7)+' '+backR.join(' ') :
+  ' Q '+(lx-3)+' '+(ly-6)+' '+(Math.min(lx,rx)-3)+' '+(Math.min(ly,ry)-3)+' Q '+(rx-6)+' '+(ry-3)+' '+backR.join(' ');
  const rim='M '+backL.join(' ')+backArc;
- const cavity='M '+tips[0].join(' ')+' L '+backL.join(' ')+backArc+' L '+tips[1].join(' ')+' Z';
+ const leg=points=>points.map(p=>p.join(' ')).join(' L ');
+ const cavity='M '+leg(contours[0])+backArc+' L '+leg(contours[1].slice(0,-1).reverse())+' Z';
  const wall=middle?'M '+(-m-f+.8)+' '+(-j+.55)+' Q '+(-m-f+1)+' '+(-j-2.4)+' 0 '+(-j-2.4)+' Q '+(m+f-1)+' '+(-j-2.4)+' '+(m+f-.8)+' '+(-j+.55)+' L '+(m-1.2)+' -4.2 Q 0 -8 '+(-m+1.2)+' -4.2 Z':'M '+(far-.5)+' '+(back+1)+' Q '+(far-3)+' '+(back-4)+' '+(back-1)+' '+(back-1)+' Q '+(back-4)+' '+(far-3)+' '+(back+1)+' '+(far-.5)+' L -3 2 Q -9 -10 2 -3 Z';
- const edge=tips.map((p,i)=>'M '+p.join(' ')+' L '+jawEnds[i].join(' ')).join(' ');
+ const edge=contours.map(points=>'M '+leg(points)).join(' ');
  // Show the prediction at the actual entrance, not across the whole outer cup.
  // End clear of the rubber and do not extend past the measured throat width.
  const inset=1.15,t=.9,s=2.25,d1=middle?[1,0]:[-k,k],d2=middle?[0,-1]:[-k,-k];
  const line=(p,along,depth)=>[p[0]+along*d1[0]+depth*d2[0],p[1]+along*d1[1]+depth*d2[1]].join(' ');
  const highlight='M '+line(tips[0],inset,t)+' L '+line(tips[1],-inset,t)+' L '+line(tips[1],-inset,s)+' L '+line(tips[0],inset,s)+' Z';
- return {id,middle,px,py,sx,sy,cavity,rim,wall,edge,highlight,tips,jawEnds,openingMm:Math.round((middle?2*m:gap)/scale*1000)/1000,
+ return {id,middle,px,py,sx,sy,cavity,rim,wall,edge,highlight,tips,jawEnds,contours,rounded:!!rounded,openingMm:Math.round((middle?2*m:gap)/scale*1000)/1000,
   transform:'translate('+px+' '+py+') scale('+sx+' '+sy+')'};
 }
 function pocketBowl(g){
@@ -66,6 +84,8 @@ function tableRailShadows({a,m}){
 function tableRailLayers(d,free,models){
  const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2,{a,m,j,f}=d;
  const jawX=a+(f-j)*Math.SQRT1_2,jawY=-(j+f)*Math.SQRT1_2,r=equipment.cornerJawRadius*scale;
+ const nose=(plan,offset)=>plan.points.map(([px,py])=>[px-offset,py]);
+ const corner=d.round&&nose(d.round.corner[0],a),middle=d.round&&nose(d.round.middle[1],m);
  const longD=free?
   'M'+(x+a)+' '+y+' H'+(C-m)+' L'+(C-m-f)+' '+(y-j)+' L'+(x+jawX)+' '+(y+jawY)+'Z M'+(C+m)+' '+y+' H'+(X-a)+' L'+(X-jawX)+' '+(y+jawY)+' L'+(C+m+f)+' '+(y-j)+'Z' :
   'M'+(x+a)+' '+y+' H'+(C-m)+' L'+(C-m-f)+' '+(y-14)+' H'+(x+4)+' L'+(x+a-r)+' '+(y-3)+' L'+(x+a)+' '+y+'Z M'+(C+m)+' '+y+' H'+(X-a)+' L'+(X-a+r)+' '+(y-3)+' L'+(X-4)+' '+(y-14)+' H'+(C+m+f)+' L'+(C+m)+' '+y+'Z';
@@ -73,8 +93,13 @@ function tableRailLayers(d,free,models){
   'M'+x+' '+(y+a)+' V'+(Y-a)+' Q'+(x-1)+' '+(Y-a)+' '+(x-3)+' '+(Y-a+r)+' L'+(x-14)+' '+(Y-4)+' V'+(y+4)+' L'+(x-3)+' '+(y+a-r)+' Q'+(x-1)+' '+(y+a)+' '+x+' '+(y+a)+'Z';
  const rails=(path,bevel,shine)=>'<path '+(free?'data-standard-cushion="1" ':'')+'d="'+path+'" fill="url(#rubber)" stroke="'+(free?'#172e24':'#073c57')+'" stroke-width=".7"/>'+
   (free?'<path d="'+path+'" fill="url(#'+bevel+')" pointer-events="none"/><path d="'+path+'" fill="url(#clothWeave)" opacity=".45" pointer-events="none"/><path d="'+shine+'" stroke="#fff" stroke-opacity=".15" stroke-width=".65" fill="none"/>':'');
- const L=rails(longD,'cushionBevel','M '+(x+a+1)+' '+(y-1.1)+' H '+(C-m-1)+' M '+(C+m+1)+' '+(y-1.1)+' H '+(X-a-1));
- const Q=rails(shortD,'cushionBevelSide','M '+(x-1.1)+' '+(y+a+1)+' V '+(Y-a-1));
+ const L=free&&d.round?
+  ['<g transform="translate('+(x+a)+' '+y+')">'+rails(roundedRailPath(C-m-x-a,corner,middle),'cushionBevel','M2 -1.1 H'+(C-m-x-a-2))+'</g>',
+   '<g transform="translate('+(C+m)+' '+y+')">'+rails(roundedRailPath(X-a-C-m,middle,corner),'cushionBevel','M2 -1.1 H'+(X-a-C-m-2))+'</g>'].join(''):
+  rails(longD,'cushionBevel','M '+(x+a+1)+' '+(y-1.1)+' H '+(C-m-1)+' M '+(C+m+1)+' '+(y-1.1)+' H '+(X-a-1));
+ const Q=free&&d.round?
+  '<g transform="translate('+x+' '+(Y-a)+') rotate(-90)">'+rails(roundedRailPath(h-2*a,corner,corner),'cushionBevel','M2 -1.1 H'+(h-2*a-2))+'</g>':
+  rails(shortD,'cushionBevelSide','M '+(x-1.1)+' '+(y+a+1)+' V '+(Y-a-1));
  return tableLayers(models,L+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+L+'</g>'+Q+'<g transform="translate('+(x+X)+' 0) scale(-1 1)">'+Q+'</g>',models?liverpoolRails(field,d):'');
 }
 function pocketOpeningAttrs(g){return g.openingMm;}

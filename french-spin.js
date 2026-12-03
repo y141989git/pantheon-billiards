@@ -1,7 +1,7 @@
 // Diagnostic positions, not a video reconstruction. Only ordinary engine
 // collisions, friction and pocket geometry determine the result.
 import {equipmentPhysics,normalizeBallSet} from './equipment-profiles.js?v=133';
-import {makeWorld,strike,run} from './physics-russian.js?v=137';
+import {makeWorld,strike,run} from './physics-russian.js?v=146';
 
 const presets={
  'super-pro-67':{distance:.075,fromPocket:.11,power:2.8,follow:.35,side:.53},

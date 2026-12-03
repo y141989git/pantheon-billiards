@@ -1,5 +1,6 @@
 // RUSSIAN PYRAMID ONLY — SI units. Fixed 1 ms integration; no scripted ball paths.
 // Equal-mass spheres: normal and bounded tangential impulse; slip/roll and axial spin.
+
 // Nominal Russian-pyramid cue, not a measured profile of a particular player.
 // The mass range below is an experimental simulator range, not a rulebook.
 export const CUE_DEFAULT=Object.freeze({massKg:.700,lengthMm:1550,tipDiameterMm:12.5});
@@ -117,6 +118,48 @@ const ix=j*nx+jt*tx,iy=j*ny+jt*ty;a.vx-=ix*ia;a.vy-=iy*ia;b.vx+=ix*ib;b.vy+=iy*i
 w.contacts++;if(w.trails)for(const q of [a,b])w.trails[q.id].at(-1).points.push([q.x,q.y]);if(w.events.length<500)w.events.push({kind:'ball',time:w.time,ids:[a.id,b.id],x:(a.x+b.x)/2,y:(a.y+b.y)/2,impact:-rel,impulse:j,normal:[nx,ny],centers:{[a.id]:[a.x,a.y],[b.id]:[b.x,b.y]},before,after:Object.fromEntries([a,b].map(q=>[q.id,ballMotion(q)])),energyBefore:preEnergy,energyAfter:ballEnergy(a,c)+ballEnergy(b,c)});}
 // Each pocket is a throat plane with two flared jaws and a capture plane.
 // Units are meters. This is a planar approximation, not a 3D drop simulation.
+// Embedded to keep the deterministic physics core standalone for frozen fixtures.
+export const roundedPocketJaw=(()=>{
+// Planar, worn-pocket fillet in SI metres. This is a geometric simulator
+// preset, not a measurement of damage to a particular table.
+const TAU=2*Math.PI;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const add=(q,v,n)=>[q[0]+v[0]*n,q[1]+v[1]*n];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+const unit=(x,y)=>{const d=Math.hypot(x,y);return [x/d,y/d];};
+
+// Points run from the field's straight cushion into the aperture. The
+// transverse extremum is included explicitly, so the two actual convex lip
+// noses (not their virtual sharp intersections) preserve the selected width.
+return function roundedPocketJaw(p,sign,c){
+ if(sign!==-1&&sign!==1)return null;
+ const radius=Number(c.jawRound);
+ if(!Number.isFinite(radius)||radius<=0)return null;
+ const across=[sign*p.tx,sign*p.ty], nominal=add([p.x,p.y],across,p.m);
+ const [x,y]=nominal,mid=p.id==='TM'||p.id==='BM';
+ const rail=mid?across:Math.min(Math.abs(y),Math.abs(y-c.height))<1e-8?[x<c.width/2?1:-1,0]:[0,y<c.height/2?1:-1];
+ const backVector=[p.depth*p.nx+p.flare*across[0],p.depth*p.ny+p.flare*across[1]],jaw=unit(...backVector);
+ const half=Math.acos(Math.max(-1,Math.min(1,dot(rail,jaw))))/2;
+ const bisector=unit(rail[0]+jaw[0],rail[1]+jaw[1]);
+ const centerOffset=add([0,0],bisector,radius/Math.sin(half));
+ const trim=radius/Math.tan(half);
+ const shift=(radius-dot(centerOffset,across))/dot(rail,across);
+ const apex=add(nominal,rail,shift),center=add(apex,centerOffset,1);
+ const railTangent=add(apex,rail,trim),jawTangent=add(apex,jaw,trim);
+ const rear=add(apex,backVector,1),tip=add(center,across,-radius);
+ const a=Math.atan2(railTangent[1]-center[1],railTangent[0]-center[0]);
+ const b=Math.atan2(jawTangent[1]-center[1],jawTangent[0]-center[0]);
+ const turn=wrap(b-a),tipAngle=Math.atan2(-across[1],-across[0]);
+ let tipFrac=wrap(tipAngle-a)/turn;
+ if(tipFrac<0)tipFrac+=TAU/Math.abs(turn);
+ const steps=Math.max(2,Math.ceil(Math.abs(turn)/(Math.PI/12)));
+ const fractions=Array.from({length:steps-1},(_,i)=>(i+1)/steps).filter(t=>Math.abs(t-tipFrac)>1e-9);
+ if(tipFrac>0&&tipFrac<1)fractions.push(tipFrac);
+ const curve=fractions.sort((p,q)=>p-q).map(t=>t===tipFrac?tip:add(center,[Math.cos(a+t*turn),Math.sin(a+t*turn)],radius));
+ const points=[railTangent,...curve,jawTangent,rear];
+ return {nominal,tip,railTangent,jawTangent,rear,points,radius};
+};
+})();
 export function pocketGeometry(c=MODEL){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,k=Math.SQRT1_2;return [
 {id:'TL',x:a/2,y:a/2,nx:-k,ny:-k,tx:k,ty:-k,m:c.corner/2},
 {id:'TR',x:W-a/2,y:a/2,nx:k,ny:-k,tx:k,ty:k,m:c.corner/2},
@@ -125,7 +168,17 @@ export function pocketGeometry(c=MODEL){const W=c.width,H=c.height,a=c.corner/Ma
 {id:'TM',x:W/2,y:0,nx:0,ny:-1,tx:1,ty:0,m:c.middle/2},
 {id:'BM',x:W/2,y:H,nx:0,ny:1,tx:-1,ty:0,m:c.middle/2}
 ].map(p=>({...p,depth:c.jawDepth,flare:c.jawFlare}));}
-function segments(c){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,m=c.middle/2,C=W/2,rails=[[a,0,C-m,0],[C+m,0,W-a,0],[a,H,C-m,H],[C+m,H,W-a,H],[0,a,0,H-a],[W,a,W,H-a]].map(s=>({s,kind:'rail'}));for(const p of pocketGeometry(c))for(const sign of [-1,1])rails.push({kind:'jaw',pocket:p.id,s:[p.x+sign*p.m*p.tx,p.y+sign*p.m*p.ty,p.x+p.depth*p.nx+sign*(p.m+p.flare)*p.tx,p.y+p.depth*p.ny+sign*(p.m+p.flare)*p.ty]});return rails;}
+function segments(c){const W=c.width,H=c.height,a=c.corner/Math.SQRT2,m=c.middle/2,C=W/2,rails=[[a,0,C-m,0],[C+m,0,W-a,0],[a,H,C-m,H],[C+m,H,W-a,H],[0,a,0,H-a],[W,a,W,H-a]].map(s=>({s,kind:'rail'}));if(c.pocketProfile==='worn'&&Number.isFinite(c.jawRound)&&c.jawRound>0){
+ const jaws=[];
+ for(const p of pocketGeometry(c))for(const sign of [-1,1]){
+  const lip=roundedPocketJaw(p,sign,c),{nominal,railTangent,points}=lip;
+  for(const rail of rails)for(const i of [0,2])if(Math.hypot(rail.s[i]-nominal[0],rail.s[i+1]-nominal[1])<1e-8){
+   rail.s[i]=railTangent[0];rail.s[i+1]=railTangent[1];
+  }
+  for(let i=1;i<points.length;i++)jaws.push({kind:'jaw',pocket:p.id,s:[...points[i-1],...points[i]]});
+ }
+ return rails.concat(jaws);
+}for(const p of pocketGeometry(c))for(const sign of [-1,1])rails.push({kind:'jaw',pocket:p.id,s:[p.x+sign*p.m*p.tx,p.y+sign*p.m*p.ty,p.x+p.depth*p.nx+sign*(p.m+p.flare)*p.tx,p.y+p.depth*p.ny+sign*(p.m+p.flare)*p.ty]});return rails;}
 function cushionCalibrationWeight(speed,angle,relativeSlip){
   const headOn=clamp((14-angle*180/Math.PI)/5,0,1);
   const measuredSpeed=Math.min(clamp((speed-.35)/.25,0,1),clamp((1.65-speed)/.25,0,1));

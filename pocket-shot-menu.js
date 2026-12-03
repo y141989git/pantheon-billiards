@@ -1,4 +1,4 @@
-import {createPhysicsClient} from './physics-client.js?v=137';
+import {createPhysicsClient} from './physics-client.js?v=146';
 
 const labels = {
   object: ['Чужой', 'Прицельный шар в лузу'],
@@ -8,7 +8,7 @@ const labels = {
 };
 
 export function mountPocketShotMenu(parent, apply) {
-  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=137', import.meta.url), {type: 'module'}));
+  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=146', import.meta.url), {type: 'module'}));
   const dialog = document.createElement('dialog');
   dialog.id = 'labPocketPlans';
   dialog.setAttribute('aria-labelledby', 'labPlanTitle');

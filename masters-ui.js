@@ -1,5 +1,5 @@
 import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
-import {tableMarkup,field,scale} from './table.js?v=144';
+import {tableMarkup,field,scale} from './table.js?v=146';
 const NS='http://www.w3.org/2000/svg';
 const SPINS=[
  ['Центр',0,0],['Верх',.36,0],['Верхний правый',.30,.30],['Правый',0,.36],
