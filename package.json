@@ -1,10 +1,11 @@
 {
   "name": "pantheon-billiards",
-  "version": "0.105.0",
+  "version": "0.106.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test.js",
-    "start": "python3 -m http.server 8080"
+    "test": "node --test test.js tools/physics-benchmark.test.mjs",
+    "start": "python3 -m http.server 8080",
+    "accuracy": "node tools/physics-benchmark.mjs --strict --out physics-accuracy"
   }
 }

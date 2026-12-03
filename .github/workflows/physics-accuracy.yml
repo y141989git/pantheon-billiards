@@ -1,0 +1,60 @@
+name: Physics accuracy
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  accuracy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare fixed match references
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -u
+          folder=docs/match-analysis/accuracy
+          bench="$GITHUB_WORKSPACE"
+          frozen_changed=0
+          if [[ -n "$BASE_SHA" && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]] && git cat-file -e "$BASE_SHA:$folder/reference-v1.json" 2>/dev/null; then
+            bench="$RUNNER_TEMP/physics-candidate"
+            git worktree add --detach "$bench" HEAD || exit 2
+            # The protected side supplies the checks and reference. The copied
+            # suite still imports the candidate physics from this worktree.
+            for path in "$folder/evidence-v1.json" "$folder/reference-v1.json" tools/physics-benchmark.mjs tools/physics-benchmark.test.mjs; do
+              git show "$BASE_SHA:$path" > "$bench/$path" || exit 2
+              if ! cmp -s "$path" "$bench/$path"; then frozen_changed=1; fi
+            done
+          fi
+          status=0
+          (cd "$bench" && node tools/physics-benchmark.mjs --strict --out "$GITHUB_WORKSPACE/physics-accuracy") || status=$?
+          (cd "$bench" && node --test tools/physics-benchmark.test.mjs) || status=1
+          if [[ -f physics-accuracy/report.md ]]; then
+            cat physics-accuracy/report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '## Physics accuracy\n\nBenchmark failed before an accuracy report could be generated. See the run log.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "$frozen_changed" == 1 ]]; then
+            printf '\n**Frozen reference or suite changed.** The report used the previous reference and suite; this check fails to prevent silent rebaselining.\n' >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Frozen accuracy reference or suite changed"
+            status=1
+          fi
+          exit "$status"
+      - name: Save physics report (JSON and Markdown)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: physics-accuracy
+          path: physics-accuracy/
+          if-no-files-found: warn
