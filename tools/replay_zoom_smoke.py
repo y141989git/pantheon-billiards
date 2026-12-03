@@ -162,6 +162,18 @@ def check_replay_early_end(browser, url):
         }""")
         page.reload()
         table=page.locator("#labTable")
+        page.locator("#labReplayRate").select_option(".5")
+        page.evaluate("""() => {
+          const table=document.querySelector('#labTable'),lens=document.querySelector('#labMissLens');
+          window.jawFrame=null;
+          const obs=new MutationObserver(()=>{
+            if(table.dataset.replayResolution==='jaw'&&!lens.hidden&&lens.getClientRects().length){
+              window.jawFrame={text:lens.querySelector('figcaption').textContent,time:Number(lens.dataset.replayTime)};
+            }
+          });
+          obs.observe(table,{attributeFilter:['data-replay-resolution']});
+          obs.observe(lens,{attributeFilter:['hidden','data-focus','data-replay-time']});
+        }""")
         table.focus()
         page.keyboard.press("Space")
         page.locator("#labLiveReplay").click()
@@ -169,9 +181,8 @@ def check_replay_early_end(browser, url):
         recorded = page.evaluate("""() => localStorage.getItem('pantheon-shots-v1')""")
         assert recorded
         page.wait_for_function("""() => JSON.parse(localStorage.getItem('pantheon-shots-v1') || '[]').length === 1""")
-        expect(table).to_have_attribute("data-replay-resolution","jaw",timeout=12000)
-        expect(page.locator("#labMissLens")).to_be_visible()
-        expect(page.locator("#labMissLens figcaption")).to_contain_text("Касание губок")
+        page.wait_for_function("""window.jawFrame?.text.includes('Касание губок')&&
+            Number.isFinite(window.jawFrame.time)""",timeout=16000)
         expect(table).not_to_have_attribute("data-replay-phase","flight",timeout=3200)
         expect(page.locator("#labMissLens")).to_be_hidden()
         assert page.evaluate("localStorage.getItem('pantheon-shots-v1')") == recorded
