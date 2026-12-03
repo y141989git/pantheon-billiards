@@ -272,8 +272,14 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             data=page.evaluate(mobile)
             assert all(data[k] for k in ("rotated","wide","ordered","separate","static")),data
             assert data["left"]>data["right"] and data["board"]>140 and data["side"]>25 and data["pull"]>24,data
+            nav=page.locator("#labGameTools>.labGameTop .labGameNav button:visible")
+            expect(nav).to_have_count(2)
             page.locator("#labMenuToggle").tap()
             expect(page.locator("#labExtras")).to_be_visible()
+            expect(page.locator("#labMobileQuickActions button:visible")).to_have_count(7)
+            expect(page.locator("#labExtras #labBallSet")).to_be_visible()
+            overlay=page.locator("#labExtras").evaluate("el=>[el.clientWidth,el.clientHeight,el.parentElement.clientWidth,el.parentElement.clientHeight]")
+            assert overlay[0]>.80*overlay[2] and overlay[1]>.80*overlay[3],overlay
             page.locator("#labExtrasClose").tap()
             page.screenshot(path=output / f"{width}-table-portrait-fallback.png")
             page.set_viewport_size({"width":844,"height":390})
@@ -281,6 +287,19 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             data=page.evaluate(mobile)
             assert all(data[k] for k in ("wide","ordered","separate","static")),data
             expect(page.locator("#labExitFullscreen")).to_be_visible()
+            alignment=page.evaluate("""() => {
+                const b=s=>document.querySelector(s).getBoundingClientRect();
+                const rail=b('#labTable [data-rail-furniture] > rect');
+                const power=b('#labPanel .labGameBottom'),side=b('#labMouseStrokePanel');
+                const nav=b('#labGameTools>.labGameTop'),cut=b('#labCutPanel');
+                return {rail:[rail.left,rail.right,rail.height],power:[power.left,power.right,power.bottom],
+                        side:[side.left,side.right],outer:innerHeight,nav:nav.bottom,cut:cut.top};
+            }""")
+            rail,power,side=alignment["rail"],alignment["power"],alignment["side"]
+            assert abs(rail[0]-power[0])<8 and abs(rail[1]-power[1])<8,alignment
+            assert rail[0]<14 and rail[2]>300 and power[2]<=alignment["outer"]+1,alignment
+            assert abs(side[0]-power[0])<2 and abs(side[1]-power[1])<2,alignment
+            assert alignment["nav"]<=alignment["cut"] and alignment["cut"]-alignment["nav"]<14,alignment
             page.screenshot(path=output / f"{width}-table-landscape.png")
             page.locator("#labExitFullscreen").tap()
             page.wait_for_function("!document.fullscreenElement && !document.body.classList.contains('labImmersive')")
@@ -942,7 +961,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         expect(report.locator("svg")).to_have_count(2)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         page.locator("#engineOpenHistory").click()
-        expect(page.locator("#historyEntries")).to_contain_text("0.134")
+        expect(page.locator("#historyEntries")).to_contain_text("0.135")
         page.locator("#historyToEquipment").click()
         expect(report).to_be_visible()
         if report_width>1024:
