@@ -816,3 +816,9 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labContro
 /* The oak finish is a light swatch, even in dark theme. */
 #labPanel #labClothMenu .labRailColors [data-rail-theme=oak]{color:#16100b;text-shadow:none}
 #labPanel #labExtras output{color:var(--text)}
+#labPanel #labPocketGallery{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-block:6px;
+}
+#labPanel #labPocketGallery .labPocketGalleryPiece svg{
+ width:min(100%,66px);justify-self:center;
+}

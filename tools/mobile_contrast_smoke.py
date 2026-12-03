@@ -57,6 +57,8 @@ def check_mobile_contrast(browser, url, output):
             cloth.tap()
             appearance = page.locator("#labClothMenu")
             expect(appearance.locator("#labPocketGallery")).to_be_visible()
+            cards = appearance.locator("#labPocketGallery button").evaluate_all("(cards) => cards.map(card => card.getBoundingClientRect().top)")
+            assert len(cards) == 3 and max(cards)-min(cards) < 2, cards
             page.locator('[data-pocket-gallery-profile="worn"]').tap()
             expect(page.locator('[data-pocket-gallery-profile="worn"]')).to_have_attribute("aria-pressed","true")
             looks = appearance.evaluate(AUDIT)
