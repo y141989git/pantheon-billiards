@@ -341,3 +341,42 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labMissReview:not([h
 #labPanel .labMissLens figcaption,#labPanel .labMissLens button{position:absolute;top:4px;color:#fff;background:#142937dc;border-radius:4px}
 #labPanel .labMissLens figcaption{left:4px;font-size:10px;padding:2px 4px;pointer-events:none}
 #labPanel .labMissLens button{right:4px}
+
+/* Desktop fit keeps the essentials above the browser fold at native zoom. */
+#labPanel.labFitDesk .labGameBottom>.labMouseStrokePanel #labMouseStroke{height:clamp(54px,9dvh,80px)!important}
+body.labActive #labPanel.labFitDesk:not(.labLandscape) .labLeftColumn .labBoardWrap{
+ width:100%!important;height:auto!important;max-height:var(--lab-fit-board,500px)!important;aspect-ratio:764/422!important;
+}
+body.labActive #labPanel.labFitDesk:not(.labLandscape) #labTable{
+ width:100%!important;height:100%!important;max-height:var(--lab-fit-board,500px)!important;aspect-ratio:764/422!important
+}
+body.labActive #labPanel.labFitDesk:not(.labLandscape) .labGameBody{
+ grid-template-rows:auto!important;align-items:start!important
+}
+body.labActive #labPanel.labFitDesk:not(.labLandscape) .labLeftColumn{
+ height:auto!important;grid-template-rows:auto auto!important;overflow:visible!important
+}
+body.labImmersive #labPanel.labFitDesk:not(.labLandscape) .labGameBody{overflow:auto!important}
+body.labActive #labPanel.labFitDesk:not(.labLandscape) .labGameTools{
+ max-height:calc(var(--lab-fit-board,500px) + 115px)!important;overflow:auto!important;min-height:0!important
+}
+@media(min-width:840px) and (max-height:730px) and (pointer:fine){
+ #labPanel.labFitDesk #labCutGraphic{max-height:74px}
+ #labPanel.labFitDesk #labTipLarge{max-height:121px}
+ #labPanel.labFitDesk .labAimToolbar{padding-block:3px}
+ #labPanel.labFitDesk .labGameTop{gap:4px}
+}
+
+@media(min-width:840px) and (max-width:1000px) and (max-height:550px) and (pointer:fine){
+ body.labActive #labPanel.labFitDesk:not(.labLandscape):not([hidden]) .labGameBody{
+  grid-template-columns:minmax(0,1fr) clamp(210px,25vw,280px)!important;gap:8px!important
+ }
+ body.labActive #labPanel.labFitDesk:not(.labLandscape):not([hidden]) .labGameTools{
+  position:static!important;inset:auto!important;display:flex!important;flex-direction:column!important;
+  justify-content:flex-start!important;align-items:stretch!important;gap:5px!important;width:100%!important
+ }
+ body.labActive #labPanel.labFitDesk:not(.labLandscape):not([hidden]) .labGameTools #labCutPanel,
+ body.labActive #labPanel.labFitDesk:not(.labLandscape):not([hidden]) .labGameTools .labTipPrimary{
+  display:block!important
+ }
+}

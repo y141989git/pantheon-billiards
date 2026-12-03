@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=122');
+  assert.equal(entry,'app.js?v=123');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -766,4 +766,19 @@ test('a direct near-mouth guide can identify the goal without an asynchronous po
  const pockets=pocketGeometry();
  assert.equal(suggestedReviewPocket([.32,1.56],[-.295,.165],{kind:'rail',point:[.085,1.697]},pockets),'BL');
  assert.equal(suggestedReviewPocket([.32,1.56],[1,0],{kind:'rail',point:[3.46,1.56]},pockets),null);
+});
+
+import {cueSideProfile,sidePointerTravel} from './mouse-stroke.js';
+test('side projection uses vertical contact and leaves room for the full cue and follow',()=>{
+ for(const w of [760,1024,1800]){
+  const level=cueSideProfile(w),high=cueSideProfile(w,.4,45,.1),low=cueSideProfile(w,-.4);
+  assert.ok(high.cy<level.cy&&level.cy<low.cy&&high.ballX>w*.72);
+  for(const p of [level,high,low]){
+   assert.ok(p.cx-(1.55+.44)*p.scale*Math.cos(p.angle)>0);
+   assert.ok(p.cy-(1.55+.44)*p.scale*Math.sin(p.angle)>0);
+   assert.ok(p.ballX+.32*p.scale<w);
+   assert.equal(sidePointerTravel(p.cx,p),0);
+   assert.ok(sidePointerTravel(p.cx-.3*p.scale,p)>0&&sidePointerTravel(p.cx+.3*p.scale,p)<0);
+  }
+ }
 });

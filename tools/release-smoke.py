@@ -80,6 +80,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 board.evaluate("(el,v)=>el.setAttribute('viewBox',v)",before)
             page.locator("header [data-mode=russian]").click()
             page.locator("#coachToggle").click()
+        if width >= 1024:
+            page.set_viewport_size({"width":990,"height":536})
+            page.evaluate("window.scrollTo(0,0)")
+            page.wait_for_function("""() => {
+                const b=s=>document.querySelector(s).getBoundingClientRect();
+                return b('#labTable').top>=0 && b('#labTable').height>155 && b('#labStrike').bottom<=innerHeight-2
+                       && b('#labMouseStroke').height<=80 && b('.labPullShot').bottom<=innerHeight
+                       && b('#labTipLarge').height>35 && b('#labTipLarge').top<innerHeight-35;
+            }""",timeout=6000)
+            page.screenshot(path=output / f"{width}-native-zoom-fit.png")
+            page.set_viewport_size({"width":width,"height":height})
         def capture(name, selector):
             element = page.locator(selector).first
             expect(element).to_be_visible()
@@ -222,10 +233,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert shot_settings() == preset, [shot_settings(), preset]
             manual = page.locator("#labMouseStroke")
             manual.scroll_into_view_if_needed()
-            coords = manual.evaluate("""el => [140, 400, 40].map(x => {
-                const p = new DOMPoint(x, 56).matrixTransform(el.getScreenCTM());
+            coords = manual.evaluate("""el => { const ball=el.querySelector('[data-cue-ball]'), x=Number(ball.getAttribute('cx')), r=Number(ball.getAttribute('r')); return [x-r,x-r-9*r,x+5*r].map(x => {
+                const p = new DOMPoint(x, 44).matrixTransform(el.getScreenCTM());
                 return [p.x, p.y];
-            })""")
+            })}""")
             page.mouse.move(*coords[0])
             page.mouse.down()
             page.mouse.move(*coords[1])
@@ -261,7 +272,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 const power=document.querySelector('#labPower'), box=s=>document.querySelector(s).getBoundingClientRect();
                 const set=v=>{power.value=v;power.dispatchEvent(new Event('input'))};
                 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-                const y=n=>Number(n.getAttribute('transform').match(/translate\\([^ ]+ ([^)]+)/)[1]);
+                const y=n=>n.dataset.tipX?Number(n.dataset.tipX):n.transform.baseVal.getItem(0).matrix.e;
                 set(3.49);await delay(400);const before=[y(b),y(t),top.getAttribute('transform'),fingers.getAttribute('transform')];
                 set(4);const immediate=[y(b),y(t)];await delay(85);const mid=[y(b),y(t)];
                 await delay(350);const after=[y(b),y(t),top.getAttribute('transform'),fingers.getAttribute('transform')];
@@ -272,7 +283,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 return {before,immediate,mid,after,start,end:xy(),widths:[box('#labMouseStroke').width,box('.labPullShot').width]};
             }""")
             assert side_data["immediate"] == side_data["before"][:2], side_data
-            assert all(side_data["before"][i] < side_data["mid"][i] < side_data["after"][i] for i in range(2)), side_data
+            assert all(side_data["before"][i] > side_data["mid"][i] > side_data["after"][i] for i in range(2)), side_data
             assert side_data["before"][2] != side_data["after"][2] and side_data["start"]==side_data["end"], side_data
             assert side_data["before"][3] != side_data["after"][3], side_data
             assert abs(side_data["widths"][0]-side_data["widths"][1])<=2.1, side_data
@@ -291,7 +302,24 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labMouseStroke [data-side-distance]")).to_have_text("Биток → чужой: 10.0 см")
             near=page.locator("#labMouseStroke [data-side-target]")
             expect(near).to_be_visible()
-            assert abs(float(near.get_attribute("cx"))-(159.28-36))<.01
+            info=page.evaluate("""() => {
+                const s=document.querySelector('#labMouseStroke'), num=(a,k)=>Number(s.querySelector(a).getAttribute(k));
+                const ball=num('[data-cue-ball]','cx'), r=num('[data-cue-ball]','r'), target=num('[data-side-target]','cx');
+                const tip=s.querySelector('[data-cue-motion]');
+                const before=Number(tip.dataset.tipY);
+                document.querySelector('[data-tip-length="1"]').click();
+                const after=Number(tip.dataset.tipY);
+                document.querySelector('#labCueElevation').focus();
+                document.querySelector('#labCueElevation').value=45;
+                document.querySelector('#labCueElevation').dispatchEvent(new Event('input'));
+                const butt=new DOMPoint(0,1550*.36).matrixTransform(tip.transform.baseVal.getItem(0).matrix);
+                return {ball,r,target,width:s.viewBox.baseVal.width,before,after,butt:[butt.x,butt.y]};
+            }""")
+            assert abs((info["target"]-info["ball"])/info["r"] - .10/.034)<.01,info
+            assert info["ball"]>.72*info["width"] and info["after"]<info["before"],info
+            assert 0<info["butt"][0]<info["ball"] and 0<info["butt"][1]<info["after"],info
+            page.locator("#labCueElevation").press("Home")
+            page.locator("#labCenter").evaluate("el=>el.click()")
             top_bridge=page.locator('[data-cue-hand="bridge"]')
             side_bridge=page.locator('#labMouseStroke [data-cue-bridge]')
             def click_bridge(bridge):
@@ -343,6 +371,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 return f(el)/f(board)
             }""")
             assert abs(zoom-2)<.02,zoom
+            page.wait_for_function("""() => {
+                const top=document.querySelector('#lab-one [data-surface] g'), zoom=document.querySelector('#review-one [data-surface] g');
+                return top?.getAttribute('transform') && zoom?.getAttribute('transform')===top?.getAttribute('transform');
+            }""",timeout=5000)
+
             page.screenshot(path=output / f"{width}-miss-lens.png")
             page.locator("#labReplay").click()
             expect(lens).to_be_hidden()
