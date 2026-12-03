@@ -133,3 +133,43 @@ def check_replay_zoom(browser, url, output):
         assert phases[-2:]==["jaw","pocket"], phases
     finally:
         page.close()
+
+    check_replay_early_end(browser, url)
+
+
+def check_replay_early_end(browser, url):
+    """A long reject reenacts the last jaw, then restores the recorded result."""
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
+    try:
+        page.goto(url)
+        page.evaluate("""async () => {
+            const {field}=await import('./table.js?v=136');
+            const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+            const layout={cue:to(1.77,.93),one:to(1.77,.14)};
+            sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({
+                layout,initial:layout,heading:-Math.PI/2,mode:'free',power:3,
+                striker:'cue',target:'one',side:0,vertical:0,reality:'exact'
+            }));
+        }""")
+        page.reload()
+        table=page.locator("#labTable")
+        table.focus()
+        page.keyboard.press("Space")
+        page.locator("#labLiveReplay").click()
+        expect(table).to_have_attribute("data-replay-phase", "setup", timeout=12000)
+        recorded = page.evaluate("""() => localStorage.getItem('pantheon-shots-v1')""")
+        assert recorded
+        page.wait_for_function("""() => JSON.parse(localStorage.getItem('pantheon-shots-v1') || '[]').length === 1""")
+        expect(table).to_have_attribute("data-replay-resolution","jaw",timeout=12000)
+        expect(page.locator("#labMissLens")).to_be_visible()
+        expect(page.locator("#labMissLens figcaption")).to_contain_text("Касание губок")
+        expect(table).not_to_have_attribute("data-replay-phase","flight",timeout=3200)
+        expect(page.locator("#labMissLens")).to_be_hidden()
+        assert page.evaluate("localStorage.getItem('pantheon-shots-v1')") == recorded
+        restored = page.locator("#lab-one").get_attribute("transform")
+        assert restored and restored != "translate(0 0)"
+        final_pos = page.evaluate("""() => JSON.parse(localStorage.getItem('pantheon-shots-v1')).at(-1).after.layout.one""")
+        shown = [float(s) for s in restored.split(")")[0][10:].split()]
+        assert all(abs(x-y)<1e-5 for x,y in zip(final_pos, shown))
+    finally:
+        page.close()

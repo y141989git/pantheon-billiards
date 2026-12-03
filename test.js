@@ -797,7 +797,7 @@ test('practice presets return exact centre-ball pots and one-tip in-offs without
  }
 });
 
-import {diagnoseMiss,suggestedReviewPocket} from './miss-review.js';
+import {diagnoseMiss,firstShotContact,suggestedReviewPocket} from './miss-review.js';
 test('realistic missed pot uses recorded collision, not predicted ideal trajectory',()=>{
  const p=pocketGeometry().find(x=>x.id==='BL'), cfg={...MODEL,railCueAssist:true,squirtDegrees:0,cueElevation:0};
  const layout=[{id:'cue',x:2.9,y:.38},{id:'one',x:.32,y:1.56}],a=2.7146057912131543;
@@ -807,11 +807,32 @@ test('realistic missed pot uses recorded collision, not predicted ideal trajecto
  assert.ok(ideal.potted.includes('one'));assert.ok(!actual.potted.includes('one'));
  assert.equal(diagnoseMiss(ideal,shot),null);
  assert.equal(diagnoseMiss(actual,{...shot,reality:'exact'}),null);
- assert.equal(diagnoseMiss(actual,{...shot,intent:null}),null);
+ const inferred=diagnoseMiss(actual,{...shot,intent:null});
+ assert.equal(inferred?.id,'one');assert.equal(inferred?.pocket,'BL');
  const reason=diagnoseMiss(actual,shot);
- assert.match(reason.reason,/дальнюю губку/);assert.match(reason.detail,/резка/);
+ assert.match(reason.reason,/дальнюю губку/);assert.match(reason.detail,/Резка: прицел 100%, факт/);
  assert.equal(reason.time,actual.events.find(e=>e.kind==='jaw'&&e.pocket==='BL'&&e.ids.includes('one')).time);
  assert.deepEqual(reason.center,[p.x,p.y]);
+});
+
+test('actual overlap is locked to the first ball collision, not rolling centres or a later collision',()=>{
+ const first={kind:'ball',ids:['cue','one'],centers:{cue:[0,0],one:[.06,-.01675]},before:{cue:{vx:4,vy:0}}};
+ const later={...first,ids:['cue','two'],centers:{cue:[1,0],two:[1.06,-.04489]}};
+ const world={c:{radius:.0335},events:[first,later],balls:[{id:'cue',x:2,y:1},{id:'one',x:3,y:1.5}]};
+ assert.equal(firstShotContact(world,'cue').target,'one');
+ assert.equal(firstShotContact(world,'cue').cut,.25);
+ assert.equal(firstShotContact({...world,events:[]},'cue'),null);
+});
+
+test('review finds an observed cue jaw without treating it as a predicted pot or a miscued aim',()=>{
+ const p=pocketGeometry().find(x=>x.id==='TM'),shot={striker:'cue',target:'one',reality:'realistic'};
+ const jaw={kind:'jaw',ids:['cue'],pocket:'TM',x:p.x-.016,y:p.y+.02,time:1.3};
+ const rail={kind:'rail',ids:['cue'],x:.8,y:.034,time:.2,ny:1};
+ const w={c:MODEL,events:[rail,jaw],pockets:pocketGeometry(),balls:[{id:'cue',x:1,y:.4}]};
+ const info=diagnoseMiss(w,shot);assert.equal(info.id,'cue');assert.equal(info.pocket,'TM');
+ assert.match(info.reason,/губку/);assert.equal(info.detail,'');
+ assert.equal(diagnoseMiss({...w,events:[rail]},shot),null);
+ assert.equal(diagnoseMiss({...w,events:[jaw,{kind:'pocket',ids:['cue'],pocket:'TM'}]},shot),null);
 });
 
 import {clothNapDef} from './cloth-nap.js';

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCameras,replayZoomCenter} from '../replay-zoom.js';
+import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached} from '../replay-zoom.js';
 import {makeWorld,step,strike,MODEL} from '../physics-russian.js';
 
 test('Slow Mo magnifier is on by default and remembers explicit off',()=>{
@@ -147,4 +147,37 @@ test('a wrong pocket pot is not substituted for an explicitly called pocket',()=
  world.time=events.find(e=>e.kind==='pocket').time;
  const otherCall={...shot,goalTarget:'one',goalPocket:'BL'};
  assert.equal(replayZoomCameras()(world,null,undefined,{events,shot:otherCall}).pocket,null);
+});
+
+test('automatic replay end waits for the actual pot after both jaw contacts',()=>{
+ const balls=[{id:'cue',x:1.76,y:.24},{id:'one',x:1.76,y:.14}];
+ const {source}=compare(balls,-Math.PI/2,1.4);
+ const decision=replayPocketResolution(source,shot);
+ assert.equal(decision.kind,'pocket');
+ const idx=source.events.findIndex(e=>e.kind==='pocket'&&e.ids[0]==='one');
+ assert.ok(idx>2);
+ assert.equal(replayResolutionReached(decision,source.events.slice(0,idx)),false);
+ assert.equal(replayResolutionReached(decision,source.events.slice(0,idx+1)),true);
+});
+
+test('automatic replay end waits for the last decisive jaw on a confirmed reject',()=>{
+ const balls=[{id:'cue',x:1.77,y:.93},{id:'one',x:1.77,y:.14}];
+ const {source}=compare(balls,-Math.PI/2,3);
+ assert.ok(!source.potted.includes('one'));
+ const decision=replayPocketResolution(source,{...shot,intent:{ball:'one',pocket:'TM'}});
+ assert.equal(decision.kind,'jaw');
+ assert.equal(decision.time,source.events.filter(e=>e.kind==='jaw'&&e.ids[0]==='one').at(-1).time);
+ assert.ok(source.time-decision.time>4);
+ assert.equal(replayResolutionReached(decision,source.events),true);
+});
+
+test('automatic replay end does not stop at a remote rail, tangential pass or uncalled rail',()=>{
+ const pocket={id:'TM',x:1.75,y:0},near={kind:'rail',ids:['one'],time:.2,x:1.85,y:.035,before:{one:{vx:0,vy:-1}}};
+ const called={...shot,intent:{ball:'one',pocket:'TM'}},world=e=>({events:[e],pockets:[pocket],termination:'rest'});
+ assert.equal(replayPocketResolution(world(near),shot),null);
+ assert.equal(replayPocketResolution(world({...near,x:2.1}),called),null);
+ assert.equal(replayPocketResolution(world({...near,before:{one:{vx:1,vy:0}}}),called),null);
+ const d=replayPocketResolution(world(near),called);
+ assert.equal(d.kind,'miss');
+ assert.equal(replayResolutionReached(d,[near]),true);
 });

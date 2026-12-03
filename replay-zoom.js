@@ -164,3 +164,43 @@ export function replayZoomCameras(){
   };
  };
 }
+
+
+// Pick a decisive event from the *completed live* shot, never turn the first
+// rebound into a verdict. In particular, a later pot wins over its earlier jaw.
+export function replayPocketResolution(finished,shot,review=null){
+ if(!finished||finished.running||finished.termination!=='rest')return null;
+ const es=(finished.events??[]).filter(e=>Number.isFinite(e.time)&&idOf(e));
+ const explicit=shot?.intent?.ball&&shot.intent.pocket?{id:shot.intent.ball,pocket:shot.intent.pocket}
+   :shot?.goalPocket&&shot.goalTarget?{id:shot.goalKind==='self'?shot.striker:shot.goalTarget,pocket:shot.goalPocket}:null;
+ const inferred=shot?.reviewIntent;
+ const goal=explicit??(review?.id&&review.pocket?{id:review.id,pocket:review.pocket}:null)
+   ??(inferred?.ball&&inferred.pocket?{id:inferred.ball,pocket:inferred.pocket}:null);
+ const relevant=e=>goal?idOf(e)===goal.id:idOf(e)===shot?.target||idOf(e)===shot?.striker;
+ const result=(e,p,kind=e.kind)=>({kind,pocket:p.id,id:idOf(e),time:e.time,center:mouth(p),points:[]});
+ const pots=es.filter(e=>e.kind==='pocket'&&relevant(e)&&eventPocket(e,finished));
+ const pot=(goal?pots.find(e=>e.pocket===goal.pocket):null)??pots.find(e=>idOf(e)===shot?.target)??pots[0];
+ if(pot)return result(pot,eventPocket(pot,finished));
+ // Use the last relevant pocket incident, not an early bounce in a complex shot.
+ // A regular cushion is a near-pocket miss only for a known target and mouth,
+ // with the ball actually approaching the mouth (not merely travelling along its rail).
+ for(const e of es.slice().reverse()){
+  if(!relevant(e))continue;
+  if(e.kind==='jaw'){
+   const p=eventPocket(e,finished);if(p&&(!goal||e.pocket===goal.pocket))return result(e,p);
+  }else if(e.kind==='rail'&&goal){
+   const p=lookup(finished,goal.pocket),v=e.before?.[idOf(e)];
+   if(p&&dist(pos(e),mouth(p))<=.18&&v&&(p.x-e.x)*v.vx+(p.y-e.y)*v.vy>0){
+    return result(e,p,'miss');
+   }
+  }
+ }
+ return null;
+}
+
+export function replayResolutionReached(incident,events){
+ if(!incident)return false;
+ const kind=incident.kind==='miss'?'rail':incident.kind;
+ return events.some(e=>e.kind===kind&&idOf(e)===incident.id&&Math.abs(e.time-incident.time)<.001
+   &&(kind==='rail'||e.pocket===incident.pocket));
+}

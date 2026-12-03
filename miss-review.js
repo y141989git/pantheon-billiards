@@ -6,24 +6,45 @@ function shotGoals(shot){
  if(i?.ball&&i.pocket)return [{id:i.ball,pocket:i.pocket}];
  return Array.isArray(i?.nominal)?i.nominal.filter(x=>x.id&&x.pocket):[];
 }
+// Measure overlap from the executed approach vector and centres at the first
+// ball collision; never use the position of rolling balls as a new aim.
+export function firstShotContact(world,striker){
+ const event=world?.events?.find(e=>e.kind==='ball'&&e.ids?.includes(striker));
+ if(!event)return null;
+ const target=event.ids.find(k=>k!==striker),a=event.centers?.[striker],b=event.centers?.[target],v=event.before?.[striker];
+ const speed=Math.hypot(v?.vx??0,v?.vy??0),radius=world.c?.radius??.034;
+ const cut=a&&b&&speed>.01&&radius>0?Math.max(-1,Math.min(1,-(v.vx*(b[1]-a[1])-v.vy*(b[0]-a[0]))/(speed*2*radius))):null;
+ return {event,target,cut:Number.isFinite(cut)?cut:null};
+}
+
+// A near-pocket failure can be reviewed without a called pocket or a
+// completed preview. This identifies an observed event, not an intention.
+function observedNearPocket(world,shot,hit){
+ const ids=new Set([shot.striker,shot.target,hit?.ids?.find(id=>id!==shot.striker)]);
+ const events=world.events??[],pockets=world.pockets??[];
+ for(const kind of ['jaw','rail'])for(const event of events){
+  if(event.kind!==kind||hit&&event.time<hit.time)continue;
+  const id=event.ids?.[0];if(!id||!ids.has(id)||events.some(e=>e.kind==='pocket'&&e.ids?.includes(id)))continue;
+  const near=kind==='jaw'?pockets.find(p=>p.id===event.pocket):pockets
+   .map(p=>({p,d:dist(point(event),[p.x,p.y])})).filter(x=>x.d<=.16).sort((a,b)=>a.d-b.d)[0]?.p;
+  if(near)return {id,pocket:near.id};
+ }
+ return null;
+}
 export function diagnoseMiss(world,shot){
  if(!world||shot?.reality!=='realistic')return null;
  const events=world.events??[],goals=shotGoals(shot);
  // Prefer the selected object when the preview predicts more than one pot.
  const misses=goals.filter(g=>!events.some(e=>e.kind==='pocket'&&e.ids?.includes(g.id)&&e.pocket===g.pocket));
- const want=misses.find(g=>g.id===shot.target)??misses[0];
+ const contact=firstShotContact(world,shot.striker),hit=contact?.event,cut=contact?.cut??null;
+ const want=misses.find(g=>g.id===shot.target)??misses[0]??(!goals.length?observedNearPocket(world,shot,hit):null);
  const p=world.pockets?.find(x=>x.id===want?.pocket);if(!p)return null;
  const pocket=[p.x,p.y],id=want.id,striker=shot.striker,has=(e,k)=>e.ids?.includes(k);
- const hit=events.find(e=>e.kind==='ball'&&has(e,striker));
- const contact=hit?.centers?.[striker],other=hit?.ids.find(k=>k!==striker);
- let cut=null;
- if(contact&&other&&hit.centers?.[other]){
-  const vel=hit.before?.[striker],v=Math.hypot(vel?.vx??0,vel?.vy??0);
-  if(v>.01){const q=hit.centers[other];cut=Math.max(-1,Math.min(1,-(vel.vx*(q[1]-contact[1])-vel.vy*(q[0]-contact[0]))/(v*2*(world.c?.radius??.034))));}
- }
- const nominal=Number.isFinite(shot.expectedCut)?shot.expectedCut:null;
- const different=cut!==null&&nominal!==null&&Math.abs(cut-nominal)>.025;
- const cutText=different?(Math.abs(cut)<.02?'Фактическое касание почти в лоб.':(Math.abs(nominal)<.02?'Вместо удара в лоб: ':'Фактическое касание: ')+(cut<0?'левая':'правая')+' резка '+Math.round((1-Math.abs(cut))*100)+'%.'):'';
+ const nominal=Number.isFinite(shot.expectedCut)&&contact?.target===(shot.expectedTarget??shot.target)?shot.expectedCut:null;
+ const overlap=v=>Math.round((1-Math.abs(v))*100)+'%';
+ const difference=cut===null||nominal===null?0:Math.abs(cut)-Math.abs(nominal);
+ const cutText=cut===null?'':nominal===null?'Фактическая резка: '+overlap(cut)+'.':
+  'Резка: прицел '+overlap(nominal)+', факт '+overlap(cut)+(Math.abs(difference)>.025?(difference>0?' (тоньше)':' (толще)'):'')+'.';
  const result=(reason,e=null,at=pocket)=>({id,pocket:want.pocket,reason,detail:cutText,center:at,time:Number.isFinite(e?.time)?e.time:null,contactTime:hit?.time??0});
  const wrong=events.find(e=>e.kind==='pocket'&&has(e,id));
  if(wrong)return result('Шар ушёл в другую лузу.',wrong,point(wrong)??pocket);
