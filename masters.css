@@ -91,3 +91,19 @@
 }
 .masters-method{margin:-.3rem 0 .8rem;font-size:.82rem}
 .masters-method a{color:inherit;text-underline-offset:.17rem}
+
+/* Visible research catalog, independent of the simulator picker. */
+.masters .overhead-total{font-weight:700;margin:1rem 0 .3rem}
+.masters .overhead-caution,.masters .overhead-clock,.masters .overhead-note{margin:.4rem 0;font-size:.9rem;line-height:1.4}
+.masters .overhead-filter{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:1rem 0}
+.masters .overhead-filter select{max-width:100%;padding:.35rem;color:inherit;background:var(--panel,Canvas);border:1px solid currentColor;border-radius:.35rem;font:inherit}
+.masters .overhead-matches{display:grid;gap:.6rem}
+.masters .overhead-match{border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:.6rem;padding:.65rem;min-width:0}
+.masters .overhead-match summary{cursor:pointer;font-weight:700}
+.masters .overhead-match summary:focus-visible,.masters .overhead-label:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.masters .overhead-list{padding:0;margin:.5rem 0 0;list-style:none}
+.masters .overhead-row{display:grid;grid-template-columns:minmax(7rem,auto) minmax(0,1fr);gap:.6rem;padding:.55rem .2rem;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.masters .overhead-stamp{font-variant-numeric:tabular-nums;white-space:nowrap}
+.masters .overhead-label,.masters .overhead-note{overflow-wrap:anywhere}
+.masters .overhead-kind{display:block;font-weight:600;margin-top:.15rem}
+@media (max-width:650px){.masters .overhead-row{grid-template-columns:minmax(0,1fr);gap:.2rem}.masters .masters-catalog{flex-wrap:wrap}}

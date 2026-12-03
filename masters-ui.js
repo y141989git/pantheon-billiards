@@ -1,14 +1,16 @@
 import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
 import {tableMarkup,field,scale} from './table.js?v=155';
+import {buildOverheadCatalog,mountOverheadCatalog} from './overhead-views.js?v=163';
 const NS='http://www.w3.org/2000/svg';
 const CATALOG={
  masters:{title:'Удары мастеров',hash:'#masters',intro:'Подборка забитых ударов из реальных матчей. Смотрите то, что удалось измерить по видео, и сравнивайте с расчётом движка.'},
+ overhead:{title:'Верхние ракурсы',hash:'#master-overhead',intro:'Проверенные эпизоды с видом сверху и отдельные неполные фрагменты. Замеры и подборка забитых ударов остаются в своих разделах.'},
  reference:{title:'Эталонные удары',hash:'#master-references',intro:'Отдельные замеры для проверки физики: скорость, отскоки от бортов, контакты с губками и движение после разбоя. Замер сам по себе не означает, что физика была изменена.'}
 };
-export function mastersCatalogSection(shot){return shot.catalogSection==='masters'?'masters':'reference';}
+export function mastersCatalogSection(shot){return ['masters','overhead'].includes(shot.catalogSection)?shot.catalogSection:'reference';}
 export function mastersCatalogRoute(hash){
- const match=/^#(masters|master-references)(?:\/([-a-z0-9]+))?$/.exec(hash??'');
- return {section:match?.[1]==='master-references'?'reference':'masters',id:match?.[2]??null};
+ const match=/^#(masters|master-references|master-overhead)(?:\/([-a-z0-9]+))?$/.exec(hash??'');
+ return {section:match?.[1]==='master-references'?'reference':match?.[1]==='master-overhead'?'overhead':'masters',id:match?.[2]??null};
 }
 const SPINS=[
  ['Центр',0,0],['Верх',.36,0],['Верхний правый',.30,.30],['Правый',0,.36],
@@ -91,13 +93,15 @@ export function masterContactMarkers(shot,events,mode,t){
     &&[e.t,e.x,e.y].every(Number.isFinite)&&e.t>=0&&e.t<=t+1e-8);
 }
 const kindName=k=>({ball:'соударение шаров',rail:'борт',jaw:'губка',pocket:'забитие'})[k]??k;
-export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,ballSet=readBallSet()}){
+export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,overhead={},ballSet=readBallSet()}){
  let evidenceSet=DEFAULT_BALL_SET;
  let radius=ballRadiusPx(evidenceSet)/(scale*1000);
  root.classList.add('masters');
  root.tabIndex=-1;
  root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1 class="masters-heading"></h1><p class="masters-intro-text"></p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Матч на Rutube ↗</a></div>
- <nav class="masters-catalog" aria-label="Каталоги ударов"><a class="masters-catalog-masters" href="#masters">Удары мастеров</a><a class="masters-catalog-reference" href="#master-references">Эталонные удары</a></nav>
+ <nav class="masters-catalog" aria-label="Каталоги ударов"><a class="masters-catalog-masters" href="#masters">Удары мастеров</a><a class="masters-catalog-overhead" href="#master-overhead">Верхние ракурсы</a><a class="masters-catalog-reference" href="#master-references">Эталонные удары</a></nav>
+ <section class="masters-overhead" aria-label="Каталог верхних ракурсов" hidden></section>
+ <p class="masters-overhead-back" hidden><a href="#master-overhead">← Все верхние ракурсы</a></p>
  <p class="masters-method" hidden><a href="https://github.com/y141989git/pantheon-billiards/tree/main/docs/match-analysis/accuracy" target="_blank" rel="noopener noreferrer">Методика и полный набор проверки ↗</a></p>
  <p class="masters-empty" hidden>В этом разделе пока нет эпизодов.</p>
  <div class="masters-layout"><div class="masters-picker"><h2 class="masters-list-heading">Эпизоды</h2><label><span class="masters-select-label">Выберите эпизод</span><select class="masters-select" aria-label="Выберите эпизод"></select></label><div class="masters-options" role="group" aria-label="Эпизоды матча"></div></div>
@@ -116,6 +120,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,ball
  const board=$('board'), slide=$('range'),select=$('select'),options=$('options'),play=$('play'),spin=$('spin-select'),clock=$('clock');
  const source=$('source'),bySection=Object.keys(CATALOG).map(key=>[key,$('catalog-'+key)]);
  const defaultMatch=match??'Володин — Миронова';
+ mountOverheadCatalog($('overhead'),buildOverheadCatalog({...overhead,shots}));
  const shotMatch=s=>s.match??defaultMatch;
  SPINS.forEach(([label],i)=>spin.append(new Option(label,i)));
  const gallery=shots.map((s,i)=>{
@@ -352,7 +357,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,ball
   const tactical=$('tactics');
   tactical.hidden=paragraphs.length===0;$('analysis').replaceChildren(...paragraphs);
   $('transfer-status').hidden=true;
-  const link=shot.sourceUrl??sourceUrl;
+  const link=shot.sourceUrl??(section==='overhead'?null:sourceUrl);
   source.hidden=!link;
   if(link)source.href=link;else source.removeAttribute('href');
   const benchmark=$('benchmark');benchmark.hidden=section!=='reference';
@@ -390,6 +395,15 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,ball
    if(!select.options.length)source.hidden=true;
   }
   const requested=route.id?shots.findIndex(s=>s.id===route.id&&mastersCatalogSection(s)===next):-1;
+  $('overhead').hidden=next!=='overhead'||requested>=0;
+  $('overhead-back').hidden=next!=='overhead'||requested<0;
+  if(next==='overhead'){
+   $('layout').hidden=requested<0;
+   $('empty').hidden=true;
+   if(requested>=0){if(requested!==index)choose(requested);}
+   else{stop();shot=null;index=-1;source.hidden=true;}
+   return;
+  }
   if(requested>=0&&requested!==index)choose(requested);
   else if(!shot&&select.options.length)choose(Number(select.options[0].value));
  }
