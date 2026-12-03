@@ -1,0 +1,72 @@
+{
+  "catalog_replay": 43,
+  "source": "local Volodin–Mironova WEBM; times are native video frame PTS in ms",
+  "layout_check": {
+    "balls": 13,
+    "calibration": "Approximate screenshot cloth corners mapped to published native table corners. Nearby white and yellow compact bright centroids. RMS and maximum Euclidean image error, no best-fit alignment.",
+    "rms_native_px": 3.7,
+    "max_native_px": 5.52,
+    "live_matching_setup_ms": [
+      1717000,
+      1720667
+    ],
+    "live_limit": "Transition covers overhead at ~1720800 ms with yellow still stationary at 1720733. This verifies the layout after shot 30, not that shot 30 was the cue strike.",
+    "replay_matching_ms": 2444167
+  },
+  "cue_pre_collision_track_pts_ms_x_y": [
+    [
+      2444267,
+      748,
+      809.6
+    ],
+    [
+      2444300,
+      733.3,
+      808.3
+    ],
+    [
+      2444333,
+      640.8,
+      796.5
+    ]
+  ],
+  "object_ball_before_after_pts_ms_x_y": [
+    [
+      2444300,
+      596.6,
+      804.2
+    ],
+    [
+      2444333,
+      596.5,
+      804.1
+    ],
+    [
+      2444367,
+      572.2,
+      805.3
+    ]
+  ],
+  "cue_contact_with_object_bracket_ms": [
+    2444333,
+    2444367
+  ],
+  "already_moving_fit_ms": [
+    2444300,
+    2444333
+  ],
+  "displacement_m": 0.2505,
+  "media_seconds": 0.033,
+  "apparent_m_per_media_s": 7.59,
+  "spatial_sensitivity_m_per_media_s": [
+    7.15,
+    8.04
+  ],
+  "uncertainty": "Single interframe displacement, not a multi-frame launch fit. Conditional interval assumes +/-2 native pixels per endpoint along track and +/-1.5% scale. Capture sampling and replay-speed uncertainty excluded; physical speed cannot be bounded by this interval.",
+  "live_to_replay_time_ratio": null,
+  "launch_speed_m_s": null,
+  "force_level_0_4": null,
+  "equipment": "Tournament profile 67 mm per operator. The 68 mm profile can receive the same table coordinates, but no profile-specific launch setting inferred.",
+  "draw": "Yellow changes direction after ball contact; no resolved rotation marker or immediate backwards travel along original cue axis. Later direction changes do not isolate draw.",
+  "shaft": "At native x=780/800/820/840 px the bright shaft ridge shifts in y together from approximately 808/812/814/818 at 2444300 ms to 812/814/818/820 at 2444333 ms and 816/818/820/824 at 2444367 ms. Ridge sampled at 2px pitch; no stable alternating local curvature distinguished from whole-cue movement, projection or motion blur. Elastic bend amplitude and frequency unknown."
+}
