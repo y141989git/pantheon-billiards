@@ -5,3 +5,11 @@ export function describeContact(e,label,r=.034){if(!e)return [];const f=v=>Numbe
  if(e.kind==='ball'){for(const id of e.ids){const a=e.before?.[id],b=e.after?.[id];if(a&&b){rows.push([label(id)+' · скорость',f(Math.hypot(a.vx,a.vy))+' → '+f(Math.hypot(b.vx,b.vy))+' м/с']);rows.push([label(id)+' · боковое вращение',rpm(a.wz)+' → '+rpm(b.wz)+' об/мин']);rows.push([label(id)+' · продольное по модулю',rpm(Math.hypot(a.rx,a.ry))+' → '+rpm(Math.hypot(b.rx,b.ry))+' об/мин']);}}if(Number.isFinite(e.energyBefore)&&e.energyBefore>0&&Number.isFinite(e.energyAfter))rows.push(['Потеря энергии двух шаров',((1-e.energyAfter/e.energyBefore)*100).toFixed(2)+'%']);}
  if(e.kind==='rail'||e.kind==='jaw'){rows.push(['Скорость',f(e.speedBefore)+' → '+f(e.speedAfter)+' м/с']);if(Number.isFinite(e.inAngle)&&Number.isFinite(e.outAngle))rows.push(['Углы к нормали',f(e.inAngle)+'° → '+f(e.outAngle)+'°']);if(Number.isFinite(e.sideBefore)&&Number.isFinite(e.sideAfter))rows.push(['Боковое вращение',rpm(e.sideBefore)+' → '+rpm(e.sideAfter)+' об/мин']);if(e.english)rows.push(['Тип винта',({running:'Попутный',reverse:'Встречный',gearing:'Согласованный',direct:'Прямой вход','under-gearing':'Недостаточный для согласования'})[e.english]??e.english]);}
  if(Number.isFinite(e.compression)&&e.compression>0)rows.push(['Эффективное сжатие',f(e.compression*1000)+' мм']);if(e.kind==='pocket'&&Number.isFinite(e.entrySpeed)){rows.push(['Скорость захвата',f(e.entrySpeed)+' м/с'],['Угол захвата',f(e.entryAngle)+'°'],['Боковое вращение',rpm(e.entrySpin)+' об/мин']);}if(e.kind==='pocket'){rows.push(['Тип падения',e.iron?'Под железо':'Обычное']);if(e.iron)rows.push(['Глубина центра при ударе о стенку',f(e.backWallDepth*1000)+' мм']);}if(e.kind==='pocket')rows.push(['Луза',({TL:'Верхняя левая',TM:'Верхняя средняя',TR:'Верхняя правая',BL:'Нижняя левая',BM:'Нижняя средняя',BR:'Нижняя правая'})[e.pocket]??e.pocket]);return rows;}
+
+// These values come from the individual collision events. 0° is perpendicular
+// to the cushion; a grazing contact approaches 90°.
+export function cushionAngleHistory(events,id){
+ return events.flatMap((e,index)=>e.kind==='rail'&&e.ids.includes(id)&&
+  Number.isFinite(e.inAngle)&&Number.isFinite(e.outAngle)?
+  [{index,time:e.time,inAngle:e.inAngle,outAngle:e.outAngle}]:[]);
+}

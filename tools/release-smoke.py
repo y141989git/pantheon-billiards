@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
+from replay_zoom_smoke import check_replay_zoom
 
 root = Path(__file__).resolve().parents[1]
 output = root / "physics-accuracy" / "smoke"
@@ -206,6 +207,30 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert board.bounding_box()["y"]<18
             expect(page.locator("body > header")).to_be_hidden()
             page.wait_for_function("document.querySelector('.labControls').getBoundingClientRect().bottom<=innerHeight+1")
+            rail = page.locator("#labGameTools")
+            expect(rail.locator("#labCutPanel strong").first).to_have_text("Резка")
+            expect(rail.locator("#labCutPanel strong").first).to_have_attribute("title", "Наложение шаров")
+            assert rail.evaluate("""el => {
+                const b=el.getBoundingClientRect(), q=el.querySelector('#labSidebarQuick').getBoundingClientRect();
+                return el.scrollHeight>el.clientHeight && b.bottom<=innerHeight+1 && q.top>=b.top && q.bottom<=b.bottom;
+            }""")
+            quick_speed=rail.locator("#labSidebarSpeed")
+            quick_speed.check()
+            expect(page.locator("#labSpeedMode")).to_be_checked()
+            quick_speed.uncheck()
+            expect(page.locator("#labSpeedMode")).not_to_be_checked()
+            rail.locator("#labSidebarAppearance summary").click()
+            rail.locator("#labSidebarTable").select_option("liverpool-iii")
+            expect(page.locator("#labTable")).to_have_attribute("data-table-model","liverpool-iii")
+            rail.locator("#labSidebarTable").select_option("standard")
+            rail.locator("#labSidebarAppearance summary").click()
+            rail.locator("#labSidebarEdit").click()
+            rail.locator('[data-sidebar-order=quick] button[data-move=up]').click()
+            assert rail.evaluate("el=>[...el.children].findIndex(x=>x.id==='labSidebarQuick')<[...el.children].findIndex(x=>x.id==='labTipPopup')")
+            assert page.evaluate("JSON.parse(localStorage.getItem('onbill-sidebar-layout-v1'))[1]")=="quick"
+            rail.locator("#labSidebarReset").click()
+            rail.locator("#labSidebarEdit").click()
+            rail.evaluate("el=>el.scrollTop=0")
             page.screenshot(path=output / f"{width}-focus-desk.png")
             page.locator("#labRevealHeader").click()
             expect(page.locator(".labGameTop")).to_be_visible()
@@ -301,6 +326,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert abs(side[0]-power[0])<2 and abs(side[1]-power[1])<2,alignment
             assert alignment["nav"]<=alignment["cut"] and alignment["cut"]-alignment["nav"]<14,alignment
             page.screenshot(path=output / f"{width}-table-landscape.png")
+            expect(page.locator(".labLeftColumn #labReadyToggle")).to_be_visible()
+            page.locator("#labReadyToggle").tap()
+            expect(page.locator(".labLeftColumn #labReadyPositions")).to_be_visible()
+            expect(page.locator("#labReadyArchiveMobile #labPositionArchive")).to_be_visible()
+            page.locator("#labReadyClose").tap()
+            expect(page.locator("#labReadyPositions")).to_be_hidden()
             page.locator("#labExitFullscreen").tap()
             page.wait_for_function("!document.fullscreenElement && !document.body.classList.contains('labImmersive')")
             page.set_viewport_size({"width":width,"height":height})
@@ -509,9 +540,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(side_bridge).to_be_visible()
             page.screenshot(path=output / f"{width}-side-view.png")
             for mode,potted,tip_mm in [("#labRandomObject","one","0.0"),("#labRandomSelf","cue","12.5")]:
-                if not page.locator(mode).is_visible():
-                    page.locator("#labSettingsToggle").click()
+                page.locator("#labReadyToggle").click()
+                expect(page.locator(".labGameBottom #labReadyPositions")).to_be_visible()
                 page.locator(mode).click()
+                expect(page.locator("#labReadyPositions")).to_be_hidden()
                 expect(page.locator("#labStatus")).to_contain_text("Удар выставлен",timeout=12000)
                 expect(page.locator("#labTipMM")).to_contain_text("0.0 мм по горизонтали")
                 expect(page.locator("#labTipMM")).to_contain_text(f"{tip_mm} мм по вертикали")
@@ -895,6 +927,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.reload()
         expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("fill", "url(#lab-burgundy)")
         if width >= 1024:
+            page.locator("#labReadyToggle").click()
             page.locator("#labPyramid").click()
             expect(page.locator("#lab-ball6 [data-surface] line")).to_have_count(2)
             expect(page.locator("#lab-ball9 [data-surface] line")).to_have_count(2)
@@ -947,6 +980,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(page.locator("#labBallDimensions")).to_contain_text("68 мм · 280 г")
     expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("r",re.compile(r"^6[.]644"))
     expect(page.locator("#lab-cue")).to_have_attribute("transform",original_center)
+    page.locator("#labReadyToggle").click()
     page.locator("#labPyramid").click()
     page.locator("#labSettingsToggle").click()
     switch.select_option("super-pro-67")
@@ -1008,7 +1042,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     page.locator("#labLampToggle").click()
     expect(table.locator("[data-table-lamp]:visible")).to_have_count(0)
     page.locator("#labClothClose").click()
-    page.locator("#labSettingsToggle").click()
+    expect(page.locator("#labPhotoPosition")).to_contain_text("Сделать фото расстановки")
+    expect(page.locator("#labPositionArchive")).to_contain_text("Архив фото расстановок")
+    page.locator("#labReadyToggle").click()
+    expect(page.locator(".labLeftColumn #labReadyPositions")).to_be_visible()
     page.locator("#labFrenchDrill summary").click()
     page.locator("#labFrenchFollow").click()
     expect(page.locator("#labStatus")).to_contain_text("верхний левый винт")
@@ -1018,5 +1055,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(page.locator("#lab-cue")).to_be_hidden(timeout=11000)
     expect(page.locator("#lab-one")).to_be_visible()
     page.close()
+    check_replay_zoom(browser, f"http://127.0.0.1:{server.server_port}/", output)
     browser.close()
     server.shutdown()
