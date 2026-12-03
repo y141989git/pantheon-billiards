@@ -39,6 +39,14 @@ def check_replay_zoom(browser, url, output):
         expect(lens := page.locator("#labMissLens")).to_be_hidden()
         page.keyboard.press("s")
         expect(table).not_to_have_attribute("data-replay-phase", "setup")
+        page.evaluate("""() => {
+            const lens=document.querySelector('#labMissLens');
+            window.shownPocketFrames=[];
+            new MutationObserver(() => {
+                if (!lens.hidden && lens.getClientRects().length && lens.dataset.focus)
+                    window.shownPocketFrames.push([lens.dataset.focus,lens.querySelector('figcaption').textContent]);
+            }).observe(lens,{attributeFilter:['hidden','data-focus','data-replay-time']});
+        }""")
         page.keyboard.press("s")
         expect(table).to_have_attribute("data-replay-phase", "setup")
         expect(table).to_have_attribute("data-replay-phase", "flight", timeout=5000)
@@ -50,9 +58,10 @@ def check_replay_zoom(browser, url, output):
         expect(lens).to_be_hidden()
         expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
         expect(lens.locator("figcaption")).to_contain_text("Подход к лузе")
-        expect(lens).to_have_attribute("data-focus", "pocket", timeout=8500)
-        expect(lens).to_be_visible()
-        expect(lens.locator("figcaption")).to_contain_text("Вход в лузу")
+        # A finished replay hides its transient pocket lens. Assert an actual
+        # visible frame with the right caption, not the stale data-focus left on it.
+        page.wait_for_function("""window.shownPocketFrames.some(([kind,text])=>
+            kind==='pocket'&&text.includes('Вход в лузу'))""",timeout=8500)
         # A pocket-only shot can end immediately after the visible ball falls.
         # Check dismissal on another replay while the approach window is still open.
         if "Завершить" in page.locator("#labReplay").inner_text():
