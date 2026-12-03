@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=102');
+  assert.equal(entry,'app.js?v=104');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -482,10 +482,47 @@ test('102 two independent Zverev–Volodin references compare observed rails wit
   const r=runMasterShot(s);
   assert.ok(s.clockLabel&&s.match&&s.track.cue.length>50);
   assert.ok(s.track.cue.every((p,i)=>p.every(Number.isFinite)&&(!i||p[0]>s.track.cue[i-1][0])));
-  assert.ok(r.comparison.samples===s.track.cue.length&&r.comparison.rmsM>0);
+  assert.ok(r.comparison.samples===s.track.cue.length+(s.track.target?.length??0)&&r.comparison.rmsM>0);
   assert.match(r.outcome,new RegExp(s.expectedRails+' в модели, '+s.expectedRails+' на видео'));
   assert.ok(r.events.filter(e=>e.kind==='rail'&&e.ids.includes(s.striker)).length>=s.expectedRails);
   assert.deepEqual(s.recommendedSpin,suggestMasterSpin(s));
  }
  assert.ok(runMasterShot(shots[1]).comparison.rmsM<.05);
+});
+test('103 strong stop reference records the measured cue rest without a cushion rebound',()=>{
+ const s=readMatch('masters-shots-101.json').shots.find(x=>x.id==='match-101');
+ const stop=s.observedStop.cue,hit=s.track.cue.find(p=>p[0]===.545);
+ assert.deepEqual(s.track.cue.at(-1),[stop.t,stop.x,stop.y]);
+ assert.ok(s.observedDuration>stop.t&&stop.y<MODEL.height-MODEL.radius-.02);
+ assert.ok(Math.hypot(stop.x-hit[1],stop.y-hit[2])>.03&&Math.hypot(stop.x-hit[1],stop.y-hit[2])<.07);
+ assert.equal(s.expected.pocket,'BM');
+ const alternate=runMasterShot(s,{vertical:.4,side:0});
+ assert.ok(alternate.frames.length>20);
+ assert.ok(alternate.events.some(e=>e.kind==='rail'&&e.ids.includes('cue')));
+});
+test('103 measured post-contact target moves independently and practice starts before contact',()=>{
+ const s=readMatch('masters-zverev-volodin-102.json').shots.find(x=>x.id==='zv-five-cushions');
+ const r=runMasterShot(s);
+ assert.ok(s.balls.some(b=>b.role==='object'&&b.velocity.every(Number.isFinite)));
+ assert.ok(r.comparison.samples===s.track.cue.length+s.track.target.length);
+ const target=f=>f.balls.find(b=>b.id==='target');
+ assert.ok(Math.hypot(target(r.frames[3]).x-target(r.frames[0]).x,target(r.frames[3]).y-target(r.frames[0]).y)>.02);
+ assert.ok(s.transferStart.balls.some(b=>b.role==='object'&&b.id==='target'));
+ assert.equal(s.transferStart.velocity,undefined);
+ assert.ok(Math.hypot(...s.transferStart.direction)>0);
+});
+import {recordShot,fineAimOffset,fineAngleStep,rightToLeftPower,validPosition} from './workspace-state.js';
+test('104 recent five shots and replacement without duplicating',()=>{let h=[];for(let i=0;i<8;i++)h=recordShot(h,{i});assert.deepEqual(h.map(s=>s.i),[3,4,5,6,7]);h=recordShot(h,{i:8},4);assert.deepEqual(h.map(s=>s.i),[3,4,5,6,8]);h=recordShot(h,{i:9},2);assert.deepEqual(h.map(s=>s.i),[3,4,9]);});
+test('104 right-to-left power and precise aiming',()=>{assert.equal(rightToLeftPower(0),4);assert.equal(rightToLeftPower(1),0);assert.equal(rightToLeftPower(.5),2);assert.ok(Math.abs(fineAimOffset(.5,1)-.5005)<1e-10);assert.ok(fineAngleStep(.034,1)<.00004);assert.ok(validPosition({layout:{cue:[100,100]},heading:0,power:2},['cue']));});
+test('104 corresponding rail windows expose paired speeds; unmatched pocket-lip event stays unknown',()=>{
+ const ga=readMatch('masters-grankin-averyanov-104.json').shots[0];
+ const r=runMasterShot(ga,{vertical:.4,side:0});
+ assert.equal(ga.analysis.includes('независимый тест'),true);
+ assert.equal(ga.balls[0].color,'white');
+ assert.match(r.outcome,/1 в модели, 1 на видео/);
+ assert.equal(r.speedChecks.length,2);
+ assert.ok(r.speedChecks.every(s=>Number.isFinite(s.model)&&s.model>0));
+ const lip=readMatch('masters-shots-101.json').shots.find(s=>s.id==='early-rails-23');
+ assert.deepEqual(lip.balls.map(b=>b.color),['white','white']);
+ assert.ok(runMasterShot(lip).speedChecks.every(s=>s.model===null));
 });

@@ -2,7 +2,7 @@ import {mountTheme} from './theme.js?v=066';
 mountTheme();
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
-import {mountLab} from './lab.js?v=100';
+import {mountLab} from './lab.js?v=104';
 import {mountPool} from './pool.js?v=058';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=100';
 import {tableMarkup,scale,ballRadius} from './table.js?v=083';
@@ -70,6 +70,13 @@ function showPool(p='library'){mastersView?.close();$('mastersPanel').hidden=tru
 function switchDiscipline(mode){discipline=mode;document.body.dataset.discipline=mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));try{localStorage.setItem('pantheon-discipline',mode)}catch(_){}if(mode==='pool')showPool();else{setPage('library');window.scrollTo(0,0);}}
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>switchDiscipline(b.dataset.mode);
 $('coachToggle').onclick=()=>{if(discipline==='pool'){showPool('editor');return;}setPage('lab');lab.free();window.scrollTo(0,0)};
+function transferMaster(shot,spin){
+  return lab.loadMaster(shot,spin,()=>{
+    setPage('lab');
+    if(location.hash==='#masters')history.replaceState(history.state,'',location.pathname+location.search);
+    window.scrollTo(0,0);
+  });
+}
 async function openMasters(){
   if(discipline!=='russian')switchDiscipline('russian');
   setPage('masters');window.scrollTo(0,0);
@@ -78,14 +85,17 @@ async function openMasters(){
   panel.textContent='Загрузка ударов мастеров…';
   try{
     if(!mastersLoading)mastersLoading=Promise.all([
-      import('./masters-ui.js?v=102'),import('./masters-engine.js?v=102'),
-      fetch('./docs/match-analysis/masters-shots-101.json?v=101').then(r=>{
+      import('./masters-ui.js?v=104'),import('./masters-engine.js?v=104'),
+      fetch('./docs/match-analysis/masters-shots-101.json?v=104').then(r=>{
         if(!r.ok)throw Error('Загрузка матчевых данных: '+r.status);return r.json();
       }),
-      fetch('./docs/match-analysis/masters-zverev-volodin-102.json?v=102').then(r=>{
+      fetch('./docs/match-analysis/masters-zverev-volodin-102.json?v=104').then(r=>{
         if(!r.ok)throw Error('Не удалось открыть эпизоды второго матча');return r.json();
+      }),
+      fetch('./docs/match-analysis/masters-grankin-averyanov-104.json?v=104').then(r=>{
+        if(!r.ok)throw Error('Не удалось открыть эпизоды третьего матча');return r.json();
       })
-    ]).then(([ui,engine,data,extra])=>ui.mountMasters(panel,{shots:[...data.shots,...extra.shots],sourceUrl:data.sourceUrl,runShot:engine.runMasterShot}));
+    ]).then(([ui,engine,data,extra,grankin])=>ui.mountMasters(panel,{shots:[...data.shots,...extra.shots,...grankin.shots],sourceUrl:data.sourceUrl,runShot:engine.runMasterShot,onTransfer:transferMaster}));
     mastersView=await mastersLoading;
     if(page==='masters')mastersView.open();
   }catch(error){
@@ -95,7 +105,7 @@ async function openMasters(){
   }
 }
 $('mastersTop').onclick=$('mastersTab').onclick=$('labMenuMasters').onclick=openMasters;
-$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{setPage('engine');window.scrollTo(0,0);if(!engineReady){try{const m=await import('./engine-guide.js?v=100');if(!engineReady){m.renderEngineGuide($('engineContent'));engineReady=true;}}catch(e){$('engineContent').textContent='Не удалось загрузить паспорт движка. Откройте раздел повторно.';}}};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=102');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{setPage('engine');window.scrollTo(0,0);if(!engineReady){try{const m=await import('./engine-guide.js?v=100');if(!engineReady){m.renderEngineGuide($('engineContent'));engineReady=true;}}catch(e){$('engineContent').textContent='Не удалось загрузить паспорт движка. Откройте раздел повторно.';}}};$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=104');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};
@@ -174,4 +184,4 @@ svg.addEventListener('pointerdown',e=>{if(!edit||coachArrows||shelfSelected)retu
 svg.addEventListener('pointermove',e=>{if(!edit)return;const d=shapeDrag??drag;if(!d||d.id!==e.pointerId)return;const q=svgPoint(e,svg),p=clothPoint(q);if(Math.hypot(q.x-d.p[0],q.y-d.p[1])<2&&!d.moved)return;d.moved=true;aimSource=null;if(shapeDrag){if(d.kind==='arrow'){const g=coachGuideList(exercise);if(d.j===-1){const pts=d.original.points,xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),dx=bound(q.x-d.p[0],52-Math.min(...xs),736-Math.max(...xs)),dy=bound(q.y-d.p[1],53-Math.min(...ys),395-Math.max(...ys));g[d.i].points=pts.map(([x,y])=>[x+dx,y+dy]);}else g[d.i].points[d.j]=p;setGuideList(exercise,g);}else{const all=structuredClone(zonesOf(exercise)),z=d.original;let x1=z.x,y1=z.y,x2=z.x+z.w,y2=z.y+z.h;if(d.j===4){const dx=bound(q.x-d.p[0],52-x1,736-x2),dy=bound(q.y-d.p[1],53-y1,395-y2);x1+=dx;x2+=dx;y1+=dy;y2+=dy;}else{if(d.j===0||d.j===3)x1=bound(p[0],52,x2-5);else x2=bound(p[0],x1+5,736);if(d.j===0||d.j===1)y1=bound(p[1],53,y2-5);else y2=bound(p[1],y1+5,395);}all[d.i]={x:x1,y:y1,w:x2-x1,h:y2-y1,color:z.color};exercise.zones=all;}}else{const xy=clothPoint(q,ballRadius);if(visibleKeys(exercise.frames[d.i]).some(k=>k!==d.k&&Math.hypot(ballAt(exercise.frames[d.i],k)[0]-xy[0],ballAt(exercise.frames[d.i],k)[1]-xy[1])<2*ballRadius))return;updateBallFrame(exercise,d.i,d.k,xy);}exercise.approved=false;draw();});
 function finishEdit(e){const d=shapeDrag??drag;if(!d||d.id!==e.pointerId)return;shapeDrag=null;drag=null;suppressTableClick=true;setTimeout(()=>{suppressTableClick=false;},0);if(!d.moved){if(d.k){$('coachBall').value=d.k;syncCoachNumber();if(aimSource&&d.k!==aimSource){setAim(aimSource,d.k);return;}if(d.k==='cue'){aimSource=aimSource===d.k?null:d.k;syncCoachShot();$('coachHint').textContent=aimSource?'Выберите прицельный шар.':'Биток можно перетащить.';}}else if(d.kind==='zone')$('coachZoneColor').value=zonesOf(exercise)[d.i].color;draw();return;}syncEditor(d.i!==undefined&&d.kind===undefined?d.i:frameIndex());draw();$('coachHint').textContent='Изменено. Проверьте схему и нажмите ОК.';}
 svg.addEventListener('pointerup',finishEdit);svg.addEventListener('pointercancel',finishEdit);
-exercise=structuredClone(exercise);show();mountPool();switchDiscipline('russian');setPage('lab');lab.free();lab.resumeReload();if(location.hash==='#masters')openMasters();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
+exercise=structuredClone(exercise);show();mountPool();switchDiscipline('russian');setPage('lab');lab.free();lab.resumeReload();if(location.hash==='#masters')openMasters();window.addEventListener('hashchange',()=>{if(location.hash==='#masters'&&page!=='masters')openMasters();});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);

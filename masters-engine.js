@@ -48,6 +48,17 @@ export function runMasterShot(shot,options=shot.recommendedSpin??{}){
   const world=makeWorld(layout,MATCH_TABLE_PROFILE_50);
   // The initial condition is the planar speed, not a guess at the original cue force.
   strikeAtSpeed(world,shot.striker,Math.atan2(vy,vx),initialSpeed,vertical,side);
+  // A measured fragment can begin after contact, with more than one ball already in motion.
+  // Initialize observed planar velocities without adding an invented second cue impulse or spin.
+  for(const entry of shot.balls){
+    if(entry.velocity===undefined)continue;
+    if(shot.sampleKind!=='segment'||entry.id===shot.striker||!Array.isArray(entry.velocity)
+      ||entry.velocity.length!==2||!entry.velocity.every(Number.isFinite)||Math.hypot(...entry.velocity)>9){
+      throw Error('Некорректная скорость второго шара');
+    }
+    const ball=world.balls.find(b=>b.id===entry.id);
+    [ball.vx,ball.vy]=entry.velocity;
+  }
   const probes=Object.entries(shot.track??{}).flatMap(([id,rows])=>
     rows.filter(row=>row.length>=3&&row.every(Number.isFinite)&&row[0]>=0&&row[0]<=10)
       .map(([t,x,y])=>({id,n:Math.round(t/DT),x,y})));
@@ -71,6 +82,20 @@ export function runMasterShot(shot,options=shot.recommendedSpin??{}){
     if(n<limit&&world.running)step(world);
   }
   const events=world.events.map(e=>({kind:e.kind,t:e.time,ids:e.ids,pocket:e.pocket,iron:!!e.iron}));
+  const speedChecks=(shot.speedChecks??[]).map(check=>{
+    const ref=check.event;
+    if(!ref||!['speedBefore','speedAfter','window'].includes(check.phase))return {id:check.id,label:check.label,model:null};
+    const near=world.events.filter(e=>ref.kinds.includes(e.kind)&&e.ids.includes(ref.ball)
+      &&Math.abs(e.time-ref.t)<=.8&&Math.hypot(e.x-ref.x,e.y-ref.y)<(ref.radiusM??.10))
+      .sort((a,b)=>Math.hypot(a.x-ref.x,a.y-ref.y)-Math.hypot(b.x-ref.x,b.y-ref.y))[0];
+    let value=near?.[check.phase];
+    if(near&&check.phase==='window'&&Array.isArray(check.window)&&check.window.length===2){
+      const samples=check.window.map(offset=>frames[Math.round((near.time+offset)/(DT*SAMPLE_EVERY))]);
+      const [a,b]=samples, start=a?.balls.find(x=>x.id===ref.ball),end=b?.balls.find(x=>x.id===ref.ball);
+      if(start&&!start.potted&&end&&!end.potted&&b.t>a.t)value=Math.hypot(end.x-start.x,end.y-start.y)/(b.t-a.t);
+    }
+    return {id:check.id,label:check.label,model:Number.isFinite(value)?value:null};
+  });
   const pots=events.filter(e=>e.kind==='pocket');
   const relevant=shot.expected&&pots.find(e=>e.ids.includes(shot.expected.ball));
   const yes=relevant?.pocket===shot.expected?.pocket;
@@ -82,7 +107,7 @@ export function runMasterShot(shot,options=shot.recommendedSpin??{}){
       :relevant?`Модель забила в другую лузу (${LABEL[relevant.pocket]??relevant.pocket}).`
       :'В модели ожидаемый шар не упал.'
     :pots.length?`В моделируемом отрезке забито: ${pots.length}.`:'В моделируемом отрезке забития нет.';
-  return {frames,events,initialSpeed,...equivalentPower(initialSpeed),outcome,
+  return {frames,events,speedChecks,initialSpeed,...equivalentPower(initialSpeed),outcome,
     comparison:{rmsM:samples?Math.sqrt(sse/samples):null,samples,available:probes.length}};
 }
 

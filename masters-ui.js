@@ -1,7 +1,8 @@
+import {tableMarkup,field} from './table.js?v=083';
 const NS='http://www.w3.org/2000/svg';
 const SPINS=[
  ['Центр',0,0],['Верх',.36,0],['Верхний правый',.30,.30],['Правый',0,.36],
- ['Нижний правый',-.30,.30],['Низ',-.36,0],['Нижний левый',-.30,-.30],['Левый',0,-.36],['Верхний левый',.30,-.30]
+ ['Нижний правый',-.30,.30],['Низ',-.36,0],['Нижний левый',-.30,-.30],['Левый',0,-.36],['Верхний левый',.30,-.30],['Накат',.4,0]
 ];
 const pick=(x,a,b)=>Math.max(a,Math.min(b,x));
 const number=(n,digits=2)=>Number.isFinite(n)?new Intl.NumberFormat('ru-RU',{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(n):'—';
@@ -47,17 +48,47 @@ function framePosition(a,b,t){
   return q&&!q.potted&&!x.potted?{...x,x:interpolate(x.x,q.x,u),y:interpolate(x.y,q.y,u)}:x;
  });
 }
+const ROLE={
+ cue:{label:'Биток',fill:'#ffd350',rim:'#513815',mark:'Б'},
+ object:{label:'Прицельный шар',fill:'#fff8eb',rim:'#474840',mark:'П'},
+ other:{label:'Другой шар',fill:'#cfdbe4',rim:'#344453',mark:''},
+ segment:{label:'Шар на отрезке',fill:'#82e1ed',rim:'#194c55',mark:'Ш'}
+};
+const FILM_PALETTE={
+ white:{fill:'#fff8eb',rim:'#42463c'},
+ yellow:{fill:'#ffd350',rim:'#513815'}
+};
+function ballAppearance(type,color){
+ return {...ROLE[type],...(Object.hasOwn(FILM_PALETTE,color)?FILM_PALETTE[color]:{})};
+}
+function drawBall(b,type,source,color){
+ const {label,fill,rim,mark}=ballAppearance(type,color),group=svg('g',{'data-ball-id':b.id,'data-ball-role':type,'data-ball-source':source});
+ if(Object.hasOwn(FILM_PALETTE,color))group.setAttribute('data-ball-color',color);
+ const title=svg('title',{});title.textContent=label;
+ group.append(title,svg('circle',{cx:b.x,cy:b.y,r:.034,stroke:rim,'stroke-width':.005,fill}));
+ if(mark){
+  const text=svg('text',{x:b.x,y:b.y+.0005,'text-anchor':'middle','dominant-baseline':'central','font-size':.031,'font-weight':900,fill:rim,'pointer-events':'none'});
+  text.textContent=mark;group.append(text);
+ }
+ return group;
+}
 const kindName=k=>({ball:'соударение шаров',rail:'борт',jaw:'губка',pocket:'забитие'})[k]??k;
-export function mountMasters(root,{shots,runShot,sourceUrl}){
+export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer}){
  root.classList.add('masters');
+ root.tabIndex=-1;
  root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1>Удары мастеров</h1><p>Эпизоды из реальных матчей. Сравнивайте измеренную траекторию с расчётом движка и проверяйте, как меняет удар винт.</p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Официальная запись ↗</a></div>
  <div class="masters-layout"><div class="masters-picker"><h2>Эпизоды</h2><label>Выберите удар<select class="masters-select" aria-label="Выберите удар мастера"></select></label><div class="masters-options" role="group" aria-label="Эпизоды матча"></div></div>
- <div class="masters-main"><article class="masters-card"><div class="masters-shothead"><div><div class="masters-chapter"></div><h2 class="masters-title"></h2></div><div class="masters-scope"></div></div>
+ <div class="masters-main"><article class="masters-card masters-stage"><div class="masters-shothead"><div><div class="masters-chapter"></div><h2 class="masters-title"></h2></div><div class="masters-scope"></div></div>
  <p class="masters-evidence"></p>
- <svg class="masters-board" viewBox="-.12 -.12 3.74 1.99" role="img" aria-label="Траектории шаров на столе, измеренные и рассчитанные"></svg>
- <div class="masters-legend"><span><i class="masters-solid"></i> Измерено по кадрам</span><span><i class="masters-dash"></i> Расчёт движка</span><span>Разрыв линии: нет замера</span></div>
- <div class="masters-controls"><button type="button" class="masters-play" aria-label="Воспроизвести">▶ Смотреть</button><button type="button" class="masters-reset">↺ Сначала</button><label>Темп <select class="masters-rate"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></label><output class="masters-clock" aria-live="off">0,00 с</output><input class="masters-range" aria-label="Время воспроизведения" type="range" min="0" max="1" step="0.001" value="0"></div></article>
- <div class="masters-info"><article class="masters-card"><h3>Измерение и модель</h3><dl class="masters-metrics"></dl><p class="masters-outcomes" role="status"></p></article><article class="masters-card"><h3>Точка на битке</h3><div class="masters-spin"><svg viewBox="0 0 100 100" width="94" height="94" role="img" aria-label="Выбранная точка на битке"><circle cx="50" cy="50" r="43" fill="#e8b754" stroke="#805b1d" stroke-width="2"/><path d="M14 50H86M50 14V86" stroke="#92651d" stroke-dasharray="3 4"/><circle class="masters-dot" cx="50" cy="50" r="5" fill="#b52832" stroke="#fff" stroke-width="2"/></svg><label>Гипотеза винта<select class="masters-spin-select"></select></label></div><p class="masters-spinnote"></p></article></div></div></div>`;
+ <div class="masters-modes" role="group" aria-label="Режим повтора"><button type="button" class="masters-mode-match" aria-pressed="true">По матчу</button><button type="button" class="masters-mode-model" aria-pressed="false">А если бы?</button><label class="masters-compare" hidden><input type="checkbox" class="masters-reference"> Показать след матча</label></div>
+ <p class="masters-mode-note"></p>
+ <svg class="masters-board" viewBox="12 13 764 422" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Траектории шаров на столе, измеренные и рассчитанные"></svg>
+ <div class="masters-legend"><span class="masters-legend-match"><i class="masters-solid"></i> Путь по видео</span><span class="masters-legend-model" hidden><i class="masters-dash"></i> Путь модели</span><span class="masters-legend-ring" hidden><i class="masters-ring"></i> Положение по видео</span><span class="masters-legend-gap">Разрыв линии: нет замера</span></div>
+ <div class="masters-roles" aria-label="Роли шаров"></div>
+ <div class="masters-controls"><button type="button" class="masters-play" aria-label="Воспроизвести">▶ Смотреть</button><button type="button" class="masters-reset">↺ Сначала</button><label>Темп <select class="masters-rate"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></label><output class="masters-clock" aria-live="off">0,00 с</output><input class="masters-range" aria-label="Время воспроизведения" type="range" min="0" max="1" step="0.001" value="0"></div>
+ <div class="masters-action"><button type="button" class="masters-transfer" hidden>Перенести в симулятор →</button><span class="masters-shortcut"><kbd>Пробел</kbd> Смотреть / пауза</span><p class="masters-transfer-status" role="status" hidden></p></div></article>
+ <article class="masters-card masters-tactics" hidden><h3>Тактический разбор</h3><div class="masters-analysis"></div></article>
+ <div class="masters-info"><article class="masters-card"><h3>Измерение и модель</h3><div class="masters-speed-checks"></div><dl class="masters-metrics"></dl><p class="masters-outcomes" role="status"></p></article><article class="masters-card masters-spin-card" hidden><h3>Точка на битке</h3><div class="masters-spin"><svg viewBox="0 0 100 100" width="94" height="94" role="img" aria-label="Выбранная точка на битке"><circle cx="50" cy="50" r="43" fill="#e8b754" stroke="#805b1d" stroke-width="2"/><path d="M14 50H86M50 14V86" stroke="#92651d" stroke-dasharray="3 4"/><circle class="masters-dot" cx="50" cy="50" r="5" fill="#b52832" stroke="#fff" stroke-width="2"/></svg><label>Гипотеза винта<select class="masters-spin-select"></select></label></div><p class="masters-spinnote"></p></article></div></div></div>`;
  const $=name=>root.querySelector('.masters-'+name);
  const board=$('board'), slide=$('range'),select=$('select'),options=$('options'),play=$('play'),spin=$('spin-select'),clock=$('clock');
  const source=$('source');source.href=sourceUrl;
@@ -70,47 +101,89 @@ export function mountMasters(root,{shots,runShot,sourceUrl}){
   const stamp=document.createElement('small');stamp.textContent=time(s.chapterS);stamp.title=s.match??'Володин — Миронова';
   b.append(mark,name,stamp);b.onclick=()=>choose(i);options.append(b);return b;
  });
- let index=0,t=0,end=0,shot=null,result=null,modelTracks={},playing=false,raf=0,last=null;
- const surface=svg('g',{});
- surface.append(svg('rect',{x:-.09,y:-.09,width:3.68,height:1.93,rx:.09,fill:'#6b3927'}),
-  svg('rect',{x:-.015,y:-.015,width:3.53,height:1.78,rx:.045,fill:'#16674f',stroke:'#094536','stroke-width':.029}),
-  svg('path',{d:'M .875 0 V1.75 M2.625 0V1.75',stroke:'#55a181','stroke-width':.008,opacity:.42}));
- for(const x of [.875,1.75,2.625])surface.append(svg('circle',{cx:x,cy:.875,r:.017,fill:'#9dc6a3',opacity:.55}));
- for(const [x,y,r] of [[0,0,.067],[3.5,0,.067],[0,1.75,.067],[3.5,1.75,.067],[1.75,0,.061],[1.75,1.75,.061]]){
-  surface.append(svg('circle',{cx:x,cy:y,r,fill:'#0c3029',stroke:'#826447','stroke-width':.01}));
+ let index=0,t=0,end=0,shot=null,result=null,modelTracks={},ballRoles=new Map(),ballColors=new Map(),mode='match',playing=false,active=false,raf=0,last=null;
+ board.innerHTML=tableMarkup([],{free:true}).replace(/id="([^"]+)"/g,(_,id)=>'id="master-'+id+'"').replace(/url\(#([^\)]+)\)/g,(_,id)=>'url(#master-'+id+')');
+ function syncFurniture(){
+  const lab=document.getElementById('labTable');
+  if(!lab)return;
+  for(const name of ['cloth','rubber','tournamentWood','woodSide']){
+   const source=lab.querySelector('#lab-'+name),dest=board.querySelector('#master-'+name);
+   if(!source||!dest)continue;
+   const sourceStops=source.querySelectorAll('stop');
+   dest.querySelectorAll('stop').forEach((stop,i)=>{
+    const color=sourceStops[i]?.getAttribute('stop-color');
+    if(color)stop.setAttribute('stop-color',color);
+   });
+  }
+  const labWear=lab.querySelector('#lab-clothWear'),masterWear=board.querySelector('#master-clothWear');
+  if(labWear&&masterWear)masterWear.style.display=labWear.style.display;
+  const furniture=lab.querySelector('[data-rail-furniture]'),oldFurniture=board.querySelector('[data-rail-furniture]');
+  if(furniture&&oldFurniture){
+   const cloned=furniture.cloneNode(true);
+   for(const node of [cloned,...cloned.querySelectorAll('*')]){
+    for(const attr of [...node.attributes]){
+     const changed=attr.value
+      .replace(/url\(#lab-([^\)]+)\)/g,'url(#master-$1)')
+      .replace(/^#lab-/,'#master-');
+     if(attr.name==='id'&&changed.startsWith('lab-'))node.setAttribute(attr.name,'master-'+changed.slice(4));
+     else if(changed!==attr.value)node.setAttribute(attr.name,changed);
+    }
+   }
+   oldFurniture.replaceWith(cloned);
+  }
  }
- const dynamic=svg('g',{});
- board.append(surface,dynamic);
+ const dynamic=svg('g',{transform:'translate('+field.x+' '+field.y+') scale('+(field.w/3.5)+')',class:'masters-overlay'});
+ board.append(dynamic);
  const msplay=()=>{play.textContent=playing?'Ⅱ Пауза':'▶ Смотреть';play.setAttribute('aria-label',playing?'Приостановить':'Воспроизвести');};
  function stop(){playing=false;last=null;cancelAnimationFrame(raf);raf=0;msplay();}
+ function observedPosition(id,points,position,t){
+  if(position)return position;
+  const observed=shot.observedStop;
+  const direct=observed&&typeof observed==='object'&&Object.hasOwn(observed,id)?observed[id]:null;
+  const stop=direct??(observed===true&&id===shot.striker?true:null);
+  const lastPoint=points?.at(-1);
+  if(stop===true&&lastPoint&&t>=lastPoint[0])return lastPoint.slice(1,3);
+  if(stop&&typeof stop==='object'&&[stop.t,stop.x,stop.y].every(Number.isFinite)&&t>=stop.t)return [stop.x,stop.y];
+  return null;
+ }
  function draw(){
-  if(!shot||!result)return;
+  if(!shot)return;
   slide.value=String(t);clock.value=number(t)+' с';clock.textContent=clock.value;
-  const trace=result.frames??[],layers=[];
-  const colors=new Map();
-  const roles=[...new Set([...shot.balls.map(b=>b.id),...Object.keys(shot.track??{})])];
-  roles.forEach((id,i)=>colors.set(id,id===shot.striker?'#ffd35b':i===1?'#f4f6ff':i%2?'#bee2ff':'#e5caff'));
-  Object.entries(shot.track??{}).forEach(([id,pts])=>{
-   const color=colors.get(id),reference=drawMeasured(pts,t);
-   if(reference.path)layers.push(svg('path',{d:reference.path,stroke:color,'stroke-width':.017,fill:'none','stroke-linecap':'round','stroke-linejoin':'round',opacity:.92}));
-   if(reference.position)layers.push(svg('circle',{cx:reference.position[0],cy:reference.position[1],r:.034,stroke:color,'stroke-width':.009,fill:color,'fill-opacity':.66}));
-  });
-  const frameIndex=latest(trace,t);
+  const modeled=mode==='model',referenceShown=!modeled||$('reference').checked;
+  const trace=result?.frames??[],layers=[],modelBalls=[],videoMarkers=[];
+  if(referenceShown){
+   const pointsById=shot.track??{},stop=shot.observedStop;
+   const ids=new Set([...Object.keys(pointsById),...(stop&&typeof stop==='object'?Object.keys(stop):[])]);
+   for(const id of ids){
+    const pts=pointsById[id]??[],type=ballRoles.get(id)??'other',actual=ballColors.get(id),color=actual==='yellow'||(!actual&&type==='cue')?'#ffdc69':'#b2f3ff',reference=drawMeasured(pts,t);
+    if(reference.path)layers.push(svg('path',{d:reference.path,'data-path-source':'video',stroke:color,'stroke-width':.017,fill:'none','stroke-linecap':'round','stroke-linejoin':'round',opacity:.93}));
+    const position=observedPosition(id,pts,reference.position,t);
+    if(position){
+     const [x,y]=position;
+     videoMarkers.push(modeled?svg('circle',{cx:x,cy:y,r:.045,stroke:color,'stroke-width':.007,fill:'none',opacity:.85,'data-ball-id':id,'data-ball-source':'video'}):drawBall({id,x,y},type,'video',actual));
+    }
+   }
+  }
+  const frameIndex=modeled?latest(trace,t):-1;
   if(frameIndex>=0){
-   const model=framePosition(trace[frameIndex],trace[frameIndex+1],t);
-   for(const b of model){
+   const positions=framePosition(trace[frameIndex],trace[frameIndex+1],t);
+   for(const b of positions){
     let path='',lastX,lastY;
     for(const [pt,x,y] of modelTracks[b.id]??[]){
      if(pt>t+1e-8)break;
      path+=(path?' L':' M')+x+','+y;lastX=x;lastY=y;
     }
     if(path&&!b.potted&&Math.hypot(b.x-lastX,b.y-lastY)>=.003)path+=' L'+b.x+','+b.y;
-    const color=colors.get(b.id)??'#fff';
-    if(path)layers.push(svg('path',{d:path,stroke:color,'stroke-width':.011,'stroke-dasharray':'.027 .026',fill:'none','stroke-linecap':'round',opacity:.8}));
-    if(!b.potted)layers.push(svg('circle',{cx:b.x,cy:b.y,r:.037,stroke:color,'stroke-width':.009,'stroke-dasharray':'.032 .019',fill:'none'}));
+    const type=ballRoles.get(b.id)??'other',actual=ballColors.get(b.id),color=ballAppearance(type,actual).fill;
+    if(path){
+     const attr={d:path,'data-path-source':'model',stroke:color,'stroke-width':.013,fill:'none','stroke-linecap':'round',opacity:.88};
+     if(referenceShown)attr['stroke-dasharray']='.032 .026';
+     layers.push(svg('path',attr));
+    }
+    if(!b.potted)modelBalls.push(drawBall(b,type,'model',actual));
    }
   }
-  dynamic.replaceChildren(...layers);
+  dynamic.replaceChildren(...layers,...modelBalls,...videoMarkers);
  }
  function tick(now){
   if(!playing)return;
@@ -118,52 +191,127 @@ export function mountMasters(root,{shots,runShot,sourceUrl}){
   last=now;draw();
   if(t>=end)stop();else raf=requestAnimationFrame(tick);
  }
- function calculate(keepPoint=false){
-  stop();result=null;
+ function selectedSpin(){
   const guess=shot.recommendedSpin;
   const [,vertical,side]=spin.value==='model'?[guess.label,guess.vertical,guess.side]:(SPINS[Number(spin.value)]??SPINS[0]);
-  $('dot').setAttribute('cx',50+side*43);
-  $('dot').setAttribute('cy',50-vertical*43);
-  try{
-   result=runShot(shot,{vertical,side});
-   if(!result||!result.frames?.length)throw Error('Траектория не рассчитана');
-  }catch(error){$('outcomes').textContent='Не удалось рассчитать удар. Попробуйте выбрать его повторно.';dynamic.replaceChildren();slide.disabled=play.disabled=true;return;}
-  modelTracks={};
-  for(const f of result.frames){
-   for(const b of f.balls){
-    if(b.potted)continue;
-    const history=modelTracks[b.id]??(modelTracks[b.id]=[]);
-    const lastPoint=history.at(-1);
-    if(!lastPoint||Math.hypot(b.x-lastPoint[1],b.y-lastPoint[2])>=.009)history.push([f.t,b.x,b.y]);
+  return {vertical,side};
+ }
+ function speedChecks(){
+  const rows=$('speed-checks'),video=Array.isArray(shot.velocity)&&shot.velocity.length===2&&shot.velocity.every(Number.isFinite)?Math.hypot(...shot.velocity):null,alt=mode==='model';
+  const init=result?.initialSpeed,spin=selectedSpin();
+  const speed=n=>Number.isFinite(n)?number(n)+' м/с':'—';
+  const list=[
+   {label:shot.sampleKind==='segment'?'Скорость в начале отрезка':'Скорость в начале удара',video,model:init,
+    method:alt&&Number.isFinite(init)&&Number.isFinite(video)&&Math.abs(init-video)<1e-8?'Расчёт стартует с измеренной скорости. Дальше скорости могут различаться.':''},
+   ...(Array.isArray(shot.speedChecks)?shot.speedChecks:[]).filter(x=>x&&typeof x.label==='string').map((check,i)=>{
+    const modeled=(result?.speedChecks??[]).find(x=>(check.id&&x.id===check.id)||x.label===check.label)??result?.speedChecks?.[i];
+    const vStatic=check.modelSpin;
+    const validStatic=alt&&result&&vStatic&&vStatic.vertical===spin.vertical&&vStatic.side===spin.side;
+    return {...check,model:modeled?.model??(validStatic?check.model:null)};
+   })
+  ];
+  rows.replaceChildren(...list.map(r=>{
+   const item=document.createElement('div'),heading=document.createElement('div'),values=document.createElement('dl');
+   item.className='masters-speed-check';heading.className='masters-speed-label';heading.textContent=r.label;item.append(heading,values);
+   for(const [label,n] of [['На видео',r.video],...(alt?[['В расчёте',r.model]]:[])]){
+    const value=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=label;dd.textContent=speed(n);value.append(dt,dd);values.append(value);
    }
-  }
-  end=Math.max(result.frames.at(-1).t,...Object.values(shot.track??{}).map(x=>x.at(-1)?.[0]??0),.01);
-  t=keepPoint?Math.min(t,end):0;slide.max=String(end);slide.disabled=play.disabled=false;
-  const metrics=$('metrics'),measuredSpeed=Number.isFinite(result.initialSpeed)?result.initialSpeed:Math.hypot(...shot.velocity);
-  const rmse=result.comparison?.rmsM,samples=result.comparison?.samples;
-  const rows=[
-    [shot.sampleKind==='segment'?'Скорость шара в начале отрезка':'Начальная скорость шара',number(measuredSpeed)+' м/с'],
+   if(typeof r.method==='string'&&r.method.trim()){const note=document.createElement('small');note.textContent=r.method;item.append(note);}
+   return item;
+  }));
+ }
+ function updateMetrics(){
+  speedChecks();
+  const metrics=$('metrics');
+  const rmse=result?.comparison?.rmsM,samples=result?.comparison?.samples;
+  const rows=[];
+  if(result)rows.push(
     ['Сила на шкале тренажёра',Number.isFinite(result.powerPercent)?(result.beyondScale?'Выше шкалы':('≈ '+number(result.powerPercent,0)+'%')):'—'],
     ['Расхождение с видео',Number.isFinite(rmse)&&samples>0?number(rmse*100,1)+' см по '+samples+' точкам':'Нет сопоставимых точек']
-  ];
+  );
   metrics.replaceChildren(...rows.map(([label,value])=>{
    const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');
    dt.textContent=label;dd.textContent=value;row.append(dt,dd);return row;
   }));
-  const evidence=document.createElement('small');evidence.textContent=(shot.speedLabel??'')+(shot.sampleKind==='segment'?' Сила относится к запуску отрезка, а не к исходному удару кия.':' Сила указана в условных единицах тренажёра, не в ньютонах.');
+  const evidence=document.createElement('small');evidence.textContent=(shot.speedLabel??'')+(result?(shot.sampleKind==='segment'?' Сила относится к запуску отрезка, а не к исходному удару кия.':' Сила указана в условных единицах тренажёра, не в ньютонах.'):'');
   metrics.append(evidence);
-  const eventList=(result.events??[]).filter(e=>['ball','rail','jaw','pocket'].includes(e.kind)).slice(0,6).map(e=>kindName(e.kind));
-  $('outcomes').textContent='Видео: '+(shot.observedOutcome??'нет надёжной разметки')+' Расчёт: '+(result.outcome??'не определено')+(eventList.length?' События модели: '+eventList.join(' → ')+'.':'');
-  draw();
+  const eventList=(result?.events??[]).filter(e=>['ball','rail','jaw','pocket'].includes(e.kind)).slice(0,6).map(e=>kindName(e.kind));
+  $('outcomes').textContent='Видео: '+(shot.observedOutcome??'нет надёжной разметки')+(result?' Расчёт: '+(result.outcome??'не определено')+(eventList.length?' События модели: '+eventList.join(' → ')+'.':''):'');
  }
+ function calculate(keepPoint=false){
+  stop();result=null;modelTracks={};
+  const {vertical,side}=selectedSpin(),modeled=mode==='model';
+  $('dot').setAttribute('cx',50+side*43);$('dot').setAttribute('cy',50-vertical*43);
+  if(modeled){
+   try{
+    result=runShot(shot,{vertical,side});
+    if(!result||!result.frames?.length)throw Error('Траектория не рассчитана');
+   }catch(error){updateMetrics();$('outcomes').textContent+=' Не удалось рассчитать вариант. Попробуйте выбрать другой винт.';dynamic.replaceChildren();slide.disabled=play.disabled=true;return;}
+   for(const f of result.frames){
+    for(const b of f.balls){
+     if(b.potted)continue;
+     const history=modelTracks[b.id]??(modelTracks[b.id]=[]),lastPoint=history.at(-1);
+     if(!lastPoint||Math.hypot(b.x-lastPoint[1],b.y-lastPoint[2])>=.009)history.push([f.t,b.x,b.y]);
+    }
+   }
+  }
+  const stops=shot.observedStop&&typeof shot.observedStop==='object'?Object.values(shot.observedStop):[];
+  const measuredEnd=Math.max(...Object.values(shot.track??{}).map(x=>x.at(-1)?.[0]??0),...stops.map(x=>Number(x?.t)||0),Number.isFinite(shot.observedDuration)?shot.observedDuration:0,0);
+  end=modeled?Math.max(result.frames.at(-1).t,$('reference').checked?measuredEnd:0,.001):Math.max(measuredEnd,.001);
+  t=keepPoint?Math.min(t,end):0;slide.max=String(end);slide.disabled=play.disabled=!modeled&&measuredEnd<=0;
+  updateMetrics();draw();
+ }
+ function modeUI(){
+  const alt=mode==='model',compare=$('reference').checked;
+  $('mode-match').setAttribute('aria-pressed',String(!alt));$('mode-model').setAttribute('aria-pressed',String(alt));
+  $('spin-card').hidden=$('compare').hidden=$('legend-model').hidden=!alt;
+  $('legend-match').hidden=$('legend-gap').hidden=alt&&!compare;
+  $('legend-ring').hidden=!alt||!compare;
+  $('legend-model').classList.toggle('masters-with-reference',alt&&compare);
+  $('mode-note').textContent=alt?'Альтернативный удар, рассчитанный движком. Это не повтор матча.':'Измеренная траектория. Где за шаром нельзя проследить, повтор не додумывает его путь.';
+ }
+ function setMode(next){
+  if(mode===next)return;
+  mode=next;
+  if(mode==='model'){spin.value='9';$('reference').checked=false;}
+  modeUI();calculate();
+ }
+ $('mode-match').onclick=()=>setMode('match');
+ $('mode-model').onclick=()=>setMode('model');
+ $('reference').onchange=()=>{modeUI();calculate(true);};
  function choose(i){
   if(!shots[i])return;
-  index=i;shot=shots[i];select.value=String(i);spin.querySelector('[value="model"]')?.remove();
+  index=i;shot=shots[i];mode='match';select.value=String(i);spin.querySelector('[value="model"]')?.remove();
   if(Number.isFinite(shot.recommendedSpin?.vertical)&&Number.isFinite(shot.recommendedSpin?.side)){
    spin.prepend(new Option('Подбор модели: '+(shot.recommendedSpin.label??'проверенная гипотеза'),'model'));
    spin.value='model';
   }else spin.value='0';
   gallery.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  ballRoles=new Map(shot.balls.map(b=>{
+   const raw=b.role==='target'?'object':b.role==='striker'?'cue':b.role;
+   const role=Object.hasOwn(ROLE,raw)?raw:b.id===shot.striker?(shot.sampleKind==='segment'?'segment':'cue'):b.id==='target'||b.id==='object'||b.id===shot.expected?.ball?'object':'other';
+   return [b.id,role];
+  }));
+  ballColors=new Map(shot.balls.filter(b=>Object.hasOwn(FILM_PALETTE,b.color)).map(b=>[b.id,b.color]));
+  const keys=new Map();
+  for(const [id,role] of ballRoles){
+   const c=ballColors.get(id),appearance=ballAppearance(role,c);
+   keys.set(role+':'+c,appearance);
+  }
+  $('roles').replaceChildren(...Array.from(keys.values(),appearance=>{
+   const tag=document.createElement('span'),dot=document.createElement('i');
+   dot.style.setProperty('--master-ball-color',appearance.fill);
+   dot.style.setProperty('--master-ball-rim',appearance.rim);dot.textContent=appearance.mark;
+   tag.append(dot,document.createTextNode(appearance.label));return tag;
+  }));
+  const analysis=Array.isArray(shot.analysis)?shot.analysis:[shot.analysis];
+  const paragraphs=analysis.filter(v=>typeof v==='string'&&v.trim()).map(v=>{
+   const p=document.createElement('p');p.textContent=v;return p;
+  });
+  const tactical=$('tactics');
+  tactical.hidden=paragraphs.length===0;$('analysis').replaceChildren(...paragraphs);
+  $('transfer-status').hidden=true;
   source.href=shot.sourceUrl??sourceUrl;
   $('chapter').textContent=(shot.match??'Володин — Миронова')+' · '+time(shot.chapterS)+' '+(shot.clockLabel??'в официальном повторе');
   $('title').textContent=shot.title;
@@ -172,12 +320,42 @@ export function mountMasters(root,{shots,runShot,sourceUrl}){
   $('spinnote').textContent=(shot.spinHint??'')+(shot.sampleKind==='segment'
    ?' На схеме условное эквивалентное вращение в начале отрезка, а не положение наклейки кия в исходном ударе.'
    :' Точка на схеме задаёт гипотезу для модели, а не подтверждённую точку удара мастера.');
-  calculate();
+  modeUI();calculate();
  }
  select.onchange=()=>choose(Number(select.value));
  spin.onchange=()=>calculate(true);
- play.onclick=()=>{if(playing){stop();return;}if(!result)return;if(t>=end)t=0;playing=true;last=null;msplay();raf=requestAnimationFrame(tick);};
+ function toggle(){
+  if(playing){stop();return;}
+  if(play.disabled||!shot)return;
+  if(t>=end)t=0;playing=true;last=null;msplay();raf=requestAnimationFrame(tick);
+ }
+ play.onclick=toggle;
+ function spaceKey(e){
+  if(!active||root.hidden||e.defaultPrevented||e.isComposing||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.code!=='Space'&&e.key!==' ')return;
+  if(e.target?.closest?.('button,input,textarea,select,option,a[href],summary,[role="button"],[role="slider"],[role="combobox"],[role="listbox"],[contenteditable]:not([contenteditable=false]),dialog[open]'))return;
+  if(play.disabled||!shot)return;
+  e.preventDefault();toggle();
+ }
+ const transfer=$('transfer'),transferStatus=$('transfer-status');
+ transfer.hidden=typeof onTransfer!=='function';
+ transfer.onclick=async()=>{
+  if(transfer.disabled||typeof onTransfer!=='function'||!shot)return;
+  stop();transfer.disabled=true;transferStatus.hidden=true;
+  try {
+   if(await onTransfer(shot,selectedSpin())===false)throw Error('transfer');
+  }catch(_){transferStatus.textContent='Не удалось перенести расстановку. Попробуйте выбрать эпизод и повторить.';transferStatus.hidden=false;}
+  finally{transfer.disabled=false;}
+ };
  $('reset').onclick=()=>{stop();t=0;draw();};
  slide.oninput=()=>{stop();t=Number(slide.value);draw();};
- return {open(){if(!shot)choose(index);},close(){stop();}};
+ return {
+  open(){
+   syncFurniture();
+   if(!shot)choose(index);
+   if(!active){active=true;document.addEventListener('keydown',spaceKey);}
+   if(!root.contains(document.activeElement))root.focus({preventScroll:true});
+  },
+  close(){active=false;document.removeEventListener('keydown',spaceKey);stop();}
+ };
 }
