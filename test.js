@@ -400,7 +400,7 @@ test('099 iron recoil starts at the rear and moves without a discontinuity',()=>
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
   const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
-  assert.equal(entry,'app.js?v=114');
+  assert.equal(entry,'app.js?v=115');
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -582,4 +582,41 @@ test('fluke notices only unexpected pots in realistic play',()=>{
  assert.deepEqual(flukePots(events,{reality:'realistic',intent:{nominal:[]}}),[intended,...extras]);
  assert.deepEqual(flukePots(events,{reality:'realistic',intent:null}),[]);
  assert.deepEqual(flukePots(events,{reality:'exact',intent:{nominal:[]}}),[]);
+});
+
+test('pocket approach speeds reproduce from their original PTS windows',()=>{
+ const observations = [
+  'volodin-mironova-pocket-approaches-006-009-012',
+  'zverev-volodin-147'
+ ].flatMap(name=>{
+  const data = JSON.parse(readMatchFile(new URL('./docs/match-analysis/reference-observations/'+name+'.json',import.meta.url)));
+  return data.observations??[data];
+ });
+ for (const obs of observations) {
+  const [start,end]=obs.fit_ms;
+  const rows=obs.track.filter(row=>row[1]>=start && row[1]<=end);
+  assert.ok(rows.length>=4);
+  assert.equal(rows[0][1],start);
+  assert.equal(rows.at(-1)[1],end);
+  assert.ok(rows.every((row,i)=>i===0||rows[i-1][1]<row[1]));
+  const t=rows.map(row=>(row[1]-start)/1000);
+  const mean=t.reduce((a,b)=>a+b)/t.length;
+  const sumTT=t.reduce((sum,value)=>sum+(value-mean)**2,0);
+  const slope=i=>t.reduce((sum,value,j)=>sum+(value-mean)*rows[j][i],0)/sumTT;
+  assert.ok(Math.abs(Math.hypot(slope(4),slope(5))-obs.speed_m_s)<.002);
+  assert.equal(obs.far_jaw_contact,null);
+  assert.equal(obs.angle_to_mouth_normal_deg,null);
+ }
+});
+
+test('pure follow and draw do not change launch heading even with cue elevation',()=>{
+  const angle=.371;
+  for (const vertical of [-.6,0,.6]) {
+    const world=makeWorld([{id:'cue',x:1.75,y:.875}],{cueElevation:4,squirtDegrees:1.8});
+    const speed=strike(world,'cue',angle,4,vertical,0);
+    const {vx,vy,wz}=world.balls[0];
+    assert.ok(Math.abs(Math.atan2(vy,vx)-angle)<1e-12);
+    assert.ok(Math.abs(speed-Math.hypot(vx,vy))<1e-12);
+    assert.ok(Math.abs(wz)<1e-12);
+  }
 });

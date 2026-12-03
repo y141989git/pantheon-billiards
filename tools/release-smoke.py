@@ -135,6 +135,47 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 expect(picker).to_have_attribute("aria-pressed", "true")
                 page.keyboard.press("Escape")
                 expect(picker).to_have_attribute("aria-pressed", "false")
+        if width >= 1024:
+            page.locator("#labFreeMode").click()
+            page.locator("[data-tip-length='1']").click()
+            page.locator("#labAngle").evaluate("el => { el.value = 168.5; el.dispatchEvent(new Event('input')); }")
+            page.locator("#labCueElevation").evaluate("el => { el.value = 4; el.dispatchEvent(new Event('input')); }")
+            page.locator("#labPower").evaluate("el => { el.value = 3.6; el.dispatchEvent(new Event('input')); }")
+            def shot_settings():
+                return page.evaluate("""() => {
+                    const value = id => document.getElementById(id).value;
+                    const transform = id => document.getElementById(id).getAttribute('transform');
+                    return {
+                        angle: value('labAngle'), power: value('labPower'), elevation: value('labCueElevation'),
+                        cue: transform('lab-cue'), object: transform('lab-one'),
+                        tip: document.getElementById('labTipMM').textContent
+                    };
+                }""")
+            preset = shot_settings()
+            assert preset['power'] == '3.6' and preset['elevation'] == '4' and '12.5' in preset['tip'], preset
+            page.locator("#labStrike").click()
+            expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+            page.keyboard.press("p")
+            expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
+            assert shot_settings() == preset, [shot_settings(), preset]
+            manual = page.locator("#labMouseStroke")
+            manual.scroll_into_view_if_needed()
+            coords = manual.evaluate("""el => [140, 400, 40].map(x => {
+                const p = new DOMPoint(x, 56).matrixTransform(el.getScreenCTM());
+                return [p.x, p.y];
+            })""")
+            page.mouse.move(*coords[0])
+            page.mouse.down()
+            page.mouse.move(*coords[1])
+            page.wait_for_timeout(240)
+            page.mouse.move(*coords[2])
+            page.mouse.up()
+            expect(page.locator("#labStatus")).to_contain_text("Удар мышью")
+            gesture_power = page.locator("#labPower").input_value()
+            assert 0 < float(gesture_power) <= 4
+            page.keyboard.press("p")
+            expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
+            assert shot_settings() == {**preset, "power": gesture_power}, [shot_settings(), preset, gesture_power]
         navigate("#mastersTop", "#labMenuMasters")
         capture("masters", "#mastersPanel article svg")
         assert not errors, errors
