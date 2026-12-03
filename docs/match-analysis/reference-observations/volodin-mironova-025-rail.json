@@ -1,0 +1,278 @@
+{
+  "source": "Volodin–Mironova, local match #01, overhead catalog episode #25",
+  "dimensions_px": [
+    1920,
+    1080
+  ],
+  "fps_container": 30,
+  "homography_reference": "docs/match-analysis/trajectories.json#homography_px_to_m",
+  "table_dimensions_m": [
+    3.5,
+    1.75
+  ],
+  "data_columns": [
+    "local_PTS_s",
+    "center_x_px",
+    "center_y_px"
+  ],
+  "sample_windows_zero_index_start_inclusive_end_exclusive": {
+    "cueLaunch": [
+      [
+        0,
+        6
+      ]
+    ],
+    "cueUpper": [
+      [
+        0,
+        4
+      ],
+      [
+        5,
+        8
+      ]
+    ],
+    "objectLeft": [
+      [
+        0,
+        4
+      ],
+      [
+        4,
+        7
+      ]
+    ],
+    "objectUpper": [
+      [
+        0,
+        4
+      ],
+      [
+        4,
+        8
+      ]
+    ]
+  },
+  "centers": {
+    "cueLaunch": [
+      [
+        1404.7,
+        640.23,
+        372.2
+      ],
+      [
+        1404.733,
+        656.21,
+        469.37
+      ],
+      [
+        1404.767,
+        663.83,
+        517.45
+      ],
+      [
+        1404.8,
+        681.78,
+        618.17
+      ],
+      [
+        1404.833,
+        696.04,
+        707.1
+      ],
+      [
+        1404.867,
+        704.16,
+        751.85
+      ]
+    ],
+    "cueUpper": [
+      [
+        1405.133,
+        858.05,
+        510.26
+      ],
+      [
+        1405.233,
+        900.33,
+        373.8
+      ],
+      [
+        1405.3,
+        924.25,
+        294.13
+      ],
+      [
+        1405.333,
+        939.71,
+        242.85
+      ],
+      [
+        1405.367,
+        948.84,
+        226.52
+      ],
+      [
+        1405.4,
+        960.28,
+        262.1
+      ],
+      [
+        1405.467,
+        977.53,
+        315.02
+      ],
+      [
+        1405.533,
+        999.3,
+        381.77
+      ]
+    ],
+    "objectLeft": [
+      [
+        1405.7,
+        391.14,
+        704.76
+      ],
+      [
+        1405.8,
+        359.63,
+        684.21
+      ],
+      [
+        1405.9,
+        328.75,
+        662.74
+      ],
+      [
+        1405.933,
+        320.32,
+        654.99
+      ],
+      [
+        1405.967,
+        325.83,
+        650.29
+      ],
+      [
+        1406.033,
+        343.15,
+        632.71
+      ],
+      [
+        1406.133,
+        361.14,
+        608.34
+      ]
+    ],
+    "objectUpper": [
+      [
+        1407.767,
+        609.07,
+        269.78
+      ],
+      [
+        1407.867,
+        622.64,
+        250.29
+      ],
+      [
+        1407.967,
+        636.26,
+        232.06
+      ],
+      [
+        1408.0,
+        641.57,
+        224.75
+      ],
+      [
+        1408.033,
+        646.77,
+        226.65
+      ],
+      [
+        1408.133,
+        660.52,
+        236.91
+      ],
+      [
+        1408.233,
+        673.54,
+        247.4
+      ],
+      [
+        1408.333,
+        687.35,
+        257.38
+      ]
+    ]
+  },
+  "fit": "Fit projected X and Y against actual PTS in each stated window independently. Powers, instant collision speeds, spin and ball diameter are not inferred.",
+  "fits": {
+    "cueLaunch": [
+      {
+        "speed_mps": 6.335,
+        "angle_from_normal_deg": null,
+        "velocity_mps": [
+          1.05404,
+          6.24665
+        ]
+      }
+    ],
+    "cueUpper": [
+      {
+        "speed_mps": 3.721,
+        "angle_from_normal_deg": 16.89,
+        "velocity_mps": [
+          1.08136,
+          -3.56057
+        ]
+      },
+      {
+        "speed_mps": 2.549,
+        "angle_from_normal_deg": 18.14,
+        "velocity_mps": [
+          0.7934,
+          2.42196
+        ]
+      }
+    ],
+    "objectLeft": [
+      {
+        "speed_mps": 0.998,
+        "angle_from_normal_deg": 34.93,
+        "velocity_mps": [
+          -0.81797,
+          -0.57124
+        ]
+      },
+      {
+        "speed_mps": 0.88,
+        "angle_from_normal_deg": 50.38,
+        "velocity_mps": [
+          0.56119,
+          -0.67796
+        ]
+      }
+    ],
+    "objectUpper": [
+      {
+        "speed_mps": 0.635,
+        "angle_from_normal_deg": 35.72,
+        "velocity_mps": [
+          0.3709,
+          -0.51581
+        ]
+      },
+      {
+        "speed_mps": 0.454,
+        "angle_from_normal_deg": 52.81,
+        "velocity_mps": [
+          0.36169,
+          0.27445
+        ]
+      }
+    ]
+  }
+}

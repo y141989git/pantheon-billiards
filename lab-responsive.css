@@ -648,3 +648,13 @@ body.labImmersive #labPanel:not([hidden])>#labFullscreenVersion,#labPanel:fullsc
 }
 #labPanel .labLiverpoolClothRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px}
 #labPanel .labLiverpoolClothRow[hidden],#labSidebarAppearance label[hidden]{display:none!important}
+
+#labStraightSetups{display:grid;gap:4px}
+#labStraightSetups>strong{font-size:.78em;color:var(--text,#25475a)}
+#labReadyPositions #labStraightChoices button{line-height:1.1;min-height:34px}
+#labStraightChoices small{display:block;margin-top:3px;font-size:9px;font-weight:400}
+
+.engineCalibration{margin:18px 0 24px;padding:14px 16px;border:1px solid var(--line,#c8dde7);border-radius:10px;background:var(--surface-f4faff,#f4faff)}
+.engineCalibration h3{margin-top:14px}
+.engineCalibration :is(ul,ol){padding-inline-start:1.5em}
+.engineCalibration li+li{margin-top:6px}

@@ -9,7 +9,7 @@ def check_replay_zoom(browser, url, output):
         page.evaluate("""async () => {
             const {field}=await import('./table.js?v=136');
             const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
-            const layout={cue:to(1.75,.93),one:to(1.75,.36)};
+            const layout={cue:to(1.75,.93),one:to(1.75,.36),two:to(2.5,1.15)};
             sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({
                 layout,initial:layout,heading:-Math.PI/2,mode:'free',power:1,
                 striker:'cue',target:'one',side:0,vertical:0,reality:'exact'
@@ -20,12 +20,29 @@ def check_replay_zoom(browser, url, output):
         zoom = page.locator("#labReplayZoom")
         expect(zoom).to_be_checked()
         page.keyboard.press("Escape")
-        page.locator("#labTable").focus()
+        table = page.locator("#labTable")
+        table.focus()
+        balls = [page.locator("#lab-" + ball_id) for ball_id in ("cue", "one", "two")]
+        initial = [ball.get_attribute("transform") for ball in balls]
         page.keyboard.press("Space")
         expect(page.locator("#labMissReview")).to_have_attribute("data-outcome", "pot", timeout=12000)
         expect(page.locator("#labMissReview")).to_be_visible()
         page.keyboard.press("s")
-        lens = page.locator("#labMissLens")
+        expect(table).to_have_attribute("data-replay-phase", "setup")
+        for ball, saved in zip(balls, initial):
+            expect(ball).to_be_visible()
+            rounded = lambda value: [round(float(x), 6) for x in value.split(")")[0][10:].split()]
+            assert rounded(ball.get_attribute("transform")) == rounded(saved)
+        expect(table.locator("#lab-stick")).to_be_visible()
+        expect(table.locator('[data-cue-hand=bridge]')).to_be_visible()
+        assert table.locator("[data-replay-aim]").evaluate("el=>getComputedStyle(el).display") != "none"
+        expect(lens := page.locator("#labMissLens")).to_be_hidden()
+        page.keyboard.press("s")
+        expect(table).not_to_have_attribute("data-replay-phase", "setup")
+        page.keyboard.press("s")
+        expect(table).to_have_attribute("data-replay-phase", "setup")
+        expect(table).to_have_attribute("data-replay-phase", "flight", timeout=5000)
+        assert table.locator("[data-replay-aim]").evaluate("el=>getComputedStyle(el).display") == "none"
         expect(lens).to_have_attribute("data-focus", "contact", timeout=7500)
         expect(lens).to_be_visible()
         expect(lens.locator("figcaption")).to_contain_text("Касание шаров")
