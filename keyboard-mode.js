@@ -51,3 +51,11 @@ export function cueBallKeyboardPosition(origin,vector,distance,field,radius,othe
  }))return null;
  return next;
 }
+
+// The signed perpendicular miss distance is two radii times the cut offset.
+// Preserve the geometric cut exactly, including valid near-grazing shots.
+export function headingForLockedCut(origin,target,radius,offset){
+ const dx=target[0]-origin[0],dy=target[1]-origin[1],distance=Math.hypot(dx,dy);
+ if(!Number.isFinite(offset)||Math.abs(offset)>=1||radius<=0||distance<2*radius-1e-8)return null;
+ return Math.atan2(dy,dx)+Math.asin(2*radius*offset/distance);
+}

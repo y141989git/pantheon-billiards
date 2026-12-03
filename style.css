@@ -378,3 +378,5 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
   width:auto!important;max-inline-size:100%;min-inline-size:0;box-sizing:border-box;margin-inline:0!important
  }
 }
+
+#labTable.cueAimLocked{cursor:move}

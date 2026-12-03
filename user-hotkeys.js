@@ -1,7 +1,7 @@
 const STORAGE='onbill-hotkeys-v1';
 const latin='QWERTYUIOPASDFGHJKLZXCVBNM';
 const cyrillic='ЙЦУКЕНГШЩЗФЫВАПРОЛДЯЧСМИТ';
-const reserved=new Set(['KeyF','KeyH','KeyN','KeyP','KeyS','Digit1','Digit2','Digit3','Digit4','Digit5']);
+const reserved=new Set(['KeyF','KeyH','KeyN','KeyP','KeyS','KeyZ','Digit1','Digit2','Digit3','Digit4','Digit5']);
 export const defaultHotkeys=Object.freeze({labContactGuides:'KeyG'});
 export const allowedCode=code=>/^(Key[A-Z]|Digit[06789])$/.test(code)&&!reserved.has(code);
 export function keyCodeFor(e){

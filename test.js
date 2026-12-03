@@ -1063,3 +1063,20 @@ test('keyboard cue ball placement stays inside the rails and cannot pass through
  assert.equal(cueBallKeyboardPosition([10,25],[1,0],3,area,2,[[16,25]]),null);
  assert.deepEqual(cueBallKeyboardPosition([10,25],[-1,0],3,area,2,[[14,25]]),[7,25]);
 });
+
+import {headingForLockedCut} from './keyboard-mode.js';
+test('locked cut retains exact signed offset as the cue moves around a fixed target',()=>{
+ const target=[90,60],r=5;
+ for(const offset of [-.999,-.5,0,.5,.999]){
+  const angles=[];
+  for(const cue of [[30,40],[30,65],[110,20]]){
+   const a=headingForLockedCut(cue,target,r,offset);
+   const contact=firstAimContact({cue,one:target},'cue',a,r);
+   assert.equal(contact.id,'one');
+   assert.ok(Math.abs(contact.offset-offset)<1e-9);
+   angles.push(a);
+  }
+  assert.equal(new Set(angles).size,3);
+ }
+ assert.equal(headingForLockedCut([87,60],target,r,.5),null);
+});
