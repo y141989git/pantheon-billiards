@@ -247,3 +247,23 @@ body.labActive:not(.labImmersive) #labPanel .labLeftColumn .labGameBottom{grid-t
 #labCueElevationValue{display:inline-flex;justify-content:center;min-width:3ch;padding:.08em .4em;border:1px solid transparent;border-radius:4px}
 #labCueElevationRow.isRaised #labCueElevationValue{color:white;background:#9c1e2b;border-color:#9c1e2b;font-weight:700}
 #labCueElevationRow.isRaised #labCueElevation{accent-color:#b52f3c}
+
+/* Focus desk: collapse the two header rows without scaling the table. */
+#labFocusBar{display:none}
+#labFocusMenu{position:fixed;inset:44px 12px auto auto;margin:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 60px);overflow:auto;padding:14px;color:var(--ink,#143550);background:var(--paper,#f6fbff);border:1px solid var(--line,#c9dce7);border-radius:11px;box-shadow:0 12px 40px #102e4c40}
+#labFocusMenu::backdrop{background:#10223055}
+#labFocusMenu>.labFocusMenuHead{display:flex;align-items:start;justify-content:space-between;margin-bottom:10px;gap:12px}
+#labFocusMenu h2,#labFocusMenu h3{margin:0 0 6px}
+#labFocusMenu .labFocusMenuGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#labFocusMenu section{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;background:var(--surface-edf7ff,#edf7ff);border-radius:7px}
+#labFocusMenu button{text-align:start;white-space:normal}
+#labFocusMenu button[aria-pressed="true"]{color:white;background:#156653;border-color:#156653}
+@media(min-width:1001px) and (min-height:551px){
+ body.labImmersive #labPanel:not(.labLandscape)>#labFocusBar{display:flex;justify-content:flex-end;align-items:center;gap:4px;flex:none;margin:0}
+ #labFocusBar button{min-height:24px!important;padding:1px 7px!important;font-size:12px!important;line-height:1.15!important}
+ #labFocusExit{color:white;background:#a33236;border-color:#a33236}
+ body.labImmersive #labPanel:not(.labLandscape):not(.labDeskHeaderOpen)>.labGameTop,
+ body.labImmersive #labPanel:not(.labLandscape):not(.labDeskHeaderOpen)>.labAimToolbar{display:none!important}
+}
+
+#labFocusMenuClose{font-size:20px;line-height:1;text-align:center!important;min-width:30px;color:white;background:#9c1e2b;border-color:#9c1e2b}
