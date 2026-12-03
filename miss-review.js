@@ -55,3 +55,18 @@ export function diagnoseMiss(world,shot){
  if(final&&dist(final,pocket)>.10&&world.termination!=='time-limit')return result('Шар остановился, не дойдя до лузы.');
  return result('Шар не упал. Однозначной причины по событиям удара нет.');
 }
+
+// A geometric call only describes where the guide was pointing. It does not
+// declare a nominal pot, and never supplies a fluke or a collision reason.
+export function suggestedReviewPocket(from,direction,end,pockets){
+ const [x,y]=from??[],[dx,dy]=direction??[],length=Math.hypot(dx,dy);
+ if(![x,y,dx,dy].every(Number.isFinite)||length<1e-8)return null;
+ if(end?.kind==='pocket'&&end.id)return end.id;
+ const ux=dx/length,uy=dy/length,limit=dist(from,end?.point);
+ if(!Number.isFinite(limit))return null;
+ const candidates=pockets.map(p=>{
+  const x1=p.x-x,y1=p.y-y;
+  return {p,along:x1*ux+y1*uy,off:Math.abs(ux*y1-uy*x1)};
+ }).filter(({p,along,off})=>along>0&&along<=limit+.11&&off<=p.m+.008);
+ return candidates.sort((a,b)=>a.along-b.along)[0]?.p.id??null;
+}

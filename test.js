@@ -735,7 +735,7 @@ test('practice presets return exact centre-ball pots and one-tip in-offs without
  }
 });
 
-import {diagnoseMiss} from './miss-review.js';
+import {diagnoseMiss,suggestedReviewPocket} from './miss-review.js';
 test('realistic missed pot uses recorded collision, not predicted ideal trajectory',()=>{
  const p=pocketGeometry().find(x=>x.id==='BL'), cfg={...MODEL,railCueAssist:true,squirtDegrees:0,cueElevation:0};
  const layout=[{id:'cue',x:2.9,y:.38},{id:'one',x:.32,y:1.56}],a=2.7146057912131543;
@@ -760,4 +760,10 @@ test('cloth nap is a deterministic pair of paths, with a denser pool material in
  assert.ok(pool.length>1.3*russian.length);
  assert.match(russian,/patternUnits="userSpaceOnUse"/);
  assert.doesNotMatch(russian,/<rect|filter|feTurbulence/);
+});
+
+test('a direct near-mouth guide can identify the goal without an asynchronous pot preview',()=>{
+ const pockets=pocketGeometry();
+ assert.equal(suggestedReviewPocket([.32,1.56],[-.295,.165],{kind:'rail',point:[.085,1.697]},pockets),'BL');
+ assert.equal(suggestedReviewPocket([.32,1.56],[1,0],{kind:'rail',point:[3.46,1.56]},pockets),null);
 });
