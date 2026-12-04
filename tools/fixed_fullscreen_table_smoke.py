@@ -59,7 +59,7 @@ def check_fixed_fullscreen_table(browser, url):
                     contained:q('#labDeskToolsScroll').contains(q('.labGameBottom .labControls'))};
                 }""")
                 assert placement["contained"] and placement["power"] <= placement["sideTop"] + 1 and placement["side"] <= placement["sc"] + 1, (width,height,placement)
-                assert placement["badge"] > width * .5 and placement["bar"] <= placement["board"] + 1, (width,height,placement)
+                assert placement["badge"] < 24 and placement["bar"] <= placement["board"] + 1, (width,height,placement)
             if tablet:
                 fit=page.evaluate("""()=>{
                   const b=s=>document.querySelector(s).getBoundingClientRect();

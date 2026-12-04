@@ -61,13 +61,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root)) as se
         toggle = page.locator("#labFullscreen")
         toggle.tap() if touch else toggle.click()
         expect(badge).to_be_visible()
-        expect(badge).to_have_text(version.removeprefix('v'))
+        expect(badge.locator('#labFullscreenVersionNumber')).to_have_text(version.removeprefix('v'))
         pos = badge.bounding_box()
         root_pos = lab.bounding_box()
         assert 0 <= pos["x"] <= width and 0 <= pos["y"] <= height, (pos, root_pos)
         if not touch:
             bar=page.locator("#labFocusBar").bounding_box()
-            assert pos["x"] > width/2 and bar["y"] <= pos["y"] < bar["y"]+bar["height"], (pos,bar)
+            assert pos["x"] < 24 and bar["y"] <= pos["y"] < bar["y"]+bar["height"], (pos,bar)
         elif width >= height:
             assert 0 <= pos["x"] - root_pos["x"] <= 10 and 0 <= pos["y"] - root_pos["y"] <= 10, pos
         else:  # Portrait fallback rotates the whole workspace, not just the board.

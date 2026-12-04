@@ -43,6 +43,7 @@ from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
+from fullscreen_release_travel_smoke import check_fullscreen_release_travel
 from phone_modes_smoke import check_phone_modes
 from ball_auto_aim_smoke import check_ball_auto_aim
 from table_field_markings_smoke import check_table_field_markings
@@ -1214,6 +1215,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_fullscreen_release_travel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_phone_modes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_field_markings(browser, f"http://127.0.0.1:{server.server_port}/")
