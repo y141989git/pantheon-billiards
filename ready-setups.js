@@ -111,17 +111,22 @@ export function readyPreview(scene,c,style={}){
 
 export function mountReadyCards(root,trigger,actions){
  const dialog=document.createElement('dialog');dialog.id='labReadyCatalog';dialog.setAttribute('aria-labelledby','labReadyCatalogTitle');
- dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Добавляют шары, не убирая текущие. Схемы в масштабе; у подбираемых ударов показан пример.</p></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
+ dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Добавляют шары, не убирая текущие. Схемы в масштабе; у подбираемых ударов показан пример.</p></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><div class="labReadyCatalogBody"><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
  root.append(dialog);
  trigger.setAttribute('aria-haspopup','dialog');
  trigger.setAttribute('aria-controls',dialog.id+' labReadyPositions');
  const grid=dialog.querySelector('.labReadyGrid'),status=dialog.querySelector('[role=status]'),series=dialog.querySelector('[data-ready-action=series]');
+ const viewport=root.ownerDocument.defaultView,board=root.querySelector('#labTable');
+ const fit=()=>dialog.style.setProperty('--ready-board-half',Math.round((board?.getBoundingClientRect().width??0)*.52)+'px');
+ viewport.addEventListener('resize',()=>{if(dialog.open)viewport.requestAnimationFrame(fit);},{passive:true});
  let opening=0,pending=false;
  function close(){if(dialog.open){opening++;dialog.close();}}
  function open(){
   if(dialog.open)return;
   opening++;pending=false;grid.removeAttribute('aria-busy');actions.beforeOpen();
   const c=actions.config(),style=actions.style?.();
+  fit();
+  dialog.querySelector('.labReadyCatalogBody').scrollTop=0;
   series.hidden=!actions.hasSeries?.();
   status.hidden=true;status.textContent='';
   grid.replaceChildren(...readyCards.map(d=>{

@@ -47,6 +47,7 @@ from training_pairs_smoke import check_training_pairs
 from training_tray_smoke import check_training_tray
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
+from whole_controls_scroll_smoke import check_whole_controls_scroll
 from window_desk_smoke import check_window_desk
 from fullscreen_release_travel_smoke import check_fullscreen_release_travel
 from phone_modes_smoke import check_phone_modes
@@ -267,7 +268,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("body > header")).to_be_hidden()
             assert page.locator("#labDeskToolsScroll").evaluate("""el=>{
                 const r=el.getBoundingClientRect(),side=document.querySelector('#labMouseStroke').getBoundingClientRect();
-                return el.clientHeight>0&&r.top>=side.bottom-1&&r.bottom<=innerHeight+1&&
+                return el.clientHeight>0&&r.top<=side.top&&r.bottom<=innerHeight+1&&
                     getComputedStyle(el).overflowY==='auto'&&!!el.querySelector('.labControls');
             }""")
             rail = page.locator("#labGameTools")
@@ -1226,6 +1227,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_training_tray(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_whole_controls_scroll(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fullscreen_release_travel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_phone_modes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")

@@ -81,18 +81,20 @@ def check_window_desk(browser, url):
             page.wait_for_function("document.querySelector('#labDeskToolsScroll').scrollTop > 100", timeout=5000)
             assert page.evaluate("deskWheelHits.at(-1)")=="labPull"
             expect(panel.locator("#labPower")).to_have_value(initial)
-            assert console_bounds() == fixed_bounds, (width, height, fixed_bounds, console_bounds())
+            actual_bounds=console_bounds()
+            assert actual_bounds[0]==fixed_bounds[0] and all(a["y"]<b["y"] for a,b in zip(actual_bounds[1:],fixed_bounds[1:])), (width,height,fixed_bounds,actual_bounds)
 
             y = scope.evaluate("e=>e.scrollTop")
             tested = force.evaluate("""e=>e.dispatchEvent(new WheelEvent('wheel',{
                 bubbles:true,cancelable:true, deltaY:80,ctrlKey:true
             }))""")
             assert tested and y == scope.evaluate("e=>e.scrollTop"), (width, height, tested)
+            scope.evaluate("el=>el.scrollTop=0")
             panel.locator("#labMouseStrokePanel").hover()
-            page.mouse.wheel(0, -180)
-            page.wait_for_function("previous=>document.querySelector('#labDeskToolsScroll').scrollTop < previous-20", arg=y)
+            page.mouse.wheel(0, 180)
+            page.wait_for_function("document.querySelector('#labDeskToolsScroll').scrollTop > 20")
             assert page.evaluate("deskWheelHits.at(-1)")=="labMouseStrokePanel"
-            assert console_bounds() == fixed_bounds, (width, height, fixed_bounds, console_bounds())
+            assert console_bounds()[0] == fixed_bounds[0]
             focus.locator("#labFocusExit").click()
             expect(panel).to_have_class(re.compile(r"\blabWindowDesk\b"))
             expect(panel.locator(".labAimToolbar > .labGameNav")).to_be_visible()

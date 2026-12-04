@@ -144,8 +144,34 @@ function strikeBall(w,id){
   if(!ball)throw Error('Выберите шар');
   return ball;
 }
+// The four pair-relaxation passes below are sequential. A perfectly touching
+// template rack therefore needs the same physical pair order regardless of
+// the order the caller serialized the balls. Reconstruct the triangle's
+// rows from its geometry; don't sort by id or specialize to a match layout.
+// Hand-arranged racks and other shots retain their existing path.
+function templateRackContactOrder(balls,striker,c){
+  if(balls.length!==16||balls.some(b=>b.potted))return null;
+  const rack=balls.filter(b=>b!==striker);
+  if(rack.length!==15)return null;
+  const x=rack.reduce((sum,b)=>sum+b.x,0)/15,y=rack.reduce((sum,b)=>sum+b.y,0)/15;
+  const radius=b=>Math.hypot(b.x-x,b.y-y),distance=b=>Math.hypot(b.x-striker.x,b.y-striker.y);
+  const reach=Math.max(...rack.map(radius)),tol=1e-5;
+  const vertices=rack.filter(b=>reach-radius(b)<=tol);
+  if(vertices.length!==3)return null;
+  vertices.sort((a,b)=>distance(a)-distance(b)||a.x-b.x||a.y-b.y);
+  const apex=vertices[0],angle=Math.atan2(y-apex.y,x-apex.x);
+  const slots=triangleTemplate(rack.map(b=>b.id),[apex.x,apex.y],angle,c);
+  const available=new Set(rack),ordered=[striker];
+  for(const slot of slots){
+    const ball=rack.find(b=>available.has(b)&&Math.hypot(b.x-slot.x,b.y-slot.y)<=tol);
+    if(!ball)return null;
+    available.delete(ball);ordered.push(ball);
+  }
+  return ordered;
+}
 function applyStrike(w,b,angle,s,vertical,side,elevation){
   const x=Math.cos(angle),y=Math.sin(angle);
+  w.templateRackContacts=templateRackContactOrder(w.balls,b,w.c);
   const tip=w.c.railCueAssist?accessibleTip(b,angle,side,vertical,w.c):null;
   const [h,v]=tip?[tip.side,tip.vertical]:tipOffset(side,vertical);
   const impulse=b.mass*s,k=b.mass*w.c.radius*w.c.radius/b.inertia;
@@ -343,7 +369,7 @@ function recordCueSpeed(w){
  t.sampleAt=w.time;
  if(!w.running)t.done=true;
 }
-function substep(w,dt){if(!w.running)return;const c=w.c,balls=w.balls.filter(b=>!b.potted),cue=w.tableCue?tableCueActive(w,w.time+dt):null;if(cue)prepareTableCue(w,cue);for(const b of balls){friction(b,c,dt);advanceOrientation(b,c,dt);b.distance+=Math.hypot(b.vx,b.vy)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(cue)collideWithTableCue(w,b,cue,w.time+dt);rail(b,w);pocket(b,w);}const D=2*c.radius;for(let pass=0;pass<4;pass++){let overlap=false;for(let i=0;i<balls.length;i++){const a=balls[i];if(a.potted)continue;for(let j=i+1;j<balls.length;j++){const b=balls[j];if(b.potted||Math.abs(b.x-a.x)>=D||Math.abs(b.y-a.y)>=D)continue;overlap=true;collide(a,b,w);}}if(!overlap)break;}w.time+=dt;if(w.trails&&w.time-w.trailSample>=.039999){w.trailSample=w.time;recordTrail(w);}if(w.time>=c.maxTime||w.balls.every(b=>b.potted||Math.hypot(b.vx,b.vy,b.rx,b.ry,b.wz)<.002)){w.termination=w.time>=c.maxTime?'time-limit':'rest';w.running=false;if(w.trails)recordTrail(w);for(const b of w.balls)b.vx=b.vy=b.rx=b.ry=b.wz=0;}}
+function substep(w,dt){if(!w.running)return;const c=w.c,balls=w.balls.filter(b=>!b.potted),cue=w.tableCue?tableCueActive(w,w.time+dt):null;if(cue)prepareTableCue(w,cue);for(const b of balls){friction(b,c,dt);advanceOrientation(b,c,dt);b.distance+=Math.hypot(b.vx,b.vy)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(cue)collideWithTableCue(w,b,cue,w.time+dt);rail(b,w);pocket(b,w);}const D=2*c.radius,contactBalls=w.templateRackContacts??balls;for(let pass=0;pass<4;pass++){let overlap=false;for(let i=0;i<contactBalls.length;i++){const a=contactBalls[i];if(a.potted)continue;for(let j=i+1;j<contactBalls.length;j++){const b=contactBalls[j];if(b.potted||Math.abs(b.x-a.x)>=D||Math.abs(b.y-a.y)>=D)continue;overlap=true;collide(a,b,w);}}if(!overlap)break;}w.time+=dt;if(w.trails&&w.time-w.trailSample>=.039999){w.trailSample=w.time;recordTrail(w);}if(w.time>=c.maxTime||w.balls.every(b=>b.potted||Math.hypot(b.vx,b.vy,b.rx,b.ry,b.wz)<.002)){w.termination=w.time>=c.maxTime?'time-limit':'rest';w.running=false;if(w.trails)recordTrail(w);for(const b of w.balls)b.vx=b.vy=b.rx=b.ry=b.wz=0;}}
 function recordTrail(w){for(const b of w.balls){const a=w.trails[b.id].at(-1).points,last=a.at(-1);if(Math.hypot(b.x-last[0],b.y-last[1])>1e-6)a.push([b.x,b.y]);}}
 export function run(w){while(w.running)step(w);return w;}
 

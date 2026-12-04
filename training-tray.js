@@ -50,10 +50,10 @@ export function createTrainingTray(){
  };
 }
 
-export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,focus,hint,onStart}){
+export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,focus,hint,onStart,beginNew,restorePrevious}){
  const toggle=root.querySelector('summary'),grid=root.querySelector('#labTrainingTrayGrid');
  const progress=root.querySelector('#labTrainingTrayProgress'),start=root.querySelector('#labTrainingTrayStart');
- const skip=root.querySelector('#labTrainingTraySkip'),reset=root.querySelector('#labTrainingTrayReset');
+ const skip=root.querySelector('#labTrainingTraySkip'),fresh=root.querySelector('#labTrainingTrayNew'),restore=root.querySelector('#labTrainingTrayReturn');
  const status=root.querySelector('#labTrainingTrayMessage'),count=root.querySelector('#labTrainingTrayCount');
  const ns='http://www.w3.org/2000/svg',art=document.createElementNS(ns,'g');
  const tags=document.createElementNS(ns,'g'),ghost=document.createElementNS(ns,'circle');
@@ -73,6 +73,7 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
  let armed=-1,drag=null,ghostPoint=null,tagKey='',lastTap=null;
  function note(){
   const {ids,index,phase,results,pair}=tray.view(),s=state();
+  if(!s.prepared)return 'Нажмите «Новая серия», чтобы начать с пустого поля.';
   if(phase==='complete'){
    const pots=results.filter(v=>v==='potted').length,attempts=results.filter(v=>v!=='skipped').length;
    return 'Серия завершена · ударов '+attempts+' из 4 · забито '+pots+'. '+
@@ -90,7 +91,7 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
    'Перетащите шар или выберите его и щёлкните по сукну.');
  }
  const canDrop=i=>{
-  const s=state();return s.enabled&&!s.busy&&!!tray.candidate(i,s.layout,keys);
+  const s=state();return s.enabled&&s.prepared&&!s.busy&&!!tray.candidate(i,s.layout,keys);
  };
  function point(e){
   const ctm=board.getScreenCTM();if(!ctm)return null;
@@ -104,25 +105,31 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
   for(const [k,v] of Object.entries({cx:ghostPoint.x,cy:ghostPoint.y,r:s.ballRadius,
    fill:i%2?'#f3f5ec':'#f8cb5c',stroke:valid(ghostPoint)?'#14694d':'#ac2527'}))ghost.setAttribute(k,v);
  }
- function say(text){setText(status,text);hint(text);}
+ function say(text){setText(status,text);}
  function afterPairChange(){
   const p=tray.active(),s=state();
-  if(trayPairAvailable(p,s.layout))aim(p);
-  focus();render();say(note());
+  const ready=trayPairAvailable(p,s.layout);
+  if(ready)aim(p);
+  focus();render();say('');
+  hint(ready?'Серия 4×2 · кий наведён на текущую пару.':p?'Серия 4×2 · проверьте следующую пару в лотке.':'Серия 4×2 завершена.');
  }
  function drop(i,p){
   const s=state(),id=tray.candidate(i,s.layout,keys);
-  if(!s.enabled||s.busy||!id||!p||!valid(p)){
+  if(!s.enabled||!s.prepared||s.busy||!id||!p||!valid(p)){
    say(id?'Выберите свободное место внутри сукна.':'Нет свободного шара для этого гнезда.');
    return false;
   }
   if(!place(id,p))return false;
   tray.place(i,id);armed=-1;
   if(tray.active()&&i>=tray.view().index*2&&i<tray.view().index*2+2)afterPairChange();
-  else{render();say(note());}
+  else{render();say('');}
   return true;
  }
- function clearDrag(){drag=null;ghostPoint=null;drawGhost();}
+ function clearDrag(){
+  const old=drag;drag=null;ghostPoint=null;
+  if(old&&slots[old.i].hasPointerCapture(old.pointer))slots[old.i].releasePointerCapture(old.pointer);
+  drawGhost();
+ }
  function cancel(){
   armed=-1;clearDrag();render();
  }
@@ -152,7 +159,7 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
    if(!canDrop(i))return;
    armed=armed===i?-1:i;render();
    if(armed>=0)say('Выбран '+traySlotName(i)+' · щёлкните по свободному месту на сукне.');
-   else say(note());
+   else say('');
   });
  }
  // At capture phase before marking, cue dragging or the regular board editor.
@@ -162,22 +169,20 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
   e.preventDefault();e.stopImmediatePropagation();
   drop(armed,point(e));
  },true);
- root.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation();else if(armed>=0){cancel();say(note());}});
+ root.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation();else if(armed>=0){cancel();say('');}});
  root.addEventListener('toggle',()=>{if(!root.open)cancel();else render();});
  start.onclick=()=>{
-  const s=state();if(s.busy||!s.enabled)return;
-  if(tray.pause()){cancel();say(note());return;}
+  const s=state();if(s.busy||!s.enabled||!s.prepared)return;
+  if(tray.pause()){cancel();say('');return;}
   if(tray.start(s.layout)){onStart();armed=-1;afterPairChange();}
  };
  skip.onclick=()=>{if(!state().busy&&tray.skip())afterPairChange();};
- reset.onclick=()=>{
-  if(state().busy||!tray.reset())return;
-  cancel();say('Гнёзда сброшены; шары на столе остались. Уберите лишние вручную, если нужно.');
- };
+ fresh.onclick=()=>beginNew();
+ restore.onclick=()=>restorePrevious();
  function render(){
   const s=state(),{ids,index,phase,results}=tray.view();
   if(root.hidden===s.enabled)root.hidden=!s.enabled;
-  const showArt=s.enabled&&!s.hideTags&&(root.open||phase==='running');
+  const showArt=s.enabled&&s.prepared&&!s.hideTags&&(root.open||phase==='running');
   const currentTags=showArt?ids.flatMap((id,i)=>{
    const p=s.layout[id];if(!id||!p||phase==='complete'||(phase==='running'||phase==='paused')&&Math.floor(i/2)!==index)return [];
    return [[i,p[0],p[1]]];
@@ -193,21 +198,23 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
   }
   if(!s.enabled){if(drag)clearDrag();armed=-1;return;}
   const placed=ids.filter((_,i)=>tray.filled(i,s.layout)).length;
-  setText(count,phase==='running'||phase==='paused'?(index+1)+' / 4':phase==='complete'?'Готово':placed+' / 8');
+  setText(count,!s.prepared?'4 пары':phase==='running'||phase==='paused'?(index+1)+' / 4':phase==='complete'?'Готово':placed+' / 8');
   setText(progress,note());
   if(!root.open)return;
+  grid.hidden=!s.prepared;restore.hidden=!s.canRestore;fresh.disabled=restore.disabled=s.busy;
+  setText(fresh,s.prepared?'Сбросить':'Новая серия');
+  fresh.title=s.prepared?'Очистить текущую серию и снова заполнить лоток':'Начать новую серию с пустого поля';
   for(const [i,slot] of slots.entries()){
    const occupied=tray.filled(i,s.layout),done=!!results[Math.floor(i/2)];
    const stateName=done&&(occupied||phase!=='complete')?'used':occupied?'placed':'available';
    if(slot.dataset.state!==stateName)slot.dataset.state=stateName;
-   slot.setAttribute('aria-pressed',String(armed===i));slot.disabled=s.busy||occupied||done&&phase!=='complete'||!tray.candidate(i,s.layout,keys);
+   slot.setAttribute('aria-pressed',String(armed===i));slot.disabled=!s.prepared||s.busy||occupied||done&&phase!=='complete'||!tray.candidate(i,s.layout,keys);
    slot.title=done&&phase!=='complete'?'Пара отыграна':occupied?'Шар уже на столе':slot.disabled?'Недоступно сейчас':'Перетащите шар на сукно';
   }
-  start.disabled=s.busy||(phase==='complete'||phase==='setup')&&!tray.allPlaced(s.layout);
+  start.disabled=!s.prepared||s.busy||(phase==='complete'||phase==='setup')&&!tray.allPlaced(s.layout);
   setText(start,phase==='running'?'Пауза':phase==='paused'?'Продолжить':phase==='complete'?'Ещё раз':'Начать');
-  skip.disabled=s.busy||phase!=='running';
-  reset.disabled=s.busy||phase==='running'||!ids.some(Boolean);
+  skip.disabled=!s.prepared||s.busy||phase!=='running';
   toggle.title=s.busy?'Серия по всему столу · дождитесь завершения удара':'Серия по всему столу';
  }
- return {render,note,cancel};
+ return {render,note,cancel,clearNotice:()=>say('')};
 }

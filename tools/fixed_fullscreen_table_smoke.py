@@ -58,7 +58,7 @@ def check_fixed_fullscreen_table(browser, url):
                     badge:badge.left,bar:bar.bottom,board:table.top,
                     contained:q('#labDeskToolsScroll').contains(q('.labGameBottom .labControls'))};
                 }""")
-                assert placement["contained"] and placement["power"] <= placement["sideTop"] + 1 and placement["side"] <= placement["sc"] + 1, (width,height,placement)
+                assert placement["contained"] and placement["power"] <= placement["sideTop"] + 1 and placement["sc"] <= placement["sideTop"] + 1, (width,height,placement)
                 assert placement["badge"] < 24 and placement["bar"] <= placement["board"] + 1, (width,height,placement)
             if tablet:
                 fit=page.evaluate("""()=>{
@@ -109,10 +109,9 @@ def check_fixed_fullscreen_table(browser, url):
             }"""), (width,height,"extra lower controls must be scrollable")
             unchanged("lower scroll")
             if not touch:
-                essentials_fit("tools scrolled independently")
                 assert page.evaluate("""() => {
                   const b=id=>document.getElementById(id).getBoundingClientRect();
-                  return b('labDeskToolsScroll').top>=b('labMouseStroke').bottom-1;
+                  return b('labMouseStroke').bottom<b('labDeskToolsScroll').top;
                 }""")
             scroller.evaluate("el=>{el.querySelector('#labScrollTestExtra').remove();el.scrollTop=0;}")
             if screen.locator("#labPhoneModesToggle").is_visible():

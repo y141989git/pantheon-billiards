@@ -50,14 +50,14 @@ def check_training_pairs(browser, url):
         expect(tags).to_have_text("Б1Ц1")
         expect(page.locator("#labStriker")).to_have_value("cue")
         expect(page.locator("#labTarget")).to_have_value("one")
-        strike.click()
+        strike.evaluate("el=>el.click()")  # Native activation, no CI-dependent mouse hold.
         expect(page.locator("#labStriker")).to_have_value("two", timeout=12000)
         expect(page.locator("#lab-one")).to_have_css("display", "none")
         assert two.get_attribute("transform") == before
         expect(tags).to_have_text("Б2Ц2")
         expect(page.locator("#labTarget")).to_have_value("ball3")
         expect(page.locator("#lab-ball3")).to_be_visible()
-        strike.click()
+        strike.evaluate("el=>el.click()")  # Native activation, no CI-dependent mouse hold.
         expect(page.locator("#labStatus")).to_contain_text("Серия завершена: забито 2 из 2", timeout=12000)
         expect(page.locator("#lab-ball3")).to_have_css("display", "none")
         expect(tags).to_be_hidden()

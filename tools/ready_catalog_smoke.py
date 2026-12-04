@@ -1,8 +1,29 @@
 """Browser smoke for scalable cards with additive placements."""
 from playwright.sync_api import expect
 
+def assert_compact_catalog(page, dialog, columns, mobile=False):
+    tabs=dialog.locator(".labReadyGrid")
+    assert tabs.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==columns
+    close=dialog.locator(".labReadyCatalogClose")
+    expect(close).to_be_visible()
+    expect(close).to_be_focused()
+    inner=dialog.locator(".labReadyCatalogBody")
+    b=dialog.bounding_box()
+    v=page.viewport_size
+    assert b["x"]>=0 and b["y"]>=0 and b["x"]+b["width"]<=v["width"]+.5 and b["y"]+b["height"]<=v["height"]+.5,(v,b)
+    board=page.locator("#labTable")
+    canvas=board.bounding_box()
+    if not mobile:
+        assert .46*canvas["width"]<=b["width"]<=max(360,.57*canvas["width"]), (b,canvas)
+    closer=close.bounding_box()
+    assert closer["y"]-b["y"]<15 and b["x"]+b["width"]-closer["x"]-closer["width"]<16,(b,closer)
+    inner.evaluate("e=>e.scrollTop=e.scrollHeight")
+    assert inner.evaluate("e=>e.scrollTop")>50
+    assert board.bounding_box()==canvas and close.bounding_box()==closer
+    inner.evaluate("e=>e.scrollTop=0")
+
 def check_ready_catalog(browser, url):
-    page = browser.new_page(viewport={"width": 1280, "height": 780})
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     free = "JSON.parse(localStorage.getItem('pantheon-free-table-v1'))"
@@ -16,7 +37,7 @@ def check_ready_catalog(browser, url):
         expect(dialog.locator("[data-ready-card]")).to_have_count(17)
         expect(dialog.locator("[data-ready-card] svg")).to_have_count(17)
         expect(ready).to_have_css("background-color", "rgb(221, 245, 157)")
-        assert dialog.bounding_box()["width"] >= 850
+        assert_compact_catalog(page, dialog, 3)
         page.keyboard.press("Escape")
         expect(dialog).to_be_hidden()
         expect(ready).to_be_focused()
@@ -68,6 +89,12 @@ def check_ready_catalog(browser, url):
         expect(dialog).to_be_hidden(timeout=12000)
         first=page.evaluate(free)
         expect(page.locator("#labStatus")).to_contain_text("подтверждено в идеальном режиме")
+        quick=page.locator("#labGameTools #labReadyNextVariant")
+        expect(quick).to_have_text("Любой абриколь")
+        expect(quick).to_be_enabled()
+        later=quick.bounding_box()
+        sidebar=page.locator("#labGameTools").bounding_box()
+        assert 0<=later["y"]-sidebar["y"]<100,(later,sidebar)
         ready.click()
         abricol.click()
         expect(dialog).to_be_hidden(timeout=12000)
@@ -76,14 +103,66 @@ def check_ready_catalog(browser, url):
         assert abs(second["angle"]-first["angle"])>.02 or abs(second["power"]-first["power"])>.02
         page.locator("#labTable").focus()
         page.keyboard.press("Space")
+        expect(quick).to_be_disabled()
         expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
-        assert second["striker"] not in page.evaluate(free)["layout"],second
+        played=page.evaluate(free)
+        assert second["striker"] not in played["layout"],second
         expect(page.locator("#labPocketReport")).to_contain_text("→ Луза")
+        expect(quick).to_be_enabled()
+        quick.click()
+        expect(page.locator("#labStatus")).to_contain_text("предыдущих шаров упражнения заменено: 1",timeout=12000)
+        carried=page.evaluate(free)
+        other={k:v for k,v in played["layout"].items() if k in first["layout"]}
+        assert len(carried["layout"])==len(other)+2 and all(carried["layout"][k]==v for k,v in other.items()),(played,carried)
+        assert carried["angle"]!=second["angle"]
+        expect(dialog).to_be_hidden()
+        expect(page.locator("#labStrike")).to_be_enabled()
+
+        # Replacing a drill ball manually with a ball with the very same ID
+        # must not convey ownership to the replacement.
+        # For an abricol the initial cue ray aims at the cushion, so the
+        # visible direct-aim select (and its saved value) may be blank.
+        original_target=next(k for k in carried["layout"] if k not in other and k!=carried["striker"])
+        page.locator("#labTable").focus()
+        page.keyboard.press("b")
+        assert original_target not in page.evaluate(free)["layout"]
+        page.keyboard.press("n")
+        manual=page.evaluate(free)["layout"].get(original_target)
+        assert manual is not None
+        quick.click()
+        expect(page.locator("#labStatus")).to_contain_text("предыдущих шаров упражнения заменено: 1",timeout=12000)
+        assert page.evaluate(free)["layout"][original_target]==manual
+
+        # A restored history snapshot is not the previous shortcut-owned pair.
+        page.locator("#labShotBack").click()
+        restored=page.evaluate(free)["layout"]
+        quick.click()
+        expect(page.locator("#labStatus")).to_contain_text("добавлено шаров: 2",timeout=12000)
+        latest=page.evaluate(free)["layout"]
+        assert len(latest)==len(restored)+2 and all(latest[k]==v for k,v in restored.items()),(restored,latest)
+        page.locator('button[data-session-type="game"]:visible').first.click()
+        expect(quick).to_be_disabled()
         assert not errors, errors
     finally:
         page.close()
 
-    for width, height in ((844, 390), (390, 844)):
+    # The reported case was fullscreen at 2048×1332.
+    desktop=browser.new_page(viewport={"width":2048,"height":1332})
+    try:
+        desktop.goto(url)
+        desktop.locator("#coachToggle").click()
+        desktop.locator("#labFullscreen").click()
+        expect(desktop.locator("body")).to_have_class(__import__("re").compile(r"\blabImmersive\b"))
+        desktop.locator("#labReadyToggle").click()
+        dialog=desktop.locator("#labReadyCatalog")
+        expect(dialog).to_be_visible()
+        assert_compact_catalog(desktop, dialog, 3)
+        dialog.locator(".labReadyCatalogClose").click()
+        expect(dialog).to_be_hidden()
+    finally:
+        desktop.close()
+
+    for width, height in ((844, 390), (390, 844), (320, 680)):
         page=browser.new_page(viewport={"width": width, "height":height}, has_touch=True, is_mobile=True)
         try:
             page.goto(url)
@@ -93,8 +172,7 @@ def check_ready_catalog(browser, url):
             page.locator("#labReadyToggle").tap()
             dialog=page.locator("#labReadyCatalog")
             expect(dialog).to_be_visible()
-            b=dialog.bounding_box()
-            assert b["x"]>=0 and b["y"]>=0 and b["x"]+b["width"]<=width+.5 and b["y"]+b["height"]<=height+.5,(width,height,b)
+            assert_compact_catalog(page, dialog, 1 if width<=350 else 2, mobile=True)
             dialog.locator('[data-ready-card="stop-top"]').tap()
             expect(dialog).to_be_hidden()
             expect(page.locator("#labStatus")).to_contain_text("Клапштос")
