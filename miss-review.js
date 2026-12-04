@@ -63,9 +63,9 @@ export function diagnoseMiss(world,shot){
  const cutPercent={planned:nominal===null?null:overlap(nominal),actual:actual===null?null:overlap(actual)};
  const difference=actual===null||nominal===null?0:Math.abs(actual)-Math.abs(nominal);
  const cutText=cutPercent.actual===null
-  ?(cutPercent.planned===null?'':'Резка: прицел '+cutPercent.planned+'% · факт не измерен.')
+  ?(cutPercent.planned===null?'':'Резка: задано '+cutPercent.planned+'% · при ударе не измерена.')
   :cutPercent.planned===null?'Фактическая резка: '+cutPercent.actual+'%.':
-   'Резка: прицел '+cutPercent.planned+'%, факт '+cutPercent.actual+'%'+(Math.abs(difference)>.025?(difference>0?' (тоньше)':' (толще)'):'')+'.';
+   'Резка: задано '+cutPercent.planned+'%, при ударе '+cutPercent.actual+'%'+(Math.abs(difference)>.025?(difference>0?' (тоньше)':' (толще)'):'')+'.';
  const result=(reason,e=null,at=pocket,kind=null,more='')=>({id,pocket:want.pocket,reason,kind,cutPercent,
   detail:[cutText,more].filter(Boolean).join(' '),center:at,time:Number.isFinite(e?.time)?e.time:null,contactTime:hit?.time??0});
  const wrong=events.find(e=>e.kind==='pocket'&&has(e,id));
@@ -126,8 +126,10 @@ export function suggestedReviewPocket(from,direction,end,pockets){
 
 
 // Keep the rail label short and keep missing measurements distinct from zero overlap.
-export function railMissCutLabel(info){
- const {planned,actual}=info?.cutPercent??{};
- return [Number.isFinite(planned)?'Прицел '+planned+'%':'',
-  Number.isFinite(actual)?'Факт '+actual+'%':Number.isFinite(planned)?'Факт —':''].filter(Boolean).join(' · ');
+export function railMissCutLabel(info,compact=false){
+ const {planned,actual}=info?.cutPercent??{},before=Number.isFinite(planned),after=Number.isFinite(actual);
+ if(!before&&!after)return '';
+ if(compact&&before&&after)return 'Резка '+planned+'% → '+actual+'%';
+ return 'Резка: '+[before?'задано '+planned+'%':'',
+  after?'при ударе '+actual+'%':compact?'нет замера':'при ударе не измерена'].filter(Boolean).join(' · ');
 }

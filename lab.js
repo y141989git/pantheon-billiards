@@ -1,5 +1,5 @@
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=1';
-import {releases} from './history.js?v=192';
+import {releases} from './history.js?v=193';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=186';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -17,7 +17,7 @@ import {emptyBallSpot,clothLaunchMark} from './table-session.js?v=127';
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw} from './table-stroke.js?v=126';
 import {createReplayPreshot} from './replay-preshot.js?v=158';
 import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached} from './replay-zoom.js?v=179';
-import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket} from './miss-review.js?v=184';
+import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket} from './miss-review.js?v=193';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
 import {sortedBallPockets} from './pocket-shot-planner.js?v=175';
 import {mountPocketShotMenu} from './pocket-shot-menu.js?v=175';
@@ -207,9 +207,26 @@ function positionRailReplay(button){
    (button.dataset.fluke==='true'?51:0)),w-4);
  const gap=Math.min(27,Math.max(11,(right-left)*.045));
  const side=id[1]==='R'?-1:1;
- button.style.setProperty('--replay-rail-left',clamp(x+side*gap-(side<0?width:0),2,w-width-2)+'px');
+ let railLeft=clamp(x+side*gap-(side<0?width:0),2,w-width-2),railWidth=width;
+ const acrossRail=button===railReplay&&button.dataset.replayOutcome==='miss'||button.dataset.noticeKind==='miss';
+ if(acrossRail){
+  const to=id[1]==='M'?id[0]+'R':id[0]+'M',adj=pocketVisualGeometry(to,livePocketParams());
+  const border=(p,dir)=>{
+   const xs=[...p.tips,...p.jawEnds].map(([dx])=>p.px+p.sx*dx);
+   return local(dir>0?Math.max(...xs):Math.min(...xs),edge)[0];
+  };
+  const margin=clamp((right-left)*.007,2,7);
+  const stem=border(g,side)+side*margin,end=border(adj,-side)-side*margin;
+  const startX=clamp(Math.min(stem,end),2,w-2),endX=clamp(Math.max(stem,end),2,w-2);
+  if(endX>startX){railLeft=startX;railWidth=endX-startX;}
+  if(button===railReplay&&!railCut.hidden){
+   const label=railWidth<272?railMissCutLabel(review,true):railMissCutLabel(review);
+   if(railCut.textContent!==label)railCut.textContent=label;
+  }
+ }
+ button.style.setProperty('--replay-rail-left',railLeft+'px');
  button.style.setProperty('--replay-rail-top',(top?y-2-height:y+2)+'px');
- button.style.setProperty('--replay-rail-width',width+'px');
+ button.style.setProperty('--replay-rail-width',railWidth+'px');
  button.style.setProperty('--replay-rail-height',height+'px');
 }
 function placeRailReplay(button,pot){
@@ -240,7 +257,7 @@ function syncRailShortcut(){
  const hint=userHotkeys?.hint('labReplay');
  railReplay.dataset.customShortcut=hint??'';
  railReplay.title=railReplay.dataset.railPocket?
-   'Повторить в Slow Mo · '+pocketLabel(railReplay.dataset.railPocket)+(hint?' · '+hint:''):'Повторить в Slow Mo';
+   'Повторить в Slow Mo · '+pocketLabel(railReplay.dataset.railPocket)+(hint?' · '+hint:'')+(railReplay.dataset.replayOutcome==='miss'&&review?.reason?' · '+review.reason+(railCut.hidden?'':' '+railMissCutLabel(review)+'.'):''):'Повторить в Slow Mo';
 }
 
 try{speedMode.checked=localStorage.getItem('onbill-speed-mode-v1')==='on';}catch(_){}
@@ -838,9 +855,10 @@ $('labFullscreenVersionNumber').textContent=deskVersion;
 const deskReleaseIndex=releases.findIndex(r=>r.version===deskVersion),deskRelease=releases[deskReleaseIndex];
 if(deskRelease){
  const notice=$('labFullscreenChanges');
- notice.textContent=deskRelease.deskNote??deskRelease.title;
+ const lines=[deskRelease.deskNote??deskRelease.title,deskRelease.deskDetail??deskRelease.body.match(/^.*?[.!?](?=\s|$)/)?.[0]??deskRelease.body];
  const previous=deskRelease.deskPrevious??(deskReleaseIndex>0?releases[deskReleaseIndex-1].version+': '+releases[deskReleaseIndex-1].title:'');
- if(previous)notice.textContent+=' · '+previous;
+ if(previous)lines.push(previous);
+ notice.replaceChildren(...lines.filter(Boolean).map(line=>{const row=document.createElement('span');row.textContent=line;return row;}));
  notice.title=deskRelease.body+(previous?' '+previous+'.':'');
 }
 const distanceMeter=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});

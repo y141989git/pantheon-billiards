@@ -883,7 +883,7 @@ test('realistic missed pot uses recorded collision, not predicted ideal trajecto
  const inferred=diagnoseMiss(actual,{...shot,intent:null});
  assert.equal(inferred?.id,'one');assert.equal(inferred?.pocket,'BL');
  const reason=diagnoseMiss(actual,shot);
- assert.match(reason.reason,/дальнюю губку/);assert.match(reason.detail,/Резка: прицел 100%, факт/);
+ assert.match(reason.reason,/дальнюю губку/);assert.match(reason.detail,/Резка: задано 100%, при ударе/);
  assert.equal(reason.time,actual.events.find(e=>e.kind==='jaw'&&e.pocket==='BL'&&e.ids.includes('one')).time);
  assert.deepEqual(reason.center,[p.x,p.y]);
 });
@@ -904,16 +904,17 @@ test('rail miss compares planned and measured overlap only for the relevant cont
  const world={c:{radius:.0335},events:[hit],pockets:pocketGeometry(),balls:[]};
  const info=diagnoseMiss(world,shot);
  assert.deepEqual(info.cutPercent,{planned:60,actual:75});
- assert.equal(railMissCutLabel(info),'Прицел 60% · Факт 75%');
+ assert.equal(railMissCutLabel(info),'Резка: задано 60% · при ударе 75%');
+ assert.equal(railMissCutLabel(info,true),'Резка 60% → 75%');
  assert.match(info.detail,/толще/);
  const unrelated={...hit,ids:['cue','two'],centers:{cue:[0,0],two:[.06,-.01675]}};
  assert.deepEqual(diagnoseMiss({...world,events:[unrelated]},shot).cutPercent,{planned:60,actual:null});
  const noContact=diagnoseMiss({...world,events:[]},shot);
- assert.equal(railMissCutLabel(noContact),'Прицел 60% · Факт —');
+ assert.equal(railMissCutLabel(noContact),'Резка: задано 60% · при ударе не измерена');
  assert.match(noContact.reason,/не коснулся/);
  const measured=diagnoseMiss(world,{...shot,expectedCut:undefined});
- assert.equal(railMissCutLabel(measured),'Факт 75%');
- assert.equal(railMissCutLabel({cutPercent:{planned:null,actual:0}}),'Факт 0%');
+ assert.equal(railMissCutLabel(measured),'Резка: при ударе 75%');
+ assert.equal(railMissCutLabel({cutPercent:{planned:null,actual:0}}),'Резка: при ударе 0%');
 });
 
 test('review finds an observed cue jaw without treating it as a predicted pot or a miscued aim',()=>{

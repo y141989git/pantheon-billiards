@@ -915,6 +915,10 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailReplay:not([h
  border-inline-start:1px solid #fff4d970;padding-inline-start:5px;font-weight:650;
  font-variant-numeric:tabular-nums;
 }
+#labPanel .labRailReplay[data-replay-outcome=miss] .labRailCut{
+ white-space:normal;overflow:visible;text-overflow:clip;line-height:1.06;
+}
+#labPanel .labRailNotice[data-notice-kind=miss]{white-space:normal;line-height:1.06;padding:0 4px}
 #labPanel .labRailReplay .labRailCut[hidden]{display:none}
 
 /* Brief notices belong to the rim; long diagnostic help lives in the side pane. */
@@ -1138,7 +1142,10 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
   flex:none;padding:2px 6px;border:1px solid var(--line,#c8dde7);border-radius:5px;
   color:var(--text,#17374b);background:var(--surface-fff,#fff);
  }
- #labFocusBar #labFullscreenChanges{display:block;pointer-events:auto;color:var(--text,#17374b);overflow:hidden;text-overflow:ellipsis}
+ #labFocusBar #labFullscreenChanges{display:grid;pointer-events:auto;gap:1px;line-height:1.13;color:var(--text,#17374b);overflow:hidden}
+ #labFocusBar #labFullscreenChanges>span{display:block;overflow:hidden;text-overflow:ellipsis}
+ #labFocusBar #labFullscreenChanges>span:first-child{font-weight:750}
+ #labFocusBar #labFullscreenChanges>span:nth-child(3){color:var(--muted,#3d5d70)}
  @media(max-width:1000px){#labPanel .labPowerKeyboardHelp{display:none}}
  body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameTools{padding-top:6px!important}
  body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labLeftColumn{

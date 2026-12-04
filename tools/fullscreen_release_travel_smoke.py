@@ -12,7 +12,9 @@ def check_fullscreen_release_travel(browser, url):
         page.locator("#labFullscreen").click()
         expect(badge).to_be_visible()
         assert badge.bounding_box()["x"] < 24
-        assert len(page.locator("#labFullscreenChanges").text_content().strip()) > 10
+        expect(page.locator("#labFullscreenChanges > span")).to_have_count(3)
+        for row in page.locator("#labFullscreenChanges > span").all():
+            expect(row).to_be_visible()
         close = page.locator("#labFocusExit").bounding_box()
         assert close["x"] > 1250
         page.locator("#labFocusBar [data-reality=exact]").click()
