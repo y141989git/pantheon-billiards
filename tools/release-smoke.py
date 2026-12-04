@@ -23,6 +23,7 @@ from aim_preview_smoke import check_aim_preview
 from pocket_aim_assist_smoke import check_pocket_aim_assist
 from ready_catalog_smoke import check_ready_catalog
 from lab_favorite_shots_smoke import check_lab_favorite_shots
+from replay_timeline_smoke import check_replay_timeline
 from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
@@ -1282,5 +1283,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_pocket_aim_assist(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ready_catalog(browser, f"http://127.0.0.1:{server.server_port}/")
     check_lab_favorite_shots(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_replay_timeline(browser, f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()

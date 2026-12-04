@@ -159,7 +159,7 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   const targetText=targetM===null?'Биток → чужой: —':'Биток → чужой: '+cm(targetM)+' см',nextText=nextM===null?'':'До объекта: '+cm(nextM)+' см';
   if(targetLabel.textContent!==targetText)targetLabel.textContent=targetText;
   if(nextLabel&&nextLabel.textContent!==nextText)nextLabel.textContent=nextText;
-  const baseline=89,labelFont=13.5;
+  const baseline=89,labelFont=17;
   for(const label of [targetLabel,nextLabel].filter(Boolean)){
    label.setAttribute('font-size',labelFont);label.setAttribute('text-anchor','start');label.setAttribute('y',baseline);
   }
@@ -174,6 +174,8 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   }
   targetLabel.setAttribute('x',firstX);
   if(nextLabel){nextLabel.setAttribute('x',nextX);nextLabel.style.display=nextText?'':'none';}
+  bridgeLabel.setAttribute('font-size',labelFont);bridgeLabel.setAttribute('y',baseline);
+  profileLabel.setAttribute('font-size',labelFont);profileLabel.setAttribute('x',62);profileLabel.setAttribute('y',19);
   bridgeLabel.textContent='Мост → биток: '+cm(visualBridge+(g.cx-g.ballX)/g.scale)+' см';
   const mm=g.vertical*g.r/g.scale*1000;
   profileLabel.textContent='Сбоку · '+(Math.abs(mm)<.05?'центр':(mm>0?'+':'')+mm.toFixed(1)+' мм')+' · '+g.elevationDeg+'°';

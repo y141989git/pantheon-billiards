@@ -87,3 +87,17 @@ test('cue lift pivots at the rear before the grip rises and retreats',()=>{
  assert.ok(later.opacity<.6);
  assert.equal(tableCueLiftPose(tip,rear,TABLE_CUE_LIFT_SECONDS,scale).opacity,0);
 });
+
+import {tableCueTransferPose,TABLE_CUE_TRANSFER_SECONDS} from '../cue-table-visual.js';
+
+test('cue transfer starts exactly at the lifted pose and settles at the new tip and grip',()=>{
+ const from={tip:[400,240],rear:[90,240]},to={tip:[550,300],rear:[550,-10]},scale=200;
+ const lifted=tableCueLiftPose(from.tip,from.rear,TABLE_CUE_LIFT_SECONDS,scale);
+ const start=tableCueTransferPose(from,to,0,scale);
+ assert.deepEqual(start.rear,lifted.rear);
+ assert.deepEqual(start.tip,lifted.tip);
+ const midway=tableCueTransferPose(from,to,TABLE_CUE_TRANSFER_SECONDS*.62,scale);
+ assert.equal(midway.phase,'settling');
+ const end=tableCueTransferPose(from,to,TABLE_CUE_TRANSFER_SECONDS,scale);
+ for(const key of ['tip','rear'])for(let i=0;i<2;i++)assert.ok(Math.abs(end[key][i]-to[key][i])<1e-8);
+});

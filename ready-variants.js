@@ -1,12 +1,13 @@
 import {makeWorld,strike,step,firstAimContact,pocketGeometry} from './physics-russian.js?v=184';
 import {variantSeeds} from './ready-variant-seeds.js?v=1';
+import {targetedPracticeLayout} from './practice-layout.js?v=212-random';
 
 export const READY_VARIANTS=Object.freeze({
  'any-duplet':{title:'Любой дуплет',hint:'Чужой от одного длинного борта в верхнюю или нижнюю среднюю лузу.'},
  'any-abricol':{title:'Любой абриколь',hint:'Биток сначала касается борта, затем чужого и после этого падает сам.'},
- 'any-object':{title:'Любой чужой',hint:'Чужой в лузу с резкой. Короткие и длинные варианты.'},
+ 'any-object':{title:'Любой чужой',hint:'Каждый раз новый чужой с резкой: разные дистанции, углы и лузы.'},
  'any-straight':{title:'Любой прямой',hint:'Биток попадает в чужого в лоб, чужой идёт прямо в лузу.'},
- 'any-self':{title:'Любой свой',hint:'Биток падает после касания чужого. Только верхняя точка, без бокового винта.'},
+ 'any-self':{title:'Любой свой',hint:'Каждый раз новый свояк. Разные дистанции, углы и лузы, с накатом без бокового винта.'},
  'any-self-running':{title:'Любой свой · винт на лузу',hint:'Свояк с боковым винтом в сторону лузы относительно исходного направления кия.'},
  'any-self-reverse':{title:'Любой свой · винт от лузы',hint:'Свояк с боковым винтом в противоположную от лузы сторону относительно исходного направления кия.'}
 });
@@ -70,12 +71,22 @@ export function verifyReadyVariant(id,scene,c,all=scene.balls,cue='cue',target='
  }
  return false;
 }
-export function planReadyVariant(id,c,current,keys,previous=null){
+export function planReadyVariant(id,c,current,keys,previous=null,history=[],random=Math.random){
  const seeds=variantSeeds[id],def=READY_VARIANTS[id];
  if(!seeds||!def)return {error:'unknown'};
  const present=new Set(current.map(b=>b.id)),free=keys.filter(k=>!present.has(k));
  if(free.length<2)return {error:'shelf'};
  const pockets=pocketGeometry(c),diameter=2*c.radius+.001;
+ if(id==='any-object'||id==='any-self'){
+  const positions=scene=>scene.balls.map((b,i)=>({...b,id:free[i]}));
+  const result=targetedPracticeLayout(id==='any-self'?'self':'object',{...c,cueElevation:0},pockets,random,{
+   history,exclude:previous?.sig,requireVerified:true,
+   accept:scene=>scene.balls.every(b=>current.every(q=>Math.hypot(q.x-b.x,q.y-b.y)>=diameter)),
+   validate:(scene,preset)=>verifyReadyVariant(id,{...scene,preset},c,[...current,...positions(scene)],...free.slice(0,2))
+  });
+  return result.error?result:{...result,added:positions(result),title:def.title,
+   selection:{index:(previous?.index??-1)+1,sig:result.signature}};
+ }
  // Try other genuinely different recipes before reflections of the previous
  // shot. Never return exactly the last placement (even with different IDs).
  const order=Array.from({length:seeds.length},(_,i)=>((previous?.index??-1)+1+i)%seeds.length);

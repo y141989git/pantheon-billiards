@@ -1138,7 +1138,7 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 /* Only shown while the cue rests on the table; never resize the side console. */
 #labPanel #labLiftCue:not([hidden]){
  position:absolute;z-index:4;right:5px;top:3px;min-height:21px;
- padding:1px 7px!important;white-space:nowrap;line-height:1.15;
+ padding:1px 7px!important;white-space:nowrap;line-height:1.15;font-size:clamp(10px,.82rem,13px);
  color:#f8fff8;background:#174d3e;border:1px solid #9dc9aa;border-radius:6px;
 }
 #labPanel #labLiftCue:focus-visible{outline:2px solid #ffe394;outline-offset:1px}
@@ -1811,3 +1811,50 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
 #labPanel #labReplayDock .labMissLens figcaption{grid-row:1}
 #labPanel #labReplayDock .labMissLens svg{grid-row:2}
 #labPanel #labReplayDock .labMissLens:not([data-camera-ready]) svg{opacity:0}
+/* Playback transport stays below the contact image in the side column. */
+#labPanel #labReplayDock .labReplayControls{
+ display:grid;gap:6px;min-width:0;padding:7px;
+ border:1px solid #536775;border-radius:8px;background:#172932;color:#eff8f8;
+ font-size:clamp(10px,1vw,14px);
+}
+#labPanel #labReplayDock .labReplayTransport{
+ display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+}
+#labPanel #labReplayDock .labReplayTransport button{min-width:29px;min-height:26px;padding:2px 6px}
+#labPanel #labReplayDock .labReplayTransport label{
+ display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;
+}
+#labPanel #labReplayDock .labReplayTransport select{
+ color:#f0f8f6;background:#203641;border:1px solid #536775;border-radius:4px;
+ min-width:0;max-width:100%;
+}
+#labPanel #labReplayDock .labReplayKeepContact{
+ grid-row:3;display:flex;align-items:center;gap:4px;padding:4px 6px;
+ color:#f0f8f6;background:#172932;font-size:clamp(10px,1vw,14px);
+}
+#labPanel #labReplayDock .labReplayKeepContact input{flex:0 0 auto;margin:0}
+#labPanel #labReplayDock .labReplayScrub{
+ display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px;min-width:0;
+}
+#labPanel #labReplayDock .labReplayScrub output{color:#c3e3da;font-variant-numeric:tabular-nums}
+#labPanel #labReplayDock .labReplayScrub input{width:100%;margin:0;touch-action:pan-y}
+body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameTools #labReplayDock :is(input,select){pointer-events:auto!important}
+
+#labPanel .labPowerTouchTitle{display:none}
+#labPanel .labPowerKeyHint{
+ display:inline-block;color:#fff;background:#294557;border-radius:4px;padding:1px 5px;
+ font-size:clamp(10px,.83vw,14px);white-space:nowrap;line-height:1.28;
+}
+#labPanel #labPullCaption.labGlassCaption{
+ background:transparent!important;color:#ffffffa8;text-shadow:0 1px 1px #082a4d42;
+ border:0!important;box-shadow:none!important;font-weight:650;letter-spacing:.025em;
+ font-size:clamp(12px,1.05vw,17px)!important;
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ #labPanel #labPullCaption.labGlassCaption{
+  background:linear-gradient(180deg,#f7ffffc7,#c5eaff8e 65%,#eefeffcf)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;color:transparent;
+ }
+}
+#labPanel.labTouchPower .labPowerTouchTitle{display:inline}
+#labPanel.labTouchPower .labPowerKeyHint{display:none}

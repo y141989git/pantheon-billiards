@@ -1,4 +1,4 @@
-import {READY_VARIANTS,readyVariantPreview} from './ready-variants.js?v=1';
+import {READY_VARIANTS,readyVariantPreview} from './ready-variants.js?v=212-random';
 import {cutAim,firstAimContact,pocketGeometry} from './physics-russian.js?v=184';
 import {straightSetup} from './straight-setups.js?v=155';
 import {frenchSpinPosition} from './french-spin.js?v=155';

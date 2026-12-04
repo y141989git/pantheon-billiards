@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {readyCards,planReadyInsertion} from '../ready-setups.js';
 import {READY_VARIANTS,planReadyVariant,variantScene,verifyReadyVariant} from '../ready-variants.js';
 import {variantSeeds} from '../ready-variant-seeds.js';
+import {normalizePracticeHistory,rememberPracticePosition} from '../practice-layout.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
 import {firstAimContact,makeWorld,MODEL,run,strike} from '../physics-russian.js';
 import {keys} from '../exercises.js';
@@ -86,6 +87,32 @@ test('a verified variant allocates from the shelf and never hits old balls en ro
  }
  const all=keys.slice(0,-1).map((id,i)=>({id,x:.12+.14*i,y:.32}));
  assert.deepEqual(planReadyVariant('any-object',c,all,keys),{error:'shelf'});
+});
+
+test('any-own and any-object generate a diverse, nonrepeating sequence across reloads',()=>{
+ let seed=4912;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(const [id,ballSet] of [['any-object','premier-68'],['any-self','super-pro-67']]){
+  const c={...defaults(ballSet),squirtDegrees:1.8};let history=[],previous=null;
+  const scenes=[];
+  for(let i=0;i<16;i++){
+   const s=planReadyVariant(id,c,[],keys,previous,history,rand);
+   assert.ok(s.verified,id+' '+i+' '+s.error);
+   assert.ok(!history.some(h=>h.signature===s.signature),id+' reused '+s.signature);
+   for(const earlier of scenes){
+    const d=s.balls.map((b,j)=>Math.hypot(b.x-earlier.balls[j].x,b.y-earlier.balls[j].y));
+    assert.ok(d[0]>=.094||d[1]>=.074,'a few millimetres do not make a new drill');
+   }
+   assert.equal(s.preset.side,0);
+   assert.ok(Math.abs(s.preset.vertical-(id==='any-self'?.0125/c.radius:0))<1e-10);
+   assert.ok(verifyReadyVariant(id,s,c));
+   scenes.push(s);history=rememberPracticePosition(history,s);previous=s.selection;
+   if(i===7){history=normalizePracticeHistory(JSON.parse(JSON.stringify(history)));previous=null;}
+  }
+  assert.equal(new Set(scenes.map(s=>s.pocket)).size,6,id);
+  const lengths=scenes.map(({balls:[a,b]})=>Math.hypot(a.x-b.x,a.y-b.y));
+  assert.ok(Math.max(...lengths)-Math.min(...lengths)>.65,id+' distance variation');
+ }
 });
 
 test('service worker parses and includes the versioned rotating catalog and its worker',()=>{

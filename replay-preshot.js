@@ -13,7 +13,8 @@ export function createReplayPreshot({power,speed,gap=5,bridgeMM,series=false,rat
  let elapsed=0,last=null;
  return {
   duration, get gap(){return elapsed<hold?(special?.from??plan.from):special?preparedStrokeAt(special,(elapsed-hold)/ease):strokeDistance(plan,(elapsed-hold)/ease);},
-  get ready(){return elapsed>=duration;},
+  get ready(){return elapsed>=duration;}, get elapsed(){return elapsed;},
+  seek(ms){elapsed=Math.min(duration,Math.max(0,ms));last=null;},
   advance(now,manual=0){
    elapsed=Math.min(duration,elapsed+(manual>0?manual:last===null?0:Math.max(0,Math.min(75,now-last))));
    last=now;
