@@ -63,6 +63,7 @@ from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
 from training_pairs_smoke import check_training_pairs
 from training_tray_smoke import check_training_tray
+from training_quick_smoke import check_training_quick
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from whole_controls_scroll_smoke import check_whole_controls_scroll
@@ -1265,6 +1266,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
     check_training_pairs(browser, f"http://127.0.0.1:{server.server_port}/")
     check_training_tray(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_training_quick(browser, f"http://127.0.0.1:{server.server_port}/")
     check_training_respot(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")

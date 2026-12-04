@@ -57,11 +57,7 @@ def check_training_tray(browser, url):
         saved_fav=page.evaluate("localStorage.getItem('onbill-favorite-shots-v1')")
         saved_history=page.evaluate("localStorage.getItem('pantheon-shots-v1')")
         assert saved_free and '"ball11"' in saved_free
-        summary.click()  # Showing/hiding the tray alone must never replace a table.
-        expect(existing).to_be_visible()
-        expect(start).to_be_disabled()
-        expect(page.locator("#labTrainingTrayGrid")).to_be_hidden()
-        summary.click()
+        expect(tray).to_be_hidden()  # Only an explicit catalogue action opens a new series.
         expect(existing).to_be_visible()
         page.mouse.move(*xy(board,.25,.21))
         page.mouse.down()
@@ -78,6 +74,11 @@ def check_training_tray(browser, url):
         expect(tray.locator("[data-state=available]")).to_have_count(8)
         expect(tray.get_by_text("На полке не хватает",exact=False)).to_have_count(0)
         expect(start).to_be_disabled()
+        summary.click()
+        expect(tray).not_to_have_attribute("open", "")
+        summary.click()
+        expect(tray).to_have_attribute("open", "")
+        expect(tray.locator("[data-state=available]")).to_have_count(8)
         assert page.evaluate("localStorage.getItem('pantheon-free-table-v1')")==saved_free
         assert page.evaluate("localStorage.getItem('pantheon-shots-v1')")==saved_history
         assert page.evaluate("localStorage.getItem('onbill-favorite-shots-v1')")==saved_fav
@@ -229,6 +230,7 @@ def check_training_tray(browser, url):
         expect(page.locator("#labTrainingTrayCount")).to_have_text("2 / 2")
         assert orphan.get_attribute("transform")==orphan_pos
         page.locator("#labTrainingTrayReturn").click()
+        expect(tray).to_be_hidden()
         expect(existing).to_be_visible()
         assert existing.get_attribute("transform")==existing_pos
         expect(board.locator('rect[fill="#ffdd5e"]')).to_have_count(1)

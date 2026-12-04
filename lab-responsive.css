@@ -2458,3 +2458,14 @@ body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([
 #labPanel #labReplayDock .labInteriorContactLabel[hidden]{display:none}
 
 #labPanel :is(#labCutGraphic,#labQuietCutGraphic)[data-cut-view="depth"] > :is([id$="CutArrow"],path:first-of-type){visibility:hidden!important}
+
+#labPanel #labTrainingQuick:not([hidden]){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0;
+}
+#labPanel #labTrainingQuick button{
+ min-width:0;min-height:32px!important;padding:4px 6px;font-size:.81em;line-height:1.13;
+ white-space:normal;overflow-wrap:anywhere;
+}
+#labPanel #labTrainingQuick small{grid-column:1/-1}
+#labPanel #labTrainingQuick[hidden],#labPanel #labTrainingQuick small[hidden],
+#labPanel #labTrainingTray[hidden]{display:none!important}

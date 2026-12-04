@@ -36,3 +36,67 @@ test('only the cue and measured first object are tinted; secondary pot and guess
  assert.deepEqual([...relevantPocketPots(pots,'cue',null).keys()],['cue']);
  assert.equal(relevantPocketPots(undefined,'cue','one').size,0);
 });
+
+test('close verified pocket gives a stronger smooth detent, and a fresh miss releases it',async()=>{
+ const {POCKET_ASSIST_NEAR_SPAN}=await import('../pocket-aim-assist.js');
+ const p={key:'s',heading:0,pocket:'BM'},g={};
+ const far=guidedPocketHeading(.004,{},p,'s');
+ const near=guidedPocketHeading(.004,g,{...p,near:true},'s');
+ assert.ok(near>0&&near<far);
+ const over=POCKET_ASSIST_NEAR_SPAN+.002;
+ assert.ok(Math.abs(guidedPocketHeading(over,g,{...p,near:true,heading:.007},'s')-over)<1e-12);
+ const miss=guidedPocketHeading(.003,g,{...p,pocket:null},'s');
+ assert.ok(Math.abs(miss-.003)<1e-12);
+ assert.equal(g.anchor,null);
+ const eps=1e-6,L=POCKET_ASSIST_NEAR_SPAN;
+ const delta=guidedPocketHeading(L-eps,{}, {...p,near:true},'s');
+ assert.ok(Math.abs(delta-(L-eps))<1e-8);
+});
+
+import {pocketEntryPredictions} from '../pocket-entry.js';
+import {MODEL,makeWorld,run,strike} from '../physics-russian.js';
+import {equipmentPhysics} from '../equipment-profiles.js';
+import {pocketProfileParams} from '../pocket-profiles.js';
+import {cueStopZone} from '../stop-zone.js';
+
+// Approximate positions from the reported thin cut, not claimed match
+// measurements. Only heading varies among the four physical forecasts.
+const layout=[{id:'cue',x:1.0202903946388682,y:.37109375},{id:'one',x:1.4542069992553983,y:.6015625}];
+const seeded=Math.atan2(62.5,161),params={...MODEL,...equipmentPhysics(),...pocketProfileParams('normal'),railCueAssist:true,squirtDegrees:1.8};
+test('nominal thin cut reports the actual near or far lip, no mark on clean or miss',()=>{
+ const results=[.23,.21,.25,0].map(deg=>{
+  const angle=seeded+deg*Math.PI/180;
+  const w=makeWorld(layout,params);
+  strike(w,'cue',angle,2.21);run(w);
+  const hits=pocketEntryPredictions(w.events,{pockets:w.pockets,balls:w.balls,layout});
+  const viaPreview=cueStopZone(layout,'cue',angle,2.21,0,0,params,false,'one');
+  assert.deepEqual(viaPreview.pockets,hits);
+  const hit=hits.find(x=>x.id==='one'&&x.pocket==='BM');
+  if(hit?.jawContact){
+   const last=w.events.findLast(e=>e.kind==='jaw'&&e.pocket==='BM'&&e.ids.includes('one'));
+   const r=w.balls.find(b=>b.id==='one').radius-(last.compression??0)+1e-8;
+   assert.ok(Math.hypot(hit.jawContact.point[0]+last.nx*r-last.x,hit.jawContact.point[1]+last.ny*r-last.y)<1e-8);
+  }
+  return hit;
+ });
+ assert.equal(results[0].jawContact.relation,'near');assert.equal(results[0].jawContact.side,'right');
+ assert.equal(results[1].jawContact.relation,'far');assert.equal(results[1].jawContact.side,'left');
+ assert.equal(results[2].entry,'clean');assert.equal(results[2].jawContact,undefined);
+ assert.equal(results[3],undefined);
+});
+
+test('inside wall, any later ball/rail contact and a miss cannot become an exterior lip hint',()=>{
+ const w=makeWorld(layout,params),p=w.pockets.find(p=>p.id==='BM'),r=w.balls[1].radius;
+ const dot=(d,t)=>[p.x+p.nx*d+p.tx*t,p.y+p.ny*d+p.ty*t];
+ const event=(point,surface)=>({kind:'jaw',pocket:p.id,ids:['one'],surface,contactPoint:point,nx:1,ny:0});
+ const inside=event(dot(.020,p.m),'inside-right'),legacyInside=event(dot(.020,p.m));
+ const lip=event(dot(.001,p.m),'jaw-right');
+ const pot={kind:'pocket',pocket:p.id,ids:['one']},rail={kind:'rail',ids:['one']};
+ const geom={layout,pockets:w.pockets,balls:w.balls};
+ for(const events of [[inside,pot],[legacyInside,pot],[lip,rail,pot],[lip,{kind:'ball',ids:['cue','one']},pot]]){
+  assert.equal(pocketEntryPredictions(events,geom)[0]?.jawContact,undefined);
+ }
+ assert.equal(pocketEntryPredictions([lip],geom).length,0);
+ assert.equal(pocketEntryPredictions([lip,inside,pot],geom)[0].jawContact.side,'right');
+ assert.ok(r>.03);
+});

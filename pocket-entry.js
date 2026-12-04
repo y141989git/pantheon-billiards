@@ -1,15 +1,48 @@
 // Nominal outcomes only, not probabilities. Associate a jaw with the ball
 // and its final approach so previous rails or other balls cannot tint the pot.
-export function pocketEntryPredictions(events){
+function exteriorJaw(e,p,r,origin){
+ if(!p||!Number.isFinite(r)||r<=0)return null;
+ // The experimental solver supplies its separate inner-wall surfaces. The
+ // nominal solver uses the same flared segment before/after the support plane.
+ if(e.surface&&e.surface!=='jaw-left'&&e.surface!=='jaw-right')return null;
+ const n=[e.nx,e.ny],len=Math.hypot(...n);
+ if(!Number.isFinite(len)||Math.abs(len-1)>.001)return null;
+ const point=e.contactPoint??[e.x-n[0]*(r-(e.compression??0)+1e-8),e.y-n[1]*(r-(e.compression??0)+1e-8)];
+ if(!point.every(Number.isFinite))return null;
+ const [x,y]=point,depth=(x-p.x)*p.nx+(y-p.y)*p.ny,t=(x-p.x)*p.tx+(y-p.y)*p.ty;
+ const support=p.supportDepth??.012;
+ if(depth<-.001||depth>=support||Math.abs(t)<p.m*.7)return null;
+ const side=t<0?'left':'right';
+ const across=origin?((origin[0]-p.x)*p.tx+(origin[1]-p.y)*p.ty):0;
+ // Distances from the start of the final approach to both lip noses are
+ // equal if it is centred. Show the real side, but do not guess near/far.
+ const relation=Math.abs(across)<.001?null:(across<0)===(t<0)?'near':'far';
+ return {point,normal:n,side,relation};
+}
+
+export function pocketEntryPredictions(events,geometry){
  const jaws=new Map(),pots=[];
+ const origin=new Map((geometry?.layout??[]).map(b=>[b.id,[b.x,b.y]]));
+ const radii=new Map((geometry?.balls??[]).map(b=>[b.id,b.radius]));
+ const pockets=new Map((geometry?.pockets??[]).map(p=>[p.id,p]));
  for(const e of events){
   if(e.kind==='jaw'){
-   const [id]=e.ids;if(e.pocket)jaws.set(id,e.pocket);else jaws.delete(id);
+   const [id]=e.ids;
+   if(!e.pocket){jaws.delete(id);continue;}
+   const prior=jaws.get(id);
+   const detail=exteriorJaw(e,pockets.get(e.pocket),radii.get(id),origin.get(id));
+   // An inner side contact cannot overwrite the last exterior lip or be
+   // made into one. Keep only the final approach to this same pocket.
+   jaws.set(id,{pocket:e.pocket,detail:detail??(prior?.pocket===e.pocket?prior.detail:null)});
   }else if(e.kind==='rail'||e.kind==='ball'){
-   for(const id of e.ids)jaws.delete(id);
+   for(const id of e.ids){
+    jaws.delete(id);
+    const xy=e.centers?.[id]??[e.x,e.y];
+    if(xy.every(Number.isFinite))origin.set(id,xy);
+   }
   }else if(e.kind==='pocket'){
-   const [id]=e.ids,entry=jaws.get(id)===e.pocket?'jaw':'clean';
-   pots.push({id,pocket:e.pocket,entry,iron:!!e.iron});
+   const [id]=e.ids,jaw=jaws.get(id),matched=jaw?.pocket===e.pocket;
+   pots.push({id,pocket:e.pocket,entry:matched?'jaw':'clean',iron:!!e.iron,...(matched&&jaw.detail?{jawContact:jaw.detail}:{})});
    jaws.delete(id);
   }
  }

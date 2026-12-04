@@ -6,7 +6,7 @@ mountPopupFloat(document);
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
 import {mountLabMusic} from './lab-music.js?v=225';
-import {mountLab} from './lab.js?v=245';
+import {mountLab} from './lab.js?v=246';
 import {mountPool} from './pool.js?v=233';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=155';
 import {tableMarkup,scale} from './table.js?v=209';

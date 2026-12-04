@@ -188,7 +188,7 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,autoSpot,pla
  restore.onclick=()=>restorePrevious();
  function render(){
   const s=state(),{ids,index,attempt,total,phase,results}=tray.view();
-  if(root.hidden===s.enabled)root.hidden=!s.enabled;
+  root.hidden=!(s.enabled&&s.prepared);
   const showArt=s.enabled&&s.prepared&&!s.hideTags&&(root.open||phase==='running');
   const currentTags=showArt?ids.flatMap((id,i)=>{
    const p=s.layout[id];if(!id||!p||phase==='complete'||(phase==='running'||phase==='paused')&&Math.floor(i/2)!==index)return [];

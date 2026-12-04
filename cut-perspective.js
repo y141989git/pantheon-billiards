@@ -5,11 +5,16 @@ const ns='http://www.w3.org/2000/svg';
 // cue-eye camera, not a reconstruction or an alternate cut calculation.
 export function cutPerspective(distance,cut=0,radiusRatio=1){
  const meters=Number.isFinite(distance)&&distance>=0?distance:null;
- const near={x:110+64*clamp(cut,-1,1),y:64,r:18};
+ const offset=clamp(cut,-1,1);
+ const near={x:110+64*offset,y:64,r:18};
  const ratio=.50/(.50+(meters??0));
  const y=10+(near.y-10)*ratio;
  const far={x:110,y,r:near.r*ratio*clamp(radiusRatio,.65,1.33)};
- const projected={x:110+(near.x-110)*ratio,y,r:near.r*ratio};
+ // Offset is the center separation divided by the contact diameter.
+ // Keep this fraction at the target plane; the near slider's layout
+ // uses a different, deliberately wider visual scale.
+ const projectedRadius=near.r*ratio;
+ const projected={x:far.x+offset*(far.r+projectedRadius),y,r:projectedRadius};
  return {near,far,projected,meters};
 }
 const create=(tag,attrs)=>{
