@@ -250,10 +250,18 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             for selector in ("#labMouseStrokePanel", ".labPullShot"):
                 bounds = page.locator(selector).evaluate("el => [el.getBoundingClientRect().bottom, innerHeight]")
                 assert bounds[0] <= bounds[1], (selector, bounds)
-            assert page.locator("#labFocusBar").evaluate("el=>getComputedStyle(el).position")=="absolute"
-            assert board.bounding_box()["y"]<18
+            # Test the user-visible geometry, not the old absolute overlay implementation.
+            expect(page.locator("#labFocusBar #labFullscreenVersion")).to_be_visible()
+            assert board.evaluate("""el=>{
+                const b=el.getBoundingClientRect(),nav=document.querySelector('#labFocusBar').getBoundingClientRect();
+                return b.top>=nav.bottom-1&&b.top<65;
+            }""")
             expect(page.locator("body > header")).to_be_hidden()
-            page.wait_for_function("document.querySelector('.labControls').getBoundingClientRect().bottom<=innerHeight+1")
+            assert page.locator("#labDeskToolsScroll").evaluate("""el=>{
+                const r=el.getBoundingClientRect(),side=document.querySelector('#labMouseStroke').getBoundingClientRect();
+                return el.clientHeight>0&&r.top>=side.bottom-1&&r.bottom<=innerHeight+1&&
+                    getComputedStyle(el).overflowY==='auto'&&!!el.querySelector('.labControls');
+            }""")
             rail = page.locator("#labGameTools")
             expect(rail.locator("#labCutPanel strong").first).to_have_text("Резка")
             expect(rail.locator("#labCutPanel strong").first).to_have_attribute("title", "Наложение шаров")
