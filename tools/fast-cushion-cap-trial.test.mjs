@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compareFastCushionCap} from './fast-cushion-cap-trial.mjs';
+
+test('cap relief does not alter slow rails or generalize across the two fast angles',()=>{
+ const {rows}=compareFastCushionCap();
+ rows.filter(r=>r.incoming<2.6).forEach(r=>assert.deepEqual(r.halfRelief,r.baseline));
+ const a=rows.find(r=>r.id==='zverev-volodin-2033-B');
+ const b=rows.find(r=>r.id==='volodin-grankin-2242');
+ assert.ok(a.errorDelta<-.20);
+ assert.ok(a.halfRelief.angleError>14);
+ assert.deepEqual(b.halfRelief,b.baseline);
+ assert.ok(b.spinEnvelope[1].bestVector.vectorError>b.spinEnvelope[0].bestVector.vectorError);
+ for(const {baseline,halfRelief,spinEnvelope} of rows){
+  for(const r of [baseline,halfRelief,...spinEnvelope.map(x=>x.bestVector)])assert.ok(r.postEnergy<=1);
+ }
+});

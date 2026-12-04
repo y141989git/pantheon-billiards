@@ -370,7 +370,11 @@ const kineticBefore=vi*vi+SPHERE_INERTIA_FACTOR*(b.rx*b.rx+b.ry*b.ry+b.wz*b.wz),
 const energyCap=Math.min(1,Math.sqrt(.98*kineticBefore/Math.max(1e-10,kineticAfter)));
 an*=energyCap;at*=energyCap;outRn*=energyCap;outRt*=energyCap;wz*=energyCap;
 // Preserve straight-shot reference while damping oblique and hard contacts.
-const running=english==='running',obliqueLoss=.105*shape,hardLoss=.075*clamp((-vn-1.5)/2.5,0,1)*shape,maxSpeed=vi*clamp(e+(running?.035:0)-obliqueLoss-hardLoss,.1,.95),speedCap=Math.min(1,maxSpeed/Math.max(1e-10,Math.hypot(an,at)));
+const running=english==='running',obliqueLoss=.105*shape,hardLoss=.075*clamp((-vn-1.5)/2.5,0,1)*shape;
+// Research only: relieve the empirical exit-speed cap at fast contacts.
+// With the option unset the original law is bit-for-bit unchanged.
+const fast=clamp((vi-2.6)/1,0,1),relief=clamp(Number(c.railFastLossRelief)||0,0,1)*fast*fast*(3-2*fast);
+const maxSpeed=vi*clamp(e+(running?.035:0)-obliqueLoss*(1-relief)-hardLoss*(1-relief),.1,.95),speedCap=Math.min(1,maxSpeed/Math.max(1e-10,Math.hypot(an,at)));
 an*=speedCap;at*=speedCap;
 // Prevent artificial post-impact acceleration from horizontal spin; side spin survives.
 const rim=Math.hypot(outRn,outRt),outSpeed=Math.hypot(an,at);if(rim>outSpeed){const k=outSpeed/rim;outRn*=k;outRt*=k;}

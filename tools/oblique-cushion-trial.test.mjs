@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {report,fastCushionSpinSensitivity} from './oblique-cushion-trial.mjs';
+import {report,fastCushionSpinSensitivity,cushionCases,trialCushion} from './oblique-cushion-trial.mjs';
 test('bounded exploratory correction is rejected when fitted angle does not transfer',()=>{
  const {report:entries}=report();
  const fit=entries.filter(e=>e.role==='fit'),holdouts=entries.filter(e=>e.role==='holdout');
  assert.equal(fit.length,1);
- assert.equal(holdouts.length,4);
+ assert.equal(holdouts.length,5);
  assert.ok(fit[0].trial.vectorError<fit[0].baseline.vectorError);
- assert.ok(holdouts.filter(e=>e.trial.vectorError>e.baseline.vectorError).length>=2);
- assert.ok(holdouts.some(e=>e.trial.vectorError<e.baseline.vectorError));
- for(const e of entries)for(const key of ['trial','baseline'])assert.ok(e[key].postEnergy<=1);
+ assert.ok(holdouts.filter(e=>e.trial&&e.trial.vectorError>e.baseline.vectorError).length>=2);
+ assert.ok(holdouts.some(e=>e.trial&&e.trial.vectorError<e.baseline.vectorError));
+ for(const e of entries)for(const key of ['trial','baseline'])if(e[key])assert.ok(e[key].postEnergy<=1);
 });
 
 test('independent fast lower cushion still loses too much simulated speed',()=>{
