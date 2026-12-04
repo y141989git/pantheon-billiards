@@ -27,6 +27,6 @@ def check_cueball_move(browser, url):
         page.keyboard.up("Control");page.keyboard.up("ArrowRight")
         point=xy(cue);page.wait_for_timeout(150);assert xy(cue)==point
         page.keyboard.press("Meta+ArrowRight")
-        assert float(power.input_value())>p and xy(cue)==point and xy(white)==other
+        assert float(power.input_value())==p and xy(cue)==point and xy(white)==other
         assert not errors,errors
     finally:page.close()

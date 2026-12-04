@@ -4,20 +4,32 @@ const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 // Modifier priority is explicit: power and tip editing never dispatch aiming arrows.
 export function keyboardEditMode(e,released=false,mac=isMacKeyboard()){
  const alt=!!e.altKey&&!(released&&e.key==='Alt'),meta=!!e.metaKey&&!(released&&e.key==='Meta'),ctrl=!!e.ctrlKey&&!(released&&e.key==='Control');
- if(mac&&ctrl&&!meta&&!alt)return 'cue-move';
- return meta||ctrl?(alt?'blocked':'power'):alt?'tip':'aim';
+ if(meta)return 'native';
+ if(mac&&ctrl&&!alt)return 'cue-move';
+ return ctrl?(alt?'blocked':'power'):alt?'tip':'aim';
 }
 export function keyboardArrowAction(e,mac=isMacKeyboard()){
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return null;
  const mode=keyboardEditMode(e,false,mac);
  if(mode==='cue-move')return {mode,vector:arrows[e.key],delta:0};
- if(mode==='blocked')return {mode,delta:0};
+ if(mode==='blocked'||mode==='native')return {mode,delta:0};
  if(mode==='power')return {mode,delta:(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)*(e.shiftKey?.01:.10)};
  if(mode==='aim'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
   const direction=e.key==='ArrowUp'?1:-1;
   return {mode:'power',continuous:true,direction,delta:direction*(e.shiftKey?.01:.05)};
  }
  return {mode,delta:0};
+}
+
+// Track charge in milliseconds of equivalent forward travel. Clamp at each
+// reversal, so time spent at either endpoint never delays moving off it.
+export function keyboardChargeElapsed(phase,now,limit){
+ return Math.max(0,Math.min(limit,phase.elapsed+(phase.reversing?-1:1)*Math.max(0,now-phase.at)));
+}
+export function reverseKeyboardCharge(phase,now,reversing,limit){
+ if(phase.reversing===reversing)return phase;
+ const at=Math.max(phase.at,now);
+ return {at,elapsed:keyboardChargeElapsed(phase,at,limit),reversing};
 }
 
 // A key hold ramps up after a short tap window and then stays below one unit/s.

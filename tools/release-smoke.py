@@ -32,6 +32,7 @@ from spin_effect_smoke import check_spin_effect
 from reality_mode_smoke import check_reality_mode
 from pocket_autofind_smoke import check_pocket_autofind
 from power45_smoke import check_power45
+from shift_power_smoke import check_shift_power
 from speed_trace_smoke import check_speed_trace
 from cloth_roll_smoke import check_cloth_roll
 from felt_palette_smoke import check_felt_palette
@@ -1202,6 +1203,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_reality_mode(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_autofind(browser, f"http://127.0.0.1:{server.server_port}/")
     check_power45(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_shift_power(browser, f"http://127.0.0.1:{server.server_port}/")
     check_speed_trace(browser, f"http://127.0.0.1:{server.server_port}/")
     check_cloth_roll(browser, f"http://127.0.0.1:{server.server_port}/")
     check_felt_palette(browser, f"http://127.0.0.1:{server.server_port}/")

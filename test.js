@@ -316,8 +316,8 @@ test('083 training dots expire after three subsequent completed shots and snapsh
 import {trailSegments,TRAIL_MS} from './motion-trail.js';
 test('084 motion trail bounded, fades, speed sensitive, stationary does not render',()=>{const h=[{x:0,y:0,t:0},{x:20,y:0,t:16},{x:40,y:0,t:32}],a=trailSegments(h,32,6),b=trailSegments(h,80,6);assert.ok(a.length&&b.length);assert.ok(b[0].opacity<a[0].opacity);assert.ok(a.reduce((s,p)=>s+Math.hypot(p.x2-p.x1,p.y2-p.y1),0)<=27.000001);assert.equal(trailSegments(h,32+TRAIL_MS,6).length,0);assert.equal(trailSegments([{x:0,y:0,t:0},{x:0,y:0,t:16}],16,6).length,0);assert.ok(trailSegments([{x:0,y:0,t:0},{x:1,y:0,t:16}],16,6)[0].opacity<a[0].opacity);});
 
-import {keyboardEditMode,keyboardArrowAction} from './keyboard-mode.js';
-test('086 modifiers route arrows exclusively and release resets mode',()=>{assert.equal(keyboardEditMode({key:'Alt',altKey:true}),'tip');assert.equal(keyboardEditMode({key:'Alt',altKey:true},true),'aim');assert.equal(keyboardArrowAction({key:'ArrowLeft',metaKey:true}).delta,-.1);assert.equal(keyboardArrowAction({key:'ArrowRight',ctrlKey:true,shiftKey:true},false).delta,.01);assert.equal(keyboardArrowAction({key:'ArrowUp',altKey:true}).mode,'tip');assert.equal(keyboardArrowAction({key:'ArrowUp',metaKey:true}).delta,0);assert.equal(keyboardArrowAction({key:'ArrowLeft',metaKey:true,altKey:true}).mode,'blocked');assert.equal(keyboardArrowAction({key:'ArrowLeft'}).mode,'aim');});
+import {keyboardEditMode,keyboardArrowAction,keyboardChargeElapsed,reverseKeyboardCharge} from './keyboard-mode.js';
+test('086 modifiers route arrows exclusively and release resets mode',()=>{assert.equal(keyboardEditMode({key:'Alt',altKey:true}),'tip');assert.equal(keyboardEditMode({key:'Alt',altKey:true},true),'aim');assert.deepEqual(keyboardArrowAction({key:'ArrowLeft',metaKey:true}),{mode:'native',delta:0});assert.equal(keyboardArrowAction({key:'ArrowRight',ctrlKey:true,shiftKey:true},false).delta,.01);assert.equal(keyboardArrowAction({key:'ArrowUp',altKey:true}).mode,'tip');assert.equal(keyboardArrowAction({key:'ArrowUp',metaKey:true}).delta,0);assert.equal(keyboardArrowAction({key:'ArrowLeft',metaKey:true,altKey:true}).mode,'native');assert.equal(keyboardArrowAction({key:'ArrowLeft'}).mode,'aim');});
 
 import {randomPracticeLayout} from './practice-layout.js';
 test('087 random practice positions are bounded, nonoverlapping and away from pockets',()=>{let seed=1;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const count of [2,3])for(let i=0;i<500;i++){const balls=randomPracticeLayout(count,MODEL,pockets,rand);assert.equal(balls.length,count);assert.equal(balls[0].id,'cue');for(const b of balls){assert.ok(b.x>=MODEL.radius&&b.x<=MODEL.width-MODEL.radius&&b.y>=MODEL.radius&&b.y<=MODEL.height-MODEL.radius);assert.ok(pockets.every(p=>Math.hypot(p.x-b.x,p.y-b.y)>=2.5*MODEL.radius));}for(let j=0;j<count;j++)for(let k=j+1;k<count;k++)assert.ok(Math.hypot(balls[j].x-balls[k].x,balls[j].y-balls[k].y)>=2*MODEL.radius);}});
@@ -1164,7 +1164,7 @@ test('Mac Control arrows move the cue ball while Command and non-Mac Control sti
  assert.deepEqual(keyboardArrowAction(right,true),{mode:'cue-move',vector:[1,0],delta:0});
  assert.deepEqual(keyboardArrowAction({key:'ArrowUp',ctrlKey:true},true).vector,[0,-1]);
  assert.equal(keyboardArrowAction(right,false).delta,.1);
- assert.equal(keyboardArrowAction({...right,metaKey:true},true).delta,.1);
+ assert.deepEqual(keyboardArrowAction({...right,metaKey:true},true),{mode:'native',delta:0});
  assert.equal(keyboardArrowAction({...right,altKey:true},true).mode,'blocked');
  assert.equal(keyboardEditMode({key:'Control',ctrlKey:true},true,true),'aim');
  assert.ok(cueBallHoldTravel(100,16)<cueBallHoldTravel(500,16));
@@ -1219,4 +1219,20 @@ for(const ballSet of ['super-pro-67','premier-68'])test('match 101 training stop
  assert.ok(m.rest>.009&&m.rest<.025);
  assert.equal(m.termination,'rest');
  assert.ok(!m.events.some(e=>['rail','jaw','pocket'].includes(e.kind)&&e.ids.includes('cue')));
+});
+
+
+test('keyboard charge reverses from current power, without waiting at endpoints',()=>{
+ const t=CHARGE_MS,init={at:100,elapsed:0,reversing:false};
+ assert.equal(keyboardChargeElapsed(init,99,t),0);
+ assert.equal(keyboardChargeElapsed(init,10000,t),t);
+ const down=reverseKeyboardCharge(init,10000,true,t);
+ assert.equal(keyboardChargeElapsed(down,10180,t),t-180);
+ const up=reverseKeyboardCharge(down,10180,false,t);
+ assert.equal(keyboardChargeElapsed(up,10200,t),t-160);
+ assert.equal(keyboardChargeElapsed(down,20000,t),0);
+ const fromZero=reverseKeyboardCharge(down,20000,false,t);
+ assert.equal(keyboardChargeElapsed(fromZero,20018,t),18);
+ const beforeTap=reverseKeyboardCharge(init,50,true,t);
+ assert.equal(keyboardChargeElapsed(beforeTap,800,t),0);
 });
