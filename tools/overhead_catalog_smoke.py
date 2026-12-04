@@ -1,3 +1,5 @@
+from base64 import b64decode
+import re
 from playwright.sync_api import expect
 
 
@@ -14,6 +16,41 @@ def check_overhead_catalog(browser, url):
             expect(p.locator(".overhead-total")).to_contain_text("17 с траекторией")
             expect(p.locator(".overhead-match")).to_have_count(5)
             expect(p.locator(".overhead-match summary").nth(1)).to_contain_text("Зверев — Володин · 15")
+            # An indexed-only shot has two honest empty slots, not a stock image or a transfer.
+            p.get_by_label("Фильтр верхних ракурсов").select_option("confirmed")
+            missing = p.locator(".overhead-row").first
+            expect(missing.get_by_text("Фото не добавлено")).to_be_visible()
+            expect(missing.get_by_text("Нет координат")).to_be_visible()
+            expect(missing.locator(".overhead-transfer")).to_have_count(0)
+            p.get_by_label("Фильтр верхних ракурсов").select_option("tracked")
+            paired = p.locator(".overhead-row").filter(has=p.locator('a[href="#master-overhead/vg-two-cushions-7013"]'))
+            left, right = paired.locator(".overhead-preview").first, paired.locator(".overhead-preview").last
+            lx, rx = left.bounding_box(), right.bounding_box()
+            assert rx["x"] > lx["x"] and abs(rx["y"] - lx["y"]) < 2, (width,lx,rx)
+            expect(right).to_contain_text("не расстановка перед ударом")
+            expect(right.locator("svg")).to_have_attribute("data-position-kind","segment")
+            expect(right.locator("[data-ball-id]")).to_have_count(4)
+            png=b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRfkAAAAASUVORK5CYII=")
+            left.locator("input[type=file]").set_input_files({"name":"test-overhead.png","mimeType":"image/png","buffer":png})
+            expect(left.locator("img")).to_have_attribute("src",re.compile(r"^blob:"))
+            expect(left).to_contain_text("момент удара не проверены")
+            left.locator(".overhead-photo-open").click()
+            dialog=p.get_by_role("dialog",name="Увеличенное фото сверху")
+            expect(dialog).to_be_visible()
+            expect(dialog.locator("img")).to_have_attribute("src",re.compile(r"^blob:"))
+            p.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            p.get_by_label("Фильтр верхних ракурсов").select_option("all")
+            p.get_by_label("Фильтр верхних ракурсов").select_option("tracked")
+            expect(left.locator(".overhead-photo-open")).to_be_visible()
+            left.locator(".overhead-photo-remove").click()
+            expect(left.get_by_text("Фото не добавлено")).to_be_visible()
+            right.locator(".overhead-transfer").click()
+            expect(p.locator("#labPanel")).to_be_visible()
+            expect(p.locator("#labSource")).to_contain_text("Два косых отскока одного белого")
+            expect(p.locator("#labStatus")).to_contain_text("не исходный удар")
+            p.goto(url+"#master-overhead")
+            expect(p.locator(".overhead-total")).to_be_visible()
             p.get_by_label("Фильтр верхних ракурсов").select_option("tracked")
             p.locator('a[href="#master-overhead/vg-two-cushions-7013"]').click()
             expect(p.locator(".masters-title")).to_have_text("Два косых отскока одного белого")
@@ -32,6 +69,10 @@ def check_overhead_catalog(browser, url):
             expect(p.locator(".masters-play")).to_be_enabled()
             p.locator(".masters-overhead-back a").click()
             p.get_by_label("Фильтр верхних ракурсов").select_option("tracked")
+            start=p.locator(".overhead-row").filter(has=p.locator('a[href="#master-overhead/sk-overhead-in-off-1143"]'))
+            expect(start.locator(".overhead-transfer [data-ball-id]")).to_have_count(11)
+            expect(start.locator(".overhead-transfer svg")).to_have_attribute("data-position-kind","position")
+            expect(start).to_contain_text("11 подтверждённых центров")
             p.locator('a[href="#master-overhead/sk-overhead-in-off-1143"]').click()
             expect(p.locator(".masters-chapter")).to_contain_text("Стороженко — Крыжановский")
             expect(p.locator(".masters-title")).to_have_text("Свояк в верхнюю среднюю")

@@ -24,3 +24,34 @@ test('new independently identified match has no inherited stream and opens under
  assert.equal(mastersCatalogSection({}),'reference');
  assert.equal(mastersCatalogRoute('#master-references').section,'reference');
 });
+
+test('card uses transferable centres only and distinguishes launch from a mid-action fragment',()=>{
+ const cue={id:'cue',x:1,y:.3},one={id:'one',x:2,y:1};
+ const shot={id:'shot',catalogSection:'overhead',chapterS:1,balls:[cue,one],striker:'cue',sampleKind:'segment'};
+ const getFirst=s=>buildOverheadCatalog({shots:[s]})[0].rows[0];
+ assert.equal(getFirst(shot).position.kind,'segment');
+ assert.deepEqual(getFirst(shot).position.balls,[cue,one]);
+ assert.equal(getFirst(shot).route,null); // A position does not require a recorded trajectory.
+ const measured={...shot,sampleKind:'launch'};
+ assert.equal(getFirst(measured).position.kind,'launch');
+ const transferable={...shot,transferStart:{balls:[cue],striker:'cue',sampleKind:'position',label:'До соударения'}};
+ assert.deepEqual(getFirst(transferable).position.balls,[cue]);
+ assert.equal(getFirst(transferable).position.label,'До соударения');
+ assert.equal(getFirst(transferable).transferShot,transferable);
+ assert.equal(getFirst({...shot,balls:[cue,{...one,x:99}]}).position,null);
+ assert.equal(getFirst({...shot,striker:'missing'}).transferShot,null);
+ assert.equal(getFirst({...shot,balls:[cue,{...cue,x:2}]}).position,null);
+});
+
+test('photo assets require explicit attribution and a safe local static path',()=>{
+ const shot={id:'shot',catalogSection:'overhead',chapterS:1};
+ const getPhoto=(src,credit='По разрешению автора')=>buildOverheadCatalog({shots:[{
+  ...shot,overheadPhoto:{src,caption:'Кадр перед ударом',credit}
+ }]})[0].rows[0].approvedPhoto;
+ assert.equal(getPhoto('https://rutube.ru/video/example'),null);
+ assert.equal(getPhoto('./assets/overhead/../file.png'),null);
+ assert.equal(getPhoto('./assets/overhead/round/f01.webp',''),null);
+ assert.deepEqual(getPhoto('./assets/overhead/round/f01.webp'),{
+  url:'./assets/overhead/round/f01.webp',caption:'Кадр перед ударом',credit:'По разрешению автора'
+ });
+});

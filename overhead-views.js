@@ -21,6 +21,36 @@ const vmNotes={
  62:'Забитие прицельного в верхнюю среднюю.',65:'После удара снизу слева жёлтый пропадает из верхнего правого угла; белый остаётся у борта.',
  70:'Удар слева: белые идут к верхней середине, в правую нижнюю зону и затем к центру.',71:'Удар сверху справа ведёт белые вдоль правого края.',
 };
+const width=3.5,height=1.75;
+
+// Keep the preview in step with masterPracticeStart: prefer transferStart, and
+// reject the whole preview if the designated striker or any centre is invalid.
+// A moving trace can support a position without establishing a pre-shot layout.
+export function overheadPosition(shot){
+ const start=shot?.transferStart??shot;
+ if(!Array.isArray(start?.balls)||!start.balls.length||start.balls.length>16)return null;
+ const ids=new Set();
+ for(const b of start.balls){
+  if(typeof b?.id!=='string'||ids.has(b.id)||![b.x,b.y].every(Number.isFinite)||
+     b.x<-.015||b.x>width+.015||b.y<-.015||b.y>height+.015)return null;
+  ids.add(b.id);
+ }
+ if(!ids.has(start.striker))return null;
+ const kind=['launch','position'].includes(start.sampleKind)?start.sampleKind:'segment';
+ return {balls:start.balls,striker:start.striker,kind,ballSet:shot.ballSet,label:typeof start.label==='string'?start.label:''};
+}
+
+// Future Vision/catalogue handoff: only a deliberately checked-in still
+// with attribution, already matched to the episode, can populate this slot.
+// No video download, frame extraction, or third-party URL is performed here.
+export function approvedOverheadPhoto(photo){
+ if(!photo||typeof photo.src!=='string'||
+    !/^\.\/assets\/overhead\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:png|jpe?g|webp|avif)$/i.test(photo.src)||
+    typeof photo.credit!=='string'||!photo.credit.trim()||
+    typeof photo.caption!=='string'||!photo.caption.trim())return null;
+ return {url:photo.src,credit:photo.credit.trim(),caption:photo.caption.trim()};
+}
+
 export function buildOverheadCatalog({indexedVolodin,indexedZverev,zverevSource,shots=[]}={}){
  const byId=new Map(shots.map(s=>[s.id,s]));
  const url=s=>typeof s==='string'&&/^https:\/\/rutube\.ru\/video\/[a-f0-9]+\/?$/i.test(s)?s:null;
@@ -31,7 +61,8 @@ export function buildOverheadCatalog({indexedVolodin,indexedZverev,zverevSource,
    const shot=mapped&&byId.get(mapped[0]);
    const track=shot&&Object.values(shot.track??{}).some(points=>Array.isArray(points)&&points.length>=2);
    const route=track?(shot.catalogSection==='masters'?'#masters':shot.catalogSection==='overhead'?'#master-overhead':'#master-references')+'/'+shot.id:null;
-   return {...row,title:track?shot.title:row.title,route};
+   const position=overheadPosition(shot);
+   return {...row,title:track?shot.title:row.title,route,position,transferShot:position?shot:null,approvedPhoto:approvedOverheadPhoto(shot?.overheadPhoto)};
   }).sort((a,b)=>a.from-b.from)
  });
  const valid=(from,to)=>Number.isFinite(from)&&Number.isFinite(to)&&from>=0&&to>=from;
@@ -74,12 +105,113 @@ function time(t){
  const tenths=Math.round(t*10), whole=Math.floor(tenths/10), minutes=Math.floor(whole/60),seconds=whole%60;
  return Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0')+':'+String(seconds).padStart(2,'0')+(tenths%10?'.'+tenths%10:'');
 }
-export function mountOverheadCatalog(root,groups){
+export function mountOverheadCatalog(root,groups,{onTransfer,ballRadii={}}={}){
  const doc=root.ownerDocument,el=(tag,className,label)=>{const n=doc.createElement(tag);if(className)n.className=className;if(label)n.textContent=label;return n;};
  const tracked=groups.flatMap(g=>g.rows).filter(r=>r.route).length;
  const partial=groups.flatMap(g=>g.rows).filter(r=>r.partial).length;
  const total=groups.flatMap(g=>g.rows).length;
  if(!total){root.append(el('p',null,'Не удалось загрузить индекс верхних ракурсов. Подборка мастеров и замеры доступны отдельно.'));return;}
+ const localPhotos=new Map(),pendingPhotos=new Map();
+ const modal=el('dialog','overhead-photo-dialog'),modalTitle=el('h2',null,'Фото сверху'),modalClose=el('button',null,'Закрыть');
+ const modalHead=el('div','overhead-dialog-head'),modalPhoto=el('img');
+ modal.setAttribute('aria-label','Увеличенное фото сверху');modalClose.type='button';
+ modalHead.append(modalTitle,modalClose);modal.append(modalHead,modalPhoto);root.append(modal);
+ modalClose.onclick=()=>modal.close();
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
+ modal.addEventListener('close',()=>modalPhoto.removeAttribute('src'));
+ const close=()=>{if(modal.open)modal.close();};
+ function showPhoto(photo,title){
+  modalTitle.textContent=title;modalPhoto.alt=photo.caption??'Локально добавленное фото сверху: '+title;
+  modalPhoto.src=photo.url;modal.showModal();modalClose.focus();
+ }
+ function picture(position){
+  const node=(name,attrs={})=>{
+   const n=doc.createElementNS('http://www.w3.org/2000/svg',name);
+   for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+   return n;
+  };
+  const board=node('svg',{viewBox:'-.13 -.13 3.76 2.01',role:'img','aria-label':'Схема известных положений шаров на столе','data-position-kind':position.kind});
+  const rect=(x,y,w,h,fill,rx)=>node('rect',{x,y,width:w,height:h,fill,rx});
+  board.append(rect(-.13,-.13,3.76,2.01,'#4e3025',.09),rect(-.065,-.065,3.63,1.88,'#0d5549',.04),rect(0,0,width,height,'#247a63',.023));
+  for(const x of [0,width/2,width])for(const y of [0,height])
+   board.append(node('circle',{cx:x,cy:y,r:x===width/2?.045:.052,fill:'#14201e'}));
+  const configured=ballRadii[position.ballSet],radius=Number.isFinite(configured)&&configured>0?configured:.0335;
+  for(const b of position.balls){
+   const selected=b.id===position.striker;
+   const fill=b.color==='yellow'?'#ffcd57':b.color==='white'?'#fcfff2':selected?'#ffcd57':'#fcfff2';
+   board.append(node('circle',{cx:Math.max(0,Math.min(width,b.x)),cy:Math.max(0,Math.min(height,b.y)),r:radius,fill,stroke:selected?'#472f17':'#324138','stroke-width':.009,'data-ball-id':b.id}));
+  }
+  return board;
+ }
+ function previews(group,row){
+  const pair=el('div','overhead-previews'),left=el('div','overhead-preview'),right=el('div','overhead-preview');
+  const real=el('div','overhead-preview-real'),caption=el('small','overhead-preview-caption');
+  left.append(el('strong','overhead-preview-title','Фото сверху'),real,caption);
+  const localControls=el('div','overhead-photo-controls'),attach=el('button','overhead-photo-attach','Добавить фото');
+  const input=el('input');input.type='file';input.accept='image/png,image/jpeg,image/webp,image/avif';input.hidden=true;
+  const remove=el('button','overhead-photo-remove','Убрать'),notice=el('small','overhead-preview-status');
+  attach.type=remove.type='button';remove.hidden=true;notice.setAttribute('role','status');
+  localControls.append(attach,remove,input);left.append(localControls,notice);
+  const key=JSON.stringify([group.match,row.number]);
+  function paintLocal(){
+   const local=localPhotos.get(key),photo=local??row.approvedPhoto;
+   if(photo){
+    const show=el('button','overhead-preview-action overhead-photo-open');
+    show.type='button';show.title='Нажмите, чтобы увеличить';show.setAttribute('aria-label','Увеличить фото: '+row.title);
+    const img=el('img');img.src=photo.url;img.alt=photo.caption??'Добавленный локальный кадр';img.loading='lazy';img.decoding='async';
+    show.append(img);show.onclick=()=>showPhoto(photo,row.title);
+    real.replaceChildren(show);
+   }else real.replaceChildren(el('div','overhead-placeholder','Фото не добавлено'));
+   remove.hidden=!local;
+   attach.textContent=local?'Заменить фото':'Добавить фото';
+   caption.textContent=local?'Локальное фото. Кадр и момент удара не проверены.':photo?photo.caption+' · '+photo.credit:'Кадр сверху перед ударом. Файл не загружается на сервер.';
+  }
+  attach.onclick=()=>input.click();
+  remove.onclick=()=>{
+   const p=localPhotos.get(key);if(!p)return;
+   URL.revokeObjectURL(p.url);localPhotos.delete(key);
+   pendingPhotos.delete(key);notice.textContent='';paintLocal();attach.focus();
+  };
+  input.onchange=async()=>{
+   const file=input.files?.[0];input.value='';if(!file)return;
+   if(!['image/png','image/jpeg','image/webp','image/avif'].includes(file.type)||file.size>20*1024*1024){
+    notice.textContent='Нужно фото PNG, JPEG, WebP или AVIF до 20 МБ.';return;
+   }
+   const url=URL.createObjectURL(file),pending=doc.createElement('img');pending.src=url;pendingPhotos.set(key,url);
+   try{await pending.decode();}
+   catch(_){
+    URL.revokeObjectURL(url);
+    if(pendingPhotos.get(key)===url){pendingPhotos.delete(key);notice.textContent='Это фото не удалось открыть.';}
+    return;
+   }
+   if(pendingPhotos.get(key)!==url){URL.revokeObjectURL(url);return;}
+   pendingPhotos.delete(key);
+   const p=localPhotos.get(key);if(p)URL.revokeObjectURL(p.url);
+   localPhotos.set(key,{url});notice.textContent='Фото открыто локально.';
+   if(left.isConnected)paintLocal();else render();
+  };
+  paintLocal();
+  right.append(el('strong','overhead-preview-title','Симулятор'));
+  if(row.position){
+   const p=row.position,btn=el('button','overhead-preview-action overhead-transfer'),transferNotice=el('small','overhead-preview-status');
+   const description=p.kind==='launch'?'Позиция у начала измеренного удара.':
+    p.kind==='position'?(p.label||'Измеренная позиция без подтверждённой скорости удара.'):
+    'Начало измеренного отрезка, не расстановка перед ударом.';
+   btn.type='button';btn.disabled=typeof onTransfer!=='function';
+   btn.setAttribute('aria-label','Перенести позицию в симулятор: '+row.title);
+   transferNotice.setAttribute('role','status');
+   btn.append(picture(p),el('span','overhead-open-label','Открыть в тренажёре →'));
+   btn.onclick=async()=>{
+    if(btn.disabled)return;
+    btn.disabled=true;transferNotice.textContent='';
+    try{if(await onTransfer(row.transferShot)===false)throw Error('transfer');}
+    catch(_){transferNotice.textContent='Не удалось открыть позицию. Попробуйте ещё раз.';}
+    finally{btn.disabled=false;}
+   };
+   right.append(btn,el('small','overhead-preview-caption',description+' Шаров по замеру: '+p.balls.length+'. Только известные координаты.'),transferNotice);
+  }else right.append(el('div','overhead-placeholder','Нет координат'),el('small','overhead-preview-caption','Перенос пока недоступен.'));
+  pair.append(left,right);return pair;
+ }
  const status=el('p','overhead-total',(total-partial)+' подтверждённых · '+partial+' неполных · '+tracked+' с траекторией');
  const caution=el('p','overhead-caution','Видео в OnBill не размещено. Траектория доступна только там, где есть координаты. Это найденные эпизоды, а не полный подсчёт ударов во всех матчах.');
  const field=el('label','overhead-filter','Показать '),filter=el('select');filter.setAttribute('aria-label','Фильтр верхних ракурсов');
@@ -107,11 +239,12 @@ export function mountOverheadCatalog(root,groups){
     const kind=el('small','overhead-kind',r.partial?'Неполный ракурс':r.route?'Измеренная траектория':'Подтверждено, без траектории');
     body.append(title,kind);
     if(r.note)body.append(el('p','overhead-note',r.note));
-    item.append(tm,body);ul.append(item);
+    body.append(previews(g,r));item.append(tm,body);ul.append(item);
    }
    group.append(ul);list.append(group);
   }
   if(!list.childElementCount)list.append(el('p',null,'Для этого фильтра пока нет эпизодов.'));
  }
  filter.onchange=render;render();
+ return {close};
 }

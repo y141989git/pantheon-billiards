@@ -107,3 +107,40 @@
 .masters .overhead-label,.masters .overhead-note{overflow-wrap:anywhere}
 .masters .overhead-kind{display:block;font-weight:600;margin-top:.15rem}
 @media (max-width:650px){.masters .overhead-row{grid-template-columns:minmax(0,1fr);gap:.2rem}.masters .masters-catalog{flex-wrap:wrap}}
+
+.masters .overhead-previews{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;width:min(100%,36rem);margin:.65rem 0 .25rem
+}
+.masters .overhead-preview{
+ min-width:0;display:grid;align-content:start;gap:.32rem;padding:.38rem;
+ border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:.58rem;background:var(--panel,Canvas)
+}
+.masters .overhead-preview-title{font-size:.87rem;line-height:1.15}
+.masters .overhead-preview-caption,.masters .overhead-preview-status,.masters .overhead-open-label{
+ display:block;color:inherit;font-size:.73rem;line-height:1.32;overflow-wrap:anywhere
+}
+.masters .overhead-preview-status:empty{display:none}
+.masters .overhead-open-label{font-weight:730}
+.masters .overhead-preview-action,.masters .overhead-placeholder{
+ display:grid;place-items:center;min-width:0;box-sizing:border-box;width:100%;aspect-ratio:1.86;
+ border:1px solid color-mix(in srgb,currentColor 21%,transparent);border-radius:.38rem;overflow:hidden;
+ color:inherit;background:color-mix(in srgb,currentColor 7%,var(--panel,Canvas));padding:0
+}
+.masters .overhead-placeholder{border-style:dashed;font-size:.78rem;text-align:center;padding:.3rem}
+.masters .overhead-preview-action:not(:disabled){cursor:pointer}
+.masters .overhead-preview-action:focus-visible,.masters .overhead-photo-controls button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.masters .overhead-preview-action :is(svg,img){display:block;width:100%;height:100%;object-fit:contain}
+.masters .overhead-preview-action.overhead-transfer{aspect-ratio:auto}
+.masters .overhead-transfer svg{height:auto;aspect-ratio:1.86}
+.masters .overhead-transfer .overhead-open-label{box-sizing:border-box;width:100%;padding:.28rem .3rem;text-align:center}
+.masters .overhead-photo-controls{display:flex;flex-wrap:wrap;gap:.3rem}
+.masters .overhead-photo-controls button,.masters .overhead-dialog-head button{font:inherit;font-size:.76rem;padding:.2rem .38rem;white-space:normal}
+.masters .overhead-photo-dialog{
+ width:min(92vw,1000px);max-width:92vw;max-height:92dvh;
+ box-sizing:border-box;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.7rem;
+ background:var(--panel,Canvas);color:var(--text,CanvasText);padding:.65rem
+}
+.masters .overhead-photo-dialog::backdrop{background:#071021ce}
+.masters .overhead-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin-bottom:.6rem}
+.masters .overhead-dialog-head h2{margin:0;font-size:1.03rem}
+.masters .overhead-photo-dialog>img{display:block;width:100%;max-height:78dvh;object-fit:contain}

@@ -1,6 +1,6 @@
 import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
 import {setPocketLabels,tableMarkup,field,scale} from './table.js?v=175';
-import {buildOverheadCatalog,mountOverheadCatalog} from './overhead-views.js?v=163';
+import {buildOverheadCatalog,mountOverheadCatalog} from './overhead-views.js?v=198';
 const NS='http://www.w3.org/2000/svg';
 const CATALOG={
  masters:{title:'Удары мастеров',hash:'#masters',intro:'Подборка забитых ударов из реальных матчей. Смотрите то, что удалось измерить по видео, и сравнивайте с расчётом движка.'},
@@ -120,7 +120,13 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
  const board=$('board'), slide=$('range'),select=$('select'),options=$('options'),play=$('play'),spin=$('spin-select'),clock=$('clock');
  const source=$('source'),bySection=Object.keys(CATALOG).map(key=>[key,$('catalog-'+key)]);
  const defaultMatch=match??'Володин — Миронова';
- mountOverheadCatalog($('overhead'),buildOverheadCatalog({...overhead,shots}));
+ const overheadCatalog=mountOverheadCatalog($('overhead'),buildOverheadCatalog({...overhead,shots}),{
+  ballRadii:Object.fromEntries([...new Set(shots.map(s=>s.ballSet).filter(Boolean))].map(id=>[id,ballSetProfile(id).diameterMm/2000])),
+  onTransfer:typeof onTransfer==='function'?s=>{
+   stop();
+   return onTransfer(s,{...(s.transferStart?.recommendedSpin??s.recommendedSpin??{}),ballSet});
+  }:null
+ });
  const shotMatch=s=>s.match??defaultMatch;
  SPINS.forEach(([label],i)=>spin.append(new Option(label,i)));
  const gallery=shots.map((s,i)=>{
@@ -376,6 +382,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
   modeUI();calculate();
  }
  function openCatalog(route){
+  if(route.section!=='overhead'||route.id)overheadCatalog?.close();
   const next=route.section,config=CATALOG[next];
   if(section!==next){
    stop();section=next;shot=null;index=-1;
@@ -442,6 +449,6 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
    if(!active){active=true;document.addEventListener('keydown',spaceKey);}
    if(!root.contains(document.activeElement))root.focus({preventScroll:true});
   },
-  close(){active=false;document.removeEventListener('keydown',spaceKey);stop();}
+  close(){active=false;document.removeEventListener('keydown',spaceKey);overheadCatalog?.close();stop();}
  };
 }
