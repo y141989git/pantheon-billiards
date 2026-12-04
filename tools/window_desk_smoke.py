@@ -15,7 +15,7 @@ def check_window_desk(browser, url):
             expect(page.locator("body > header")).to_be_visible()
             expect(panel.locator(".labGameTop")).to_be_hidden()
             expect(panel.locator(".labAimToolbar > .labGameNav")).to_be_visible()
-            expect(panel.get_by_role("button", name="Реалистичная игра с ошибками", exact=True)).to_be_visible()
+            expect(panel.get_by_role("button", name="Реальный", exact=True)).to_be_visible()
 
             layout = page.evaluate("""() => {
                 const b=s=>document.querySelector(s).getBoundingClientRect();
