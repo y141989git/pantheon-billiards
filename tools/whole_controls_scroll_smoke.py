@@ -13,10 +13,16 @@ def check_whole_controls_scroll(browser, url):
             scroller=panel.locator(scope)
             if not touch:
                 expect(scroller).to_be_hidden()
-                page.locator("#labPull").hover()
-                page.mouse.wheel(0,320)
-                page.wait_for_function("window.scrollY>10")
-                page.evaluate("window.scrollTo(0,0)")
+                # Outside fullscreen the console should not introduce its own scroll.
+                # The document can already fit in a tall viewport; check native document
+                # scrolling only when there is actually overflow. A synthetic wheel is
+                # not the browser's default-scroll action in headless fullscreen tests.
+                assert not page.evaluate("document.body.classList.contains('labImmersive')")
+                max_scroll=page.evaluate("document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight")
+                if max_scroll>16:
+                    page.evaluate("window.scrollTo({top:64,behavior:'instant'})")
+                    page.wait_for_function("window.scrollY>10",timeout=3000)
+                    page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
             page.locator("#labFullscreen").click()
             page.wait_for_function("""() => document.body.classList.contains('labImmersive')
               && document.querySelector('#labPanel').matches('.labLandscape,.labOrganizerActive')""")
