@@ -45,6 +45,18 @@ function trial(d,coeff={normal:1,tangent:1},roll=1,side=0){
  return {speed:fit.speed,angle:fit.direction,angleError:angle(vec,d.after),
   vectorError:Math.hypot(vec[0]-d.after[0],vec[1]-d.after[1]),postEnergy};
 }
+export function fastCushionSpinSensitivity(){
+ const d=cases.find(c=>c.id==='zverev-volodin-2033-B');
+ const samples=[];
+ // This is a stress test of the unknown initial state, not recovered spin.
+ for(let roll=-1;roll<=1.51;roll+=.25)for(let side=-1;side<=1.01;side+=.10){
+  const r=trial(d,undefined,roll,side);
+  if(r)samples.push({roll,side,...r});
+ }
+ const maxSpeed=samples.reduce((a,b)=>b.speed>a.speed?b:a);
+ const bestVector=samples.reduce((a,b)=>b.vectorError<a.vectorError?b:a);
+ return {count:samples.length,observedSpeed:hypot(d.after),maxSpeed,bestVector};
+}
 export function report(){
 const fitInput=cases[0];
 let best=null;
@@ -52,7 +64,7 @@ for(let a=70;a<=110;a+=2)for(let b=90;b<=140;b+=2){
  const coeff={normal:a/100,tangent:b/100},r=trial(fitInput,coeff);
  if(r&&(!best||r.vectorError<best.result.vectorError))best={coeff,result:r};
 }
-return {fit:best,report:cases.map(d=>({id:d.id,role:d.role,observedSpeed:hypot(d.after),
+return {fit:best,fastSpinSensitivity:fastCushionSpinSensitivity(),report:cases.map(d=>({id:d.id,role:d.role,observedSpeed:hypot(d.after),
  observedAngle:deg(Math.atan2(d.after[1],d.after[0])),baseline:trial(d),trial:trial(d,best.coeff)}))};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log(JSON.stringify(report(),null,2));

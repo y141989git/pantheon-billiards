@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {report} from './oblique-cushion-trial.mjs';
+import {report,fastCushionSpinSensitivity} from './oblique-cushion-trial.mjs';
 test('bounded exploratory correction is rejected when fitted angle does not transfer',()=>{
  const {report:entries}=report();
  const fit=entries.filter(e=>e.role==='fit'),holdouts=entries.filter(e=>e.role==='holdout');
@@ -18,4 +18,11 @@ test('independent fast lower cushion still loses too much simulated speed',()=>{
  assert.ok(d.baseline.speed<d.observedSpeed-.18);
  assert.ok(d.trial.angleError<d.baseline.angleError);
  assert.ok(d.trial.speed<d.baseline.speed);
+});
+
+test('stress test does not mistake unknown spin for measured spin',()=>{
+ const d=fastCushionSpinSensitivity();
+ assert.equal(d.count,231);
+ assert.ok(d.maxSpeed.speed<d.observedSpeed-.18);
+ assert.ok(d.maxSpeed.postEnergy<=1);
 });
