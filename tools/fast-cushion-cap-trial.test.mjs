@@ -15,3 +15,14 @@ test('cap relief does not alter slow rails or generalize across the two fast ang
   for(const r of [baseline,halfRelief,...spinEnvelope.map(x=>x.bestVector)])assert.ok(r.postEnergy<=1);
  }
 });
+
+test('phase-window and input uncertainty leave the fast-angle recommendation unchanged',()=>{
+ const {rows}=compareFastCushionCap(),a=rows.find(r=>r.id==='zverev-volodin-2033-B'),
+ b=rows.find(r=>r.id==='volodin-grankin-2242');
+ const [stock,relief]=a.cameraSensitivity;
+ assert.equal(stock.admissible,27);
+ assert.ok(stock.speed[1]<a.observed-.18);
+ assert.ok(relief.angleError[0]>14);
+ assert.deepEqual(b.cameraSensitivity[0],b.cameraSensitivity[1]);
+ assert.ok(b.cameraSensitivity[0].admissible<27);
+});

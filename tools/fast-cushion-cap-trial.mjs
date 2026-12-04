@@ -2,6 +2,17 @@ import {pathToFileURL} from 'node:url';
 import {cushionCases,trialCushion} from './oblique-cushion-trial.mjs';
 const speed=a=>Math.hypot(...a);
 const absoluteError=(x,y)=>Math.abs(x-y);
+function cameraSensitivity(d,relief){
+ const v=speed(d.incoming),a=Math.atan2(d.incoming[1],d.incoming[0]),fits=[];
+ for(const dv of [-.18,0,.18])for(const da of [-2,0,2])for(const dt of [-1/60,0,1/60]){
+  const r=a+da*Math.PI/180;
+  const f=trialCushion({...d,incoming:[(v+dv)*Math.cos(r),(v+dv)*Math.sin(r)],
+    times:d.times.map(t=>t+dt)},undefined,1,0,{railFastLossRelief:relief});
+  if(f)fits.push(f);
+ }
+ const range=k=>[Math.min(...fits.map(f=>f[k])),Math.max(...fits.map(f=>f[k]))];
+ return {admissible:fits.length,speed:range('speed'),angleError:range('angleError')};
+}
 export function compareFastCushionCap(){
  const rows=cushionCases.map(d=>{
   const run=(railFastLossRelief,roll=1,side=0)=>trialCushion(d,undefined,roll,side,{railFastLossRelief});
@@ -18,7 +29,7 @@ export function compareFastCushionCap(){
   });
   return {id:d.id,incoming:speed(d.incoming),observed:speed(d.after),baseline,halfRelief,
     errorDelta:absoluteError(halfRelief.speed,speed(d.after))-absoluteError(baseline.speed,speed(d.after)),
-    spinEnvelope};
+    spinEnvelope,cameraSensitivity:speed(d.incoming)>3?[0,.5].map(r=>cameraSensitivity(d,r)):null};
  });
  return {status:'partially improves fit case; independent case insufficient to enable',rows};
 }
