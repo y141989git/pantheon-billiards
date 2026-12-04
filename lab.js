@@ -1,5 +1,5 @@
 import {GUIDE_MODES,guidePrefix,readGuideMode} from './guide-display.js?v=1';
-import {railBridgeGeometry,tightRailPower,upperBridgeGeometry,RAIL_TIGHT_GAP} from './rail-bridge.js?v=223';
+import {railBridgeGeometry,tightRailPower,upperBridgeGeometry,RAIL_TIGHT_GAP} from './rail-bridge.js?v=224';
 import {mountTableZoom} from './table-zoom.js?v=1';
 import {startTableModel,startFelt,startCushion} from './start-table.js?v=1';
 import {READY_VARIANTS} from './ready-variants.js?v=212-random';
@@ -8,7 +8,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=223';
+import {releases} from './history.js?v=224';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -30,8 +30,8 @@ import {actualReplayPot,replayWorldAt} from './replay-timeline.js?v=212';
 import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS} from './replay-zoom.js?v=2';
 import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket} from './miss-review.js?v=193';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
-import {sortedBallPockets} from './pocket-shot-planner.js?v=223';
-import {mountPocketShotMenu} from './pocket-shot-menu.js?v=223';
+import {sortedBallPockets} from './pocket-shot-planner.js?v=224';
+import {mountPocketShotMenu} from './pocket-shot-menu.js?v=224';
 import {mountSidebar} from './sidebar-layout.js?v=214-appearance';
 import {dupletBank,flukePots,hangingBalls} from './shot-outcome.js?v=199';
 import {mountMatchLab} from './lab-match.js?v=157';
@@ -39,7 +39,7 @@ import {MATCH_TABLE_PROFILE,MATCH_TABLE_PROFILE_50} from './match-table-profile.
 import {CUE_SKINS,cueSkinMarkup} from './cue-skins.js?v=095';
 import {stopMarker} from './stop-display.js?v=217';
 import {placeCutLabel} from './cut-label-layout.js?v=1';
-import {mountMouseStroke,powerForCueSpeed,followThrough,FOLLOW_MS} from './mouse-stroke.js?v=223';
+import {mountMouseStroke,powerForCueSpeed,followThrough,FOLLOW_MS} from './mouse-stroke.js?v=224';
 import {setTableCue,removeTableCue,tableCueActive} from './cue-left-on-table.js?v=184';
 import {cueAfterStroke,mountTableCueVisual,TABLE_CUE_LIFT_SECONDS,TABLE_CUE_TRANSFER_SECONDS} from './cue-table-visual.js?v=212';
 import {HISTORY_LIMIT,POSITION_LIMIT,recordShot,readWorkspace,saveWorkspace,validPosition,fineAimOffset,fineAngleStep,rightToLeftPower} from './workspace-state.js?v=143';
@@ -52,7 +52,7 @@ import {shotVariation,aimFrameStep} from './shot-variation.js?v=155';
 import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-drop.js?v=181';
 import {mountReferenceLab} from './lab-reference.js?v=155';
 import {mountPocketLab} from './lab-pocket.js?v=155';
-import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance} from './cue-stroke.js?v=223';
+import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance} from './cue-stroke.js?v=224';
 import {createImpactAudio} from './impact-audio.js?v=183';
 import {mountChalk} from './chalk-effects.js?v=063';
 import {createShotClock} from './shot-analysis.js?v=188';
@@ -2779,7 +2779,7 @@ function currentPocketPair(striker){
 let acceptedPocketPlan=null,lastPocketTap=null,pocketTouch=null;
 function pocketPlanKey(force){return JSON.stringify([layout,$('labStriker').value,goalTarget,goalPocket,goalKind,heading,force,side,vertical,config()]);}
 function planBusy(){return !!(sessionType==='sandbox'||world?.running||spaceCharge||strokeRun||mouseStroke.active()||replaying||demoRunning||seriesOriginal||markMode||selected||rulerOn||$('labPanel').hidden);}
-const ballAutoClient=createPhysicsClient(()=>new Worker(new URL('./pocket-plan-worker.js?v=223',import.meta.url),{type:'module'}));
+const ballAutoClient=createPhysicsClient(()=>new Worker(new URL('./pocket-plan-worker.js?v=224',import.meta.url),{type:'module'}));
 const BALL_CLICK_MS=340;
 let autoAimSerial=0,lastAutoChoice=null;
 const autoAimCache=new Map();

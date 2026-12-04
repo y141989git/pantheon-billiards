@@ -1,6 +1,6 @@
-import {tightRailPower} from './rail-bridge.js?v=223';
+import {tightRailPower} from './rail-bridge.js?v=224';
 import {MODEL,MAX_POWER, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
-  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=223';
+  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=224';
 
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.

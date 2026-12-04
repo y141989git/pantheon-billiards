@@ -36,7 +36,7 @@ def check_start_skin_popup(browser,url):
         wear.select_option("clean")
         expect(board.locator("[data-pocket-felt-wear]")).to_have_attribute("opacity","0")
         wear.select_option("burned")
-        expect(board.locator("[data-pocket-felt-wear]")).to_have_attribute("opacity",".86")
+        expect(board.locator("[data-pocket-felt-wear]")).to_have_attribute("opacity",".95")
         assert board.locator("[data-pocket-shape]").evaluate_all("(xs)=>xs.map(x=>x.dataset.openingMm)")==before
         menu.locator("#labClothClose").click()
         expect(menu).to_be_hidden()

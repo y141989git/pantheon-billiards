@@ -1,4 +1,4 @@
-import {railBridgeHandMarkup,railBridgeLoopMarkup,upperBridgeTopMarkup} from './rail-bridge.js?v=223';
+import {railBridgeHandMarkup,railBridgeLoopMarkup,upperBridgeTopMarkup} from './rail-bridge.js?v=224';
 
 import {MAX_POWER} from './physics-russian.js?v=155';
 // Animation only: the engine still applies its calibrated impulse at tip contact.

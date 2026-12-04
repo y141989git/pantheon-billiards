@@ -49,14 +49,12 @@ test('open bridge has separate fingers; closed has a separate loop drawn over sh
  assert.notEqual(open,closed);
 });
 
-import {makeWorld,strike,strikeAtSpeed} from '../physics-russian.js';
+import {makeWorld,strikeAtSpeed} from '../physics-russian.js';
 test('the 3.5 cap is for an actual close cushion stance, not parallel or open-table shots',()=>{
  const near={id:'cue',x:.040,y:.8},off={...near,x:.09},mouth={...near,x:.04,y:.04};
  for(const [ball,angle,expected] of [[near,0,3.5],[off,0,4.5],[near,Math.PI/2,4.5],[mouth,0,4.5]]){
   assert.equal(tightRailPower(ball,angle,0,config),expected);
-  const a=makeWorld([ball],{...config,railPowerLimit:true});
-  const b=makeWorld([ball],config);
-  assert.equal(strike(a,'cue',angle,4.5),strike(b,'cue',angle,expected));
+
  }
  const historic=makeWorld([near],{...config,railPowerLimit:true});
  assert.equal(strikeAtSpeed(historic,'cue',0,8),8);

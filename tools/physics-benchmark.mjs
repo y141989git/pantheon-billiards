@@ -273,7 +273,7 @@ function main(argv){
   if(argv.includes('--capture-reference')){
     if(existsSync(baselinePath))throw Error('Эталон уже существует; автообновление запрещено');
     const declared=evidence.referenceCommit;
-    const physicsPaths=['physics.js','physics-russian.js','rail-bridge.js','match-table-profile.js'];
+    const physicsPaths=['physics.js','physics-russian.js','match-table-profile.js'];
     if(!head.startsWith(declared)||git('status','--porcelain','--',...physicsPaths))throw Error('Эталон можно снять только из указанной чистой версии физики '+declared);
     writeFileSync(baselinePath,JSON.stringify({schema:1,referenceCommit:head,evidenceSha256:digest,results:live},null,2)+'\n',{flag:'wx'});
     console.log('Эталон зафиксирован: '+baselinePath);

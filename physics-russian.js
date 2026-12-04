@@ -1,4 +1,3 @@
-import {tightRailPower} from './rail-bridge.js?v=223';
 // RUSSIAN PYRAMID ONLY — SI units. Fixed 1 ms integration; no scripted ball paths.
 // Equal-mass spheres: normal and bounded tangential impulse; slip/roll and axial spin.
 
@@ -200,8 +199,7 @@ function cueElevation(c){return clamp(Number(c.cueElevation)||0,0,45)*Math.PI/18
 export function strike(w,id,angle,power,vertical=0,side=0){
   const ball=strikeBall(w,id);
   if(![angle,power,vertical,side].every(Number.isFinite))throw Error('Некорректный удар');
-  const maximum=w.c.railPowerLimit?tightRailPower(ball,angle,side,w.c,MAX_POWER):MAX_POWER;
-  return applyStrike(w,ball,angle,speedForPower(Math.min(power,maximum),w.c.speedScale,{...w.c,mass:ball.mass}),vertical,side,cueElevation(w.c));
+  return applyStrike(w,ball,angle,speedForPower(power,w.c.speedScale,{...w.c,mass:ball.mass}),vertical,side,cueElevation(w.c));
 }
 // Physical replay uses the measured initial ball speed in the table plane (m/s).
 export function strikeAtSpeed(w,id,angle,speed,vertical=0,side=0){
