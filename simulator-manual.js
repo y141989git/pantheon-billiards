@@ -5,6 +5,81 @@ const esc = value => String(value).replace(/[&<>"']/g, ch =>
 const key = (id, fallback = '') =>
   `<kbd data-manual-key="${esc(id)}" data-manual-fallback="${esc(fallback)}"></kbd>`;
 
+
+// Original diagrams use the same coordinates on every screen. Their captions
+// carry the information independently of colors and of the drawing scale.
+const svg = (viewBox, description, body) =>
+  `<svg class="onbillManualArt" viewBox="${viewBox}" role="img" aria-label="${esc(description)}" focusable="false">${body}</svg>`;
+const dot = (x,y,r,style) => `<circle class="${style}" cx="${x}" cy="${y}" r="${r}"/>`;
+const figure = (title, drawing, detail='') =>
+  `<figure class="onbillManualFigure">${drawing}<figcaption><strong>${title}</strong>${detail ? `<span>${detail}</span>` : ''}</figcaption></figure>`;
+
+function pathTable(passes){
+  // Separate consecutive longitudinal passes so the arrows stay legible.
+  const positions = [[27,27],[175,43],[27,59],[175,75]].slice(0,passes+1);
+  const darts = positions.slice(1).map(([x,y],i) =>
+    `<path class="onbillManualLineForward" d="M${x+(i%2===0?-13:13)} ${y-7} L${x} ${y} L${x+(i%2===0?-13:13)} ${y+4}"/>`).join('');
+  return svg('0 0 202 103',`Схематичный суммарный путь битка: ${passes} по шкале силы, с учётом отражений от бортов`,
+    '<rect class="onbillManualTableRail" x="4" y="6" width="194" height="91" rx="13"/>'+
+    '<rect class="onbillManualFelt" x="13" y="14" width="176" height="74" rx="8"/>'+
+    '<path class="onbillManualTableMark" d="M101 15v72"/>'+
+    `<polyline class="onbillManualLineForward" points="${positions.map(point=>point.join(',')).join(' ')}"/>`+
+    darts + dot(...positions[0],5,'onbillManualCueDot'));
+}
+
+const powerDiagrams = `
+  <div class="onbillManualFigureGrid onbillManualPowerGrid" data-manual-diagram="power">
+    ${figure('1 стол',pathTable(1),'≈ 3,4 м')}
+    ${figure('2 стола',pathTable(2),'≈ 6,9 м')}
+    ${figure('3 стола',pathTable(3),'≈ 10,3 м')}
+  </div>`;
+
+function cutDiagram(fraction){
+  const shift = (1-fraction)*30;
+  const centers = fraction===1 ? [55] : [37,73];
+  const body = centers.map((x,i) => {
+    const right = i===1;
+    const dx = fraction===1 ? 0 : (right?shift:-shift);
+    return `<path class="onbillManualArtAxis" d="M${x} 12V59"/>`+
+      dot(x,34,15,'onbillManualObjectDisk')+
+      dot(x+dx,34,15,'onbillManualCutDisk')+
+      dot(x+dx,34,2,'onbillManualArtPoint')+
+      (fraction===1 ? '' : `<text class="onbillManualArtText" x="${x}" y="73">${right?'П':'Л'}</text>`);
+  }).join('');
+  return svg('0 0 110 82',fraction===1?'В лоб: центры совмещены':'Зеркальные примеры: частичное перекрытие битком прицельного шара слева и справа',body);
+}
+const cutDiagrams = `
+  <div class="onbillManualFigureGrid onbillManualCutGrid" data-manual-diagram="cuts">
+    ${figure('⅓ шара',cutDiagram(1/3),'Тонкая')}
+    ${figure('½ шара',cutDiagram(1/2),'В полшара')}
+    ${figure('⅔ шара',cutDiagram(2/3),'Толще')}
+    ${figure('В лоб',cutDiagram(1),'По центру')}
+  </div>`;
+
+const strikeFace = svg('0 0 264 200','Вид со стороны кия. Выше центра находится накат, ниже оттяжка, слева левый винт, справа правый. Нижняя правая точка даёт сочетание оттяжки и правого винта.',`
+  <circle class="onbillManualBallFace" cx="132" cy="99" r="63"/>
+  <circle class="onbillManualBallLimit" cx="132" cy="99" r="40"/>
+  <path class="onbillManualFaceAxis" d="M132 45v108M78 99h108"/>
+  ${[[132,99],[132,74],[132,124],[107,99],[157,99]].map(([x,y])=>dot(x,y,5,'onbillManualFacePoint')).join('')}
+  ${dot(153,121,6,'onbillManualFaceCombined')}
+  <text class="onbillManualArtText" x="132" y="25">Накат</text>
+  <text class="onbillManualArtText" x="132" y="186">Оттяжка</text>
+  <text class="onbillManualArtText" x="32" y="104">Левый</text>
+  <text class="onbillManualArtText" x="231" y="104">Правый</text>`);
+const spinDiagram = svg('0 0 562 182','Вид сверху. Кий направлен вправо. При нижнем правом винте биток сначала уходит влево от пунктирной линии кия, затем траектория загибается в сторону этой линии, не обязательно достигая её.',`
+  <rect class="onbillManualTableRail" x="3" y="3" width="556" height="176" rx="16"/>
+  <rect class="onbillManualFelt" x="13" y="13" width="536" height="156" rx="10"/>
+  <path class="onbillManualTableMark" d="M280 15v153"/>
+  <path class="onbillManualLineAim" d="M24 128H518"/>
+  <path class="onbillManualLineForward" d="M62 128L176 93"/>
+  <path class="onbillManualLineCurve" d="M176 93C266 65 400 74 514 112"/>
+  <path class="onbillManualLineCurve" d="M502 103l12 9-15 1"/>
+  ${dot(62,128,8,'onbillManualCueDot')}
+  ${dot(135,80,12,'onbillManualTagSquirt')}
+  ${dot(355,54,12,'onbillManualTagCurve')}
+  <text class="onbillManualTagText" x="135" y="85">1</text>
+  <text class="onbillManualTagText" x="355" y="59">2</text>`);
+
 const sections = [
   {id:'start', title:'Как играть', subtitle:'Первый удар за минуту', html:`
     <ol class="onbillManualSteps">
@@ -13,7 +88,19 @@ const sections = [
       <li><strong>Проверьте силу и точку на битке.</strong> Панель силы находится под столом, вид сбоку показывает кий. Начните со среднего удара в центр, затем меняйте один параметр за раз.</li>
       <li><strong>Нажмите «Удар»</strong> или ${key('labStrike','Пробел')}. Чтобы повторить опыт с той же позиции, нажмите «Вернуть позицию» или ${key('labReset','P / З')}.</li>
     </ol>
-    <p class="onbillManualNote"><strong>Не путайте режимы.</strong> «Идеальный» убирает случайную ошибку исполнения. «Реалистичный» учитывает её: разумный прицел не гарантирует попадания. Кнопка «Стол» или ${key('labFullscreen','F / А')} разворачивает рабочее место.</p>`},
+    <h3>Что можно делать со столом</h3>
+    <dl class="onbillManualActions">
+      <div><dt>Игра</dt><dd>Расстановка не меняется вручную: нельзя сдвигать, добавлять или убирать шары. Выбирайте биток и цель, рассчитывайте выход и играйте следующий удар из получившейся позиции.</dd></div>
+      <div><dt>Тренировка</dt><dd>Можно передвигать, добавлять и убирать шары, брать готовые расстановки и повторять одну задачу с разными силой, резкой или винтом.</dd></div>
+      <div><dt>Песочница</dt><dd>Можно разогнать шар рукой: потяните и отпустите его в движении. Если перед отпусканием остановиться, шар останется на месте. Так удобно посмотреть, как он катится и отражается от бортов, без удара кием.</dd></div>
+    </dl>
+    <h3>Как моделируется исполнение удара</h3>
+    <dl class="onbillManualActions">
+      <div><dt>Идеальный</dt><dd>Модель выполняет заданный удар без случайной ошибки исполнения. Это удобно для сравнения приёмов, но неправильные сила или резка всё так же могут привести к промаху.</dd></div>
+      <div><dt>Реалистичный</dt><dd>К заданному удару добавляется вариативность исполнения. Даже с хорошим прицелом результат может отличаться. Подходит для тренировки надёжных, а не только красивых решений.</dd></div>
+    </dl>
+    <p class="onbillManualNote"><strong>Это два отдельных выбора:</strong> например, можно включить «Тренировку» и «Реалистичный» одновременно. Американка, московская пирамида и колхоз как отдельные режимы с правилами в этой версии ещё не доступны.</p>
+    <p>Кнопка «Стол» или ${key('labFullscreen','F / А')} разворачивает рабочее место.</p>`},
   {id:'aim', title:'Прицел и лузы', subtitle:'Как выбрать линию удара', html:`
     <h3>Три действия по шару</h3>
     <dl class="onbillManualActions">
@@ -24,13 +111,37 @@ const sections = [
     <h3>Ручной выбор</h3>
     <p><strong>Двойной клик по лузе</strong> показывает доступные варианты удара с текущей позиции. «Чужой» отправляет в лузу прицельный шар, «свояк» — биток после касания. Номера идут от верхней левой по часовой стрелке: сверху 1–3, снизу справа налево 4–6.</p>
     <p>Поворачивайте кий мышью или клавишами ${key('labAimArrows','← / →')}; ${key('labFineAimArrows','Shift + ← / →')} — по малому шагу. Нажмите на процент резки, чтобы открыть точную настройку с готовыми долями.</p>
+    <h3>Готовые резки: от тонкой до лобовой</h3>
+    <p>Смотрите вдоль линии кия: белый контур — прицельный шар, жёлтый — положение битка в проекции при касании. Доля здесь описывает <strong>перекрытие диаметра</strong>, а не угол в градусах. Л — слева, П — справа; оба направления зеркальны.</p>
+    ${cutDiagrams}
     <p class="onbillManualNote"><strong>«Не найден» не означает «невозможен».</strong> Это значит, что программа не подтвердила вариант среди проверенных. Если удар помечен как чувствительный к резке, небольшая поправка прицела может изменить исход.</p>`},
   {id:'stroke', title:'Сила и винты', subtitle:'Управление кием', html:`
     <h3>Сила и замах</h3>
     <p>Перетащите шкалу силы под столом или используйте ${key('labForceArrows','↑ / ↓')}. Короткое нажатие «Удар» или ${key('labStrike','Пробел')} использует выбранную силу. Удержание набирает силу, отпускание выполняет удар.</p>
+    <p><strong>Один «стол» на шкале — проход по длине.</strong> На свободном столе без других шаров это ориентир по суммарному пути битка, включая путь после отскоков. Два стола — примерно туда и обратно; три — ещё один проход до дальнего борта.</p>
+    ${powerDiagrams}
+    <p class="onbillManualNote">Ориентиры относятся к базовой геометрии: между положениями центра шара у коротких бортов около 3,43 м. Фактический путь зависит от комплекта шаров, сукна, винта и контактов.</p>
     <p>Для проводки мышью или трекпадом на самом столе включите «Удар жестом на столе» в настройках. В режиме «Самостоятельный удар» сила зависит от проведённого замаха; «Только замах кия» позволяет выполнить удар с заданной силой при отпускании после замаха. Это не обязательный способ управления.</p>
     <h3>Точка на битке</h3>
     <p>Нажмите на изображение битка. <strong>Выше центра — накат, ниже — оттяжка, левее и правее — боковой винт.</strong> Можно выставить одну или две наклейки готовыми кнопками. Для настройки с клавиатуры используйте ${key('labTipArrows','Alt / Option + стрелки')}.</p>
+    <div class="onbillManualStrikePoint" data-manual-diagram="strike-points">
+      ${figure('Точки удара',strikeFace,'Вид со стороны кия')}
+      <dl class="onbillManualActions">
+        <div><dt>Центр</dt><dd>Исходный вариант без заданного винта. По мере движения шар всё равно переходит к качению.</dd></div>
+        <div><dt>Выше / ниже</dt><dd>Накат помогает битку продолжить ход после касания; оттяжка может вернуть его назад, если нижнее вращение к моменту контакта сохранилось.</dd></div>
+        <div><dt>Левее / правее</dt><dd>Левый или правый боковой винт. Выделенная нижняя правая точка сочетает правый винт с оттяжкой.</dd></div>
+      </dl>
+    </div>
+    <h3>Сброс и микродуга: нижний правый винт через стол</h3>
+    <figure class="onbillManualFigure onbillManualCurveFigure" data-manual-diagram="squirt-swerve">
+      ${spinDiagram}
+      <figcaption class="onbillManualCurveLegend"><span><i class="onbillManualSampleAim" aria-hidden="true"></i> Линия кия</span><span><i class="onbillManualSampleSquirt" aria-hidden="true"></i> 1 · Сброс</span><span><i class="onbillManualSampleCurve" aria-hidden="true"></i> 2 · Микродуга</span></figcaption>
+    </figure>
+    <p><strong>1. Сразу после наклейки:</strong> биток стартует немного влево от линии кия, то есть в сторону, противоположную правому боковому винту. В настройках этот начальный угол задаёт «Сброс битка».</p>
+    <p><strong>2. Затем на сукне:</strong> из-за вращения, наклона кия и трения траектория может постепенно изогнуться в сторону исходной линии, как на схеме. Не обязательно, что она вернётся на неё.</p>
+    <p class="onbillManualNote"><strong>Сила не меняет начальный угол сброса в модели.</strong> При той же точке и настройке начальный угол в движке не меняется от силы. Более сильный удар может успеть уйти дальше вбок, прежде чем станет заметен изгиб. Схема условная, не в масштабе.</p>
+    <p><strong>Пример расчёта, не замер:</strong> пустой стол, биток 67 мм в 35 см от короткого борта, удар вдоль стола, точка 0,45 радиуса вправо и 0,35 вниз, настройка сброса 1,8°. На обеих силах стартовый угол около 1,25° влево. На силе 1 биток отклонился примерно на 6 мм и вернулся к линии через 1,63 м. На силе 3,5 уход составил около 39 мм, и до первого борта биток на линию не вернулся.</p>
+    <p><small>Про начальный сброс в реальном бильярде: <a href="https://doi.org/10.1119/1.2825392" target="_blank" rel="noopener noreferrer">эксперимент Рода Кросса</a>.</small></p>
     <p>Используйте <strong>вид сбоку</strong>, чтобы увидеть точку касания и положение кия. Подъём кия используется для плоского приближения массэ, а не для полноценной симуляции прыжка.</p>`},
   {id:'layout', title:'Шары и расстановка', subtitle:'Как двигать, добавлять и сохранять', html:`
     <p>Перетаскивайте шары на сукне в «Тренировке» и «Песочнице». В «Игре» менять расстановку нельзя. Если шар упирается в борт или соседний шар, перенесите его в свободное место.</p>

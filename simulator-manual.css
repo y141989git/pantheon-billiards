@@ -212,3 +212,79 @@
  body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labControls #labPhotoPosition::after{content:"▣ Фото";font-size:10px;line-height:1.18}
  body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labControls #labPositionArchive::after{content:"▤ Архив";font-size:10px;line-height:1.18}
 }
+
+/* Original manual illustrations. These classes never style the actual table. */
+.onbillManualArticle .onbillManualFigure {
+  min-inline-size: 0;
+  margin: 0;
+  padding: .38rem;
+  border: 1px solid var(--manual-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--manual-accent) 4%, var(--manual-panel));
+}
+.onbillManualFigureGrid {
+  display: grid;
+  gap: clamp(.35rem, 1.4vw, .65rem);
+  margin: .55rem 0 .82rem;
+}
+.onbillManualPowerGrid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.onbillManualCutGrid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.onbillManualArt { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.onbillManualFigure figcaption {
+  display: grid;
+  text-align: center;
+  font-size: .83rem;
+  line-height: 1.3;
+}
+.onbillManualFigure figcaption span { color: var(--manual-muted); }
+.onbillManualFigure figcaption strong { color: var(--manual-text); }
+.onbillManualTableRail { fill: #5a3928; stroke: #724e37; stroke-width: 1; }
+.onbillManualFelt { fill: #16544a; stroke: #357366; stroke-width: 1; }
+.onbillManualTableMark { fill: none; stroke: #9dc9bc; stroke-width: 1; stroke-dasharray: 4 5; opacity: .63; }
+.onbillManualCueDot { fill: #ffdd77; stroke: #3d2c19; stroke-width: 1; }
+.onbillManualLineForward, .onbillManualLineCurve, .onbillManualLineAim {
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.onbillManualLineForward { stroke: #ffda7c; stroke-width: 3; }
+.onbillManualLineCurve { stroke: #9ae4ff; stroke-width: 3; }
+.onbillManualLineAim { stroke: #def1e9; stroke-width: 1.6; stroke-dasharray: 6 6; }
+.onbillManualArtText, .onbillManualTagText {
+  fill: var(--manual-text); font: 700 13.5px system-ui,sans-serif; text-anchor: middle;
+}
+.onbillManualArtAxis { stroke: var(--manual-muted); opacity: .72; stroke-width: 1; stroke-dasharray: 3 3; }
+.onbillManualObjectDisk { fill: #fffaf0; stroke: #736650; stroke-width: 2; }
+.onbillManualCutDisk { fill: #f7bd4c8f; stroke: #935a15; stroke-width: 2; }
+.onbillManualArtPoint { fill: #693d0c; }
+.onbillManualBallFace { fill: #ffe4a3; stroke: #996f2c; stroke-width: 2; }
+.onbillManualBallLimit { fill: none; stroke: #957549; stroke-width: 1; stroke-dasharray: 4 4; }
+.onbillManualFaceAxis { fill: none; stroke: #a5824e; stroke-width: 1; }
+.onbillManualFacePoint { fill: #1b5b51; stroke: #fff7db; stroke-width: 1; }
+.onbillManualFaceCombined { fill: #a45720; stroke: #fff7db; stroke-width: 1.5; }
+.onbillManualStrikePoint {
+  display: grid;
+  grid-template-columns: minmax(0,46%) minmax(0,1fr);
+  align-items: center;
+  gap: .6rem;
+  margin: .55rem 0 .78rem;
+}
+.onbillManualStrikePoint .onbillManualActions { margin: 0; font-size: .9rem; }
+.onbillManualStrikePoint .onbillManualActions > div { grid-template-columns: minmax(4.5rem,27%) minmax(0,1fr); gap: .35rem; }
+.onbillManualTagSquirt { fill: #ffda7c; }
+.onbillManualTagCurve { fill: #9ae4ff; }
+.onbillManualTagText { fill: #183229; font-size: 14px; }
+.onbillManualArticle .onbillManualCurveFigure { margin: .54rem 0 .8rem; }
+.onbillManualCurveFigure .onbillManualCurveLegend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .34rem .85rem;
+  padding: .24rem .12rem .08rem;
+}
+.onbillManualCurveLegend span { display: flex; align-items: center; gap: .25rem; }
+.onbillManualCurveLegend i { inline-size: .82rem; display: inline-block; border-block-start: 2px solid; }
+.onbillManualCurveLegend .onbillManualSampleAim { border-block-start-style: dashed; color: var(--manual-muted); }
+.onbillManualCurveLegend .onbillManualSampleSquirt { color: #aa691c; }
+.onbillManualCurveLegend .onbillManualSampleCurve { color: var(--manual-accent); }
+@media (max-width: 525px) {
+  .onbillManualCutGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .onbillManualStrikePoint { grid-template-columns: minmax(0,1fr); }
+  .onbillManualStrikePoint > figure { inline-size: min(100%, 16rem); justify-self: center; box-sizing: border-box; }
+  .onbillManualStrikePoint .onbillManualActions > div { grid-template-columns: minmax(4rem,25%) minmax(0,1fr); }
+}
