@@ -3,7 +3,7 @@ mountTheme();
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
 import {mountLabMusic} from './lab-music.js?v=199';
-import {mountLab} from './lab.js?v=202';
+import {mountLab} from './lab.js?v=203';
 import {mountPool} from './pool.js?v=127';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=155';
 import {tableMarkup,scale} from './table.js?v=186';
@@ -92,7 +92,13 @@ $('backToList').onclick=goBack;
 function showPool(p='library'){if(isMastersHash(location.hash))history.replaceState(history.state,'',location.pathname+location.search);mastersView?.close();$('mastersPanel').hidden=true;$('mastersTop').setAttribute('aria-pressed','false');$('mastersTab').setAttribute('aria-current','false');$('mastersTab').classList.remove('active');document.body.classList.remove('labActive');lab.exitImmersive();lab.stop();$('labPanel').hidden=true;$('labTab').classList.remove('active');$('historyTab').classList.remove('active');$('historyTab').setAttribute('aria-current','false');$('engineTab').classList.remove('active');$('engineTab').setAttribute('aria-current','false');stop();page=p;syncMasterCatalogNav();edit=false;$('coachShelf').hidden=true;clearCoachTools();$('coachToggle').setAttribute('aria-pressed','false');$('coachToggle').textContent='Симулятор';for(const id of ['catalog','playerPanel','editor','manual','enginePanel','historyPanel','categoryMenu'])$(id).hidden=true;$('poolPanel').hidden=false;$('poolWorkspace').hidden=p==='manual';$('poolManual').hidden=p!=='manual';$('poolHeading').textContent=p==='editor'?'Конструктор расстановки · Пул':p==='manual'?'Методичка · Пул':'Упражнения · Пул';$('poolIntro').textContent=p==='editor'?'Выберите и расставьте шары. Пока это редактор начальной позиции, не анимации.':p==='manual'?'Техническая основа учебного стола.':'Упражнения будут добавляться после согласования. Ниже — интерактивная схема по авторскому макету.';for(const [id,on] of [['libraryTab',p==='library'],['editorTab',p==='editor'],['manualTab',p==='manual']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-current',on?'page':'false');}window.scrollTo(0,0);}
 function switchDiscipline(mode){discipline=mode;document.body.dataset.discipline=mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));try{localStorage.setItem('pantheon-discipline',mode)}catch(_){}if(mode==='pool')showPool();else{setPage('library');window.scrollTo(0,0);}}
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>switchDiscipline(b.dataset.mode);
-$('coachToggle').onclick=()=>{if(discipline==='pool'){showPool('editor');return;}setPage('lab');lab.free();window.scrollTo(0,0)};
+function enterSimulator(full=false){
+ if(discipline==='pool'){showPool('editor');return;}
+ if(page!=='lab'||!full){setPage('lab');lab.free();}
+ window.scrollTo(0,0);
+ if(full)void lab.openImmersive();
+}
+$('coachToggle').onclick=()=>enterSimulator(true);
 function transferMaster(shot,spin){
   return lab.loadMaster(shot,spin,()=>{
     setPage('lab');
@@ -138,7 +144,7 @@ function openMastersSection(section){
 }
 $('mastersTop').onclick=$('mastersTab').onclick=$('labMenuMasters').onclick=()=>openMastersSection('masters');
 $('mastersReferencesTab').onclick=()=>openMastersSection('reference');
-$('labTab').onclick=()=>$('coachToggle').click();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{
+$('labTab').onclick=()=>enterSimulator();$('labLibrary').onclick=()=>setPage('library');const openEngine=async()=>{
  setPage('engine');window.scrollTo(0,0);
  if(!engineReady){try{
   const m=await import('./engine-guide.js?v=155');
@@ -167,7 +173,7 @@ async function openCalibrationGuide(){
  guide.focus({preventScroll:true});guide.scrollIntoView({block:'start'});
 }
 $('labCalibrationGuide').onclick=openCalibrationGuide;
-$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=202');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=203');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};

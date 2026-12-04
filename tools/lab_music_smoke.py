@@ -16,7 +16,7 @@ def check_lab_music(browser, url):
         page.goto(url)
         panel = page.locator("#labPanel")
         if not panel.is_visible():
-            page.locator("#coachToggle").click()
+            page.locator("#labTab").evaluate("el=>el.click()")
         page.wait_for_load_state("networkidle")
         assert not requests, requests
         assert not panel.locator("audio").count()

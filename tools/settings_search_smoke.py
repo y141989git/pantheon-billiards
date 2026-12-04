@@ -4,7 +4,7 @@ def check_settings_search(browser, url):
     page = browser.new_page(viewport={"width":1440,"height":900})
     try:
         page.goto(url)
-        page.locator("#coachToggle").click()
+        page.locator("#labTab").evaluate("el=>el.click()")
         page.locator("#labSettingsToggle").click()
         drawer=page.locator("#labExtras")
         entry=drawer.get_by_role("searchbox")
@@ -70,7 +70,7 @@ def check_settings_search(browser, url):
     mobile = browser.new_page(viewport={"width":844,"height":390}, has_touch=True)
     try:
         mobile.goto(url)
-        mobile.locator("#coachToggle").tap()
+        mobile.locator("#labTab").evaluate("el=>el.click()")
         mobile.locator("#labFullscreen").tap()
         mobile.locator("#labMenuToggle").tap()
         drawer=mobile.locator("#labExtras")

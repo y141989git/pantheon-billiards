@@ -495,8 +495,8 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameTools{
 #labPanel.labLandscape #labGameTools>.labGameTop .labGameNav{
  width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:4px!important;
 }
-#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav button:not(:is(#labExitFullscreen,#labMenuToggle,[data-lab-music])){display:none!important}
-#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav :is(#labExitFullscreen,#labMenuToggle):not([hidden]){
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav button:not(:is(#labExitFullscreen,#labQuietToggleMobile,#labMenuToggle,[data-lab-music])){display:none!important}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav :is(#labExitFullscreen,#labQuietToggleMobile,#labMenuToggle):not([hidden]){
  display:inline-flex!important;align-items:center;justify-content:center;min-height:27px!important;height:27px;
  padding:1px 6px!important;white-space:nowrap;line-height:1!important;
 }
@@ -1467,3 +1467,63 @@ body.labImmersive #labPanel :is(#labDeskToolsScroll,.labGameBottom) #labPull{
 }
 #labTrainingTrayGrid[hidden],#labTrainingTrayReturn[hidden]{display:none!important}
 #labTrainingTray .labTrainingTraySetup{margin-block:4px 6px}
+
+/* Quiet table: drawers overlay rather than resize the same interactive board. */
+#labQuietActions[hidden],#labQuietStrike[hidden],#labQuietToggleMobile[hidden]{display:none!important}
+#labQuietActions{position:absolute;inset:0;pointer-events:none;z-index:42}
+#labQuietActions button{pointer-events:auto}
+#labQuietActions .labQuietTop{position:absolute;top:7px;right:9px;display:flex;gap:5px}
+#labQuietActions button:not(#labStrike){min-width:34px;min-height:34px;padding:3px 9px;border-radius:9px;background:var(--surface-f4faff,#f4faff);color:var(--ink-18384c,#18384c);border:1px solid var(--edge-d5e5ee,#d5e5ee);touch-action:manipulation}
+#labQuietActions #labQuietClose{background:#a82d32;color:#fff;border-color:#a82d32;font-weight:700}
+#labQuietRight{position:absolute;right:7px;top:45%;font-size:21px}
+#labQuietBottom{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:18px}
+#labPanel.labQuietRight #labQuietRight{right:min(34%,350px)}
+#labPanel.labQuietBottom #labQuietBottom{bottom:min(52%,255px)}
+#labQuietStrike{position:absolute;right:12px;bottom:12px}
+#labPanel #labQuietStrike #labStrike{
+ width:clamp(58px,10vmin,76px)!important;height:auto!important;min-width:0!important;
+ aspect-ratio:1;min-height:0!important;border-radius:50%!important;padding:0!important;
+ color:#402a0b;font-size:13px!important;font-weight:800;touch-action:none;user-select:none;
+ background:radial-gradient(circle at 32% 24%,#fff2be,#f0be4e 52%,#c68817 100%)!important;
+ box-shadow:0 3px 12px #0005,inset 0 0 0 2px #fff5;position:relative;
+}
+#labPanel #labQuietStrike #labStrike::after{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:conic-gradient(#fff5b4 var(--quiet-charge,0%),transparent 0);
+ mask:radial-gradient(transparent 62%,black 64%);
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) :is(#labFocusBar,.labAimToolbar,.labGameTop,.labHeaderReveal){display:none!important}
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labGameBody{
+ display:block!important;position:absolute!important;inset:36px 0 22px!important;width:100%!important;
+ height:auto!important;min-height:0!important;overflow:visible!important;margin:0!important;gap:0!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn{
+ display:block!important;position:static!important;height:100%!important;width:100%!important;overflow:visible!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labBoardWrap{
+ position:absolute!important;inset:0!important;min-width:0!important;min-height:0!important;
+ width:100%!important;height:100%!important;margin:0!important;overflow:visible!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) #labTable{
+ width:100%!important;height:100%!important;aspect-ratio:auto!important;min-height:0!important;
+}
+body.labImmersive #labPanel.labQuiet:not(.labQuietRight) .labGameTools,
+body.labImmersive #labPanel.labQuiet:not(.labQuietBottom) .labGameBottom{visibility:hidden!important;pointer-events:none!important}
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labGameTools{
+ position:absolute!important;inset:4px 0 0 auto!important;z-index:31;
+ width:min(34%,350px)!important;min-width:min(164px,40%)!important;height:auto!important;
+ box-shadow:-8px 0 26px #162c344d!important;overflow:auto!important;border-radius:12px 0 0 12px!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labGameBottom{
+ position:absolute!important;inset:auto 10% -16px!important;z-index:30;
+ width:80%!important;max-width:none!important;height:min(50vh,242px)!important;
+ min-height:0!important;max-height:53%!important;overflow:auto!important;
+ box-shadow:0 -8px 22px #162c343a;border-radius:10px 10px 0 0;
+ background:var(--surface-f4faff,#f4faff);align-content:start!important;
+}
+body.labImmersive #labPanel.labQuiet .labGameBottom #labDeskToolsScroll:not([hidden]){
+ max-height:100%!important;min-height:0!important;
+}
+#labPanel.labQuiet:not(.labQuietRight) #labTable :is([data-quiet-guide],[data-aim-overlay],[data-aim-handle],#lab-zone,#lab-path){visibility:hidden!important}
+
+#labPanel.labQuiet:not(.labQuietRight):not(.labQuietCueVisible) #lab-stick{visibility:hidden!important}

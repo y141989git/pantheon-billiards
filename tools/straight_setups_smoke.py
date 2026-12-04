@@ -31,7 +31,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root)) as se
         page.reload()
         lab = page.locator("#labPanel")
         if not lab.is_visible():
-            page.locator("#coachToggle").click()
+            page.locator("#labTab").evaluate("el=>el.click()")
 
         def click(selector):
             control = page.locator(selector)

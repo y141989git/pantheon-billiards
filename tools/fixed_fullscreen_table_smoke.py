@@ -22,7 +22,7 @@ def check_fixed_fullscreen_table(browser, url):
             page.goto(url)
             screen=page.locator("#labPanel")
             if not screen.is_visible():
-                page.locator("#coachToggle").click()
+                page.locator("#labTab").evaluate("el=>el.click()")
             page.locator("#labFullscreen").click()
             page.wait_for_function("""touch=>document.body.classList.contains('labImmersive') &&
                 document.querySelector('#labPanel').classList.contains(touch?'labLandscape':'labOrganizerActive')""", arg=touch)
@@ -152,6 +152,8 @@ def check_fixed_fullscreen_table(browser, url):
                 page.set_viewport_size({"width":1500,"height":620})
                 screen.locator("#labRevealHeader").click()
                 expect(screen.locator(".labGameTop")).to_be_visible()
+                page.wait_for_function("document.querySelector('#labDeskToolsScroll').scrollTop<1")
+                page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
                 essentials_fit("wide/short with header")
         finally:
             page.close()

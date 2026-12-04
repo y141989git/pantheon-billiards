@@ -74,7 +74,7 @@ def check_shot_lifecycle(browser, url):
             elif scenario == "navigate":
                 page.locator("#labLibrary").evaluate("el=>el.click()")
                 expect(page.locator("#labPanel")).to_be_hidden()
-                page.locator("#coachToggle").click()
+                page.locator("#labTab").evaluate("el=>el.click()")
                 expect(page.locator("#labPanel")).to_be_visible()
                 expect(page.locator("#labStrike")).to_be_enabled()
                 assert not page.evaluate(history)

@@ -34,7 +34,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT)) as se
         page.reload()
         lab=page.locator("#labPanel")
         if not lab.is_visible():
-            page.locator("#coachToggle").click()
+            page.locator("#labTab").evaluate("el=>el.click()")
         full=page.locator("#labFullscreen")
         full.tap() if touch else full.click()
         caption=page.locator("#labPullCaption")

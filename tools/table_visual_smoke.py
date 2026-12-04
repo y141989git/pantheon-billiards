@@ -32,7 +32,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root)) as se
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         lab, table, badge = (page.locator(f"#{name}") for name in ("labPanel", "labTable", "labFullscreenVersion"))
         if not lab.is_visible():
-            page.locator("#coachToggle").click()
+            page.locator("#labTab").evaluate("el=>el.click()")
         version = page.locator("#labRelease").text_content()
         assert re.fullmatch(r"v\d+\.\d+", version), version
         expect(badge).to_be_hidden()

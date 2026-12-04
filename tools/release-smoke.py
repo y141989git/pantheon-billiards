@@ -48,6 +48,7 @@ from training_tray_smoke import check_training_tray
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from whole_controls_scroll_smoke import check_whole_controls_scroll
+from quiet_table_smoke import check_quiet_table
 from window_desk_smoke import check_window_desk
 from fullscreen_release_travel_smoke import check_fullscreen_release_travel
 from phone_modes_smoke import check_phone_modes
@@ -175,7 +176,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 board.screenshot(path=output / f"{width}-cloth-{material}-zoom.png")
                 board.evaluate("(el,v)=>el.setAttribute('viewBox',v)",before)
             page.locator("header [data-mode=russian]").click()
-            page.locator("#coachToggle").click()
+            page.locator("#labTab").evaluate("el=>el.click()")
         if width >= 1024:
             page.set_viewport_size({"width":990,"height":536})
             page.evaluate("window.scrollTo(0,0)")
@@ -216,13 +217,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.reload()
             expect(page.locator("[data-session-cloth] [data-cloth-launch]")).to_have_count(0)
             page.locator("header [data-mode=pool]").click()
-            page.locator("#coachToggle").click()
+            page.locator("#labTab").evaluate("el=>el.click()")
             page.locator("#poolClear").click()
             for ball in range(3):
                 page.keyboard.press("n")
                 expect(page.locator(f'#poolTable [data-pool-ball="{ball}"]')).to_be_visible()
             page.locator("header [data-mode=russian]").click()
-            page.locator("#coachToggle").click()
+            page.locator("#labTab").evaluate("el=>el.click()")
             page.evaluate("localStorage.removeItem('pantheon-free-table-v1'); sessionStorage.removeItem('pantheon-lab-reload-v1')")
             page.reload()
         def capture(name, selector):
@@ -371,7 +372,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert all(data[k] for k in ("rotated","wide","ordered","separate","static")),data
             assert data["left"]>data["right"] and data["board"]>140 and data["side"]>25 and data["pull"]>24,data
             nav=page.locator("#labGameTools>.labGameTop .labGameNav")
-            expect(nav.locator("button:visible")).to_have_count(3)
+            expect(nav.locator("button:visible")).to_have_count(4)
             expect(nav.locator("#labPhoneModesToggle")).to_have_accessible_name("Режимы")
             expect(page.locator("#labLandscapeDock button[data-lab-music]:visible")).to_have_accessible_name("Звуки")
             page.locator("#labMenuToggle").tap()
@@ -1228,6 +1229,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_whole_controls_scroll(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_quiet_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fullscreen_release_travel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_phone_modes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")

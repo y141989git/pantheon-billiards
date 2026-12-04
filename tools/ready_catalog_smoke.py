@@ -29,7 +29,7 @@ def check_ready_catalog(browser, url):
     free = "JSON.parse(localStorage.getItem('pantheon-free-table-v1'))"
     try:
         page.goto(url)
-        page.locator("#coachToggle").click()
+        page.locator("#labTab").evaluate("el=>el.click()")
         ready = page.locator("#labReadyToggle")
         dialog = page.locator("#labReadyCatalog")
         ready.click()
@@ -150,7 +150,7 @@ def check_ready_catalog(browser, url):
     desktop=browser.new_page(viewport={"width":2048,"height":1332})
     try:
         desktop.goto(url)
-        desktop.locator("#coachToggle").click()
+        desktop.locator("#labTab").evaluate("el=>el.click()")
         desktop.locator("#labFullscreen").click()
         expect(desktop.locator("body")).to_have_class(__import__("re").compile(r"\blabImmersive\b"))
         desktop.locator("#labReadyToggle").click()
@@ -166,7 +166,7 @@ def check_ready_catalog(browser, url):
         page=browser.new_page(viewport={"width": width, "height":height}, has_touch=True, is_mobile=True)
         try:
             page.goto(url)
-            page.locator("#coachToggle").click(force=True)
+            page.locator("#labTab").evaluate("el=>el.click()")
             page.locator("#labFullscreen").click()
             expect(page.locator("#labPanel")).to_have_class(__import__("re").compile(r"\blabLandscape\b"))
             page.locator("#labReadyToggle").tap()
