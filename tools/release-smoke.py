@@ -65,6 +65,7 @@ from start_skin_popup_smoke import check_start_skin_popup
 from window_desk_smoke import check_window_desk
 from fullscreen_release_travel_smoke import check_fullscreen_release_travel
 from phone_modes_smoke import check_phone_modes
+from auto_pyramid_smoke import check_auto_pyramid
 from ball_auto_aim_smoke import check_ball_auto_aim
 from table_field_markings_smoke import check_table_field_markings
 from stop_shot_101_smoke import check_stop_shot_101
@@ -1267,6 +1268,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_start_skin_popup(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fullscreen_release_travel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_phone_modes(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_auto_pyramid(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_field_markings(browser, f"http://127.0.0.1:{server.server_port}/")
     check_stop_shot_101(browser, f"http://127.0.0.1:{server.server_port}/")

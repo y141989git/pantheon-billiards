@@ -2377,3 +2377,16 @@ body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) #labGam
  #labPanel :is(#labQuietToggle,#labQuietToggleMobile):is(:hover,:focus-visible) .quietGlassIcon::before{animation:none}
 }
 #labPanel.labLandscape.labPhone #labQuietToggleMobile .quietGlassIcon{width:13px;height:13px;border-radius:4px}
+
+/* Automatic free pyramid: a compact spectator panel outside the board. */
+#labAutoPyramid:not([hidden]){
+ display:grid;gap:.45rem;padding:.65rem .75rem;margin:.5rem 0;border:1px solid var(--border,#70847b);
+ border-radius:.72rem;background:var(--panel,transparent);color:inherit;
+}
+#labAutoPyramid header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+#labAutoPyramidScore{font-size:1.04rem;font-weight:800;font-variant-numeric:tabular-nums}
+#labAutoPyramidPhase{margin:0;line-height:1.35}
+#labAutoPyramid label{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.labAutoPyramidActions{display:flex;flex-wrap:wrap;gap:.35rem}
+#labPanel[data-session-type=auto] #labStrike{opacity:.72}
+#labAutoPyramid[hidden],#labAutoPyramid button[hidden]{display:none!important}
