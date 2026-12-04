@@ -1567,3 +1567,10 @@ body.labImmersive #labPanel.labQuiet .labGameBottom #labDeskToolsScroll:not([hid
  #labPanel.labQuiet:not(.labQuietRight) #labGameTools{transform:translateX(18px)}
  #labPanel.labQuiet:not(.labQuietBottom) .labGameBottom{transform:translateY(12px)}
 }
+
+@media(pointer:fine){
+ :is(dialog,[role=dialog],#labExtras,#labClothMenu,#labAnchorMenu,#labExercisePicker,#labHotkeys,#labStrokeDetails,#labReadyPositions,#labPhoneModes,#labMissReview)
+ :is(header,.labExtrasHead,.labFocusMenuHead,.labStrokeDetailsHead,.labReadyHead,.labPhoneModesHead,.labMissHead,.labPlanHeading,.labSoundHead,.labFavoriteShotsHead,.onbillManualHeader,[data-popup-grip]),
+ #labPanel.labQuietRight #labCutPanel .shelfTitle strong,#labPanel.labQuietBottom .labPullShot .shelfTitle strong{cursor:grab}
+ [data-popup-dragging]{cursor:grabbing!important;user-select:none!important}
+}

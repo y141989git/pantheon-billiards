@@ -1,11 +1,12 @@
+import {startTableModel,startFelt,startCushion} from './start-table.js?v=1';
 import {READY_VARIANTS} from './ready-variants.js?v=1';
 import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=202';
 import {createTrainingTray,mountTrainingTray,trayPairAvailable} from './training-tray.js?v=2';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=205';
+import {releases} from './history.js?v=206';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
-import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=186';
+import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
 import {parseFeltHex,feltPalettes,feltHexFromHsl,feltHsl} from './felt-palette.js?v=165';
 import {launchFromHand,gestureVelocity,gestureRotation,elasticLaunch,scatterForSandbox} from './sandbox-throw.js?v=176';
@@ -52,11 +53,11 @@ import {mountShotAnalysis} from './lab-analysis.js?v=155';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
 import {createBallSurfaceRenderer} from './lab-render.js?v=185';
-import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=186';
+import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=206';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints,nearPocketPreviewMisses,previewMissReason} from './pocket-entry.js?v=179';
 import {mountLabFavoriteShots} from './lab-favorite-shots.js?v=196';
-import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=186';
+import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=206';
 import {frenchSpinPosition} from './french-spin.js?v=155';
 import {STRAIGHT_SETUPS,straightSetup} from './straight-setups.js?v=155';
 import {CUE_DEFAULT,normalizeCueMass} from './cue-equipment.js?v=155';
@@ -646,7 +647,7 @@ pocketProfileSelect.onchange=()=>{
  resetPrediction();draw();const p=getPocketProfile(next);
  $('labStatus').textContent='Лузы · '+p.label+' · угол '+p.cornerMm+' мм, середина '+p.middleMm+' мм.';
 };
-const validTableModel=value=>[liverpoolModel,matchTvModel].includes(value)?value:'standard';
+const validTableModel=value=>[liverpoolModel,matchTvModel,startTableModel].includes(value)?value:'standard';
 let tableModel='standard';
 try{tableModel=validTableModel(localStorage.getItem('onbill-table-model'));}catch(_){}
 const tableModelSelect=$('labTableModel');
@@ -670,7 +671,7 @@ function applyModel(){
  $('labLiverpoolClothRow').hidden=!alternate;
  setTableModel(svg,tableModel);
  for(const lens of [contactLens,pocketLens])setTableModel(lens.svg,tableModel);
- $('labClassicFinishes').hidden=tableModel!=='standard';
+ $('labClassicFinishes').hidden=tableModel!=='standard'&&tableModel!==startTableModel;
  $('labMatchTvInfo').hidden=tableModel!==matchTvModel;
  $('labLiverpoolInfo').hidden=!alternate;
  applyCloth();
@@ -682,12 +683,16 @@ tableModelSelect.onchange=()=>{
 };
 const clothThemes={"green":["#149b70","#0b8059","#075d43","#0d8863"],"forest":["#39805b","#20543c","#193f2d","#326a4b"],"emerald":["#319c83","#18745f","#125343","#27856d"],"lightblue":["#78c7df","#398eaf","#377c99","#65b5cf"],"blue":["#379dc4","#18688e","#124c6e","#257eaa"],"deepblue":["#3e72a4","#214d79","#193955","#325f89"],"gray":["#59626a","#363e45","#282f35","#48525a"]};const warmFelt=['#b29869','#95794c','#8a704a','#694f32'];
 // Keep the warm fabric option common to both models while retaining the last classic colour.
-let cloth='green',worn=true,warmCloth=false,customCloth=null,syncClothSidebar=()=>{};
+const wearChoices=['auto','clean','worn','burned'],wearSelect=$('labClothWearLevel');
+let cloth='green',worn=true,wearMode='auto',warmCloth=false,customCloth=null,syncClothSidebar=()=>{};
+const actualWear=()=>wearMode==='auto'?(tableModel===startTableModel?'burned':worn?'worn':'clean'):wearMode;
+function setClothWear(value){wearMode=wearChoices.includes(value)?value:'auto';applyCloth();}
+wearSelect.onchange=()=>setClothWear(wearSelect.value);
 try{
  const saved=JSON.parse(localStorage.getItem('pantheon-cloth-v1')||'null');
  if(saved){
   cloth=Object.hasOwn(clothThemes,saved.cloth)?saved.cloth:saved.cloth==='black'?'gray':'green';
-  worn=!!saved.worn;warmCloth=saved.warm===true;customCloth=parseFeltHex(saved.custom);
+  worn=!!saved.worn;wearMode=wearChoices.includes(saved.wearMode)?saved.wearMode:'auto';warmCloth=saved.warm===true;customCloth=parseFeltHex(saved.custom);
  }
 }catch(_){}
 let matchTvCustom=null;
@@ -706,17 +711,23 @@ function applyClothSurface(target,prefix){
   'liverpool-felt':warmCloth?['#a88b5d','#94784c','#80643c']:['#1b896e',liverpoolCloth,'#106452'],
   'liverpool-cushion':warmCloth?['#644c31','#927346','#8a6a40','#6c5233','#59432d']:['#164739','#236650','#225e4b','#124337','#10372c']
  }), 'match-tv-felt':matchPalette?.['liverpool-felt']??matchTvFelt,
-  'match-tv-cushion':matchPalette?.['liverpool-cushion']??matchTvCushion};
+  'match-tv-cushion':matchPalette?.['liverpool-cushion']??matchTvCushion,
+  'start-felt':customCloth?feltPalettes(customCloth)['liverpool-felt']:warmCloth?['#a88b5d','#94784c','#80643c']:cloth!=='green'?[light,shade,railShade]:startFelt,
+  'start-cushion':customCloth?feltPalettes(customCloth)['liverpool-cushion']:warmCloth?[railShade,railLight,shade,railShade,railShade]:startCushion};
  for(const [id,colors] of Object.entries(palettes)){
   target.querySelector('#'+prefix+id)?.querySelectorAll('stop').forEach((stop,i)=>stop.setAttribute('stop-color',colors[i]));
  }
- const patina=target.querySelector('#'+prefix+'clothWear');if(patina)patina.style.display=worn?'':'none';
+ const level=actualWear(),patina=target.querySelector('#'+prefix+'clothWear');
+ if(patina)patina.style.display=level==='clean'?'none':'';
+ target.dataset.clothWear=level;
+ target.querySelector('[data-pocket-felt-wear]')?.setAttribute('opacity',level==='burned'?'.86':level==='worn'?'.34':'0');
+
  const custom=activeCustomFelt();
  target.dataset.clothTheme=custom?'custom':tableModel===matchTvModel?'broadcast':warmCloth?'mustard':tableModel===liverpoolModel?'green':cloth;
  if(custom)target.dataset.customFelt=custom;else delete target.dataset.customFelt;
  setPocketLabels(target,pocketLabelMode);
 }
-const defaultClothHex=()=>tableModel===matchTvModel?matchTvFelt[1]:warmCloth?warmFelt[1]:tableModel===liverpoolModel?liverpoolCloth:clothThemes[cloth][1];
+const defaultClothHex=()=>tableModel===matchTvModel?matchTvFelt[1]:tableModel===startTableModel&&!warmCloth&&cloth==='green'?startFelt[1]:warmCloth?warmFelt[1]:tableModel===liverpoolModel?liverpoolCloth:clothThemes[cloth][1];
 const feltSliders=['labFeltHue','labFeltSaturation','labFeltLightness'].map($);
 function applyCloth({preserveHex=false,preserveSliders=false}={}){
  applyClothSurface(svg,'lab-');for(const lens of [contactLens,pocketLens])applyClothSurface(lens.svg,lens.prefix);
@@ -730,8 +741,8 @@ function applyCloth({preserveHex=false,preserveSliders=false}={}){
  if(!preserveHex){$('labFeltHex').value=current;$('labFeltHex').removeAttribute('aria-invalid');}
  $('labLiverpoolCloth').value=customCloth?'custom':warmCloth?'mustard':'tournament';
  for(const b of document.querySelectorAll('[data-cloth]')) b.setAttribute('aria-pressed',String(!customCloth&&b.dataset.cloth===(warmCloth?'mustard':cloth)));
- $('labClothClean').setAttribute('aria-pressed',String(!worn));$('labClothWorn').setAttribute('aria-pressed',String(worn));
- try{localStorage.setItem('pantheon-cloth-v1',JSON.stringify({cloth,worn,warm:warmCloth,custom:customCloth}));}catch(_){}
+ wearSelect.value=wearMode;$('labClothClean').setAttribute('aria-pressed',String(actualWear()==='clean'));$('labClothWorn').setAttribute('aria-pressed',String(actualWear()==='worn'));
+ try{localStorage.setItem('pantheon-cloth-v1',JSON.stringify({cloth,worn,wearMode,warm:warmCloth,custom:customCloth}));}catch(_){}
  syncClothSidebar();
 }
 function setCustomFelt(value,preserveHex=false){
@@ -769,7 +780,7 @@ $('labLiverpoolCloth').onchange=()=>{
  if($('labLiverpoolCloth').value==='custom')return;
  customCloth=null;warmCloth=$('labLiverpoolCloth').value==='mustard';applyCloth();
 };
-$('labClothClean').onclick=()=>{worn=false;applyCloth();};$('labClothWorn').onclick=()=>{worn=true;applyCloth();};
+$('labClothClean').onclick=()=>{worn=false;setClothWear('clean');};$('labClothWorn').onclick=()=>{worn=true;setClothWear('worn');};
 applyModel();
 const railThemes={walnut:['#42251a','#8e5637','#a36d47','#6b3926','#75452f','#3b2018','#251510'],oak:['#674425','#ba8d55','#d7af72','#9d713e','#b68b53','#664222','#432b19'],mahogany:['#391a1c','#8b4036','#a95546','#642920','#79362e','#3d1c1c','#281316'],graphite:['#30353a','#777f86','#a0a8ae','#50585e','#686f75','#30363c','#21262b'],carbon:['#161b20','#393f45','#575d63','#252a30','#30363c','#181c21','#101317']};
 let railTheme='walnut';try{const v=localStorage.getItem('pantheon-rail-theme-v1');if(Object.hasOwn(railThemes,v))railTheme=v;}catch(_){}
@@ -2417,9 +2428,9 @@ sidebar=mountSidebar(panelHome,{dockCut:()=>dockPopup($('labCutPanel')),openAppe
 syncClothSidebar=()=>sidebar?.sync();
 function popupLocal(x,y){const r=panelHome.getBoundingClientRect(),rotated=getComputedStyle(panelHome).getPropertyValue('--lab-rotated').trim()==='1',sx=panelHome.clientWidth/(rotated?r.height:r.width||1),sy=panelHome.clientHeight/(rotated?r.width:r.height||1);return rotated?[(y-r.top)*sx,(r.right-x)*sy]:[(x-r.left)*sx,(y-r.top)*sy];}
 function constrainPopup(el,x,y){const pad=4;el.style.left=clamp(x,pad,Math.max(pad,panelHome.clientWidth-el.offsetWidth-pad))+'px';el.style.top=clamp(y,pad,Math.max(pad,panelHome.clientHeight-el.offsetHeight-pad))+'px';}
-function dockPopup(el){const home=floatingWindows.get(el);if(!home)return;home.parent.insertBefore(el,home.next?.parentNode===home.parent?home.next:null);el.classList.remove('labFloating');for(const k of ['left','top','zIndex','width','transform','right','bottom'])el.style[k]='';floatingWindows.delete(el);if(el.id==='labCutPanel')$('labCutDock').hidden=true;}
+function dockPopup(el){el.dispatchEvent(new CustomEvent('onbill:reset-popup',{bubbles:true}));const home=floatingWindows.get(el);if(!home)return;home.parent.insertBefore(el,home.next?.parentNode===home.parent?home.next:null);el.classList.remove('labFloating');for(const k of ['left','top','zIndex','width','transform','right','bottom'])el.style[k]='';floatingWindows.delete(el);if(el.id==='labCutPanel')$('labCutDock').hidden=true;}
 function installPopup(id,selector){const el=$(id),head=el.querySelector(selector);if(!head)return;head.classList.add('labDragTitle');if(id!=='labCutPanel')head.title='Перетащите за заголовок; двойное нажатие — вернуть на место';let dragWindow=null;head.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,input,select,textarea')||((id==='labCutPanel'&&(mobileLayout.matches||panelHome.classList.contains('labOrganizerActive')))||(id==='labExtras'&&panelHome.classList.contains('labLandscape'))))return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect(),rot=getComputedStyle(panelHome).getPropertyValue('--lab-rotated').trim()==='1',origin=popupLocal(rot?r.right:r.left,r.top),p=popupLocal(e.clientX,e.clientY),width=el.offsetWidth;if(!floatingWindows.has(el)){floatingWindows.set(el,{parent:el.parentNode,next:el.nextSibling});panelHome.append(el);el.classList.add('labFloating');el.style.width=width+'px';el.style.transform='none';el.style.right='auto';el.style.bottom='auto';if(id==='labCutPanel')$('labCutDock').hidden=false;}el.style.zIndex=String(++popupZ);constrainPopup(el,origin[0],origin[1]);dragWindow={id:e.pointerId,dx:p[0]-parseFloat(el.style.left),dy:p[1]-parseFloat(el.style.top)};head.setPointerCapture(e.pointerId);});head.addEventListener('pointermove',e=>{if(dragWindow?.id!==e.pointerId)return;const p=popupLocal(e.clientX,e.clientY);constrainPopup(el,p[0]-dragWindow.dx,p[1]-dragWindow.dy);});for(const type of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(type,()=>{dragWindow=null;});head.addEventListener('dblclick',e=>{if(e.target.closest('button,input,select'))return;dockPopup(el);});}
-for(const [id,sel] of [['labAnchorMenu','.labExtrasHead'],['labExercisePicker','.labExtrasHead'],['labClothMenu','.labExtrasHead'],['labExtras','.labExtrasHead']])installPopup(id,sel);
+// OnBill popups now share title dragging, including native dialogs.
 $('labCutDock').onclick=() => dockPopup($('labCutPanel'));
 window.addEventListener('resize',()=>{for(const el of floatingWindows.keys())if(!el.hidden)constrainPopup(el,parseFloat(el.style.left)||4,parseFloat(el.style.top)||4);});
 const tipLengthButtons=[...document.querySelectorAll('[data-tip-length],[data-side-tip-length]')];

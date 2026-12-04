@@ -49,6 +49,7 @@ from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from whole_controls_scroll_smoke import check_whole_controls_scroll
 from quiet_table_smoke import check_quiet_table
+from start_skin_popup_smoke import check_start_skin_popup
 from window_desk_smoke import check_window_desk
 from fullscreen_release_travel_smoke import check_fullscreen_release_travel
 from phone_modes_smoke import check_phone_modes
@@ -1230,6 +1231,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_whole_controls_scroll(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quiet_table(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_start_skin_popup(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fullscreen_release_travel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_phone_modes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
