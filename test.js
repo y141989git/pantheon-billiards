@@ -251,7 +251,24 @@ test('073 recorded ball sample: short impulse, finite and immediate, resampling'
 import {makePocketDrop,pocketDropFrame} from './pocket-drop.js';
 import {pocketVisualGeometry} from './table.js';
 test('074 pockets: six finite bowl paths and original scaled mouth dimensions',()=>{for(const id of ['TL','TR','BL','BR','TM','BM']){const g=pocketVisualGeometry(id);assert.ok(g.cavity.startsWith('M ')&&g.cavity.endsWith('Z')&&!g.cavity.includes('NaN'));assert.ok([g.px,g.py,g.sx,g.sy].every(Number.isFinite));}const s=tableMarkup(['cue','one'],{free:true});assert.equal((s.match(/data-pocket-surface=/g)||[]).length,6);assert.ok(s.includes('pocketInnerWall'));});
-test('074 drop: initial full ball, slow motion and monotonic sink',()=>{const p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075},e={x:1.75,y:-.012,entrySpeed:.6,iron:false},coords=q=>[q.x*195.4,q.y*195.4],d=makePocketDrop(e,p,coords,1,100),slow=makePocketDrop(e,p,coords,.25,100);assert.equal(pocketDropFrame(d,100).scale,1);assert.equal(slow.duration,d.duration*4);const f=pocketDropFrame(d,100+d.duration*.85);assert.ok(f.clip&&f.scale<1&&f.shade>0);assert.equal(pocketDropFrame(d,100+d.duration),null);const iron=makePocketDrop({...e,y:-.041,iron:true},p,coords,1,100);assert.deepEqual(iron.wall,iron.from);assert.equal(pocketDropFrame(iron,100).scale,1);});
+test('074 drop: initial full ball, slow motion and monotonic sink',()=>{const p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075},e={x:1.75,y:-.012,entrySpeed:.6,iron:false},coords=q=>[q.x*195.4,q.y*195.4],d=makePocketDrop(e,p,coords,1,100),slow=makePocketDrop(e,p,coords,.25,100);assert.equal(pocketDropFrame(d,100).scale,1);assert.equal(slow.duration,d.duration*4);const f=pocketDropFrame(d,100+d.duration*.85);assert.ok(!f.clip&&f.scale<1&&f.shade>0);assert.equal(pocketDropFrame(d,100+d.duration),null);const iron=makePocketDrop({...e,y:-.041,iron:true},p,coords,1,100);assert.deepEqual(iron.wall,iron.from);assert.equal(pocketDropFrame(iron,100).scale,1);});
+
+test('quiet fall starts near two-thirds of the disk, keeps its whole silhouette and fades continuously',()=>{
+ const radius=.034,p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075};
+ const e={x:p.x+.001,y:-.005,entrySpeed:.20,iron:false},coords=q=>[q.x,q.y];
+ const d=makePocketDrop(e,p,coords,.25,100,radius);
+ assert.ok(d.travel>0);
+ const approach=pocketDropFrame(d,100+d.travel*.9);
+ assert.equal(approach.phase,'approach');assert.equal(approach.scale,1);assert.equal(approach.opacity,1);
+ const fraction=.5+(Math.asin(.265)+.265*Math.sqrt(1-.265**2))/Math.PI;
+ assert.ok(Math.abs(fraction-2/3)<.002);
+ const frames=Array.from({length:10},(_,i)=>pocketDropFrame(d,100+d.travel+.000001+i*.1*d.fall));
+ assert.ok(Math.abs(-frames[0].point[1]/radius-.265)<1e-8);
+ assert.ok(frames.every((f,i)=>!f.clip&&f.phase==='sink'&&(!i||
+   f.scale<frames[i-1].scale&&f.opacity<frames[i-1].opacity&&f.shade>frames[i-1].shade)));
+ assert.ok(frames.at(-1).scale<.20&&frames.at(-1).opacity<.05);
+ assert.equal(pocketDropFrame(d,101+d.duration),null);
+});
 
 import {solveSelectedPocket} from './pocket-solver.js';
 test('075 selected pocket verifies the desired ball and preserves input settings',()=>{const l=[{id:'cue',x:1.75,y:.7},{id:'one',x:1.75,y:.2}],q=solveSelectedPocket(l,'cue','one','TM','object',-Math.PI/2+.02,3.5,0,0,{rubberCompression:.002},false);assert.ok(q);assert.equal(q.power,3.5);assert.equal(q.potId,'one');});
@@ -476,7 +493,7 @@ test('iron pot crosses the drawn rear rim at full size, briefly recoils, then si
     const elapsed=d.travel+d.hold,near=pocketDropFrame(d,100+elapsed-.00001);
     const start=pocketDropFrame(d,100+elapsed+.00001),sink=pocketDropFrame(d,100+elapsed+d.fall*.8);
     assert.ok(Math.hypot(near.point[0]-start.point[0],near.point[1]-start.point[1])<1e-5);
-    assert.equal(start.phase,'sink');assert.ok(sink.clip&&sink.scale<.6&&sink.opacity<1);
+    assert.equal(start.phase,'sink');assert.ok(!sink.clip&&sink.scale<.6&&sink.opacity<1);
     assert.ok(Math.hypot(sink.point[0]-d.wall[0],sink.point[1]-d.wall[1])<.010*scale*1000);
     assert.equal(pocketDropFrame(d,100+d.duration+1),null);
   }

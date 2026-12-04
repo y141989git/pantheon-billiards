@@ -37,7 +37,8 @@ def check_iron_drop(browser,url):
   frames=[(sum((xy-opening[i])*normal[i] for i,xy in enumerate(entry(t)[:2])), entry(t)[2], clip) for t,clip,op in raw if len(entry(t))==3]
   physical=sum((xy-opening[i])*normal[i] for i,xy in enumerate(event))
   full=max((far for far,scale,clip in frames if scale>.99 and not clip))
-  first_sink=next(i for i,(far,scale,clip) in enumerate(frames) if clip and scale<.99)
+  assert not any(clip for _,_,clip in frames), "the ball outline must not be masked"
+  first_sink=next(i for i,(far,scale,clip) in enumerate(frames) if scale<.99)
   assert full>physical+2,(skin,pocket,full,physical,frames[-22:])
   assert first_sink>0 and frames[first_sink][0]<full,(skin,pocket,frames[-22:])
   print(skin,pocket,'full-size center traversed',round(full-physical,2),'SVG pixels beyond physical capture; then visibly sunk')

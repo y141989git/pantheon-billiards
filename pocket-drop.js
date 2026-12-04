@@ -48,9 +48,17 @@ export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034,visualGeo
   const hold=42*timeScale,fall=145*timeScale;
   return {start:now,duration:travel+hold+fall,travel,hold,fall,from,wall,settle,pocket:p.id,iron};
  }
- const settle=coords({x:p.x+p.nx*Math.min(back,depth+.003)+p.tx*lateral,y:p.y+p.ny*Math.min(back,depth+.003)+p.ty*lateral});
- const fall=(145+Math.min(45,speed*18))*timeScale;
- return {start:now,duration:fall,travel:0,hold:0,fall,from,wall:from,settle,pocket:p.id,iron};
+ // A disk with its center .265 radii over the lip has about 2/3 of
+ // its area beyond the opening. This is purely visual: only a physics
+ // pocket event can start a drop, including after a jaw rebound.
+ const sinkAt=Math.max(d,Math.min(back,.265*radius));
+ const towardBowl=(d,t)=>coords({x:p.x+p.nx*d+p.tx*t,y:p.y+p.ny*d+p.ty*t});
+ const wall=sinkAt>d+1e-8?towardBowl(sinkAt,t):from;
+ const travel=sinkAt>d+1e-8?clamp(1000*(sinkAt-d)/Math.max(.15,speed),14,65)*timeScale:0;
+ const settledDepth=Math.max(sinkAt,Math.min(back,Math.max(depth+.012,radius*.92)));
+ const settle=towardBowl(settledDepth,lateral);
+ const fall=(210+35/(1+speed*3))*timeScale;
+ return {start:now,duration:travel+fall,travel,hold:0,fall,from,wall,settle,pocket:p.id,iron};
 }
 
 export function pocketDropFrame(d,now){
@@ -63,6 +71,6 @@ export function pocketDropFrame(d,now){
   const u=(elapsed-d.travel)/d.hold;
   return {point:mix(d.wall,d.settle,.38*(1-(1-u)**2)),scale:1,shade:.045*u,opacity:1,clip:false,phase:'iron'};
  }
- const u=clamp((elapsed-d.travel-d.hold)/d.fall,0,1),z=u*u,ease=1-(1-u)**2;
- return {point:mix(d.wall,d.settle,d.iron?.38+.62*ease:ease),scale:1-.76*z,shade:d.iron?.045+.755*z:.08+.72*z,opacity:1-.98*Math.pow(u,2.8),clip:true,phase:'sink'};
+ const u=clamp((elapsed-d.travel-d.hold)/d.fall,0,1),z=u*u*(3-2*u),ease=1-(1-u)**2;
+ return {point:mix(d.wall,d.settle,d.iron?.38+.62*ease:ease),scale:1-.86*z,shade:d.iron?.045+.765*z:.78*z,opacity:1-z,clip:false,phase:'sink'};
 }

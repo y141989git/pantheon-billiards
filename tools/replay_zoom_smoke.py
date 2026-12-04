@@ -42,6 +42,18 @@ def check_replay_zoom(browser, url, output):
         page.evaluate("""() => {
             const lens=document.querySelector('#labMissLens');
             window.shownPocketFrames=[];
+            window.sinkFrames=[];
+            new MutationObserver(() => {
+                if(lens.hidden || lens.dataset.focus!=='pocket')return;
+                const zoom=lens.querySelector('[data-ball="one"][data-pocket-fall="sink"]');
+                const main=document.querySelector('#lab-one[data-pocket-fall="sink"]');
+                if(!zoom||!main)return;
+                const scale=g=>g.transform.baseVal.getItem(1).matrix.a;
+                window.sinkFrames.push([scale(zoom),Number(zoom.getAttribute('opacity')),
+                    zoom.hasAttribute('clip-path')||main.hasAttribute('clip-path'),
+                    Math.abs(scale(zoom)-scale(main))]);
+            }).observe(lens,{subtree:true,attributes:true,attributeFilter:['transform','data-pocket-fall']});
+
             new MutationObserver(() => {
                 if (!lens.hidden && lens.getClientRects().length && lens.dataset.focus)
                     window.shownPocketFrames.push([lens.dataset.focus,lens.querySelector('figcaption').textContent]);
@@ -62,6 +74,11 @@ def check_replay_zoom(browser, url, output):
         # visible frame with the right caption, not the stale data-focus left on it.
         page.wait_for_function("""window.shownPocketFrames.some(([kind,text])=>
             kind==='pocket'&&text.includes('Вход в лузу'))""",timeout=8500)
+        page.wait_for_function("window.sinkFrames.filter(([size,opacity])=>size<.96&&opacity<.96).length>=4", timeout=4500)
+        frames=page.evaluate("window.sinkFrames")
+        assert len({round(f[0],3) for f in frames})>=4, frames
+        assert all(not clipped and delta<1e-5 for _,_,clipped,delta in frames), frames
+
         # A pocket-only shot can end immediately after the visible ball falls.
         # Check dismissal on another replay while the approach window is still open.
         if "Завершить" in page.locator("#labReplay").inner_text():
