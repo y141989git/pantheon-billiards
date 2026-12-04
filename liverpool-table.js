@@ -50,7 +50,7 @@ export function roundedRailPath(length,start,end){
  const right=end.map(([x,y])=>[length-x,y]);
  return 'M'+start[0].join(' ')+' L'+right.map(p=>p.join(' ')).join(' L')+' L'+start.slice().reverse().map(p=>p.join(' ')).join(' L')+'Z';
 }
-export function liverpoolRails({x,y,w,h},{a,m,j,f,round}){
+export function liverpoolRails({x,y,w,h},{a,m,j,f,round},theme={id:"liverpool",apron:true,edge:"#103b30",highlight:"#a3d8b8",seam:"#080f0d"}){
   const X=x+w,Y=y+h,C=x+w/2;
   // Local rails join the same jaw endpoints as the physics: no bowing into
   // the mouth or straightening the diagonal corner edge to screen pixels.
@@ -58,12 +58,12 @@ export function liverpoolRails({x,y,w,h},{a,m,j,f,round}){
     const d=round?roundedRailPath(length,start.points,end.points):
       'M0 0 H'+length+' L'+(length+end.dx)+' '+(-end.depth)+' L'+start.dx+' '+(-start.depth)+'Z';
     const outerStart=start.dx+1.8,outerEnd=length+end.dx-1.8;
-    return '<path d="M'+outerStart+' -11 H'+outerEnd+' L'+(outerEnd+2.6)+' -20.6 Q'+(outerEnd+2.9)+' -24 '+(outerEnd+.5)+' -24 H'+(outerStart-.5)+' Q'+(outerStart-2.9)+' -24 '+(outerStart-2.6)+' -20.6Z" fill="url(#liverpool-apron)" stroke="#141917" stroke-width=".5"/>'+
-      '<path d="M'+(outerStart-1.6)+' -20.8 H'+(outerEnd+1.6)+' M'+(outerStart-1.1)+' -18.3 H'+(outerEnd+1.1)+'" stroke="#909990" stroke-opacity=".55" stroke-width=".42"/>'+
-      '<path data-liverpool-cushion="1" d="'+d+'" fill="url(#liverpool-cushion)" stroke="#103b30" stroke-width=".46" stroke-linejoin="round"/>'+
+    return (theme.apron?'<path d="M'+outerStart+' -11 H'+outerEnd+' L'+(outerEnd+2.6)+' -20.6 Q'+(outerEnd+2.9)+' -24 '+(outerEnd+.5)+' -24 H'+(outerStart-.5)+' Q'+(outerStart-2.9)+' -24 '+(outerStart-2.6)+' -20.6Z" fill="url(#liverpool-apron)" stroke="#141917" stroke-width=".5"/>'+
+      '<path d="M'+(outerStart-1.6)+' -20.8 H'+(outerEnd+1.6)+' M'+(outerStart-1.1)+' -18.3 H'+(outerEnd+1.1)+'" stroke="#909990" stroke-opacity=".55" stroke-width=".42"/>':'')+
+      '<path data-'+theme.id+'-cushion="1" d="'+d+'" fill="url(#'+theme.id+'-cushion)" stroke="' +theme.edge+ '" stroke-width=".46" stroke-linejoin="round"/>'+
       '<path d="'+d+'" fill="url(#clothWeave)" opacity=".35"/>'+
-      '<path d="M1 -.75 H'+(length-1)+'" stroke="#a3d8b8" stroke-opacity=".24" stroke-width=".62" stroke-linecap="round"/>'+
-      '<path d="M'+(outerStart+2)+' -11.2 H'+(outerEnd-2)+'" stroke="#080f0d" stroke-opacity=".7" stroke-width=".78"/>';
+      '<path d="M1 -.75 H'+(length-1)+'" stroke="' +theme.highlight+ '" stroke-opacity=".24" stroke-width=".62" stroke-linecap="round"/>'+
+      '<path d="M'+(outerStart+2)+' -11.2 H'+(outerEnd-2)+'" stroke="' +theme.seam+ '" stroke-opacity=".7" stroke-width=".78"/>';
   };
   const nose=(plan,offset)=>plan?.points.map(([x,y])=>[x-offset,y]);
   const corner={dx:(f-j)*Math.SQRT1_2,depth:(f+j)*Math.SQRT1_2,points:nose(round?.corner[0],a)};
@@ -88,7 +88,7 @@ export function liverpoolPocket(g){
 
 
 export function tableDecor(model,markup){
-  return `<g data-table-decor="${model}"${model===liverpoolModel?' display="none"':''}>${markup}</g>`;
+  return `<g data-table-decor="${model}"${model!=='standard'?' display="none"':''}>${markup}</g>`;
 }
 export function setTableModel(svg,model){
   for(const node of svg.querySelectorAll('[data-table-decor]')){
@@ -96,8 +96,11 @@ export function setTableModel(svg,model){
     else node.setAttribute('display','none');
   }
   for(const node of svg.querySelectorAll('[data-table-sight]')){
-    if(model===liverpoolModel)node.setAttribute('display','none');
+    if(model!=='standard')node.setAttribute('display','none');
     else node.removeAttribute('display');
+  }
+  for(const node of svg.querySelectorAll('[data-table-match-extra]')){
+    if(model==='match-tv')node.setAttribute('display','none');else node.removeAttribute('display');
   }
   svg.dataset.tableModel=model;
 }

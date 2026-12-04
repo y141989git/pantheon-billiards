@@ -1,3 +1,4 @@
+import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=186';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
 import {parseFeltHex,feltPalettes,feltHexFromHsl,feltHsl} from './felt-palette.js?v=165';
 import {launchFromHand,gestureVelocity,gestureRotation,elasticLaunch,scatterForSandbox} from './sandbox-throw.js?v=176';
@@ -44,11 +45,11 @@ import {mountShotAnalysis} from './lab-analysis.js?v=155';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
 import {createBallSurfaceRenderer} from './lab-render.js?v=185';
-import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=175';
+import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=186';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints,nearPocketPreviewMisses,previewMissReason} from './pocket-entry.js?v=179';
 import {mountLabFavoriteShots} from './lab-favorite-shots.js?v=183';
-import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=146';
+import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=186';
 import {frenchSpinPosition} from './french-spin.js?v=155';
 import {STRAIGHT_SETUPS,straightSetup} from './straight-setups.js?v=155';
 import {CUE_DEFAULT,normalizeCueMass} from './cue-equipment.js?v=155';
@@ -502,8 +503,9 @@ pocketProfileSelect.onchange=()=>{
  resetPrediction();draw();const p=getPocketProfile(next);
  $('labStatus').textContent='Лузы · '+p.label+' · угол '+p.cornerMm+' мм, середина '+p.middleMm+' мм.';
 };
+const validTableModel=value=>[liverpoolModel,matchTvModel].includes(value)?value:'standard';
 let tableModel='standard';
-try{if(localStorage.getItem('onbill-table-model')===liverpoolModel)tableModel=liverpoolModel;}catch(_){}
+try{tableModel=validTableModel(localStorage.getItem('onbill-table-model'));}catch(_){}
 const tableModelSelect=$('labTableModel');
 function applyModel(){
  const alternate=tableModel===liverpoolModel;
@@ -511,13 +513,14 @@ function applyModel(){
  $('labLiverpoolClothRow').hidden=!alternate;
  setTableModel(svg,tableModel);
  for(const lens of [contactLens,pocketLens])setTableModel(lens.svg,tableModel);
- $('labClassicFinishes').hidden=alternate;
+ $('labClassicFinishes').hidden=tableModel!=='standard';
+ $('labMatchTvInfo').hidden=tableModel!==matchTvModel;
  $('labLiverpoolInfo').hidden=!alternate;
  applyCloth();
  try{localStorage.setItem('onbill-table-model',tableModel);}catch(_){}
 }
 tableModelSelect.onchange=()=>{
- tableModel=tableModelSelect.value===liverpoolModel?liverpoolModel:'standard';
+ tableModel=validTableModel(tableModelSelect.value);
  applyModel();
 };
 const clothThemes={"green":["#149b70","#0b8059","#075d43","#0d8863"],"forest":["#39805b","#20543c","#193f2d","#326a4b"],"emerald":["#319c83","#18745f","#125343","#27856d"],"lightblue":["#78c7df","#398eaf","#377c99","#65b5cf"],"blue":["#379dc4","#18688e","#124c6e","#257eaa"],"deepblue":["#3e72a4","#214d79","#193955","#325f89"],"gray":["#59626a","#363e45","#282f35","#48525a"]};const warmFelt=['#b29869','#95794c','#8a704a','#694f32'];
@@ -530,27 +533,38 @@ try{
   worn=!!saved.worn;warmCloth=saved.warm===true;customCloth=parseFeltHex(saved.custom);
  }
 }catch(_){}
+let matchTvCustom=null;
+try{matchTvCustom=parseFeltHex(localStorage.getItem('onbill-match-tv-felt'));}catch(_){}
+const activeCustomFelt=()=>tableModel===matchTvModel?matchTvCustom:customCloth;
+function setActiveCustomFelt(hex){
+ if(tableModel!==matchTvModel){customCloth=hex;return;}
+ matchTvCustom=hex;
+ try{if(hex)localStorage.setItem('onbill-match-tv-felt',hex);else localStorage.removeItem('onbill-match-tv-felt');}catch(_){}
+}
 function applyClothSurface(target,prefix){
  const [light,shade,railLight,railShade]=warmCloth?warmFelt:clothThemes[cloth];
- const palettes=feltPalettes(customCloth)??{
+ const matchPalette=feltPalettes(matchTvCustom);
+ const palettes={...(feltPalettes(customCloth)??{
   cloth:[light,shade],rubber:[railLight,railShade],
   'liverpool-felt':warmCloth?['#a88b5d','#94784c','#80643c']:['#1b896e',liverpoolCloth,'#106452'],
   'liverpool-cushion':warmCloth?['#644c31','#927346','#8a6a40','#6c5233','#59432d']:['#164739','#236650','#225e4b','#124337','#10372c']
- };
+ }), 'match-tv-felt':matchPalette?.['liverpool-felt']??matchTvFelt,
+  'match-tv-cushion':matchPalette?.['liverpool-cushion']??matchTvCushion};
  for(const [id,colors] of Object.entries(palettes)){
   target.querySelector('#'+prefix+id)?.querySelectorAll('stop').forEach((stop,i)=>stop.setAttribute('stop-color',colors[i]));
  }
  const patina=target.querySelector('#'+prefix+'clothWear');if(patina)patina.style.display=worn?'':'none';
- target.dataset.clothTheme=customCloth?'custom':warmCloth?'mustard':tableModel===liverpoolModel?'green':cloth;
- if(customCloth)target.dataset.customFelt=customCloth;else delete target.dataset.customFelt;
+ const custom=activeCustomFelt();
+ target.dataset.clothTheme=custom?'custom':tableModel===matchTvModel?'broadcast':warmCloth?'mustard':tableModel===liverpoolModel?'green':cloth;
+ if(custom)target.dataset.customFelt=custom;else delete target.dataset.customFelt;
  setPocketLabels(target,pocketLabelMode);
 }
-const defaultClothHex=()=>warmCloth?warmFelt[1]:tableModel===liverpoolModel?liverpoolCloth:clothThemes[cloth][1];
+const defaultClothHex=()=>tableModel===matchTvModel?matchTvFelt[1]:warmCloth?warmFelt[1]:tableModel===liverpoolModel?liverpoolCloth:clothThemes[cloth][1];
 const feltSliders=['labFeltHue','labFeltSaturation','labFeltLightness'].map($);
 function applyCloth({preserveHex=false,preserveSliders=false}={}){
  applyClothSurface(svg,'lab-');for(const lens of [contactLens,pocketLens])applyClothSurface(lens.svg,lens.prefix);
- const current=customCloth??defaultClothHex();
- $('labClothSwatch').style.background=customCloth??(warmCloth?warmFelt[1]:tableModel===liverpoolModel?liverpoolCloth:clothThemes[cloth][3]);
+ const current=activeCustomFelt()??defaultClothHex();
+ $('labClothSwatch').style.background=activeCustomFelt()??(tableModel===matchTvModel?matchTvFelt[1]:warmCloth?warmFelt[1]:tableModel===liverpoolModel?liverpoolCloth:clothThemes[cloth][3]);
  $('labFeltPicker').value=current;
  if(!preserveSliders){const hsl=feltHsl(current);feltSliders.forEach((input,i)=>input.value=hsl[i]);}
  const [h,s,l]=feltSliders.map(input=>input.valueAsNumber);
@@ -566,15 +580,15 @@ function applyCloth({preserveHex=false,preserveSliders=false}={}){
 function setCustomFelt(value,preserveHex=false){
  const chosen=parseFeltHex(value);
  if(!chosen)return false;
- customCloth=chosen;applyCloth({preserveHex});return true;
+ setActiveCustomFelt(chosen);applyCloth({preserveHex});return true;
 }
 for(const slider of feltSliders)slider.addEventListener('input',()=>{
- customCloth=feltHexFromHsl(...feltSliders.map(input=>input.valueAsNumber));
+ setActiveCustomFelt(feltHexFromHsl(...feltSliders.map(input=>input.valueAsNumber)));
  applyCloth({preserveSliders:true});
 });
 const feltPicker=$('labFeltPicker'),feltHex=$('labFeltHex');
 feltPicker.addEventListener('input',()=>setCustomFelt(feltPicker.value));
-feltPicker.addEventListener('change',()=>{if(feltPicker.value!==customCloth)setCustomFelt(feltPicker.value);});
+feltPicker.addEventListener('change',()=>{if(feltPicker.value!==activeCustomFelt())setCustomFelt(feltPicker.value);});
 feltHex.addEventListener('input',()=>{
  // Six digits update as the user types. Shorthand is accepted when committed.
  if(/^#?[0-9a-f]{6}$/i.test(feltHex.value.trim())&&setCustomFelt(feltHex.value,true))feltHex.removeAttribute('aria-invalid');
@@ -584,7 +598,7 @@ function commitFeltHex(){
 }
 feltHex.addEventListener('change',commitFeltHex);
 feltHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();commitFeltHex();}});
-$('labFeltReset').onclick=()=>{customCloth=null;applyCloth();};
+$('labFeltReset').onclick=()=>{setActiveCustomFelt(null);applyCloth();};
 pocketLabelInput.onchange=()=>{
  pocketLabelMode=validPocketLabelMode(pocketLabelInput.value);
  try{localStorage.setItem(labelModeKey,pocketLabelMode);}catch(_){}
