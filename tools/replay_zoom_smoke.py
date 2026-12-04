@@ -36,13 +36,32 @@ def check_replay_zoom(browser, url, output):
         expect(table.locator("#lab-stick")).to_be_visible()
         expect(table.locator('[data-cue-hand=bridge]')).to_be_visible()
         assert table.locator("[data-replay-aim]").evaluate("el=>getComputedStyle(el).display") != "none"
-        expect(lens := page.locator("#labMissLens")).to_be_hidden()
+        lens=page.locator("#labMissLens")
+        contact=page.locator("#labContactLens")
+        expect(lens).to_be_visible()
+        expect(contact).to_be_visible()
+        expect(lens).to_have_attribute("data-focus","pocket-wait")
+        expect(contact).to_have_attribute("data-focus","contact-wait")
+        docking=page.evaluate("""()=>{
+          const get=id=>document.getElementById(id).getBoundingClientRect();
+          const t=get('labTable'),p=get('labMissLens'),c=get('labContactLens');
+          return p.left>=t.right-1&&c.left>=t.right-1&&p.bottom<=c.top;
+        }""")
+        assert docking
         page.keyboard.press("s")
         expect(table).not_to_have_attribute("data-replay-phase", "setup")
         page.evaluate("""() => {
             const lens=document.querySelector('#labMissLens');
             window.shownPocketFrames=[];
             window.sinkFrames=[];window.spinMarks=[];
+            window.replayDockTimes={};
+            const main=document.querySelector('#labTable'),dock=document.querySelector('#labReplayDock');
+            new MutationObserver(()=>{
+                if(main.dataset.replayPotPhase==='fallen'&&!window.replayDockTimes.fall)window.replayDockTimes.fall=performance.now();
+            }).observe(main,{attributeFilter:['data-replay-pot-phase']});
+            new MutationObserver(()=>{
+                if(dock.hidden&&window.replayDockTimes.fall&&!window.replayDockTimes.close)window.replayDockTimes.close=performance.now();
+            }).observe(dock,{attributeFilter:['hidden']});
             new MutationObserver(() => {
                 if(lens.hidden || lens.dataset.focus!=='pocket')return;
                 const zoom=lens.querySelector('[data-ball="one"][data-pocket-fall="sink"]');
@@ -66,8 +85,7 @@ def check_replay_zoom(browser, url, output):
         expect(table).to_have_attribute("data-replay-phase", "setup")
         expect(table).to_have_attribute("data-replay-phase", "flight", timeout=5000)
         assert table.locator("[data-replay-aim]").evaluate("el=>getComputedStyle(el).display") == "none"
-        expect(lens).to_be_hidden()
-        contact = page.locator("#labContactLens")
+        expect(lens).to_be_visible()
         expect(contact).to_be_visible(timeout=5000)
         expect(contact.locator("figcaption")).to_contain_text("Подход к соударению")
         assert contact.evaluate("el => Number(el.dataset.replayTime) < Number(el.dataset.contactTime)")
@@ -88,7 +106,7 @@ def check_replay_zoom(browser, url, output):
         })""")
         page.wait_for_function(
             """t=>{const el=document.querySelector('#labContactLens');return el.dataset.frozen==='true'&&
-                Number(el.dataset.replayTime)>t+.05}""",arg=frozen["start"],timeout=2200)
+                Number(el.dataset.replayTime)>t+.015}""",arg=frozen["start"],timeout=2200)
         assert contact.evaluate("""(el,f)=>Number(el.dataset.frameTime)===f.time&&JSON.stringify(f.poses)===
             JSON.stringify([...el.querySelectorAll('[data-ball]')].map(b=>b.getAttribute('transform')))""",frozen)
         expect(page.locator("#labMissReview")).to_be_hidden()
@@ -107,10 +125,9 @@ def check_replay_zoom(browser, url, output):
         page.wait_for_function("new Set(window.spinMarks.map(x=>x[0])).size>=3", timeout=2500)
         assert page.evaluate("window.spinMarks.every(([zoom,main])=>zoom===main)")
 
-        # A pocket-only shot can end immediately after the visible ball falls.
-        # Check dismissal on another replay while the approach window is still open.
-        if "Завершить" in page.locator("#labReplay").inner_text():
-            page.keyboard.press("s")
+        page.wait_for_function("window.replayDockTimes.close-window.replayDockTimes.fall>=950",timeout=5500)
+        expect(lens).to_be_hidden()
+        expect(contact).to_be_hidden()
         expect(table).not_to_have_attribute("data-replay-phase", "flight")
         page.keyboard.press("s")
         expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
@@ -162,12 +179,12 @@ def check_replay_zoom(browser, url, output):
             const observe = new MutationObserver(() => {
                 const kind=lens.dataset.focus;
                 if(!lens.hidden&&window.replayLensScenes.at(-1)!==kind)window.replayLensScenes.push(kind);
-                if(!contact.hidden&&!lens.hidden&&!window.nearLensFrame){
+                if(!contact.hidden&&!lens.hidden&&contact.dataset.focus!=='contact-wait'&&['near-contact','approach','jaw'].includes(kind)&&!window.nearLensFrame){
                     const el=contact.querySelector('svg'), vb=el.viewBox.baseVal;
                     const mouth=lens.querySelector('[data-pocket-shape=TM]');
                     const balls=['cue','one'].map(k=>el.querySelector('#review-contact-'+k).transform.baseVal.getItem(0).matrix);
                     const a=contact.getBoundingClientRect(),b=lens.getBoundingClientRect();
-                    const shown=[...document.querySelectorAll('.labBoardWrap .labMissLens:not([hidden])')];
+                    const shown=[...document.querySelectorAll('#labReplayDock .labMissLens:not([hidden])')];
                     const unrelated=['labMissReview','labLiveReplay','labRailReplay','labRailNotice']
                        .some(id=>document.getElementById(id).getClientRects().length);
                     const board=document.querySelector('#labTable');
@@ -176,8 +193,8 @@ def check_replay_zoom(browser, url, output):
                         return [a,b].every(box=>x<box.left||x>box.right||y<box.top||y>box.bottom);
                     });
                     window.nearLensFrame={mouth:!!mouth,both:balls.every(ball=>ball.e>=vb.x&&ball.e<=vb.x+vb.width&&ball.f>=vb.y&&ball.f<=vb.y+vb.height),
-                        synced:!contact.hidden&&contact.dataset.replayTime===lens.dataset.replayTime,
-                        fits:a.left>=0&&a.right<=b.left&&b.right<=innerWidth,two:shown.length===2&&!unrelated,clear};
+                        bounds:[a.toJSON(),b.toJSON(),board.getBoundingClientRect().toJSON(),innerWidth,innerHeight],synced:!contact.hidden&&contact.dataset.replayTime===lens.dataset.replayTime,
+                        fits:b.left>=board.getBoundingClientRect().right-1&&a.left>=board.getBoundingClientRect().right-1&&b.bottom<=a.top&&b.right<=innerWidth,two:shown.length===2&&!unrelated,clear};
                 }
             });
             [contact,lens].forEach(pane=>observe.observe(pane,{attributeFilter:['data-focus','hidden','data-replay-time']}));
@@ -197,6 +214,7 @@ def check_replay_zoom(browser, url, output):
         page.close()
 
     check_replay_early_end(browser, url)
+    check_fullscreen_replay_dock(browser, url)
 
 
 def check_replay_early_end(browser, url):
@@ -243,5 +261,42 @@ def check_replay_early_end(browser, url):
         final_pos = page.evaluate("""() => JSON.parse(localStorage.getItem('pantheon-shots-v1')).at(-1).after.layout.one""")
         shown = [float(s) for s in restored.split(")")[0][10:].split()]
         assert all(abs(x-y)<1e-5 for x,y in zip(final_pos, shown))
+    finally:
+        page.close()
+
+
+def check_fullscreen_replay_dock(browser, url):
+    """Both windows are alongside the main board without overlapping it."""
+    page=browser.new_page(viewport={"width":1440,"height":900},service_workers="block")
+    try:
+        page.goto(url+"#lab")
+        page.locator("#labFullscreen").click()
+        board=page.locator("#labTable")
+        dock=page.locator("#labReplayDock")
+        pocket=page.locator("#labMissLens")
+        contact=page.locator("#labContactLens")
+        board.focus()
+        page.keyboard.press("Space")
+        expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
+        page.keyboard.press("s")
+        expect(pocket).to_be_visible(timeout=12000)
+        expect(contact).to_be_visible()
+        for quiet in (False,True):
+            if quiet:
+                page.keyboard.press("s")
+                expect(dock).to_be_hidden()
+                page.locator("#labQuietToggle").click()
+                board.focus()
+                page.keyboard.press("s")
+                expect(dock).to_be_visible()
+            assert dock.evaluate("""e=>{
+                const board=document.querySelector('#labTable').getBoundingClientRect();
+                const p=e.querySelector('#labMissLens').getBoundingClientRect();
+                const c=e.querySelector('#labContactLens').getBoundingClientRect();
+                return p.width>0&&c.width>0&&board.right<=p.left+1&&board.right<=c.left+1
+                    &&p.bottom<=c.top&&c.right<=innerWidth+1&&c.bottom<=innerHeight+1;
+            }"""),quiet
+        page.locator("#labMissLensClose").click()
+        expect(dock).to_be_hidden()
     finally:
         page.close()

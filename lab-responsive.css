@@ -1740,3 +1740,63 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labGameBottom
  border:1px solid #cce0d66b;border-radius:7px;padding:3px 8px;min-height:26px;
  background:#122426e8;color:#f6faf8;font-size:12px;line-height:1.15;
 }
+
+/* Slow Mo uses the side column, never a lens over the playing surface. */
+#labReplayDock[hidden]{display:none!important}
+#labPanel[data-replay-lenses] #labGameTools>#labReplayDock{
+ display:grid!important;grid-column:1/-1;align-self:start;gap:8px;
+ width:100%;min-width:0;padding:2px;box-sizing:border-box;
+}
+#labPanel[data-replay-lenses] #labGameTools>:not(#labReplayDock,.labGameTop){display:none!important}
+#labPanel #labReplayDock .labMissLens{
+ position:relative;inset:auto!important;width:100%;max-width:none;min-width:0;height:auto;
+ aspect-ratio:auto;display:grid;grid-template-rows:auto minmax(0,1fr);
+ background:#142429;color:#f1f8f6;box-shadow:none;
+}
+#labPanel #labReplayDock .labMissLens[hidden]{display:none!important}
+#labPanel #labReplayDock .labMissLens svg{
+ width:100%;height:clamp(69px,19vmin,205px);min-height:0;
+ background:#122126;
+}
+#labPanel #labReplayDock .labMissLens svg:empty{
+ background:radial-gradient(ellipse at 50% 48%,#25433b,#142b2b 82%);
+}
+#labPanel #labReplayDock .labMissLens figcaption{
+ position:static;inset:auto;max-width:none;min-height:29px;box-sizing:border-box;
+ padding:6px 29px 5px 8px;line-height:1.2;font-size:clamp(11px,1.05vw,16px);
+ font-weight:700;border-radius:0;color:#f7fbfa;background:#172932;
+}
+#labPanel #labReplayDock .labMissLens[data-focus$="-wait"] figcaption{color:#c6ddd6}
+#labPanel #labReplayDock .labMissLens[data-frozen=true] figcaption{color:#f5fff3;background:#254235}
+#labPanel #labReplayDock .labMissLens button{
+ top:4px;right:4px;min-width:20px;min-height:20px;padding:1px 5px!important;
+ border:1px solid #6c8492;color:#fff;background:#142937;
+}
+body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) .labBoardWrap{
+ right:calc(var(--lab-quiet-right) + 8px)!important;width:calc(100% - var(--lab-quiet-right) - 8px)!important;
+}
+body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameTools,
+body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameTools #labReplayDock,
+body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameTools #labReplayDock *{
+ visibility:visible!important;
+}
+body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameTools{
+ opacity:1!important;transform:none!important;pointer-events:auto!important;
+}
+body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameTools #labReplayDock button{pointer-events:auto!important}
+@media(max-width:839px), (orientation:landscape) and (max-height:550px) and (max-width:1000px){
+ body #labPanel[data-replay-lenses]:not(.labLandscape):not(.labQuiet):not([hidden]) .labGameBody,
+ body.labActive:not(.labImmersive) #labPanel[data-replay-lenses]:not(.labLandscape):not(.labQuiet):not([hidden]) .labGameBody{
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(105px,29%,240px)!important;
+ }
+ #labPanel[data-replay-lenses]:not(.labLandscape):not(.labQuiet) .labLeftColumn{
+  grid-column:1!important;grid-row:1!important;min-width:0!important;
+ }
+ #labPanel[data-replay-lenses]:not(.labLandscape):not(.labQuiet) #labGameTools{
+  position:relative!important;grid-column:2!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;align-self:start!important;
+ }
+}
+#labPanel #labReplayDock .labMissLens figcaption{grid-row:1}
+#labPanel #labReplayDock .labMissLens svg{grid-row:2}
+#labPanel #labReplayDock .labMissLens:not([data-camera-ready]) svg{opacity:0}
