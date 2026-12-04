@@ -81,3 +81,11 @@ test('L cycles guide modes by default without stealing an existing custom L',()=
  const ids=['labGuideModeCycle','labFullscreen'];
  assert.deepEqual(loadHotkeyChoices({labFullscreen:'KeyL'},ids),{labFullscreen:'KeyL',labGuideModeCycle:''});
 });
+
+test('G opens Table and migration preserves explicit settings and conflicts',()=>{
+ const ids=['labFullscreen','labTableMode','labContactGuides','labSpeedMode'];
+ assert.deepEqual(loadHotkeyChoices({labContactGuides:'KeyG'},ids),{labFullscreen:'KeyF',labContactGuides:'',labSpeedMode:'',labTableMode:'KeyG'});
+ assert.equal(loadHotkeyChoices({labContactGuides:'KeyK'},ids).labContactGuides,'KeyK');
+ assert.equal(loadHotkeyChoices({labSpeedMode:'KeyG'},ids).labTableMode,'');
+ assert.equal(loadHotkeyChoices({labTableMode:'',labContactGuides:'KeyG',_tableHotkeyV2:true},ids).labContactGuides,'KeyG');
+});

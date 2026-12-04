@@ -1,4 +1,5 @@
 """Custom toggle keys, key conflicts, persistence and preset numbers."""
+import re
 from playwright.sync_api import expect
 
 def check_user_hotkeys(browser,url):
@@ -10,7 +11,10 @@ def check_user_hotkeys(browser,url):
         guide=page.locator("#labContactGuides")
         board.focus()
         page.keyboard.press("g")
-        expect(guide).not_to_be_checked()
+        expect(page.locator("#labPanel")).to_have_class(re.compile(r"\blabQuiet\b"))
+        page.keyboard.press("g")
+        expect(page.locator("#labPanel")).not_to_have_class(re.compile(r"\blabQuiet\b"))
+        expect(guide).to_be_checked()
         page.locator("#labSettingsToggle").click()
         cue_option=page.locator("#labCueOnCloth")
         expect(cue_option).to_be_visible()
@@ -31,7 +35,8 @@ def check_user_hotkeys(browser,url):
         expect(page.locator("#labCueOnClothHelp")).to_contain_text("U / Г")
         guides=page.locator('[data-custom-key-for="labContactGuides"]')
         speed=page.locator('[data-custom-key-for="labSpeedMode"]')
-        expect(guides).to_have_value("KeyG")
+        expect(guides).to_have_value("")
+        expect(page.locator('[data-custom-key-for="labTableMode"]')).to_have_value("KeyG")
         guides.select_option("KeyJ")
         speed.select_option("KeyJ")
         expect(speed).to_have_value("")
@@ -49,9 +54,12 @@ def check_user_hotkeys(browser,url):
         page.locator("#labHotkeysClose").click()
         board.focus()
         page.keyboard.press("g")
-        expect(guide).not_to_be_checked()
-        page.keyboard.press("j")
+        expect(page.locator("#labPanel")).to_have_class(re.compile(r"\blabQuiet\b"))
+        page.keyboard.press("g")
+        expect(page.locator("#labPanel")).not_to_have_class(re.compile(r"\blabQuiet\b"))
         expect(guide).to_be_checked()
+        page.keyboard.press("j")
+        expect(guide).not_to_be_checked()
         expect(guide).to_have_attribute("aria-keyshortcuts","J")
         page.keyboard.press("v")
         expect(page.locator("#labSpeedMode")).to_be_checked()
@@ -74,7 +82,8 @@ def check_user_hotkeys(browser,url):
         page.locator("#labResetCustomKeys").click()
         expect(lift).to_have_value("MetaLeft")
         expect(page.locator("#labLiftCue")).to_have_attribute("aria-keyshortcuts","Meta")
-        expect(guides).to_have_value("KeyG")
+        expect(guides).to_have_value("")
+        expect(page.locator('[data-custom-key-for="labTableMode"]')).to_have_value("KeyG")
         expect(speed).to_have_value("")
         expect(strike).to_have_value("Space")
     finally:

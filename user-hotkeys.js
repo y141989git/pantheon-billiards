@@ -1,4 +1,5 @@
 const STORAGE='onbill-hotkeys-v1';
+const TABLE_HOTKEY_SCHEMA='_tableHotkeyV2';
 const latin='QWERTYUIOPASDFGHJKLZXCVBNM';
 const cyrillic='ЙЦУКЕНГШЩЗФЫВАПРОЛДЯЧСМИТ';
 const structuralHints=Object.freeze({
@@ -14,6 +15,7 @@ const commands=Object.freeze({
  labReset:{key:'KeyP',title:'Вернуть позицию'},
  labReplay:{key:'KeyS',title:'Замедленный повтор'},
  labRemove:{key:'KeyB',title:'Убрать шар'},
+ labTableMode:{key:'KeyG',title:'Режим «Стол»',targets:['labQuietToggle','labQuietToggleMobile']},
  labFullscreen:{key:'KeyF',title:'Полноэкранный режим',targets:['labFullscreen','labExitFullscreen','labFocusExit']},
  labAddBall:{key:'KeyN',title:'Добавить следующий шар в случайную свободную точку'},
  // Keep the stored command ID so existing custom bindings stay assigned.
@@ -28,7 +30,7 @@ const presetId=i=>'labPreset'+(i+1);
 const presetDefaults=Object.fromEntries(Array.from({length:5},(_,i)=>[presetId(i),'Digit'+(i+1)]));
 export const defaultHotkeys=Object.freeze({
  ...Object.fromEntries(Object.entries(commands).map(([id,{key}])=>[id,key])),
- ...presetDefaults,labContactGuides:'KeyG',
+ ...presetDefaults,labContactGuides:'',
 });
 const namedKeys=Object.freeze({
  Space:{label:'Пробел',aria:'Space',symbol:'␣'},
@@ -63,12 +65,20 @@ export function formatHotkey(code){
  const key=keySymbol(code),other=code.startsWith('Key')?cyrillic[latin.indexOf(key)]:null;
  return other?key+' / '+other:key;
 }
+function migrateTableHotkey(raw){
+ if(!raw||typeof raw!=='object'||raw[TABLE_HOTKEY_SCHEMA])return raw;
+ const choices={...raw,[TABLE_HOTKEY_SCHEMA]:true};
+ // The v1 settings saved every assignment, including the former G default.
+ // Any custom assignment other than that indistinguishable old default stays.
+ if(!Object.hasOwn(raw,'labTableMode')&&choices.labContactGuides==='KeyG')choices.labContactGuides='';
+ return choices;
+}
 export function loadHotkeyChoices(raw,ids){
- const result={},used=new Set(),options=raw&&typeof raw==='object'?raw:{};
- // Keep stored assignments ahead of defaults introduced by an update.
- const newDefault=id=>['labStrikeAlt','labRepeatShot','labGuideModeCycle'].includes(id)&&!Object.hasOwn(options,id);
+ const result={},used=new Set(),options=migrateTableHotkey(raw)??{};
+ const configured=id=>Object.hasOwn(options,id);
+ const newDefault=id=>['labStrikeAlt','labRepeatShot','labGuideModeCycle','labTableMode'].includes(id)&&!configured(id);
  for(const id of [...ids.filter(id=>!newDefault(id)),...ids.filter(newDefault)]){
-  const value=Object.hasOwn(options,id)?options[id]:(defaultHotkeys[id]??'');
+  const value=configured(id)?options[id]:(defaultHotkeys[id]??'');
   const code=allowedAssignment(id,value)&&!used.has(value)?value:'';
   result[id]=code;if(code)used.add(code);
  }
@@ -100,17 +110,19 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
  const ordered=[...core,...presets,...switches];
  const ids=ordered.map(({id})=>id);
  let raw;try{raw=JSON.parse(localStorage.getItem(STORAGE));}catch(_){}
- let codes=loadHotkeyChoices(raw,ids),byKey=new Map();
+ const migrated=migrateTableHotkey(raw);
+ if(migrated!==raw)try{localStorage.setItem(STORAGE,JSON.stringify(migrated));}catch(_){}
+ let codes=loadHotkeyChoices(migrated,ids),byKey=new Map();
  const shortcuts=['', 'Space','Enter','BracketLeft','BracketRight',...[...latin].sort().map(x=>'Key'+x),...[...'0123456789'].map(x=>'Digit'+x)];
  const warning=value=>{status.textContent=value;};
- const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(codes));}catch(_){}};
+ const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify({...codes,[TABLE_HOTKEY_SCHEMA]:true}));}catch(_){}};
  const getHint=id=>Object.hasOwn(structuralHints,id)?structuralHints[id]:Object.hasOwn(codes,id)?formatHotkey(codes[id]):undefined;
  const buttonBindings={
   labStrike:['labStrike'],
   labReplay:['labQuietReplay','labReplay','labMissReplay','labLiveReplay'],
   labReset:['labReset'],labRemove:['labRemove'],labShotBack:['labShotBack','labQuietBack'],labShotForward:['labShotForward','labQuietForward'],
   labLiftCue:['labLiftCue'],labGuideModeCycle:['labQuietGuides','labGuideMode','labGuideAppearanceMode'],
-  labFullscreen:commands.labFullscreen.targets,
+  labFullscreen:commands.labFullscreen.targets,labTableMode:commands.labTableMode.targets,
  };
  const setShortcuts=(el,code,extra='')=>{
   el.dataset.customShortcut=formatHotkey(code);
@@ -153,8 +165,8 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
    el.dataset.shortcutHelp=title;
    el.title=title+' · '+([label,escape?'Esc':''].filter(Boolean).join(' / ')||'Нет отдельной горячей клавиши');
   }
-  const g=codes.labContactGuides,display=formatHotkey(g),guideButton=get('labQuickGuides'),guideHint=get('labGuideShortcutHint');
-  if(guideMenu)updateHintText(guideMenu,'labContactGuides',display);
+  const g=codes.labContactGuides,cycle=codes.labGuideModeCycle,display=formatHotkey(cycle),guideButton=get('labQuickGuides'),guideHint=get('labGuideShortcutHint');
+  if(guideMenu)updateHintText(guideMenu,'labGuideModeCycle',display);
   if(guideButton)guideButton.textContent=g?keySymbol(g):'↔';
   if(guideHint)guideHint.textContent=display?display+' стрелки':'стрелки в настройках';
   for(const el of root.querySelectorAll('[data-command-key]')){
@@ -191,7 +203,7 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
   }));
  }
  get('labResetCustomKeys').addEventListener('click',()=>{codes=loadHotkeyChoices(null,ids);save();apply(true);show();warning('Восстановлены исходные клавиши.');});
- guideMenu?.addEventListener('click',()=>get('labQuickGuides').click());
+ guideMenu?.addEventListener('click',()=>get('labGuideMode')?.click());
  show();apply();
  host.open=false;
  return {

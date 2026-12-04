@@ -2413,3 +2413,33 @@ body.labImmersive #labMixedShelf{right:calc(var(--lab-safe-right,0px) + 10px);to
 #labMixedStatus{padding-top:5px}
 #labPanel #labMixedToggle{font-weight:750}
 #labMixedShelf .labMixedRow button.is-mixed-dragging{border-color:#e4b34b;outline:2px solid #e4b34b;cursor:grabbing}
+
+/* The lower controls may grow vertically rather than truncating their labels.
+   The fixed board size is unchanged: only its existing lower scroll area grows. */
+#labPanel .labShelfWrap #labMixedToggle {
+  flex:0 0 auto;min-width:76px;min-height:32px;padding:5px 12px;
+  white-space:nowrap;overflow:visible;text-overflow:clip;
+}
+#labPanel:not([data-session-type="training"]) .labShelfWrap #labMixedToggle {display:none!important}
+#labPanel :is(.labGameBottom,#labDeskToolsScroll)>.labControls :is(button,select),
+#labPanel :is(.labGameBottom,#labDeskToolsScroll)>.labControls .labShotHistory button {
+  flex:0 0 auto!important;width:auto!important;min-width:max-content!important;max-width:100%;
+  white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+}
+#labPanel :is(.labGameBottom,#labDeskToolsScroll)>.labControls .labShotHistory {
+  flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;
+}
+#labPanel :is(.labGameBottom,#labDeskToolsScroll)>.labControls {
+  min-width:0;align-items:center;align-content:start;
+}
+body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labDeskToolsScroll>.labShelfWrap {
+  grid-column:1/-1!important;width:100%;display:flex!important;flex-flow:row wrap!important;
+  align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+}
+#labPanel .labShelfWrap #labMixedToggle{width:auto;justify-self:start}
+
+/* Quiet-console cards reuse the finish of the original slide-out tools. */
+body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([hidden]) .labLeftColumn #labQuietConsole.labGameBottom>:is(#labQuietCut,#labQuietTip){
+  background:rgba(10,27,26,.23);color:var(--lab-quiet-ink);border-color:var(--lab-quiet-line);
+}
+#labPanel #labQuietCutValue{background:rgba(10,27,26,.23)}

@@ -16,6 +16,7 @@ from match_tv_smoke import check_match_tv
 from fine_aim_smoke import check_fine_aim
 from early_replay_smoke import check_early_replay
 from user_hotkeys_smoke import check_user_hotkeys, check_strike_and_repeat_keys
+from table_mode_and_ball_hold_smoke import check_table_mode_and_ball_hold
 from simulator_manual_smoke import check_simulator_manual
 from pocket_profiles_smoke import check_pocket_profiles
 from pocket_label_modes_smoke import check_pocket_label_modes
@@ -1292,6 +1293,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_pocket_label_modes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_iron_drop(browser, f"http://127.0.0.1:{server.server_port}/")
     check_user_hotkeys(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_table_mode_and_ball_hold(browser, f"http://127.0.0.1:{server.server_port}/")
     check_strike_and_repeat_keys(browser, f"http://127.0.0.1:{server.server_port}/")
     check_simulator_manual(browser, f"http://127.0.0.1:{server.server_port}/")
     check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")

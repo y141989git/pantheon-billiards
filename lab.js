@@ -11,7 +11,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=237';
+import {releases} from './history.js?v=238';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -22,9 +22,9 @@ import {MATCH_BREAK,matchBreakSetup,strikeExecution,matchBreakMotion,lowerRightB
 import {detectChakChak,mountChakWarning} from './chak-chak.js?v=170';
 import {mountPocketGallery} from './pocket-gallery.js?v=155';
 import {DEFAULT_POCKET_PROFILE,POCKET_PROFILE_STORAGE,getPocketProfile,normalizePocketProfile,pocketProfileParams} from './pocket-profiles.js?v=146';
-import {mountUserHotkeys} from './user-hotkeys.js?v=235';
+import {mountUserHotkeys} from './user-hotkeys.js?v=238';
 import {mountSettingsSearch,scrollToSetting} from './settings-search.js?v=190';
-import {applySettingTips} from './settings-tips.js?v=220';
+import {applySettingTips} from './settings-tips.js?v=238';
 import {emptyBallSpot,randomBallSpot,clothLaunchMark} from './table-session.js?v=233';
 import {TRAINING_RESPOT_KEY,planTrainingRespot,trainingPlacementPose,mountTrainingPlacement} from './training-respot.js?v=1';
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw,nearTableCue} from './table-stroke.js?v=220';
@@ -1674,7 +1674,7 @@ function setRulerAnchor(k,id){if(!layout[k]||!rulerDefs.some(p=>p.id===id))retur
 let rulerRenderKey='';function renderRuler(){const key=JSON.stringify([rulerOn,rulerAnchor,rulerAnchor&&layout[rulerAnchor.k],!!world,rulerOn?layout:null]);if(key===rulerRenderKey)return;rulerRenderKey=key;rulerLayer.replaceChildren();$('labRuler').setAttribute('aria-pressed',String(rulerOn));const active=rulerAnchor,p=active&&rulerDefs.find(p=>p.id===active.id),pos=active&&layout[active.k];if(!rulerOn||!p||!pos||world){$('labRulerReadout').textContent=rulerOn?'Выберите шар, затем лузу или отметку':'Линейка выключена';return;}const r=rulerMeasure(active.k,p);const from=coords(p);if(spotId(p.id)){for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){rulerLayer.append(markEl('line',{x1:from[0],y1:from[1],x2:from[0]+dx*ballRadius*4,y2:from[1]+dy*ballRadius*4,stroke:'#e8fbff','stroke-width':.8,'stroke-opacity':.6,'stroke-dasharray':'2 3'}));}rulerLayer.append(markEl('circle',{cx:from[0],cy:from[1],r:3,fill:'#fff','fill-opacity':.65}));}rulerLayer.append(markEl('line',{x1:from[0],y1:from[1],x2:pos[0],y2:pos[1],stroke:'#e8fbff','stroke-width':.85,'stroke-dasharray':'3 4','stroke-opacity':.7}));for(const q of r.ghosts){const a=coords({x:q[0],y:q[1]});if(Math.hypot(a[0]-pos[0],a[1]-pos[1])<ballRadius*1.6)continue;rulerLayer.append(markEl('circle',{cx:a[0],cy:a[1],r:ballRadius,fill:'#fff','fill-opacity':.12,stroke:'#e5faff','stroke-width':.9,'stroke-opacity':.8,'stroke-dasharray':'3 2'}));const index=spotId(p.id)?Math.round(Math.hypot(q[0]-p.x,q[1]-p.y)/(2*ballSpec.radius)):1+Math.round((Math.hypot(q[0]-p.x,q[1]-p.y)-r.start)/(2*ballSpec.radius)),n=markEl('text',{x:a[0],y:a[1]+2.7,'font-size':7.5,'text-anchor':'middle',fill:'#fff','fill-opacity':.85});n.textContent=index;rulerLayer.append(n);}const text=r.count.toLocaleString('ru-RU',{maximumFractionDigits:2})+' шар. · '+((r.distance??r.count*2*ballSpec.radius)*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+' см';$('labRulerReadout').textContent=label(active.k)+' · '+(p.name??pocketName[active.id])+' · '+(spotId(p.id)?(r.axis===0?(r.sign>0?'вправо':'влево'):(r.sign>0?'вниз':'вверх'))+' · ':'')+text;const x=clamp(pos[0],field.x+43,field.x+field.w-43),y=clamp(pos[1]+20,field.y+10,field.y+field.h-10);rulerLayer.append(markEl('rect',{x:x-41,y:y-9,width:82,height:18,rx:4,fill:'#123b49','fill-opacity':.86}));const n=markEl('text',{x,y:y+3,'font-size':9,'text-anchor':'middle',fill:'#fff'});n.textContent=text;rulerLayer.append(n);}
 $('labRuler').onclick=()=>{if(world||spaceCharge)return;clearBallMarquee();if(rulerOn)clearRuler();else{rulerOn=true;markMode='';markSelected=-1;selected=null;fineOpen=false;}shelf();draw();$('labStatus').textContent=rulerOn?'Выберите шар и лузу или отметку. При перемещении — шаг '+ballSpec.diameterMm+' мм.':'Линейка отключена.';};
 function coords(b){return [field.x+b.x*S,field.y+b.y*S];}function point(e,node=svg){return new DOMPoint(e.clientX,e.clientY).matrixTransform(node.getScreenCTM().inverse());}
-function stop(){stopAutoPyramid();if(quickZoneMode){quickZoneMode=false;markMode='';markSelected=-1;}railPracticeKey=null;clearTrainingPlacement();clearCueTransfer();forgetReadyPair();hideCueFault();hideDuplet();soundPanel?.cancelApplause();trainingDrill.pause();trainingTray.pause();trainingTrayUI.cancel();fineContactPreview=false;clearBallMarquee();clearParkedTableCue();cancelBallTaps();cancelSandboxDrag();releaseCueAimLock();stopCueMove();fastForward=earlyReplay=null;stopTableStroke();hideReview(true);stopPowerHold();pocketPlans.close();strikeUndo=null;clearTimeout(seriesTimer);seriesTimer=0;seriesQueue=[];if(seriesOriginal){lastShot=seriesOriginal.lastShot;lastResult=seriesOriginal.lastResult;seriesOriginal=null;}mouseStroke.cancel(false);setKeyboardMode('aim');motionTrail.clear();closeSettingsPopups();stopAimHold();referenceLab.hide();if(replaying){replaying=false;world=null;clearReplayView();trace=replayTrace??{};replayTrace=null;clock.setRate(replayRateBefore);}cancelCalculation();chalk.clear();pocketLab.hide();theory.hide();clock.reset();analysis.hide();restEnabled=false;cancelDemo();$('labExercisePicker').hidden=true;clearRuler();impactEffects=[];pocketEffects=[];lastBallTap=null;fxLayer.replaceChildren();soundCursor=0;compactTools(false);cancelCharge(true);saveFree();dropFrames.clear();pullDrag=null;if(mode==='free'&&source===null&&storageReady)freeState={layout:JSON.parse(JSON.stringify(layout)),trainingMarks:structuredClone(trainingMarks),marks:JSON.parse(JSON.stringify(marks)),striker:$('labStriker').value,target:$('labTarget').value,cut,side,vertical,power:$('labPower').value,angle:heading*180/Math.PI};cancelAnimationFrame(raf);raf=0;last=null;acc=0;if(world?.running)world.running=false;wasRunning=false;}
+function stop(){if(drag){cancelBallHold();drag.held=true;}stopAutoPyramid();if(quickZoneMode){quickZoneMode=false;markMode='';markSelected=-1;}railPracticeKey=null;clearTrainingPlacement();clearCueTransfer();forgetReadyPair();hideCueFault();hideDuplet();soundPanel?.cancelApplause();trainingDrill.pause();trainingTray.pause();trainingTrayUI.cancel();fineContactPreview=false;clearBallMarquee();clearParkedTableCue();cancelBallTaps();cancelSandboxDrag();releaseCueAimLock();stopCueMove();fastForward=earlyReplay=null;stopTableStroke();hideReview(true);stopPowerHold();pocketPlans.close();strikeUndo=null;clearTimeout(seriesTimer);seriesTimer=0;seriesQueue=[];if(seriesOriginal){lastShot=seriesOriginal.lastShot;lastResult=seriesOriginal.lastResult;seriesOriginal=null;}mouseStroke.cancel(false);setKeyboardMode('aim');motionTrail.clear();closeSettingsPopups();stopAimHold();referenceLab.hide();if(replaying){replaying=false;world=null;clearReplayView();trace=replayTrace??{};replayTrace=null;clock.setRate(replayRateBefore);}cancelCalculation();chalk.clear();pocketLab.hide();theory.hide();clock.reset();analysis.hide();restEnabled=false;cancelDemo();$('labExercisePicker').hidden=true;clearRuler();impactEffects=[];pocketEffects=[];lastBallTap=null;fxLayer.replaceChildren();soundCursor=0;compactTools(false);cancelCharge(true);saveFree();dropFrames.clear();pullDrag=null;if(mode==='free'&&source===null&&storageReady)freeState={layout:JSON.parse(JSON.stringify(layout)),trainingMarks:structuredClone(trainingMarks),marks:JSON.parse(JSON.stringify(marks)),striker:$('labStriker').value,target:$('labTarget').value,cut,side,vertical,power:$('labPower').value,angle:heading*180/Math.PI};cancelAnimationFrame(raf);raf=0;last=null;acc=0;if(world?.running)world.running=false;wasRunning=false;}
 function readFree(){try{const v=JSON.parse(localStorage.getItem(FREE)||'null');if(!v||!v.layout||!Object.entries(v.layout).every(([k,p])=>keys.includes(k)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=field.x&&p[0]<=field.x+field.w&&p[1]>=field.y&&p[1]<=field.y+field.h))return null;if(snapshotBallSet(v)!==ballSet){
   const adjusted=fitPositionBallSet(v.layout,field,ballSet);return adjusted?{...v,layout:adjusted,ballSet}:null;
  }return v;}catch(_){return null;}}
@@ -2081,10 +2081,19 @@ function syncQuietPins(){
   button.title=(pinned?'Открепить ':'Закрепить ')+name;button.setAttribute('aria-label',button.title);
  }
 }
+let quietShortcutFromWindow=false;
+function toggleQuietTableShortcut(){
+ if(quietTable){const restoreWindow=quietShortcutFromWindow;setQuietTable(false);if(restoreWindow)exitImmersive();return;}
+ if(spaceCharge?.source==='pointer'||sessionType==='auto')return;
+ quietShortcutFromWindow=!immersive;
+ if(!immersive)void openImmersive();
+ setQuietTable(true);
+}
 function setQuietTable(on){
  if(on&&(!immersive||spaceCharge?.source==='pointer'))return;
  if(quietTable===on)return;
- if(!on){closePhoneTip();endPhoneAimPress();}
+ if(drag){cancelBallHold();drag.held=true;}
+ if(!on){quietShortcutFromWindow=false;closePhoneTip();endPhoneAimPress();}
  clearCueTransfer();
  if(spaceCharge)cancelCharge(true);
  closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);
@@ -2378,7 +2387,7 @@ const deskProfile=$('labMouseStrokePanel');
 gameNav.before(deskNavHome);deskPower.before(deskPowerHome);
 for(const button of deskAimToolbar.querySelectorAll('.labRealityModes > button')){
  const full=button.textContent,short=document.createElement('span'),long=document.createElement('span');
- short.className='labWindowModeShort';short.textContent=button.dataset.reality==='realistic'?'Реалистичный':'Идеальный';
+ short.className='labWindowModeShort';short.textContent=button.dataset.reality==='realistic'?'Реальный':'Идеальный';
  long.className='labWindowModeLong';long.textContent=full;
  button.setAttribute('aria-label',full);short.setAttribute('aria-hidden','true');
  button.replaceChildren(long,short);
@@ -2684,7 +2693,9 @@ if(quietTable){
  const tipPad=$('labQuietTipBall'),tipDot=$('labQuietTipDot');
  tipPad.setAttribute('aria-disabled',String(busy||!p));tipPad.setAttribute('aria-valuenow',Math.round(tip.side*100));
  tipPad.setAttribute('aria-valuetext',Math.round(tip.side*100)+'% вбок, '+Math.round(tip.vertical*100)+'% по вертикали');
- $('labQuietTipPaint').setAttribute('fill',({yellow:'#efc64e',white:'#fffdf4',burgundy:'#8c3a53'})[masterPaint($('labStriker').value)]);
+ const largeBall=$('labTipLargeBall'),largeDot=$('labTipLargeDot');
+ $('labQuietTipPaint').setAttribute('fill',largeBall.getAttribute('fill').replace('#labTip','#labQuietTip'));
+ tipDot.setAttribute('r',largeDot.getAttribute('r'));
  tipDot.setAttribute('cx',50+44*tip.side);tipDot.setAttribute('cy',50-44*tip.vertical);
  syncPhoneQuickAim(busy||!p||sessionType==='sandbox',tip);
 }$('labAimStatus').textContent=readAvailable?(phase?phase+' · ':'')+(readTarget?label(readTarget)+' · ':'')+cutDescription(readCut):activeShot?'Фактическое касание ещё не измерено':curved&&!busy&&p&&!curvedReport?'Расчёт дуги…':'Свободный прицел · нет контакта';$('labPocketMode').disabled=!aimAssisted()||busy||available().length<2||config().cueElevation>0;$('labReality').disabled=busy;syncRealityButtons(busy);$('labRefresh').disabled=busy||demoRunning;$('labQuickGuides').setAttribute('aria-pressed',String($('labContactGuides').checked));$('labQuickGuides').title=($('labContactGuides').checked?'Скрыть':'Показать')+' направляющие после контактов · '+(userHotkeys?.hint('labContactGuides')||'Нет отдельной горячей клавиши');$('labRiskRun').disabled=busy||riskClient.busy;for(const k of ['labRiskExecution','labRiskTable','labRiskSamples','labRiskKind'])$(k).disabled=busy;syncTipLengthButtons(busy);pocketProfileSelect.disabled=busy||demoRunning||mode==='reference';pocketGallery.sync();$('labCueElevation').disabled=busy;$('labSquirt').disabled=busy;const elevated=Number($('labCueElevation').value)>0;const elevationRow=$('labCueElevationRow'),elevationHelp=$('labCueElevationHelp');elevationRow.classList.toggle('isRaised',elevated);$('labCueElevationValue').textContent=$('labCueElevation').value+'°';const elevationTip=elevated?'Кий поднят. Массэ требует бокового винта. Подскок в текущей 2D-модели не рассчитывается.':'0° — обычный горизонтальный удар. Поднимайте кий, если мешает борт; сочетание с боковым винтом даёт массэ.';if(elevationHelp.textContent!==elevationTip)elevationHelp.textContent=elevationTip;$('labPocketMode').setAttribute('aria-pressed',String(pocketMode));const near=!busy&&!world?nearbyPocket():null;for(const [id,n] of pocketNodes){n.style.pointerEvents=busy?'none':'all';n.setAttribute('stroke','transparent');n.setAttribute('fill','transparent');const shape=svg.querySelector('[data-pocket-shape="'+id+'"]');shape?.classList.toggle('pocketCandidate',near===id&&!goalPocket);shape?.classList.toggle('pocketChosen',goalPocket===id);shape?.classList.toggle('pocketAvailable',pocketMode);}$('labCut').value=clamp(readCut??0,-.99,.99);$('labCutValue').textContent=readAvailable?(phase?phase+' · ':'')+(Math.abs(readCut)<.00001?'':readCut<0?'Л · ':'П · ')+cutPercent+'%':'—';$('labCutValue').dataset.cutSource=activeShot?(hasMeasured?'actual':'planned'):'aim';$('labCutValue').disabled=busy||!geo;$('labCutGhost').style.visibility=readAvailable?'visible':'hidden';$('labCutArrow').style.visibility=readAvailable?'visible':'hidden';$('labCutValue').title=readAvailable?(phase?phase+' · ':'')+cutDescription(readCut)+(activeShot?'':' — открыть точный прицел'):'';$('labFineAim').textContent=readAvailable?'◎ '+cutPercent+'%':'◎ Точный прицел';$('labCutGhost').setAttribute('cx',110+64*(readCut??0));const cutCueColor=masterPaint($('labStriker').value);$('labCutGhost').setAttribute('fill','url(#labCut'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy'}[cutCueColor])+')');$('labCutGhost').setAttribute('stroke',ballEdge[cutCueColor]);$('labCutArrow').setAttribute('d',cutGuidePath(110+64*(readCut??0)));$('labCut').disabled=busy;for(const b of document.querySelectorAll('[data-cut]'))b.disabled=busy;updateCutPresets(geo,busy||!!strikeUndo||demoRunning);ghost.style.display=targetPath.style.display='none';for(const el of [handle,ghostText])el.style.display=geo&&!world&&$('labGuides').checked?'':'none';for(const el of [aimHit,cueHit])el.style.display=p&&!world?'':'none';if(geo&&!world){const [x,y]=geo.ghost;ghost.setAttribute('cx',x);ghost.setAttribute('cy',y);handle.setAttribute('cx',x);handle.setAttribute('cy',y);handle.setAttribute('fill',$('labStriker').value==='cue'?'#efc64e':'#f3f5f4');ghostText.textContent=cutPercent+'%';const dx=(target[0]-x)/(2*ballRadius),dy=(target[1]-y)/(2*ballRadius),end=objectGuideEnd([(target[0]-field.x)/S,(target[1]-field.y)/S],[dx,dy],livePocketParams()).point;for(const [k,v] of Object.entries({x1:target[0],y1:target[1],x2:field.x+end[0]*S,y2:field.y+end[1]*S}))targetPath.setAttribute(k,v);}try{drawExit(geo,curvedReport);drawRoute(geo,addPath,curvedReport);}catch(e){console.error('Guide rendering',e);$('labExitReport').textContent='Ошибка направляющей; кий и удар доступны.';}positionCut(geo);if(!replayView)drawManualRest(p,a,!world);aim.style.display=p&&!world&&$('labGuides').checked?'':'none';if(p&&!world){aim.setAttribute('x1',p[0]);aim.setAttribute('y1',p[1]);aim.setAttribute('x2',p[0]+Math.cos(a)*850);aim.setAttribute('y2',p[1]+Math.sin(a)*850);const edge=objectGuideEnd([(p[0]-field.x)/S,(p[1]-field.y)/S],[Math.cos(a),Math.sin(a)],livePocketParams()).point;aim.setAttribute('x2',field.x+edge[0]*S);aim.setAttribute('y2',field.y+edge[1]*S);aim.setAttribute('stroke-opacity',curved||previewNoContact?'.25':'1');handle.setAttribute('opacity',previewNoContact?'.40':'1');ghostText.setAttribute('opacity',previewNoContact?'.55':'1');if(previewNoContact)$('labAimStatus').textContent=label(geo.id)+' · '+cutDescription(cut)+' · биток не доходит';if(geo&&!curved){aim.setAttribute('x2',geo.ghost[0]);aim.setAttribute('y2',geo.ghost[1]);}if(shortGuides()){const seg=guidePrefix([p,[Number(aim.getAttribute('x2')),Number(aim.getAttribute('y2'))]],4*2*ballRadius);if(seg.length>1){aim.setAttribute('x2',seg[1][0]);aim.setAttribute('y2',seg[1][1]);}}const ux=Math.cos(a),uy=Math.sin(a),rear=1550*scale;for(const [el,ends] of [[aimHit,[p[0]+ux*(ballRadius+9),p[1]+uy*(ballRadius+9),Number(aim.getAttribute('x2')),Number(aim.getAttribute('y2'))]],[cueHit,[p[0]-ux*(ballRadius+9)-uy*tip.side*ballRadius,p[1]-uy*(ballRadius+9)+ux*tip.side*ballRadius,p[0]-ux*rear-uy*tip.side*ballRadius,p[1]-uy*rear+ux*tip.side*ballRadius]]])for(const [i,k] of ['x1','y1','x2','y2'].entries())el.setAttribute(k,ends[i]);} $('labAngleValue').textContent=(heading*180/Math.PI).toFixed(1)+'°';$('labPowerValue').textContent=String(Number($('labPower').value)).replace('.',',');const force=Number($('labPower').value),pct=force/MAX_POWER*100;$('labPullFill').style.width=pct+'%';$('labPullKnob').style.left=(100-pct)+'%';$('labPullValue').textContent=scaleForce.format(force)+' · '+Math.round(pct)+'%';$('labPowerReference').textContent='Ориентир битка: '+distanceMeter.format(referenceDistance(force,equipment))+' м';drawShotTravel();$('labPull').classList.toggle('charging',!!spaceCharge);updatePowerCaption();$('labPull').setAttribute('aria-valuenow',String(force));$('labPull').setAttribute('aria-valuetext',scaleForce.format(force)+' из '+scaleForce.format(railMax)+' · '+Math.round(pct)+'%'+syncPreviousForce($('labPull')));$('labPull').setAttribute('aria-disabled',String(busy||!available().length));Array.from($('labPowerTrack').children).forEach((n,i)=>{const v=clamp((Number($('labPower').value)-i*.5)*200,0,100);n.style.background='linear-gradient(to left,#147dbd '+v+'%,var(--power-track,#dce7ef) '+v+'%)';});$('labSpinValue').textContent=[railLimited?'У борта':'',tip.vertical>.05?'Накат':tip.vertical<-.05?'Оттяжка':'',tip.side>.05?'Правый винт':tip.side<-.05?'Левый винт':''].filter(Boolean).join(' · ')||'Центр';const rpm=spinMetrics(launchSpeed(force),tip.side,tip.vertical,equipment);$('labSpinRPM').textContent='Боковое: '+Math.round(Math.abs(rpm.sideRPM))+' об/мин · продольное: '+Math.round(Math.abs(rpm.verticalRPM))+' об/мин';const metrics=world??prediction?.world??lastResult;const bounce=metrics?.events.filter(e=>e.kind==='rail'&&Number.isFinite(e.inAngle)).at(-1);$('labBounceReport').textContent=bounce?'Отражение: '+bounce.inAngle.toFixed(1)+'° → '+bounce.outAngle.toFixed(1)+'° · '+(bounce.spin>.15?'накат':bounce.spin<-.15?'оттяжка':'скольжение')+({running:' · попутный винт',reverse:' · встречный винт',gearing:' · согласованное вращение'}[bounce.english]??''):'';$('labPocketReport').textContent=metrics?metrics.events.filter(e=>e.kind==='pocket').map(e=>label(e.ids[0])+' → '+pocketLabel(e.pocket)+(e.iron?' · под железо':'')).join(' · ')||'Попаданий в лузы пока нет.':'';$('labContacts').textContent=metrics?.contacts??0;$('labRails').textContent=metrics?.rails??0;$('labPotted').textContent=metrics?.potted.length??0;const b=metrics?.balls.find(b=>b.id===$('labStriker').value);$('labDistance').textContent=b?'Путь ударного шара: '+b.distance.toFixed(2)+' м · '+(b.distance/referenceDistance(1,equipment)).toFixed(2)+' прохода между бортами':'';const strikeButton=$('labStrike');strikeButton.disabled=sessionType==='auto'||(busy&&spaceCharge?.source!=='pointer')||!available().length;strikeButton.dataset.ballColor=masterPaint($('labStriker').value);$('labPyramid').disabled=$('labExercises').disabled=$('labRandomObject').disabled=$('labRandomSelf').disabled=busy||demoRunning;$('labFreeMode').hidden=mode==='free';$('labExerciseReplay').hidden=$('labExerciseCard').hidden=!source;$('labExerciseReplay').disabled=$('labFreeMode').disabled=busy;$('labNext').disabled=busy||!lastResult;$('labRemove').disabled=!canPlaceBalls()||busy||!removableBall();$('labReset').disabled=!!spaceCharge||replaying||!!seriesOriginal||
@@ -3016,7 +3027,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEven
  else{selects(g.id,'');draw();$('labStatus').textContent=label(g.id)+' · потяните и отпустите шар на движении.';}
 },true);
 window.addEventListener('blur',cancelSandboxDrag);
-svg.addEventListener('pointerdown',e=>{if(e.button!==0||strokeRun||world?.running||spaceCharge)return;e.preventDefault();document.getSelection()?.removeAllRanges();svg.focus({preventScroll:true});const pocket=e.target.closest('[data-pocket-hit],[data-pocket-shape]');if(pocket)return;const turn=e.target.closest('[data-turn]'),mark=e.target.closest('[data-aim-handle]'),pos=point(e),hitBall=Object.entries(layout).find(([k,q])=>Math.hypot(pos.x-q[0],pos.y-q[1])<=ballRadius+2);if(!hitBall)cancelBallTaps();if(!hitBall&&!selected&&!markMode){const spot=spotDefs.find(p=>Math.hypot(pos.x-coords(p)[0],pos.y-coords(p)[1])<ballRadius*1.1);if(spot){openAnchor(spot.id);return;}}$('labAnchorMenu').hidden=true;if(!selected&&!hitBall&&(mark||turn)){aimDrag={id:e.pointerId,rear:turn?.dataset.turn==='rear',pointerAngle:Math.atan2(pos.y-layout[$('labStriker').value][1],pos.x-layout[$('labStriker').value][0]),relative:e.shiftKey};svg.classList.add('cueDragging');svg.setPointerCapture(e.pointerId);return;}if(world){dropFrames.clear();layout=Object.fromEntries(world.balls.filter(b=>!b.potted).map(b=>[b.id,coords(b)]));world=null;trace={};initial=JSON.parse(JSON.stringify(layout));selects();shelf();}const k=hitBall?.[0]??e.target.closest('[data-ball]')?.dataset.ball;if(selected){if(e.pointerType==='touch'&&immersive&&!quietTable){zoomPendingPlacement=e.pointerId;return;}placePaletteBall(point(e));return;}if(k&&layout[k]){chosenBall=k;if(rulerAnchor&&rulerAnchor.k!==k)rulerAnchor=null;draw();drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,offset:boardZoom?.scale()>1?[layout[k][0]-pos.x,layout[k][1]-pos.y]:null};svg.setPointerCapture(e.pointerId);return;}startTablePointer(e,pos);});
+svg.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||strokeRun||world?.running||spaceCharge)return;e.preventDefault();document.getSelection()?.removeAllRanges();svg.focus({preventScroll:true});const pocket=e.target.closest('[data-pocket-hit],[data-pocket-shape]');if(pocket)return;const turn=e.target.closest('[data-turn]'),mark=e.target.closest('[data-aim-handle]'),pos=point(e),hitBall=ballAtPointer(e,pos);if(!hitBall)cancelBallTaps();if(!hitBall&&!selected&&!markMode){const spot=spotDefs.find(p=>Math.hypot(pos.x-coords(p)[0],pos.y-coords(p)[1])<ballRadius*1.1);if(spot){openAnchor(spot.id);return;}}$('labAnchorMenu').hidden=true;if(!selected&&!hitBall&&(mark||turn)){aimDrag={id:e.pointerId,rear:turn?.dataset.turn==='rear',pointerAngle:Math.atan2(pos.y-layout[$('labStriker').value][1],pos.x-layout[$('labStriker').value][0]),relative:e.shiftKey};svg.classList.add('cueDragging');svg.setPointerCapture(e.pointerId);return;}if(world){dropFrames.clear();layout=Object.fromEntries(world.balls.filter(b=>!b.potted).map(b=>[b.id,coords(b)]));world=null;trace={};initial=JSON.parse(JSON.stringify(layout));selects();shelf();}const k=hitBall;if(selected){if(e.pointerType==='touch'&&immersive&&!quietTable){zoomPendingPlacement=e.pointerId;return;}placePaletteBall(point(e));return;}if(k&&layout[k]){chosenBall=k;if(rulerAnchor&&rulerAnchor.k!==k)rulerAnchor=null;draw();drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,offset:boardZoom?.scale()>1?[layout[k][0]-pos.x,layout[k][1]-pos.y]:null};svg.setPointerCapture(e.pointerId);queueBallHold(drag);return;}startTablePointer(e,pos);});
 svg.addEventListener('pointermove',e=>{if(aimDrag?.id===e.pointerId){if(activeKeyboardMode!=='aim')return;const p=layout[$('labStriker').value],v=point(e);if(p&&Math.hypot(v.x-p[0],v.y-p[1])>ballRadius+2){
  const a=Math.atan2(v.y-p[1],v.x-p[0]);
  if(e.shiftKey)aimDrag.relative=true;
@@ -3024,7 +3035,25 @@ svg.addEventListener('pointermove',e=>{if(aimDrag?.id===e.pointerId){if(activeKe
  aimDrag.pointerAngle=a;
  if(aimDrag.relative)aimDrag.anchor=null;
  setHeading(aimDrag.relative?heading+delta*(e.shiftKey?1/12:1):assistedHeading(a+(aimDrag.rear?Math.PI:0),aimDrag),aimDrag.relative);
- }return;}if(drag?.id!==e.pointerId)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<(drag.offset?3:5))return;drag.moved=true;cancelBallTaps();if(!canPlaceBalls())return;const pos=point(e),k=drag.k;if(drag.offset){pos.x+=drag.offset[0];pos.y+=drag.offset[1];}const anchor=rulerAnchor?.k===k?rulerDefs.find(p=>p.id===rulerAnchor.id):null;if(anchor&&rulerOn){const xy=[clamp(pos.x,field.x,field.x+field.w),clamp(pos.y,field.y,field.y+field.h)],r=rulerMeasure(k,anchor,xy);if(r.snap){const q=coords({x:r.snap[0],y:r.snap[1]});modify(k,{x:q[0],y:q[1]},true);}else $('labStatus').textContent='Эта позиция занята или выходит за границы поля.';}else modify(k,pos);draw();});svg.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId&&!drag.moved){const k=drag.k,old=$('labStriker').value;handleBallTap(k);}if(canPlaceBalls()&&drag?.moved&&rulerOn&&rulerAnchor?.k===drag.k)$('labStatus').textContent=$('labRulerReadout').textContent;drag=null;aimDrag=null;svg.classList.remove('cueDragging');});svg.addEventListener('pointercancel',()=>{cancelBallTaps();drag=null;aimDrag=null;svg.classList.remove('cueDragging');});
+ }return;}if(drag?.id!==e.pointerId||drag.held)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<(drag.offset?3:5))return;drag.moved=true;cancelBallHold();cancelBallTaps();if(!canPlaceBalls())return;const pos=point(e),k=drag.k;if(drag.offset){pos.x+=drag.offset[0];pos.y+=drag.offset[1];}const anchor=rulerAnchor?.k===k?rulerDefs.find(p=>p.id===rulerAnchor.id):null;if(anchor&&rulerOn){const xy=[clamp(pos.x,field.x,field.x+field.w),clamp(pos.y,field.y,field.y+field.h)],r=rulerMeasure(k,anchor,xy);if(r.snap){const q=coords({x:r.snap[0],y:r.snap[1]});modify(k,{x:q[0],y:q[1]},true);}else $('labStatus').textContent='Эта позиция занята или выходит за границы поля.';}else modify(k,pos);draw();});svg.addEventListener('pointerup',e=>{if(drag&&drag.id!==e.pointerId)return;cancelBallHold();if(drag?.id===e.pointerId&&!drag.moved&&!drag.held)handleBallTap(drag.k);if(canPlaceBalls()&&drag?.moved&&rulerOn&&rulerAnchor?.k===drag.k)$('labStatus').textContent=$('labRulerReadout').textContent;drag=null;aimDrag=null;svg.classList.remove('cueDragging');});for(const event of ['pointercancel','lostpointercapture'])svg.addEventListener(event,e=>{
+ if(drag?.id!==e.pointerId&&aimDrag?.id!==e.pointerId)return;
+ cancelBallHold();cancelBallTaps();drag=null;aimDrag=null;svg.classList.remove('cueDragging');
+});
+svg.addEventListener('pointerdown',e=>{if(drag&&drag.id!==e.pointerId){cancelBallHold();drag.held=true;}},true);
+svg.addEventListener('pointerleave',e=>{if(drag?.id===e.pointerId){cancelBallHold();drag.held=true;}});
+window.addEventListener('blur',()=>{if(drag){cancelBallHold();drag.held=true;}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag){cancelBallHold();drag.held=true;}});
+
+function ballAtPointer(e,pos){
+ const hit=e.target.closest('[data-ball]')?.dataset.ball;
+ if(hit&&layout[hit])return hit;
+ let closest=null,distance=Infinity;
+ for(const [id,p] of Object.entries(layout)){
+  const d=Math.hypot(pos.x-p[0],pos.y-p[1]);
+  if(d<distance&&d<=mixedRadius(id)+2){closest=id;distance=d;}
+ }
+ return closest;
+}
 function placePaletteBall(p){
  if(selected&&p.x>=field.x&&p.x<=field.x+field.w&&p.y>=field.y&&p.y<=field.y+field.h&&modify(selected,p)){
   selected=null;selects();shelf();draw();
@@ -3054,18 +3083,35 @@ function cancelBallTaps(){
  releaseBallAuto?.(false);releaseBallAuto=null;
  autoAimSerial++;hideRailNotice('auto');ballAutoClient?.cancel();
 }
+const BALL_HOLD_MS=550;
+let ballHoldTimer=0;
+function cancelBallHold(){clearTimeout(ballHoldTimer);ballHoldTimer=0;}
+function queueBallHold(gesture){
+ cancelBallHold();
+ if(rulerOn||sessionType==='sandbox'||sessionType==='auto')return;
+ ballHoldTimer=setTimeout(()=>{
+  ballHoldTimer=0;
+  if(drag!==gesture||gesture.moved||gesture.held||!layout[gesture.k]||planBusy()||
+     document.hidden||document.querySelector('dialog[open]'))return;
+  gesture.held=true;
+  cancelBallTaps();makeStriker(gesture.k);
+ },BALL_HOLD_MS);
+}
+function makeStriker(k){
+ const old=$('labStriker').value;
+ if(!layout[k]||k===old)return;
+ prepareAim();selects(k,'');chosenBall=k;fineOpen=false;goalPocket=goalTarget=null;
+ pocketMode=false;side=vertical=0;const p=layout[k],q=layout[old];
+ setHeading(q?Math.atan2(q[1]-p[1],q[0]-p[0]):heading);
+ $('labStatus').textContent='Новый биток: '+label(k);
+}
 function handleBallTap(k){
  const old=$('labStriker').value;
  if(rulerOn){cancelBallTaps();chosenBall=k;fineOpen=false;draw();$('labStatus').textContent='Выбран '+label(k)+'. Нажмите лузу или отметку.';return;}
  const now=performance.now();
  const count=lastBallTap?.k===k&&now-lastBallTap.at<=BALL_CLICK_MS?lastBallTap.count+1:1;
  cancelBallTaps();chosenBall=k;
- if(count===3){if(k!==old){
-   prepareAim();selects(k,'');chosenBall=k;fineOpen=false;goalPocket=goalTarget=null;
-   pocketMode=false;side=vertical=0;const p=layout[k],q=layout[old];
-   setHeading(q?Math.atan2(q[1]-p[1],q[0]-p[0]):heading);
-   $('labStatus').textContent='Новый биток: '+label(k);
- }return;}
+ if(count===3){makeStriker(k);return;}
  lastBallTap={k,count,at:now};
  if(count===2&&k!==old&&aimAssisted()){
    const b=inputLayout().find(ball=>ball.id===k),nearest=sortedBallPockets(b,config())[0];
@@ -3183,7 +3229,7 @@ svg.addEventListener('pointerup',e=>{
  if(second){e.preventDefault();openPocketPlans(tap.id);}
 });
 svg.addEventListener('click',e=>{const id=pocketHit(e);if(!id||!pocketMode||e.button!==0||e.detail!==1)return;clearPocketClick();pocketClickTimer=setTimeout(()=>{pocketClickTimer=0;if(pocketMode&&!$('labPanel').hidden)choosePocket(id);},450);});
-svg.addEventListener('contextmenu',e=>{const id=pocketHit(e);if(!id)return;e.preventDefault();e.stopPropagation();clearPocketClick();closeSettingsPopups();openAnchor(id);});
+svg.addEventListener('contextmenu',e=>{if(drag?.held){consume(e);return;}const id=pocketHit(e);if(!id)return;e.preventDefault();e.stopPropagation();clearPocketClick();closeSettingsPopups();openAnchor(id);});
 svg.addEventListener('dblclick',e=>{const id=pocketHit(e);if(id){e.preventDefault();e.stopPropagation();if(e.pointerType!=='touch')openPocketPlans(id);return;}if(!canPlaceBalls()||world||spaceCharge||markMode||rulerOn||selected||spotDefs.some(p=>{const q=point(e),a=coords(p);return Math.hypot(q.x-a[0],q.y-a[1])<ballRadius*1.1;})||e.target.closest('[data-pocket-hit],[data-ball],[data-mark],[data-corner],[data-aim-handle]'))return;const p=point(e);if(p.x<field.x+ballRadius||p.x>field.x+field.w-ballRadius||p.y<field.y+ballRadius||p.y>field.y+field.h-ballRadius||Object.values(layout).some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<2*ballRadius))return;e.preventDefault();const k=nextWhiteBall(keys,layout);if(!k){$('labStatus').textContent='Все 15 белых шаров на столе.';return;}if(modify(k,p)){selected=null;chosenBall=k;selects();shelf();if(layout[$('labStriker').value]&&$('labStriker').value!==k)selectTarget(k,false);else draw();$('labStatus').textContent='Добавлен '+label(k)+' двойным кликом.';}});document.addEventListener('pointerup',e=>{const d=shelfDrag;shelfDrag=null;if(!canPlaceBalls()||!d||d.id!==e.pointerId||Math.hypot(e.clientX-d.x,e.clientY-d.y)<8||$('labPanel').hidden||world?.running)return;const p=point(e);if(p.x>=field.x&&p.x<=field.x+field.w&&p.y>=field.y&&p.y<=field.y+field.h&&modify(d.k,p)){selected=null;chosenBall=d.k;selects();shelf();draw();}});document.addEventListener('pointercancel',()=>{shelfDrag=null;});
 $('labStriker').onchange=()=>{const k=$('labStriker').value;selects(k,'');fineOpen=false;setHeading(heading);};$('labTarget').onchange=()=>{const k=$('labTarget').value;chosenBall=k&&layout[k]?k:null;if(k)selectTarget(k,false);else{fineOpen=false;draw();}};$('labPocketMode').onclick=()=>{if(!aimAssisted()||strokeRun||world?.running||spaceCharge)return;pocketMode=!pocketMode;$('labStatus').textContent=pocketMode?'Щёлкните по лузе на столе. Esc отменяет выбор.':'Выбор лузы отменён.';draw();};$('labFineAim').onclick=()=>{if(!aimGeometry()||world?.running)return;prepareAim();fineOpen=!fineOpen;draw();if(fineOpen)$('labCutPanel').focus?.({preventScroll:true});};$('labCutValue').onclick=()=>$('labFineAim').click();$('labFineClose').onclick=()=>{fineOpen=false;draw();svg.focus({preventScroll:true});};$('labCut').oninput=e=>setCut(Number(e.target.value),true);for(const b of document.querySelectorAll('[data-cut]'))b.onclick=()=>setCut(Number(b.dataset.cut));const cutGraphic=$('labCutGraphic');cutGraphic.querySelector('defs').insertAdjacentHTML('beforeend',burgundyGradient('labCutBurgundy'));function moveCut(e){if(strokeRun||world?.running)return;setCut((point(e,cutGraphic).x-110)/64,true);}cutGraphic.addEventListener('pointerdown',e=>{if(strokeRun||world?.running)return;cutGraphic.setPointerCapture(e.pointerId);moveCut(e);});cutGraphic.addEventListener('pointermove',e=>{if(cutGraphic.hasPointerCapture(e.pointerId))moveCut(e);});$('labAngle').oninput=()=>setHeading(Number($('labAngle').value)*Math.PI/180);$('labPower').oninput=()=>{prepareAim();resetPrediction();draw();};const pull=$('labPull');let pullTouch=null;function pullPower(e){const r=pull.getBoundingClientRect(),rotated=getComputedStyle($('labPanel')).getPropertyValue('--lab-rotated').trim()==='1',fraction=rotated?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;$('labPower').value=rightToLeftPower(fraction,MAX_POWER);resetPrediction();draw();}pull.addEventListener('pointerdown',e=>{if(strokeRun||world?.running||spaceCharge||!available().length||e.button!==0)return;e.preventDefault();prepareAim();pullDrag=e.pointerId;pull.setPointerCapture(e.pointerId);if(e.pointerType==='touch'&&immersive){pullTouch={x:e.clientX,y:e.clientY,axis:null};setQuietFocus();return;}pullPower(e);});pull.addEventListener('pointermove',e=>{if(pullDrag!==e.pointerId)return;if(pullTouch){const dx=Math.abs(e.clientX-pullTouch.x),dy=Math.abs(e.clientY-pullTouch.y),rotated=getComputedStyle($('labPanel')).getPropertyValue('--lab-rotated').trim()==='1';if(!pullTouch.axis&&Math.max(dx,dy)>=6)pullTouch.axis=(rotated?dy>=dx:dx>=dy)?'slider':'scroll';if(pullTouch.axis!=='slider')return;}pullPower(e);});pull.addEventListener('pointerup',e=>{if(pullDrag!==e.pointerId)return;if(pullTouch?.axis!=='scroll')pullPower(e);pullDrag=null;pullTouch=null;draw();svg.focus({preventScroll:true});$('labStatus').textContent='Сила выбрана. Короткий пробел — удар.';});for(const name of ['pointercancel','lostpointercapture'])pull.addEventListener(name,e=>{if(pullDrag!==e.pointerId)return;pullDrag=null;pullTouch=null;draw();});pull.addEventListener('keydown',e=>{if(e.key==='Home'||e.key==='End'){e.preventDefault();$('labPower').value=e.key==='Home'?0:MAX_POWER;draw();}});for(const id of ['labTrace','labAuthor'])$(id).oninput=draw;
 // Move popups by their title, within the game panel even in CSS-rotated landscape.
@@ -3219,6 +3265,16 @@ for(const attr of ['role','tabindex','aria-label','aria-valuemin','aria-valuemax
 phoneMini.setAttribute('aria-hidden','true');
 phoneTipOpen.append(phoneMini);
 phoneTipSurface.innerHTML=phoneMini.innerHTML;
+ // Use the original side-panel artwork in the compact console. Give the
+ // cloned gradients their own IDs so both panels can be displayed together.
+ const quietTipArt=bigTip.cloneNode(true);
+ for(const el of quietTipArt.querySelectorAll('*')){
+  for(const attr of el.attributes)
+   if(attr.value.includes('labTip'))el.setAttribute(attr.name,attr.value.replaceAll('labTip','labQuietTip'));
+ }
+ quietTipArt.querySelector('#labQuietTipLargeBall').id='labQuietTipPaint';
+ quietTipArt.querySelector('#labQuietTipLargeDot').id='labQuietTipDot';
+ quietTipBall.replaceChildren(...quietTipArt.childNodes);
 function syncPhoneQuickAim(blocked,tip){
  if(!quietRoot.classList.contains('labPhone'))return;
  for(const key of phoneAimKeys)key.disabled=blocked;
@@ -3521,7 +3577,7 @@ for(const btn of sessionButtons)btn.onclick=()=>{
  if(sessionType==='auto'){exitAutoPyramid(btn.dataset.sessionType);return;}
  cancelSandboxDrag();cancelBallTaps();clearBallMarquee();
  selected=null;shelfDrag=null;
- if(drag){const {id}=drag;drag=null;if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}
+ if(drag){const {id}=drag;cancelBallHold();drag=null;if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}
  releaseCueAimLock();stopCueMove();
  sessionType=btn.dataset.sessionType;
  if(sessionType!=='training'){trainingDrill.pause();trainingTray.pause();trainingTrayUI.cancel();}
@@ -3755,7 +3811,13 @@ if(userHotkeys?.matches('labReplay',e)){
  if(control.disabled||tableStroke?.active||!world&&mouseStroke.active())return;
  e.preventDefault();control.click();return;
 }
-if(userHotkeys?.matches('labFullscreen',e)){if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]'))return;e.preventDefault();if(immersive)exitImmersive();else void openImmersive();return;}
+if(userHotkeys?.matches('labTableMode',e)){
+ if(!e.repeat&&!e.isComposing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!document.querySelector('dialog[open]')){
+  e.preventDefault();toggleQuietTableShortcut();
+ }
+ return;
+}
+if(userHotkeys?.matches('labFullscreen',e)){if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]'))return;e.preventDefault();if(quietTable)setQuietTable(false);else if(immersive)exitImmersive();else void openImmersive();return;}
 const edit=keyboardEditMode(e),action=keyboardArrowAction(e);
 if(edit==='cue-move'&&(e.isComposing||e.target?.closest?.(keyboardMoveBlockedFocus)||cueMoveBlocked())){stopCueMove();return;}
 setKeyboardMode(edit);
@@ -4500,7 +4562,7 @@ boardZoom=mountTableZoom(svg,{
  canWheel:()=>!drag&&!aimDrag&&!sandboxDrag&&!tableStroke&&!ballMarquee&&!spaceCharge,
  onPrimary:()=>{zoomSeat={chosenBall,rulerAnchor,markStart};},
  onPinch:()=>{
-  zoomPendingPlacement=null;cancelBallTaps();clearPocketClick();lastPocketTap=pocketTouch=null;
+  zoomPendingPlacement=null;cancelBallHold();cancelBallTaps();clearPocketClick();lastPocketTap=pocketTouch=null;
   stopTableStroke();cancelSandboxDrag();stopBallMarquee();
   if(zoomSeat){({chosenBall,rulerAnchor,markStart}=zoomSeat);}
   zoomSeat=null;drag=aimDrag=markDrag=null;svg.classList.remove('cueDragging');
