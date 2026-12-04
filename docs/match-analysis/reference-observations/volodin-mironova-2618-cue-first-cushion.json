@@ -1,0 +1,192 @@
+{
+  "match": "Володин — Миронова",
+  "local_match": 1,
+  "source_sha256": "704a762d447862c160e32e60587e655d50872733d1608ff50f5317d5c2590bc5",
+  "clock": "Decoded local WEBM video PTS in ms",
+  "frame": [
+    1920,
+    1080
+  ],
+  "visibility": {
+    "camera": "Continuous fixed overhead, no cut or detected zoom at either rebound. Dark nose lines near x312 and y212–214 in native frames 1578200–1578300.",
+    "cue_identity": "Follow the yellow striker initially moving left into the rack. At 1577800 a tight ROI recovers its center (578.15,475.96) even when global compact-component segmentation selects a bright patch inside the rack (600,535). At 1577833 the same moving yellow component is visibly outside the rack and is resolved on every sampled frame through both rebounds. No frame-long occlusion of this track. Individual contacts inside 1577800–1577833 are unresolved.",
+    "nearest_resolved_white_px_after_separation": {
+      "1577833": 60.1,
+      "1577867": 66.8,
+      "1577900": 96.9,
+      "1578233": 290.5
+    }
+  },
+  "calibration": "Match 01 native frame homography from docs/match-analysis/trajectories.json. Field 3.5 x 1.75 m, x right y down. At selected frames, threshold sensitivity of recovered bright center less than one px; rail pose and projection contribute several mm. No fit to simulator.",
+  "columns": [
+    "pts_ms",
+    "center_x_px",
+    "center_y_px",
+    "center_x_m",
+    "center_y_m"
+  ],
+  "track": [
+    [
+      1577767,
+      643.25,
+      472.57,
+      0.8865,
+      0.698
+    ],
+    [
+      1577800,
+      578.15,
+      475.96,
+      0.712,
+      0.7077
+    ],
+    [
+      1577833,
+      556.23,
+      452.79,
+      0.6532,
+      0.6455
+    ],
+    [
+      1577867,
+      547.6,
+      440,
+      0.6301,
+      0.6112
+    ],
+    [
+      1577900,
+      529.3,
+      415.2,
+      0.581,
+      0.5447
+    ],
+    [
+      1577933,
+      510.4,
+      390.4,
+      0.5304,
+      0.4782
+    ],
+    [
+      1577967,
+      501.1,
+      378.5,
+      0.5055,
+      0.4463
+    ],
+    [
+      1578000,
+      481.2,
+      354.9,
+      0.4522,
+      0.3831
+    ],
+    [
+      1578033,
+      460.1,
+      331.5,
+      0.3957,
+      0.3205
+    ],
+    [
+      1578067,
+      449.6,
+      320.6,
+      0.3676,
+      0.2913
+    ],
+    [
+      1578100,
+      427.6,
+      297.9,
+      0.3088,
+      0.2306
+    ],
+    [
+      1578133,
+      405.1,
+      276,
+      0.2487,
+      0.1721
+    ],
+    [
+      1578167,
+      393.4,
+      265.2,
+      0.2174,
+      0.1432
+    ],
+    [
+      1578200,
+      369.56,
+      244.34,
+      0.1537,
+      0.0875
+    ],
+    [
+      1578233,
+      345.71,
+      225,
+      0.09,
+      0.0359
+    ],
+    [
+      1578267,
+      334.01,
+      229.39,
+      0.0587,
+      0.0479
+    ],
+    [
+      1578300,
+      329.81,
+      245.41,
+      0.0475,
+      0.0909
+    ],
+    [
+      1578333,
+      348.08,
+      259.36,
+      0.0963,
+      0.1281
+    ],
+    [
+      1578367,
+      357.2,
+      266.4,
+      0.1207,
+      0.1469
+    ]
+  ],
+  "events": [
+    {
+      "kind": "upper_long_cushion_near_upper_left_corner",
+      "bracket_pts_ms": [
+        1578200,
+        1578267
+      ],
+      "closest_sample_pts_ms": 1578233,
+      "closest_center_m": [
+        0.09,
+        0.0359
+      ],
+      "evidence": "y reverses while x continues to decrease; center within approximately one ball radius of the upper rail. Contact point on rubber and fine jaw profile not resolved."
+    },
+    {
+      "kind": "left_short_cushion_near_upper_left_corner",
+      "bracket_pts_ms": [
+        1578267,
+        1578333
+      ],
+      "closest_sample_pts_ms": 1578300,
+      "closest_center_m": [
+        0.0475,
+        0.0909
+      ],
+      "evidence": "x reverses while y continues to increase. Minimum x is between measured samples or within error of the nearest sample; exact impact time and point are unresolved."
+    }
+  ],
+  "method": "Segment in native AV1 chroma grid, centroid 2*grid mean+0.5 px. Local 17 px radius near rack and both rebounds; Y>120, V>119, U<92 with checks 87 and 97. For isolated travel use compact yellow components. Use visible displacement reversals with checked rail registration, no inference from sound."
+}
