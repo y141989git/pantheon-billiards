@@ -7,7 +7,8 @@ const cases=[
  // Direction ordering is inward normal component, tangent component in table SI.
  {id:'karaneev-zaytsev-5455',role:'fit',normal:[-1,0],position:[3.466499,1.04],incoming:[1.453,1.024],after:[-.892,.958],times:[.0495,.2495,.4495]},
  {id:'grankin-averyanov-4327',role:'holdout',normal:[0,-1],position:[2.18,1.716499],incoming:[1.59,.875],after:[.913,-.427],times:[.083333,.183333,.283333,.383333]},
- {id:'zverev-volodin-2034-A',role:'holdout',normal:[-1,0],position:[3.466499,1.0],incoming:[1.481,1.370],after:[-1.058,.593],times:[1,2,3,4,5,6].map(n=>n/30)}
+ {id:'zverev-volodin-2034-A',role:'holdout',normal:[-1,0],position:[3.466499,1.0],incoming:[1.481,1.370],after:[-1.058,.593],times:[1,2,3,4,5,6].map(n=>n/30)},
+ {id:'zverev-volodin-0954',role:'holdout',normal:[0,1],position:[1.54,.033501],incoming:[-1.34,-1.35],after:[-.91,.82],times:[.1165,.2165,.3165]}
 ];
 const hypot=a=>Math.hypot(...a);
 const deg=a=>a*180/Math.PI;
