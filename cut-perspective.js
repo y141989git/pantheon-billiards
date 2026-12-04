@@ -26,7 +26,7 @@ export function mountCutPerspective(graphic){
   const path=create('path',{stroke:'currentColor','stroke-width':1.45-i*.35,'stroke-opacity':.88-i*.23,'stroke-dasharray':'2.1 2.4',fill:'none'});
   guides.append(path);return path;
  }));
- const footprint=create('circle',{fill:'none',stroke:'#c99743','stroke-width':.65,'stroke-dasharray':'1.4 1.65','pointer-events':'none'});
+ const footprint=create('ellipse',{'data-cut-footprint':'',fill:'none',stroke:'#c99743','stroke-width':.65,'stroke-dasharray':'1.4 1.65','pointer-events':'none'});
  far.after(footprint);
  const text=create('text',{x:3,y:9,fill:'currentColor','font-size':9,'font-weight':650,'pointer-events':'none','data-cut-distance':''});
  graphic.append(text);
@@ -40,7 +40,8 @@ export function mountCutPerspective(graphic){
    return;
   }
   const p=cutPerspective(distance,cut,radiusRatio),valid=p.meters!==null&&available;
-  put(near,p.near);put(far,p.far);put(footprint,p.projected);
+  put(near,p.near);put(far,p.far);
+  for(const [k,v] of Object.entries({cx:p.projected.x,cy:p.projected.y,rx:p.projected.r,ry:p.projected.r}))footprint.setAttribute(k,v);
   guides.style.visibility=footprint.style.visibility=far.style.visibility=valid?'':'hidden';
   text.textContent=valid?format.format(p.meters)+' м':'Нет прицельного шара';
   for(const [j,sign] of [-1,1].entries()){

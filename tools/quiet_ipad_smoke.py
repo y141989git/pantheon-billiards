@@ -41,9 +41,12 @@ def check_quiet_ipad(browser, url):
         quiet_target=cut.locator("circle:not([id])")
         assert quiet_cue.get_attribute("cy")==quiet_target.get_attribute("cy")=="43"
         page.locator('#labQuietCut input[value="depth"]').tap()
-        expect(quiet_cue).to_have_attribute("cy","47")
-        expect(quiet_target).to_have_attribute("cy","37")
-        expect(page.locator("#labCutGhost")).to_have_attribute("cy","47")
+        expect(cut).to_have_attribute("data-cut-view","depth")
+        expect(quiet_cue).to_have_attribute("cy","64")
+        assert float(quiet_target.get_attribute("cy"))<51
+        assert float(quiet_target.get_attribute("r"))<float(quiet_cue.get_attribute("r"))
+        expect(cut.locator("[data-cut-footprint]")).to_be_visible()
+        expect(page.locator("#labCutGhost")).to_have_attribute("cy","64")
         expect(page.locator("#labQuietCutValue")).to_have_text("79%")
         page.locator("#labQuietRight").tap()
         normal=page.locator("#labCutPanel")

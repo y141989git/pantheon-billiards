@@ -21,12 +21,12 @@ def check_cut_perspective(browser, url):
         expect(normal.locator("[data-cut-distance]")).to_contain_text(" м")
         def geometry(locator):
             return locator.evaluate("""g=>({
-              circles:[...g.querySelectorAll('circle')].slice(0,3).map(e=>[...['cx','cy','r']].map(k=>Number(e.getAttribute(k)))),
+              circles:[...g.querySelectorAll('circle')].slice(0,2).map(e=>[...['cx','cy','r']].map(k=>Number(e.getAttribute(k)))),
               rays:[...g.querySelectorAll('[data-cut-rays] path')].map(e=>e.getAttribute('d')),
               distance:g.querySelector('[data-cut-distance]').textContent
             })""")
         full=geometry(normal)
-        far,_,near=full["circles"]
+        far,near=full["circles"]
         assert far[1]<near[1] and far[2]<near[2],full
         board.focus()
         page.keyboard.press("g")

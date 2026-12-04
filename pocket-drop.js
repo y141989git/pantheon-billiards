@@ -41,14 +41,6 @@ export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034,visualGeo
  const spin={vector:[-safe(v?.ry)/radius,safe(v?.rx)/radius,safe(v?.wz??event.entrySpin)/radius],timeScale};
 
  const lateral=clamp(t*.65,-.007,.007);
- if(iron&&event.overflight?.contacts?.some(contact=>contact.kind==='pocket-wall'&&contact.surface==='back')){
-  // The exact rear-wall collision has already occurred in the physical timeline.
-  // Begin on that plane instead of flying forward to a second visual wall.
-  const recoil=clamp(.004+speed*.0015,.005,.009);
-  const settle=coords({x:event.x-p.nx*recoil,y:event.y-p.ny*recoil});
-  const hold=42*timeScale,fall=145*timeScale;
-  return {start:now,duration:hold+fall,travel:0,hold,fall,from,wall:from,settle,pocket:p.id,iron,spin};
- }
  if(iron){
   // The physical engine already crossed the throat and captured at its rear plane.
   // This remaining full-size motion reconciles that plane with the deeper artwork.

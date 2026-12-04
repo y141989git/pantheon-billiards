@@ -1,4 +1,3 @@
-import {pocketOverflightLabel,pocketEventAudio} from './pocket-entry-presentation.js?v=1';
 import {mountCutPerspective} from './cut-perspective.js?v=1';
 import {MIXED_PROFILES,POOL_TRAINING_BALL,normalizeMixedBalls,mixedBallPatch,mixedBallRadiusPx,mixedPosition} from './mixed-balls.js?v=1';
 import {poolBall} from './pool.js?v=233';
@@ -13,7 +12,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=245';
+import {releases} from './history.js?v=244';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -31,7 +30,7 @@ import {emptyBallSpot,randomBallSpot,clothLaunchMark} from './table-session.js?v
 import {TRAINING_RESPOT_KEY,planTrainingRespot,trainingPlacementPose,mountTrainingPlacement} from './training-respot.js?v=1';
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw,nearTableCue} from './table-stroke.js?v=220';
 import {createReplayPreshot} from './replay-preshot.js?v=228';
-import {actualReplayPot,replayWorldAt,stepReplayOffset} from './replay-timeline.js?v=245';
+import {actualReplayPot,replayWorldAt,stepReplayOffset} from './replay-timeline.js?v=243';
 import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS,CONTACT_SPARK_MS,pinnedContactFrame} from './replay-zoom.js?v=239-mixed';
 import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket,trainingRetryCut,trainingRetryGoal} from './miss-review.js?v=239';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
@@ -55,7 +54,7 @@ import {recordTrainingMarks,validTrainingMarks} from './training-marks.js?v=083'
 import {sampleExecution} from './risk-model.js?v=155';
 import {shotVariation,aimFrameStep} from './shot-variation.js?v=155';
 import {interiorFallPoint,mountInteriorPaint} from './pocket-interior-view.js?v=1';
-import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-drop.js?v=245';
+import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-drop.js?v=181';
 import {mountReferenceLab} from './lab-reference.js?v=155';
 import {mountPocketLab} from './lab-pocket.js?v=155';
 import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance} from './cue-stroke.js?v=235';
@@ -78,7 +77,7 @@ import {STRAIGHT_SETUPS,straightSetup} from './straight-setups.js?v=155';
 import {CUE_DEFAULT,normalizeCueMass} from './cue-equipment.js?v=155';
 import {projectSideMarker,nextSideObject} from './side-projection.js?v=155';
 import {keys,ballAt} from './exercises.js?v=155';
-import {pocketInteriorSurfaces,POCKET_INTERIORS_EXPERIMENTAL,MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,cueApproachContact,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=245';
+import {pocketInteriorSurfaces,POCKET_INTERIORS_EXPERIMENTAL,MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,cueApproachContact,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=242';
 const ns='http://www.w3.org/2000/svg',S=scale*1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Tip marks are measured in mm from the centre; legacy callers retain 68 mm.
 export function verticalTipPreset(count,radius=MODEL.radius,diameterMm=12.5){
@@ -132,7 +131,7 @@ export function masterPracticeStart(shot,spin,speedScale=1,equipment=MODEL){
  return {layout,colors,striker:map.get(start.striker),target:map.get(targetId)??'',heading,power,speed,
   beyondScale:speed!==null&&speed>ceiling+1e-8,side,vertical,kind,label:start.label??'',title:shot?.title??''};
 }
-import {createPhysicsClient} from './physics-client.js?v=245';
+import {createPhysicsClient} from './physics-client.js?v=242';
 export function mountLab(){
 let userHotkeys=null,boardZoom=null,zoomSeat=null,zoomPendingPlacement=null;
 const $=id=>document.getElementById(id),svg=$('labTable'),ballSet=readBallSet(),ballSpec=ballSetProfile(ballSet),
@@ -419,12 +418,8 @@ interiorToggle.onchange=()=>paintReviewLens();
 const interiorContactLabel=document.createElement('span');
 interiorContactLabel.className='labInteriorContactLabel';interiorContactLabel.hidden=true;
 interiorContactLabel.dataset.pocketInteriorContact='';
-const pocketOverflight=document.createElement('span');
-pocketOverflight.className='labInteriorContactLabel';pocketOverflight.hidden=true;
-pocketOverflight.dataset.pocketOverflight='';
-pocketOverflight.title='Путь центра шара над отверстием от створа до подтверждённого падения по расчёту.';
 const interiorContactNames={'jaw-left':'Левая губка','jaw-right':'Правая губка','inside-left':'Левая внутренняя стенка','inside-right':'Правая внутренняя стенка',back:'Задняя стенка'};
-pocketLens.box.append(interiorLabel,interiorContactLabel,pocketOverflight);
+pocketLens.box.append(interiorLabel,interiorContactLabel);
 const replayControls=document.createElement('div');
 replayControls.className='labReplayControls';
 replayControls.innerHTML='<div class="labReplayTransport"><button type="button" id="labLensPlay" aria-label="Продолжить воспроизведение">▶</button><button type="button" id="labLensPause" aria-label="Пауза Slow Mo">Ⅱ</button><label>Скорость <select id="labLensRate" aria-label="Скорость Slow Mo"></select></label></div><label class="labReplayScrub">Перемотка <output id="labLensTime">Готовлю шкалу…</output><input id="labLensSeek" type="range" min="0" max="0" value="0" step="1" aria-label="Перемотка Slow Mo" disabled></label>';
@@ -450,7 +445,7 @@ contactSpinToggle.onchange=()=>{
  try{localStorage.setItem('onbill-replay-contact-spin-v1',contactSpinToggle.checked?'on':'off');}catch(_){}
  paintReviewLens();
 };
-const replayTimelineClient=createPhysicsClient(()=>new Worker(new URL('./replay-timeline-worker.js?v=245',import.meta.url),{type:'module'}));
+const replayTimelineClient=createPhysicsClient(()=>new Worker(new URL('./replay-timeline-worker.js?v=243',import.meta.url),{type:'module'}));
 let requestedSeek=null,seekFrame=0,replayTimelineCache=null;
 function replayPlaybackPaused(paused){
  const view=replayView;if(!view||!world||clock.paused===paused)return;
@@ -744,9 +739,6 @@ function paintReplayPane(pane,d,freeze=null){
  const innerContact=insidePocket?world.events.findLast(e=>e.pocket===insidePocket.id&&e.contactPoint):null;
  const innerPot=insidePocket?world.events.findLast(e=>e.kind==='pocket'&&e.pocket===insidePocket.id):null;
  if(pane===pocketLens){
-  const flight=pocketOverflightLabel(innerPot);
-  pocketOverflight.hidden=!flight;
-  if(flight&&pocketOverflight.textContent!==flight)pocketOverflight.textContent=flight;
   const name=interiorContactNames[innerContact?.surface];
   interiorContactLabel.hidden=!name;
   if(name){
@@ -1691,9 +1683,7 @@ function worldEventSound(ev){
  if(soundWorld!==world){soundWorld=world;rackUntil=null;}
  const snap=replayView?.snap??lastShot,isRack=snap?.rackAudio||snap?.execution?.matchBreak;
  if(ev.kind==='cueContact')return ev.part==='tip'?'woodTip':'wood';
- const measuredRear=ev.kind==='pocket'&&ev.iron&&world.events.some(e=>e.kind==='pocket-wall'&&e.pocket===ev.pocket&&e.ids[0]===ev.ids[0]&&Math.abs(e.time-ev.time)<.001);
- const potAudio=pocketEventAudio(ev,measuredRear);if(potAudio!==undefined)return potAudio;
- if(ev.kind!=='ball'||!isRack)return ev.kind;
+ if(ev.kind!=='ball'||!isRack)return ev.kind==='pocket'&&ev.iron?'iron':ev.kind;
  if(rackUntil===null&&ev.ids.includes(snap.striker)){rackUntil=ev.time+.045;return 'rack';}
  return rackUntil!==null&&ev.time<rackUntil?null:'ball';
 }
@@ -4174,7 +4164,7 @@ for(;soundCursor<world.events.length;soundCursor++){
   const contact=drop?.iron&&p?[drop.wall[0]+p.nx*world.c.radius*S,drop.wall[1]+p.ny*world.c.radius*S]:null;
   pocketEffects.push({pocket:ev.pocket,x:ev.x,y:ev.y,own:ev.ids[0]===lastShot?.striker,iron:!!ev.iron,start:now+(drop?.iron?drop.travel:0),contact});
  }
- const velocity=ev.impact??ev.speedBefore??ev.entrySpeed??.8;
+ const velocity=ev.impact??ev.entrySpeed??.8;
  // Keep the iron note synchronized even when Slow Mo extends the approach.
  // Only pending drop frames own this sound; stopping a shot removes them.
  if(sound==='iron'&&drop?.travel>0)drop.ironSound={velocity,x:ev.x};
