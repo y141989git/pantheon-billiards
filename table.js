@@ -105,12 +105,51 @@ function tableRailLayers(d,free,models){
  return tableLayers(models,L+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+L+'</g>'+Q+'<g transform="translate('+(x+X)+' 0) scale(-1 1)">'+Q+'</g>',models?liverpoolRails(field,d):'');
 }
 function pocketOpeningAttrs(g){return g.openingMm;}
-function pocketNumberCenter(g){
- // Locate the stamp in the receiver between the throat and the back wall.
- // Project the point, not the glyph: lower/right pockets stay upright.
+const pocketLabelModes={
+ rim:{size:8.5,weight:730,fill:'#f3dfb9',stroke:'#211910',edge:.95},
+ inside:{size:12,weight:750,fill:'#f3deb7',stroke:'#13120f',edge:1.15},
+ felt:{size:11,weight:750,fill:'#8fb9a2',stroke:'none',edge:0}
+};
+function pocketLabelPositions(g){
+ // Project points, not glyphs: lower/right labels remain upright.
+ const point=(x,y)=>[g.px+g.sx*x,g.py+g.sy*y];
+ const [tx,ty]=g.tips[0].map((q,i)=>(q+g.tips[1][i])/2);
+ const [bx,by]=g.jawEnds[0].map((q,i)=>(q+g.jawEnds[1][i])/2);
  const fraction=g.middle ? .60 : .72;
- const center=axis=>((1-fraction)*(g.tips[0][axis]+g.tips[1][axis])+fraction*(g.jawEnds[0][axis]+g.jawEnds[1][axis]))/2;
- return [g.px+g.sx*center(0),g.py+g.sy*center(1)];
+ const inset=g.middle?8.5:6.2;
+ return {
+  rim:point(g.middle?0:-9.6,g.middle?-22.1:-21.4),
+  inside:point(tx+fraction*(bx-tx),ty+fraction*(by-ty)),
+  felt:point(tx+(g.middle?0:inset),ty+inset),
+ };
+}
+const coordinateAttrs=coords=>Object.entries(coords).map(([mode,xy])=>'data-label-'+mode+'="'+xy.join(' ')+'"').join(' ');
+const labelLayerAttrs=({size,weight,fill,stroke,edge})=>`fill="${fill}" stroke="${stroke}" stroke-width="${edge}" font-size="${size}" font-weight="${weight}"`;
+function feltLabelTone(svg,lower){
+ const suffix=svg.dataset.tableModel===liverpoolModel?'liverpool-felt':'cloth';
+ const stops=svg.querySelectorAll(`[id="${suffix}"] stop,[id$="-${suffix}"] stop`);
+ const color=(lower?stops[stops.length-1]:stops[0])?.getAttribute('stop-color')??'#176b50';
+ const hex=color.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i)?.[1];
+ const rgb=hex?.match(hex.length===3?/./g:/../g).map(s=>parseInt(s.length===1?s+s:s,16))??[23,107,80];
+ const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2], toward=light<136?255:0;
+ // Tint/shade the actual selected cloth instead of drawing a fixed white numeral.
+ return `rgb(${rgb.map(c=>Math.round(c+(toward-c)*.29)).join(',')})`;
+}
+export function setPocketLabels(svg,mode='rim'){
+ if(!Object.hasOwn(pocketLabelModes,mode))mode='rim';
+ svg.dataset.pocketLabels=mode;
+ const layer=svg.querySelector('[data-pocket-label-layer]');
+ if(!layer)return;
+ const {size,weight,fill,stroke,edge}=pocketLabelModes[mode];
+ for(const [key,value] of Object.entries({fill,stroke,'stroke-width':edge,'font-size':size,'font-weight':weight}))layer.setAttribute(key,value);
+ for(const node of layer.querySelectorAll('[data-pocket-number]')){
+  const id=node.dataset.pocketNumber;
+  const [x,y]=node.getAttribute('data-label-'+mode).split(' ');
+  node.setAttribute('x',x);node.setAttribute('y',y);
+  node.textContent=(mode==='rim'?'Луза ':'')+POCKET_NUMBERS[id];
+  if(mode==='felt')node.setAttribute('fill',feltLabelTone(svg,['BL','BM','BR'].includes(id)));
+  else node.removeAttribute('fill');
+ }
 }
 export function updateTablePocketGeometry(svg,config,prefix='lab-'){
  const rail=svg.querySelector('[data-table-pocket-cushions]');
@@ -126,9 +165,10 @@ export function updateTablePocketGeometry(svg,config,prefix='lab-'){
   const skin=node.querySelector('[data-table-pocket-skin]');if(skin)skin.innerHTML=ref(tablePocketLayers(g,true,models));
   node.querySelector('[data-table-pocket-highlight]')?.setAttribute('d',g.highlight);
   const number=svg.querySelector('[data-pocket-number="'+g.id+'"]');
-  if(number){const [x,y]=pocketNumberCenter(g);number.setAttribute('x',x);number.setAttribute('y',y);}
+  if(number)for(const [mode,xy] of Object.entries(pocketLabelPositions(g)))number.setAttribute('data-label-'+mode,xy.join(' '));
  }
  if(models)setTableModel(svg,model);
+ if(svg.querySelector('[data-pocket-label-layer]'))setPocketLabels(svg,svg.dataset.pocketLabels);
 }
 
 // Top-down tournament furniture. All decorative layers are noninteractive.
@@ -163,9 +203,9 @@ const pockets=['TL','TR','BL','BR','TM','BM'].map(id=>{
  const g=pocketVisualGeometry(id,geometry);
  return '<g data-pocket-shape="'+id+'" data-opening-mm="'+pocketOpeningAttrs(g)+'" transform="'+g.transform+'"><g data-table-pocket-skin="">'+tablePocketLayers(g,free,models)+'</g></g>';
 }).join('');
-const numbers=free?'<g aria-hidden="true" pointer-events="none" fill="#f3deb7" stroke="#13120f" stroke-width="1.15" stroke-linejoin="round" paint-order="stroke" font-size="12" font-weight="750" text-anchor="middle" dominant-baseline="central">'+Object.entries(POCKET_NUMBERS).map(([id,n])=>{
- const [x,y]=pocketNumberCenter(pocketVisualGeometry(id,geometry));
- return `<text data-pocket-number="${id}" x="${x}" y="${y}">${n}</text>`;
+const numbers=free?'<g aria-hidden="true" pointer-events="none" data-pocket-label-layer="" '+labelLayerAttrs(pocketLabelModes.rim)+' stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="central">'+Object.entries(POCKET_NUMBERS).map(([id,n])=>{
+ const coords=pocketLabelPositions(pocketVisualGeometry(id,geometry)),[x,y]=coords.rim;
+ return `<text data-pocket-number="${id}" ${coordinateAttrs(coords)} x="${x}" y="${y}">Луза ${n}</text>`;
 }).join('')+'</g>':'';
 const rail='<g data-table-pocket-cushions="'+(models?'models':free?'free':'classic')+'" pointer-events="none">'+tableRailLayers(dimensions,free,models)+'</g>';
 return defs+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+(models?liverpoolDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+(models?tableDecor('standard',wear):wear)+markings

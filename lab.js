@@ -41,7 +41,7 @@ import {mountShotAnalysis} from './lab-analysis.js?v=155';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
 import {createBallSurfaceRenderer} from './lab-render.js?v=155';
-import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS} from './table.js?v=166';
+import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=169';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints} from './pocket-entry.js?v=132';
 import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=146';
@@ -112,6 +112,13 @@ const $=id=>document.getElementById(id),svg=$('labTable'),ballSet=readBallSet(),
 ballSetSelect.value=ballSet;
 svg.dataset.ballSet=ballSet;
 const fieldMarkingsInput=$('labTableMarkings'),fieldMarkingsKey='onbill-table-markings-v1';
+const labelModeKey='onbill-pocket-labels-v1';
+const pocketLabelInput=$('labPocketLabels');
+const validPocketLabelMode=value=>['rim','inside','felt'].includes(value)?value:'rim';
+let pocketLabelMode='rim';
+try{pocketLabelMode=validPocketLabelMode(localStorage.getItem(labelModeKey));}catch(_){}
+pocketLabelInput.value=pocketLabelMode;
+
 try{fieldMarkingsInput.checked=localStorage.getItem(fieldMarkingsKey)!=='off';}catch(_){}
 fieldMarkingsInput.onchange=()=>{
  const on=fieldMarkingsInput.checked;
@@ -410,6 +417,7 @@ function applyClothSurface(target,prefix){
  const patina=target.querySelector('#'+prefix+'clothWear');if(patina)patina.style.display=worn?'':'none';
  target.dataset.clothTheme=customCloth?'custom':warmCloth?'mustard':tableModel===liverpoolModel?'green':cloth;
  if(customCloth)target.dataset.customFelt=customCloth;else delete target.dataset.customFelt;
+ setPocketLabels(target,pocketLabelMode);
 }
 const defaultClothHex=()=>warmCloth?warmFelt[1]:tableModel===liverpoolModel?liverpoolCloth:clothThemes[cloth][1];
 const feltSliders=['labFeltHue','labFeltSaturation','labFeltLightness'].map($);
@@ -451,6 +459,11 @@ function commitFeltHex(){
 feltHex.addEventListener('change',commitFeltHex);
 feltHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();commitFeltHex();}});
 $('labFeltReset').onclick=()=>{customCloth=null;applyCloth();};
+pocketLabelInput.onchange=()=>{
+ pocketLabelMode=validPocketLabelMode(pocketLabelInput.value);
+ try{localStorage.setItem(labelModeKey,pocketLabelMode);}catch(_){}
+ for(const board of [svg,contactLens.svg,pocketLens.svg])setPocketLabels(board,pocketLabelMode);
+};
 $('labClothToggle').onclick=()=>togglePopup('labClothMenu');$('labClothClose').onclick=()=>closePopup('labClothMenu');
 for(const b of document.querySelectorAll('[data-cloth]'))b.onclick=()=>{
  customCloth=null;warmCloth=b.dataset.cloth==='mustard';if(!warmCloth)cloth=b.dataset.cloth;applyCloth();
