@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {makeWorld,run,strikeAtSpeed} from '../physics-russian.js';
 import {pocketProfileParams} from '../pocket-profiles.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
-import {flukePots,hangingBalls} from '../shot-outcome.js';
+import {dupletBank,flukePots,hangingBalls} from '../shot-outcome.js';
 import {diagnoseMiss} from '../miss-review.js';
 import {replayPocketResolution,replayResolutionReached} from '../replay-zoom.js';
 
@@ -83,4 +83,13 @@ test('a clean pot, a lip rejection and a non-jaw rest stay distinct from hanging
  const limit=roll('strict',.0335,'TL',-.020,.40,.40);
  limit.termination='time-limit';
  assert.deepEqual(hangingBalls(limit),[]);
+});
+
+test('duplet requires one cushion on the potted object after its last ball contact',()=>{
+ const hit={kind:'ball',ids:['cue','one']},rail={kind:'rail',ids:['one']},jaw={kind:'jaw',ids:['one']};
+ const pot={kind:'pocket',ids:['one'],pocket:'TM'};
+ assert.equal(dupletBank([hit,rail,jaw,pot],pot,'cue'),rail);
+ for(const events of [[hit,jaw,pot],[hit,pot],[hit,rail,rail,pot],[hit,rail,hit,pot],[rail,pot],[hit,{kind:'rail',ids:['two']},pot]])
+  assert.equal(dupletBank(events,pot,'cue'),null);
+ assert.equal(dupletBank([hit,rail,pot],pot,'one'),null);
 });

@@ -40,7 +40,14 @@ def check_pocket_labels(table, skin):
 def check_pocket_profiles(browser,url):
     page=browser.new_page(viewport={"width":1440,"height":900})
     page.add_init_script("""(() => {
-        window.applauseRequests = 0;
+        window.applauseBursts = [];
+        window.potFinish = null;
+        document.addEventListener('DOMContentLoaded',()=>{
+            const ball = document.getElementById('lab-one');
+            new MutationObserver(()=>{
+                if(window.watchForPot && ball.style.display === 'none' && window.potFinish === null)window.potFinish=performance.now();
+            }).observe(ball,{attributes:true,attributeFilter:['style']});
+        });
         window.potFlashes = [];
         const animate = Element.prototype.animate;
         Element.prototype.animate = function(frames, opts) {
@@ -55,7 +62,7 @@ def check_pocket_profiles(browser,url):
         const play = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function() {
             if (this.hasAttribute('data-lab-applause')) {
-                window.applauseRequests++;
+                window.applauseBursts.push({at:performance.now(),source:this.src});
                 return Promise.resolve();
             }
             return play.call(this);
@@ -115,13 +122,67 @@ def check_pocket_profiles(browser,url):
             expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
             report=page.locator("#labPocketReport").text_content()
             assert ("Белый 1 → Луза 1 (левая верхняя)" in report)==(profile=="normal"),(profile,report)
-            plays = page.evaluate("window.applauseRequests")
-            assert plays == int(page.locator("#labPotted").text_content() != "0"), (profile, report, plays)
+            if profile=="normal":
+                page.wait_for_function("window.applauseBursts.length === 1")
+            bursts=page.evaluate("window.applauseBursts")
+            assert len(bursts)==int(page.locator("#labPotted").text_content()!="0"),(profile,report,bursts)
+            expect(page.locator("#labDupletTag")).to_be_hidden()
             assert page.evaluate("window.potFlashes") == [], (profile, report)
             expect(table.locator('[data-pocket-contour="pot"]')).to_have_count(0)
             if profile=="normal":
                 expect(page.locator("#labRailReplay")).to_be_visible()
                 expect(page.locator("#labRailReplay")).to_have_attribute("data-rail-pocket","TL")
+        # Known computed bank: the object reflects once from the bottom rim,
+        # then enters the top middle. No badge was shown on the direct test above.
+        page.evaluate("""() => {
+            const h=69.2*Math.PI/180,u=[Math.cos(h),Math.sin(h)];
+            const to=(x,y)=>[52+x*684/3.5,53+y*342/1.75];
+            const layout={cue:to(.8-.24*u[0],.58-.24*u[1]),one:to(.8,.58)};
+            sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,mode:'free',
+                params:{pocketProfile:'normal',rubberCompression:0,cueElevation:0,squirtDegrees:0},
+                striker:'cue',target:'one',heading:h,power:2.4,side:0,vertical:0,reality:'exact'}));
+        }""")
+        page.reload()
+        expect(page.locator("#lab-one")).to_be_visible()
+        page.evaluate("window.watchForPot=true")
+        table.focus()
+        page.keyboard.press("Space")
+        badge=page.locator("#labDupletTag")
+        expect(badge).to_be_visible(timeout=12000)
+        expect(badge).to_have_text("Ай да дуплетик!")
+        expect(badge).to_have_attribute("data-rail-pocket","BL")
+        assert badge.evaluate("e=>e.getBoundingClientRect().width>e.getBoundingClientRect().height")
+        expect(page.locator("#labPocketReport")).to_contain_text("Белый 1 → Луза 2")
+        page.wait_for_function("window.applauseBursts.length === 1")
+        result=page.evaluate("({finished:window.potFinish,burst:window.applauseBursts[0]})")
+        assert result["finished"] is not None and 205<=result["burst"]["at"]-result["finished"]<1000,result
+        assert result["burst"]["source"].endswith("/assets/pocket-snaps-five.mp3"),result
+
+        # Inspect the actual packed MP3, not just five stated offsets.
+        tones=page.evaluate("""async src=>{
+            const ac=new OfflineAudioContext(1,32000,32000);
+            const bytes=await (await fetch(src)).arrayBuffer();
+            const decoded=await ac.decodeAudioData(bytes),v=decoded.getChannelData(0),sr=decoded.sampleRate;
+            return [.039,.157,.279,.438,.623].map(t=>{
+                const from=Math.round((t-.012)*sr),len=Math.round(.025*sr),wave=v.slice(from,from+len);
+                let peak=0,later=0,edge=0;
+                for(let i=1;i<wave.length;i++){
+                    if(Math.abs(wave[i])>peak){peak=Math.abs(wave[i]);edge=i;}
+                    later+=Math.abs(wave[i]-wave[i-1]);
+                }
+                return {peak,at:from+edge,shape:later/peak};
+            });
+        }""",result["burst"]["source"])
+        assert all(t["peak"]>.10 for t in tones) and len({round(t["shape"],2) for t in tones})==5,tones
+        expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
+        assert page.evaluate("window.applauseBursts.length")==1
+        table.focus()
+        page.keyboard.press("s")
+        expect(table).to_have_attribute("data-replay-phase",__import__("re").compile(r"setup|flight"))
+        expect(badge).to_be_hidden()
+        page.wait_for_function("document.querySelector('#labTable').dataset.replayPotPhase==='fallen'",timeout=22000)
+        assert page.evaluate("window.applauseBursts.length")==1
+        page.keyboard.press("Escape")
         # Fullscreen mirror operates on the same option and updates the canvas.
         page.locator("#labFullscreen").click()
         page.locator("#labSidebarAppearance summary").click()

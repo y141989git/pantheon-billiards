@@ -33,3 +33,18 @@ export function hangingBalls(world) {
     return [{id:ball.id, pocket:p.id, x:ball.x, y:ball.y, jaw}];
   });
 }
+
+// A duplet is a true one-cushion bank of an object ball, not a jaw rattle
+// or a scratch. A subsequent ball collision starts a new path for the object.
+export function dupletBank(events,pot,striker){
+ const id=pot?.ids?.[0],end=events.indexOf(pot);
+ if(pot?.kind!=='pocket'||!id||!striker||id===striker||!pot.pocket||end<0)return null;
+ let bounce=null;
+ for(let i=end-1;i>=0;i--){
+  const event=events[i];
+  if(!event.ids?.includes(id))continue;
+  if(event.kind==='ball')return bounce;
+  if(event.kind==='rail'){if(bounce)return null;bounce=event;}
+ }
+ return null;
+}

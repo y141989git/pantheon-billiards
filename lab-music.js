@@ -15,7 +15,7 @@ const effects = Object.freeze([
 const storageKey = 'onbill-lab-audio-v1';
 const personalTrackKey = 'onbill-lab-personal-track-v1';
 const asset = file => new URL('./assets/'+file,import.meta.url).href;
-const applauseFile = 'pocket-snaps.mp3';
+const applauseFile = 'pocket-snaps-five.mp3';
 const playLabels = {
   paused: ['▶︎','Включить музыку','Включить'],
   loading: ['…','Отменить загрузку музыки','Отменить'],
@@ -35,7 +35,7 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
   }catch(_){}
   let personalTrack=null;
   try{const id=win.localStorage.getItem(personalTrackKey);if(isPersonalTrack(id))personalTrack=id;}catch(_){}
-  let music, musicObjectUrl, applause, state='paused', request=0, opener=null, localEffects=true;
+  let music, musicObjectUrl, applause, applauseTimer=0, state='paused', request=0, opener=null, localEffects=true;
   let personalTracks=[], bankBusy=false, bankLoaded=false, personalSelectionEdited=false;
   let indexedDb=null;try{indexedDb=win.indexedDB;}catch(_){}
   const bank=createPersonalMusicBank(indexedDb);
@@ -135,6 +135,7 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     render('error','Не удалось включить музыку. Попробуйте ещё раз.');
   }
   function stopApplause(){
+    win.clearTimeout(applauseTimer);applauseTimer=0;
     if(!applause)return;
     applause.pause();
     applause.remove();
@@ -268,15 +269,19 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
       },()=>failed(current));
     }catch(_){failed(current);}
   }
-  function applaud(preview=false){
+  function applaud(preview=false,delay=0){
     if(panel.hidden||(!preview&&(!settings.applause||(getEffects?!getEffects():!localEffects))))return false;
-    if(!preview&&applause&&!applause.paused&&!applause.ended)return false;
+    if(!preview&&(applauseTimer||applause&&!applause.paused&&!applause.ended))return false;
     stopApplause();
+    if(delay>0){
+      applauseTimer=win.setTimeout(()=>{applauseTimer=0;applaud(preview);},delay);
+      return true;
+    }
     const audio=doc.createElement('audio');
     audio.hidden=true;
     audio.dataset.labApplause='';
     audio.preload='none';
-    audio.volume=.42;
+    audio.volume=.37;
     audio.src=asset(applauseFile);
     applause=audio;
     panel.append(audio);
@@ -365,6 +370,7 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
   effectsToggle.addEventListener('change',()=>{
     if(setEffects)setEffects(effectsToggle.checked);
     else localEffects=effectsToggle.checked;
+    if(!effectsToggle.checked)stopApplause();
     syncOptions();
   });
   dialog.querySelector('#labSoundSnapPreview').addEventListener('click',()=>applaud(true));
@@ -391,5 +397,5 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
   render('paused');
   appendExtras(extras);
   drawPersonal();personalNotice('Проверяю локальное хранилище…');void loadPersonal();
-  return {applaud,close,open,appendExtras};
+  return {applaud,cancelApplause:stopApplause,close,open,appendExtras};
 }
