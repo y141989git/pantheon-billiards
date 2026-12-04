@@ -120,6 +120,7 @@ def check_game_training(browser, url):
         page.locator("#labFullscreen").click()
         p=page.locator("#labPanel")
         expect(p).to_have_class(re.compile("labLandscape"))
+        p.locator("#labPhoneModesToggle").tap()
         btn=p.locator(".labToolbarSession [data-session-type=game]")
         expect(btn).to_be_visible()
         btn.click()
