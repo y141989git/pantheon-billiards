@@ -38,3 +38,14 @@ test('29:07 match holdout: a faster launch improves early time but does not clos
  assert.equal(a.experimental.windows.cueAfterLeft.reason,'phase-not-reached');
  assert.ok(!a.experimental.potted.includes('target'));
 });
+test('10:22 real near-pocket miss stays a miss, but jaw is not inferred from outcome alone',()=>{
+ const fixture=JSON.parse(readFileSync(new URL('./fixtures/match-fast-holdout-03-1022.json',import.meta.url)));
+ const a=compareHoldout(fixture);
+ assert.ok(a.baseline.hitTime>.30);
+ assert.ok(a.experimental.hitTime>.216&&a.experimental.hitTime<.25);
+ assert.ok(a.experimental.windows.launchEarly.fit.speed>6.4);
+ assert.equal(a.experimental.windows.objectApproach.reason,'crosses-next-event');
+ assert.ok(!a.experimental.potted.includes('target'));
+ const firstCushion=a.experimental.physicalEvents.find(e=>e.ids.includes('target')&&e.kind!=='ball');
+ assert.equal(firstCushion.kind,'rail');
+});
