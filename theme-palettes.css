@@ -63,5 +63,3 @@ body:not(.labImmersive) #labPanel #labThemeCompact{display:none!important}
 #labPanel.labQuiet #labThemePicker button[aria-pressed=true]{border-color:#a9d8bd;box-shadow:inset 0 0 0 1px #a9d8bd}
 @media (prefers-reduced-motion:no-preference){#labThemePicker:not([hidden]){animation:onbill-theme-open .16s ease-out}@keyframes onbill-theme-open{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}}
 #labPanel.labLandscape #labGameTools>.labGameTop .labGameNav #labThemeCompact{order:2}
-
-#labThemePicker [data-theme-choice="system"]{grid-column:1/-1}

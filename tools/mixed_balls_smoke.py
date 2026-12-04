@@ -16,12 +16,13 @@ def check_mixed_balls(browser,url):
         expect(shelf.locator("#labMixedRows section")).to_have_count(3)
         expect(shelf.locator('[data-mixed-profile="pool-57"]')).to_have_count(16)
         # Exact placement coordinates through a real mouse drag, not by injecting layout.
-        for profile,name,tx,ty in (("pool-57","0",510,225),("premier-68","object",280,225),("super-pro-67","object",280,115)):
+        for profile,name,tx,ty in (("pool-57","0",510,225),("premier-68","object",280,225),("super-pro-67","object",280,185)):
             tile=shelf.locator(f'[data-mixed-profile="{profile}"][data-mixed-ball="{name}"]')
             tile.scroll_into_view_if_needed()
             dest=page.locator("#labTable").evaluate("""(el,[x,y])=>{
               const p=new DOMPoint(x,y).matrixTransform(el.getScreenCTM());return [p.x,p.y];
             }""",[tx,ty])
+            assert 0<dest[0]<page.viewport_size["width"] and 0<dest[1]<page.viewport_size["height"], (profile,dest)
             r=tile.bounding_box()
             page.mouse.move(r["x"]+r["width"]/2,r["y"]+r["height"]/2)
             page.mouse.down()

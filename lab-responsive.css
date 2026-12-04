@@ -2443,10 +2443,3 @@ body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([
   background:rgba(10,27,26,.23);color:var(--lab-quiet-ink);border-color:var(--lab-quiet-line);
 }
 #labPanel #labQuietCutValue{background:rgba(10,27,26,.23)}
-
-#labPanel #labRetryCutRail:not([hidden]){
- white-space:normal;line-height:1.04;padding:0 5px;
- color:#fff6e2;background:#184437;border-color:#a9d8bd;
- pointer-events:none;z-index:16;
-}
-#labPanel #labRetryCutRail[hidden]{display:none!important}

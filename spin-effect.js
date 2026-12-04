@@ -99,11 +99,11 @@ export function mountSpinEffect(svg,keys,coords,scale){
   // A long timeline seek/frame stall should not throw an arrow across the ball.
   const dt=time===null?0:Math.min(.12,world.time-time);
   time=world.time;
-  const remaining=new Set(nodes.keys()),reduced=motion?.matches??false;
+  const remaining=new Set(nodes.keys()),radius=world.c.radius*scale,reduced=motion?.matches??false;
   for(const ball of world.balls){
    const n=nodes.get(ball.id);if(!n)continue;remaining.delete(ball.id);
-   const previous=n.spin,physicalRadius=Number.isFinite(ball.radius)&&ball.radius>0?ball.radius:world.c.radius;
-   const p=spinProjection(ball,true,previous?.direction,physicalRadius),radius=physicalRadius*scale;
+   const previous=n.spin;
+   const p=spinProjection(ball,true,previous?.direction,world.c.radius);
    if(!p){reset(n);continue;}
    // An ellipse's axes are identical after a half turn. Keep the nearest
    // representation when the planar spin vector crosses that branch cut.
