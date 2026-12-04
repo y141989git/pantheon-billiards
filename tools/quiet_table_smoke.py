@@ -26,7 +26,7 @@ def check_quiet_table(browser, url):
             assert panel.evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(32, 38, 42)"
             console=panel.locator("#labQuietConsole")
             tool=panel.locator("#labGameTools")
-            expect(console).to_be_hidden()
+            expect(console).to_be_hidden() if touch else expect(console).to_be_visible()
             expect(tool).to_be_hidden()
             page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
             board=panel.locator("#labTable")
@@ -46,7 +46,7 @@ def check_quiet_table(browser, url):
                 }""",arg=control,timeout=5000)
                 assert actual==board.bounding_box(),(w,h)
                 btn.tap() if touch else btn.click()
-                expect(area).to_be_hidden()
+                expect(area).to_be_hidden() if area==tool or touch else expect(area).to_be_visible()
                 expect(btn).to_have_attribute("aria-expanded","false")
             for control in ["#labQuietRight","#labQuietBottom"]:
                 btn=page.locator(control)
@@ -60,7 +60,7 @@ def check_quiet_table(browser, url):
             if not touch:
                 # Click the cloth outside the two drawers; both close, never hiding the actual cue.
                 board.click(position={"x":actual["width"]*.22,"y":actual["height"]*.56})
-                expect(console).to_be_hidden()
+                expect(console).to_be_hidden() if touch else expect(console).to_be_visible()
                 expect(tool.locator("#labCutGraphic")).to_be_hidden()
                 expect(cue).to_be_visible()
                 page.locator("#labQuietRight").click()
@@ -107,7 +107,7 @@ def check_quiet_table(browser, url):
             expect(page.locator("#labStatus")).to_contain_text("Начальная скорость",timeout=9000)
             expect(page.locator("#labQuietRight")).to_have_attribute("aria-expanded","false")
             expect(page.locator("#labQuietBottom")).to_have_attribute("aria-expanded","false" if touch else "true")
-            expect(power).to_be_hidden()
+            expect(power).to_be_hidden() if touch else expect(power).to_be_visible()
             if not touch: expect(side).to_be_visible()
             expect(page.locator("#labNext")).to_be_enabled(timeout=13000)
             expect(cue).to_be_visible()

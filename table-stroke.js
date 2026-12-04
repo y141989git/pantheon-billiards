@@ -20,3 +20,10 @@ export function tableReleaseDraw(back,bridge){
  const travel=Math.max(.001,Math.min(bridge,back));
  return {travel,ready:bridge>0&&back>=bridge-.008};
 }
+
+// A narrow strip alongside the actual cue steals neither ball taps nor box
+// selection elsewhere. The same geometry works in any direction.
+export function nearTableCue(tip,point,heading,length,tolerance=.12){
+ const {back,cross}=tableStrokeProjection(tip,point,heading);
+ return back>=-.015&&back<=length+.025&&Math.abs(cross)<=tolerance;
+}

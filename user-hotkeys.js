@@ -106,8 +106,8 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
  const getHint=id=>Object.hasOwn(structuralHints,id)?structuralHints[id]:Object.hasOwn(codes,id)?formatHotkey(codes[id]):undefined;
  const buttonBindings={
   labStrike:['labStrike'],
-  labReplay:['labReplay','labMissReplay','labLiveReplay'],
-  labReset:['labReset'],labRemove:['labRemove'],labShotBack:['labShotBack'],labShotForward:['labShotForward'],
+  labReplay:['labQuietReplay','labReplay','labMissReplay','labLiveReplay'],
+  labReset:['labReset'],labRemove:['labRemove'],labShotBack:['labShotBack','labQuietBack'],labShotForward:['labShotForward','labQuietForward'],
   labLiftCue:['labLiftCue'],
   labFullscreen:commands.labFullscreen.targets,
  };

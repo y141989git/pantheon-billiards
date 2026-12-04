@@ -289,13 +289,14 @@ def check_fullscreen_replay_dock(browser, url):
                 board.focus()
                 page.keyboard.press("s")
                 expect(dock).to_be_visible()
-            assert dock.evaluate("""e=>{
+            page.wait_for_function("""()=>{
                 const board=document.querySelector('#labTable').getBoundingClientRect();
+                const e=document.querySelector('#labReplayDock');
                 const p=e.querySelector('#labMissLens').getBoundingClientRect();
                 const c=e.querySelector('#labContactLens').getBoundingClientRect();
                 return p.width>0&&c.width>0&&board.right<=p.left+1&&board.right<=c.left+1
                     &&p.bottom<=c.top&&c.right<=innerWidth+1&&c.bottom<=innerHeight+1;
-            }"""),quiet
+            }""")
         page.locator("#labMissLensClose").click()
         expect(dock).to_be_hidden()
     finally:
