@@ -1323,3 +1323,44 @@ body.labImmersive #labPanel.labLandscape.labPhone:not([hidden]) .labGameBody{
   padding-inline:4px!important
  }
 }
+/* An independent tray in the scrolling right pane, never in the table grid. */
+#labPanel #labTrainingTray:not([hidden]){
+ display:block;padding:6px;border:1px solid var(--line,#c9dee7);border-radius:8px;
+ background:var(--panel,#fff);color:var(--text,#17374b);
+}
+#labTrainingTray summary{cursor:pointer;font-size:.86em;font-weight:760;white-space:nowrap}
+#labTrainingTrayCount{border-radius:7px;padding:1px 5px;background:#156653;color:#fff;font-size:.84em}
+#labTrainingTray p{font-size:.77em;line-height:1.28;margin:5px 0}
+#labTrainingTrayProgress{font-weight:690}
+#labTrainingTrayMessage:empty{display:none}
+#labTrainingTrayGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+ background:var(--surface-f4faff,#f4faff);padding:4px;border-radius:7px}
+#labPanel #labTrainingTrayGrid button{
+ padding:2px!important;display:grid;place-items:center;min-height:31px;
+ border:1px solid var(--line,#c9dee7);border-radius:7px;background:var(--panel,#fff);touch-action:none
+}
+#labTrainingTrayGrid [data-state=available]:not(:disabled){cursor:grab}
+#labTrainingTrayGrid [data-state=available] .labTrainingTrayBall{
+ aspect-ratio:1;width:min(100%,26px);display:grid;place-items:center;border-radius:50%;
+ border:1px solid #927234;background:radial-gradient(circle at 30% 23%,#fff5ba,#f5c35a 62%,#d89b2a);
+ color:#1e2429;font:bold 10px/1 system-ui,sans-serif;pointer-events:none
+}
+#labTrainingTrayGrid [data-role=target][data-state=available] .labTrainingTrayBall{
+ border-color:#a8b4bc;background:radial-gradient(circle at 30% 23%,#fff,#edf0ee 67%,#c0c9cc)
+}
+#labTrainingTrayGrid button:is([data-state=placed],[data-state=used]){
+ opacity:1!important;box-shadow:inset 0 1px 4px #0e233a30
+}
+#labTrainingTrayGrid :is([data-state=placed],[data-state=used]) .labTrainingTrayBall{
+ aspect-ratio:1;width:min(100%,26px);display:grid;place-items:center;border-radius:50%;
+ border:1px dashed var(--line,#94a8b1);color:var(--text,#17374b);opacity:.65;font:bold 9px/1 system-ui,sans-serif
+}
+#labTrainingTrayGrid button[aria-pressed=true]:not(:disabled){outline:2px solid #1c806c;outline-offset:-2px}
+#labTrainingTray .labTrainingTrayActions{display:flex;flex-wrap:wrap;gap:4px}
+#labPanel #labTrainingTray .labTrainingTrayActions button{padding:3px 6px;font-size:.75em;min-height:25px}
+[data-training-tray-visual]{pointer-events:none}
+[data-training-tray-visual] text{
+ fill:#fff3ba;stroke:#06231d;stroke-width:2px;paint-order:stroke;stroke-linejoin:round;
+ dominant-baseline:middle;text-anchor:middle;font:700 10.5px system-ui,sans-serif
+}
+[data-training-tray-visual] text[data-role=target]{fill:#f4fffe}

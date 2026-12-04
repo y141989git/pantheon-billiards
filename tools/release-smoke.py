@@ -43,6 +43,7 @@ from dark_contrast_smoke import check_dark_contrast
 from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
 from training_pairs_smoke import check_training_pairs
+from training_tray_smoke import check_training_tray
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from window_desk_smoke import check_window_desk
@@ -1215,6 +1216,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_quick_pot(browser, f"http://127.0.0.1:{server.server_port}/")
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
     check_training_pairs(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_training_tray(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_window_desk(browser, f"http://127.0.0.1:{server.server_port}/")

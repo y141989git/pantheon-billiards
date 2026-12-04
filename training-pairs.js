@@ -43,7 +43,7 @@ export function createTrainingPairs(){
  };
 }
 
-export function mountTrainingPairs(root,board,drill,{state,label,aim,close,focus,hint}){
+export function mountTrainingPairs(root,board,drill,{state,label,aim,close,focus,hint,onStart=()=>{}}){
  const option=(value,text)=>{const el=document.createElement('option');el.value=value;el.textContent=text;return el;};
  const find=id=>root.querySelector('#'+id);
  const count=find('labTrainingCount'),status=find('labTrainingProgress'),list=find('labTrainingPairsList');
@@ -159,7 +159,7 @@ export function mountTrainingPairs(root,board,drill,{state,label,aim,close,focus
  };
  start.onclick=()=>{
   if(drill.view().running){drill.pause();render();hint(note());return;}
-  if(drill.start()){render();setFocus();}
+  if(drill.start()){onStart();render();setFocus();}
  };
  skip.onclick=()=>{if(drill.skip()){render();setFocus();}};
  use.onclick=setFocus;
