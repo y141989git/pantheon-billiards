@@ -3,7 +3,9 @@ import {createPersonalMusicBank,isPersonalTrack,personalMusicAccept} from './lab
 const tracks = Object.freeze([
   {id:'bar', title:'Бильярд в баре', file:'after-the-break-lofi.mp3'},
   {id:'beach', title:'Бильярд на пляже', file:'billiards-beach-lofi.mp3'},
-  {id:'tournament', title:'Бильярд на соревнованиях', file:'billiards-tournament-lofi.mp3'}
+  {id:'tournament', title:'Бильярд на соревнованиях', file:'billiards-tournament-lofi.mp3'},
+  {id:'midnight-chalk', title:'Мел после полуночи · лоуфай-джаз', file:'onbill-midnight-chalk.mp3'},
+  {id:'blue-velvet', title:'Синий бархат · смуз-джаз', file:'onbill-blue-velvet.mp3'}
 ]);
 const effects = Object.freeze([
   ['cue','Удар кия'],
@@ -60,7 +62,7 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
           <input type="range" id="labMusicVolume" min="0" max="100" step="1">
         </label>
         <p id="labSoundPlaybackStatus" class="labSoundPlaybackStatus" role="status" hidden></p>
-        <p class="labSoundHint labMusicQueueHint">Встроенные треки идут по кругу. Свой выбранный трек повторяется.</p>
+        <p class="labSoundHint labMusicQueueHint">Встроенные композиции играют по очереди. Свой выбранный трек повторяется.</p>
         <details class="labPersonalMusic">
           <summary>Моя музыка</summary>
           <p id="labPersonalMusicHelp" class="labSoundHint">Копии файлов хранятся только в этом браузере. На сервер не отправляются. Очистка данных сайта удалит эти копии. До 20 треков, 30 МБ на файл, 120 МБ всего.</p>

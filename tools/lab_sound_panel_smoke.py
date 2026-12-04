@@ -8,6 +8,8 @@ def check_lab_sound_panel(browser, url):
         "after-the-break-lofi.mp3",
         "billiards-beach-lofi.mp3",
         "billiards-tournament-lofi.mp3",
+        "onbill-midnight-chalk.mp3",
+        "onbill-blue-velvet.mp3",
     )
     for width, height, touch in ((1370, 900, False), (390, 760, True), (820, 390, True)):
         page = browser.new_page(viewport={"width": width, "height": height},
@@ -40,7 +42,7 @@ def check_lab_sound_panel(browser, url):
         if width>1000:assert frame['x']>width*.55, frame
         if frame['height']-frame['anchorBottom']>189:assert frame['top']>=frame['anchorBottom'], frame
         track = panel.locator("#labMusicTrack")
-        expect(track.locator("option")).to_have_text(["Бильярд в баре", "Бильярд на пляже", "Бильярд на соревнованиях"])
+        expect(track.locator("option")).to_have_text(["Бильярд в баре", "Бильярд на пляже", "Бильярд на соревнованиях", "Мел после полуночи · лоуфай-джаз", "Синий бархат · смуз-джаз"])
         assert not music_requests
 
         # A modal keyboard action does not launch a shot. The legacy lab
@@ -70,6 +72,20 @@ def check_lab_sound_panel(browser, url):
         assert not any(suffixes[2] in item for item in music_requests)
         getattr(panel.get_by_role("button", name="Включить музыку"), operator)()
         expect(panel.locator("#labSoundPlaybackStatus")).to_contain_text("Бильярд на соревнованиях", timeout=9000)
+
+        if not touch or width > height:
+            for mid, title, filename, runtime in (
+                    ("midnight-chalk", "Мел после полуночи", suffixes[3], 312.77),
+                    ("blue-velvet", "Синий бархат", suffixes[4], 296.78)):
+                track.select_option(mid)
+                expect(panel.locator("#labSoundPlaybackStatus")).to_contain_text(title, timeout=10000)
+                jazz = page.locator("audio[data-lab-soundtrack]")
+                expect(jazz).to_have_attribute("src", re.compile(filename))
+                page.wait_for_function(
+                    """d=>{const a=document.querySelector('[data-lab-soundtrack]');
+                       return !!a && !a.loop && !a.paused && Math.abs(a.duration-d)<1 && a.currentTime>.04}""",
+                    arg=runtime, timeout=10000)
+                assert jazz.count()==1
 
         effect = panel.get_by_role("checkbox", name="Эффекты игры")
         applause = panel.get_by_role("checkbox", name="Щелчки пальцами после забития")
