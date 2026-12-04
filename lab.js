@@ -922,7 +922,7 @@ for(const p of pocketDefs){const shape=svg.querySelector('[data-pocket-shape="'+
  shape.append(contour);
 }for(const p of pocketDefs){const node=document.createElementNS(ns,'circle'),x=field.x+(p.x+p.nx*.05)*S,y=field.y+(p.y+p.ny*.05)*S;for(const [k,v] of Object.entries({cx:x,cy:y,r:15,fill:'transparent',stroke:'transparent','stroke-width':2,'data-pocket-hit':p.id,role:'button','aria-label':'Выбрать лузу '+p.id}))node.setAttribute(k,v);svg.append(node);pocketNodes.set(p.id,node);}// Small, un-clipped table-space proof markers. They are never used by the
 // live-result renderer, and cannot intercept pointer/touch on the table.
-const jawForecastLayer=markEl('g',{'pointer-events':'none','aria-hidden':'true','data-quiet-guide':''});
+const jawForecastLayer=markEl('g',{'pointer-events':'none','aria-hidden':'true','data-quiet-jaw-guide':''});
 svg.append(jawForecastLayer);
 const jawForecasts=new Map();
 for(const p of pocketDefs){

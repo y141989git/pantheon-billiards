@@ -1954,7 +1954,7 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
 /* Quiet table on tablets and roomy desktops: four always-ready controls.
    The original bottom/right drawers still expose the longer controls. */
 #labQuietConsole .labQuietMini{display:none!important}
-#labPanel.labQuiet[data-guide-mode=off] #labTable :is([data-quiet-guide],[data-aim-overlay],[data-aim-handle]){visibility:hidden!important}
+#labPanel.labQuiet[data-guide-mode=off] #labTable :is([data-quiet-guide],[data-quiet-jaw-guide],[data-aim-overlay],[data-aim-handle]){visibility:hidden!important}
 #labPanel #labQuietGuides{
  position:absolute;bottom:4px;left:8px;min-height:32px!important;font-size:12px;
 }
