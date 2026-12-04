@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {actualReplayPot,makeReplayTimeline,replayWorldAt} from '../replay-timeline.js';
+import {actualReplayPot,makeReplayTimeline,replayWorldAt,stepReplayOffset} from '../replay-timeline.js';
 import {makeWorld,step,setTableCue} from '../physics-russian.js';
 import {strikeExecution} from '../break-2615.js';
 
@@ -31,4 +31,27 @@ test('an actual svoyak still chooses its destination when the target is another 
  const pockets=[{id:'TR',x:3.5,y:0},{id:'BM',x:1.75,y:1.75}];
  const pot={kind:'pocket',pocket:'BM',ids:['cue'],time:1};
  assert.equal(actualReplayPot({pockets},[pot],{...shot,target:'one'})?.pocket,'BM');
+});
+
+test('timeline exposes lead-in and early seek before calculating the full shot',()=>{
+ const partial=[];
+ const final=makeReplayTimeline(shot,p=>partial.push(p));
+ assert.equal(partial[0].duration,0);
+ assert.equal(partial[0].frames.length,1);
+ assert.equal(partial[0].events.length,0);
+ assert.ok(partial[1].duration<final.duration);
+ for(const p of partial){
+  assert.deepEqual(replayWorldAt(p,p.duration).balls,replayWorldAt(final,p.duration).balls);
+  assert.deepEqual(p.events,final.events.filter(e=>e.time<=p.duration+1e-8));
+ }
+ assert.deepEqual(final,makeReplayTimeline(shot));
+});
+test('review arrows step a frame at 60 fps without accumulating rounding drift',()=>{
+ let offset=0;
+ for(let i=0;i<60;i++)offset=stepReplayOffset(offset,1,3000);
+ assert.equal(offset,1000);
+ for(let i=0;i<60;i++)offset=stepReplayOffset(offset,-1,3000);
+ assert.equal(offset,0);
+ assert.equal(stepReplayOffset(0,-1,3000),0);
+ assert.equal(stepReplayOffset(3000,1,3000),3000);
 });

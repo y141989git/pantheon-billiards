@@ -11,7 +11,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=242';
+import {releases} from './history.js?v=243';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -29,7 +29,7 @@ import {emptyBallSpot,randomBallSpot,clothLaunchMark} from './table-session.js?v
 import {TRAINING_RESPOT_KEY,planTrainingRespot,trainingPlacementPose,mountTrainingPlacement} from './training-respot.js?v=1';
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw,nearTableCue} from './table-stroke.js?v=220';
 import {createReplayPreshot} from './replay-preshot.js?v=228';
-import {actualReplayPot,replayWorldAt} from './replay-timeline.js?v=242';
+import {actualReplayPot,replayWorldAt,stepReplayOffset} from './replay-timeline.js?v=243';
 import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS,CONTACT_SPARK_MS,pinnedContactFrame} from './replay-zoom.js?v=239-mixed';
 import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket,trainingRetryCut,trainingRetryGoal} from './miss-review.js?v=239';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
@@ -436,6 +436,7 @@ contactLens.box.append(contactOptions);
 replayDock.append(pocketLens.box,contactLens.box,replayControls);replayTools.prepend(replayDock);
 const lensRate=$('labLensRate'),lensPlay=$('labLensPlay'),lensPause=$('labLensPause'),lensSeek=$('labLensSeek'),lensTime=$('labLensTime'),keepImpact=$('labKeepImpact'),contactSpinToggle=$('labContactSpin');
 lensRate.innerHTML=$('labReplayRate').innerHTML;
+lensSeek.title='← / → — кадр назад / вперёд · Пробел — пауза / продолжить';
 try{keepImpact.checked=localStorage.getItem('onbill-replay-keep-impact-v1')!=='off';}catch(_){}
 keepImpact.onchange=()=>{try{localStorage.setItem('onbill-replay-keep-impact-v1',keepImpact.checked?'on':'off');}catch(_){}paintReviewLens();};
 try{contactSpinToggle.checked=localStorage.getItem('onbill-replay-contact-spin-v1')!=='off';}catch(_){}
@@ -443,8 +444,8 @@ contactSpinToggle.onchange=()=>{
  try{localStorage.setItem('onbill-replay-contact-spin-v1',contactSpinToggle.checked?'on':'off');}catch(_){}
  paintReviewLens();
 };
-const replayTimelineClient=createPhysicsClient(()=>new Worker(new URL('./replay-timeline-worker.js?v=242',import.meta.url),{type:'module'}));
-let requestedSeek=null,seekFrame=0;
+const replayTimelineClient=createPhysicsClient(()=>new Worker(new URL('./replay-timeline-worker.js?v=243',import.meta.url),{type:'module'}));
+let requestedSeek=null,seekFrame=0,replayTimelineCache=null;
 function replayPlaybackPaused(paused){
  const view=replayView;if(!view||!world||clock.paused===paused)return;
  cancelAnimationFrame(raf);raf=0;clock.pause(paused);
@@ -488,7 +489,7 @@ function syncReplayControls(view){
  lensSeek.disabled=false;
  if(requestedSeek===null&&lensSeek.value!==String(ms))lensSeek.value=String(ms);
  const clockText=n=>(n/1000).toLocaleString('ru-RU',{minimumFractionDigits:1,maximumFractionDigits:1})+' с';
- const text=clockText(ms)+' / '+clockText(max);
+ const text=clockText(Math.min(ms,max))+' / '+clockText(max)+(view.timelineComplete?'':' · расчёт…');
  if(lensTime.textContent!==text){lensTime.textContent=text;lensSeek.setAttribute('aria-valuetext',text);}
 }
 function startReplayTimeline(view,balls,params,review,selected){
@@ -504,16 +505,40 @@ function startReplayTimeline(view,balls,params,review,selected){
   }
  };
  if(view.knownEvents)select(view.knownEvents);
- void replayTimelineClient.request('timeline',[{balls,striker:view.snap.striker,params,execution:view.execution,orientations:view.snap.orientations}]).then(result=>{
-  if(result.cancelled||!world||replayView!==view)return;
-  view.timeline=result.value;
+ const accept=(timeline)=>{
+  if(!world||replayView!==view)return;
+  view.timeline=timeline;view.timelineComplete=true;
   view.knownEvents??=view.timeline.events;
   view.confirmedContact??=firstReplayImpact(view.knownEvents,view.snap.striker,world.c.radius,0,view.radii);
   select(view.knownEvents);
   if(!view.resolution)view.resolution=replayPocketResolution({...world,running:false,termination:view.timeline.termination,events:view.knownEvents},view.snap,review);
   selectReplayFocus(null);
   draw();
+ };
+ if(replayTimelineCache?.snap===view.snap){accept(replayTimelineCache.timeline);return;}
+ const partial=(timeline)=>{
+  if(!world||replayView!==view)return;
+  view.timeline=timeline;
+  syncReplayControls(view);
+  if(view.pendingFrameStep){
+   const direction=view.pendingFrameStep;view.pendingFrameStep=0;
+   moveReplayFrame(direction);
+  }
+ };
+ void replayTimelineClient.request('timeline',[{balls,striker:view.snap.striker,params,execution:view.execution,orientations:view.snap.orientations}],partial).then(result=>{
+  if(result.cancelled||!world||replayView!==view)return;
+  replayTimelineCache={snap:view.snap,timeline:result.value};
+  accept(result.value);
  }).catch(()=>{if(replayView===view){view.timelineFailed=true;draw();}});
+}
+function moveReplayFrame(direction){
+ const view=replayView;if(!view||!world)return;
+ replayPlaybackPaused(true);
+ if(!view.timeline){view.pendingFrameStep=direction;return;}
+ const ms=Math.round(view.pre?.elapsed??(view.leadMs+world.time*1000));
+ const max=Math.max(1,Math.round(view.leadMs+view.timeline.duration*1000));
+ cancelAnimationFrame(seekFrame);seekFrame=0;requestedSeek=null;
+ seekReplay(stepReplayOffset(Math.min(ms,max),direction,max));
 }
 function seekReplay(ms){
  const view=replayView,data=view?.timeline;if(!data||!world)return;
@@ -521,7 +546,7 @@ function seekReplay(ms){
  view.pausedAt=now;dropClock=now;
  view.pre=inSetup?view.makePre():null;
  view.pre?.seek(ms);
- world=inSetup?view.makeWorld():replayWorldAt(data,ms>=Number(lensSeek.max)?data.duration:(ms-view.leadMs)/1000);
+ world=inSetup?view.makeWorld():replayWorldAt(data,ms>=Math.round(view.leadMs+data.duration*1000)?data.duration:(ms-view.leadMs)/1000);
  if(inSetup){world.running=true;mouseStroke.finish();mouseStroke.setAutoTravel(view.pre.gap/1000);}
  else if(svg.dataset.replayPhase==='setup'&&!view.execution.handThrow){
   mouseStroke.setAutoTravel(0);mouseStroke.startFlight(view.launchSpeed,view.launchSpeed,view.execution.power,!view.execution.matchBreak);
@@ -3799,6 +3824,16 @@ document.addEventListener('pointerdown',e=>{
  cancelCharge();draw();$('labStatus').textContent='Набор силы отменён.';
 },true);
 document.addEventListener('keydown',e=>{
+ if(replayView&&!$('labPanel').hidden&&!e.isComposing&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&
+    !e.target?.closest?.('textarea,input:not([type=range]):not([type=checkbox]),[contenteditable]:not([contenteditable=false])')&&
+    !document.querySelector('dialog[open]')){
+  if(userHotkeys?.matches('labReplay',e)){consume(e);if(!e.repeat)endReplay();return;}
+  if(e.code==='Space'||e.key===' '){consume(e);if(!e.repeat)replayPlaybackPaused(!clock.paused);return;}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   if(e.target?.closest?.('select'))return; // preserve native speed selection
+   consume(e);moveReplayFrame(e.key==='ArrowLeft'?-1:1);return;
+  }
+ }
  updateChargeShift(e);
  updatePowerHoldShift(e);
  if(e.key==='Escape'&&spaceCharge&&!$('labPanel').hidden){

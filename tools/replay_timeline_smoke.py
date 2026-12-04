@@ -5,6 +5,24 @@ from playwright.sync_api import expect
 def check_replay_timeline(browser,url):
     page=browser.new_page(viewport={"width":1440,"height":920},service_workers="block")
     try:
+        page.add_init_script("""(() => {
+          const NativeWorker=window.Worker;
+          window.replayFinalDelivered=false;
+          window.replayWorkersStarted=0;
+          window.Worker=class extends NativeWorker {
+            constructor(url,options) {
+              super(url,options);
+              if(!String(url).includes('replay-timeline-worker')) return;
+              window.replayWorkersStarted++;
+              let listener;
+              Object.defineProperty(this,'onmessage',{set(fn){listener=fn;}});
+              this.addEventListener('message',e=>{
+                if(e.data.progress){listener?.(e);return;}
+                setTimeout(()=>{window.replayFinalDelivered=true;listener?.(e);},900);
+              });
+            }
+          }
+        })()""")
         page.goto(url+"#lab")
         expect(page.locator("#labPowerKeyHint")).to_have_text("Пробел / Enter — удар")
         expect(page.locator("#labPullCaption")).to_have_text("Шкала набора силы")
@@ -37,6 +55,19 @@ def check_replay_timeline(browser,url):
         pause=dock.locator("#labLensPause")
         play=dock.locator("#labLensPlay")
         expect(contact).to_have_attribute("data-camera-ready","")
+        expect(seek).to_be_enabled()
+        assert not page.evaluate("window.replayFinalDelivered"), "seeking waited for the full result"
+        page.keyboard.press("Space")
+        expect(play).to_be_enabled()
+        page.keyboard.press("ArrowRight")
+        first=int(seek.input_value())
+        page.keyboard.press("ArrowRight")
+        second=int(seek.input_value())
+        assert 15<=second-first<=18,(first,second)
+        page.keyboard.press("ArrowLeft")
+        assert int(seek.input_value())==first
+        page.keyboard.press("Space")
+        expect(pause).to_be_enabled()
         expect(pocket).to_have_attribute("data-lens-pocket","TM",timeout=10000)
         expect(pocket.locator("figcaption")).to_contain_text("№2")
         pause.click()
@@ -66,7 +97,13 @@ def check_replay_timeline(browser,url):
         play.click()
         expect(pause).to_be_enabled()
         page.wait_for_function("""before=>Number(document.querySelector('#labContactLens').dataset.replayTime)>Number(before)""",arg=t)
-        page.locator("#labContactLensClose").evaluate("el=>el.click()")
+        page.keyboard.press("s")
+        expect(dock).to_be_hidden()
+        expect(page.locator("#labTable")).not_to_have_attribute("data-replay-phase","flight")
+        page.locator("#labOpenFavoriteShots").click()
+        page.locator("#labFavoriteShotsDialog").get_by_role("button",name="Slow Mo").click()
+        expect(seek).to_be_enabled()
+        page.keyboard.press("s")
         expect(dock).to_be_hidden()
     finally:
         page.close()
