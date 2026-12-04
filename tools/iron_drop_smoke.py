@@ -30,6 +30,8 @@ def check_iron_drop(browser,url):
   page.locator('#labTable').focus()
   page.keyboard.press('Space')
   expect(page.locator('#labPocketReport')).to_contain_text('под железо',timeout=12000)
+  expect(page.locator('#labTable [data-pocket-contour="pot"]')).to_have_count(0)
+  expect(page.locator('#labTable [data-pocket-contour="focus"]')).to_have_count(6)
   expect(page.locator('#labNext')).to_be_enabled(timeout=12000)
   raw=page.evaluate('window.samples')
   def entry(t):

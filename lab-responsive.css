@@ -983,8 +983,7 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
  align-content:start;
 }
 
-/* Keep the accessible pocket control, but draw keyboard focus and successful
-   pots on the geometry of the well instead of a native rectangular outline. */
+/* Follow the pocket outline for keyboard focus, rather than a rectangle. */
 #labTable [data-pocket-hit]:focus{outline:none!important;box-shadow:none!important}
 #labTable [data-pocket-contour]{
  opacity:0;pointer-events:none;fill:none;stroke-width:1.75;stroke-linejoin:round;
@@ -998,10 +997,7 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 #labTable:has([data-pocket-hit=BR]:focus-visible) [data-pocket-shape=BR] [data-pocket-contour=focus],
 #labTable:has([data-pocket-hit=BM]:focus-visible) [data-pocket-shape=BM] [data-pocket-contour=focus],
 #labTable:has([data-pocket-hit=BL]:focus-visible) [data-pocket-shape=BL] [data-pocket-contour=focus]{opacity:1}
-#labTable [data-pocket-contour=pot]{
- stroke:#a9fb79;fill:#8ff45b;fill-opacity:.16;
- filter:drop-shadow(0 0 2.2px #9bec70);
-}
+
 
 body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>#labSandboxOptions:not([hidden]){
  position:sticky;top:0;z-index:2;background:var(--surface-f4faff,#f4faff);
