@@ -70,6 +70,14 @@ def check_replay_zoom(browser, url, output):
         contact = page.locator("#labContactLens")
         expect(contact).to_be_visible(timeout=5000)
         expect(contact.locator("figcaption")).to_contain_text("Касание шаров")
+        cue_dots=page.evaluate("""()=>{
+          const read=g=>[...(g?.querySelectorAll('[data-cue-rotor]')??[])].map(n=>
+            n.style.display==='none'?null:[n.getAttribute('cx'),n.getAttribute('cy'),n.getAttribute('transform')]);
+          const live=read(document.querySelector('#lab-cue'));
+          const zoom=read(document.querySelector('#labContactLens [data-ball=cue]'));
+          return {count:zoom.length,matching:JSON.stringify(zoom)===JSON.stringify(live)};
+        }""")
+        assert cue_dots == {"count":6,"matching":True},cue_dots
         expect(lens).to_be_hidden()
         expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
         expect(lens.locator("figcaption")).to_contain_text("Подход к лузе")

@@ -63,6 +63,7 @@ def check_sandbox_throw(browser, url):
         p.keyboard.up('Shift')
         expect(status).to_contain_text("дуга влево")
         table.focus();p.keyboard.press('p')
+        p.locator('#labSpinEffect').evaluate("el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));}")
         for direction,name in [(1,'cw'),(-1,'ccw')]:
             x,y=table_pos(0,0)
             r=20

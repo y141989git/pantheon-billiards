@@ -1116,3 +1116,59 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
  color:#f8fff8;background:#174d3e;border:1px solid #9dc9aa;border-radius:6px;
 }
 #labPanel #labLiftCue:focus-visible{outline:2px solid #ffe394;outline-offset:1px}
+
+/* Desktop desk: keep the two stroke rows out of the tools' scrollport. */
+@media(min-width:840px) and (pointer:fine){
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labDeskHeaderOpen){
+  grid-template-rows:max-content minmax(0,1fr)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive.labDeskHeaderOpen{
+  grid-template-rows:max-content max-content max-content minmax(0,1fr)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labLandscape)>#labFocusBar{
+  position:relative;inset:auto;min-width:0;align-items:center;justify-content:flex-end;
+ }
+ #labFocusBar>#labFullscreenVersion{
+  display:block;position:static;align-self:center;white-space:nowrap;padding:1px 5px;
+  color:var(--muted,#3d5d70);font-size:clamp(9px,.8vw,11px);font-variant-numeric:tabular-nums;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameTools{padding-top:6px!important}
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labLeftColumn{
+  grid-template-rows:min(var(--lab-pinned-board-height,50dvh),max(0px,calc(100% - clamp(170px,20dvh,190px)))) minmax(0,1fr)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labLeftColumn .labGameBottom{
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:max-content max-content minmax(0,1fr)!important;
+  overflow:hidden!important;align-content:stretch!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labMouseStrokePanel{
+  min-height:max-content!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labDeskToolsScroll:not([hidden]){
+  grid-area:3/1/4/-1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+  touch-action:pan-y;scrollbar-width:thin;scrollbar-gutter:stable;
+  display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr) minmax(0,.7fr) minmax(0,1.5fr);
+  align-content:start;align-items:center;gap:3px 5px;padding:2px 0 3px;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labDeskToolsScroll>.labControls{
+  grid-area:auto / 1 / auto / -1!important;display:flex!important;flex-wrap:wrap!important;
+  gap:2px 4px!important;margin:0!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labDeskToolsScroll>.labControls :is(button,select){
+  min-height:23px!important;padding:2px 5px!important;font-size:clamp(10px,.85vw,13px)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labDeskToolsScroll>.labShelfWrap{
+  grid-area:auto / 1!important;gap:3px!important;margin:0!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labDeskToolsScroll>:is(#labRouteSequence,#labAutoAimStatus,#labStatus){
+  grid-area:auto / auto!important;min-width:0;font-size:clamp(9px,.74vw,11px)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive[data-session-type=sandbox] .labLeftColumn .labGameBottom{
+  grid-template-rows:minmax(0,1fr)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive[data-session-type=sandbox] #labDeskToolsScroll:not([hidden]){
+  grid-area:1/1/2/-1;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive #labDeskToolsScroll>#labSandboxOptions:not([hidden]){
+  grid-area:auto / 1 / auto / -1!important;
+ }
+}

@@ -49,6 +49,17 @@ def check_fixed_fullscreen_table(browser, url):
 
             lower=screen.locator(".labGameBottom")
             essentials_fit("initial")
+            if not touch:
+                placement=page.evaluate("""()=>{
+                  const q=s=>document.querySelector(s),b=s=>q(s).getBoundingClientRect();
+                  const side=b('#labMouseStroke'), power=b('.labPullShot'), sc=b('#labDeskToolsScroll');
+                  const badge=b('#labFullscreenVersion'), bar=b('#labFocusBar'), table=b('#labTable');
+                  return {sc:sc.top,side:side.bottom,power:power.bottom,sideTop:side.top,
+                    badge:badge.left,bar:bar.bottom,board:table.top,
+                    contained:q('#labDeskToolsScroll').contains(q('.labGameBottom .labControls'))};
+                }""")
+                assert placement["contained"] and placement["power"] <= placement["sideTop"] + 1 and placement["side"] <= placement["sc"] + 1, (width,height,placement)
+                assert placement["badge"] > width * .5 and placement["bar"] <= placement["board"] + 1, (width,height,placement)
             if tablet:
                 fit=page.evaluate("""()=>{
                   const b=s=>document.querySelector(s).getBoundingClientRect();
@@ -82,13 +93,22 @@ def check_fixed_fullscreen_table(browser, url):
                     expect(screen.locator("#labMouseStrokePanel")).to_be_hidden()
                 else:
                     essentials_fit(value)
-            scroller=screen.locator("#labGameTools") if touch else lower
+            if not touch:
+                screen.locator('button[data-session-type="training"]:visible').first.click()
+                unchanged("training before tools scroll")
+            scroller=screen.locator("#labGameTools" if touch else "#labDeskToolsScroll")
             assert scroller.evaluate("""el=>{
                 const probe=document.createElement('div');probe.id='labScrollTestExtra';
                 probe.style.cssText='height:650px;min-height:650px;flex:none';el.append(probe);
                 el.scrollTop=el.scrollHeight;return getComputedStyle(el).overflowY==='auto'&&el.scrollTop>0;
             }"""), (width,height,"extra lower controls must be scrollable")
             unchanged("lower scroll")
+            if not touch:
+                essentials_fit("tools scrolled independently")
+                assert page.evaluate("""() => {
+                  const b=id=>document.getElementById(id).getBoundingClientRect();
+                  return b('labDeskToolsScroll').top>=b('labMouseStroke').bottom-1;
+                }""")
             scroller.evaluate("el=>{el.querySelector('#labScrollTestExtra').remove();el.scrollTop=0;}")
             screen.locator('button[data-session-type="training"]:visible').first.click()
             unchanged("training")

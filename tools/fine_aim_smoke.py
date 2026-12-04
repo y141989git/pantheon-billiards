@@ -43,6 +43,7 @@ def check_fine_aim(browser, url):
             assert handle.evaluate("(el)=>getComputedStyle(el).display") != "none"
             return int(re.search(r"(\d+)%", cut.inner_text())[1]), float(dial.get_attribute("cx")), cue.get_attribute("transform"), target.get_attribute("transform")
         board.focus()
+        page.keyboard.press("Shift+ArrowLeft")
         before = snap()
         page.keyboard.down("Shift")
         page.keyboard.down("ArrowLeft")
