@@ -2292,7 +2292,7 @@ body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) #labGam
 #labPanel.labQuiet.labLandscape.labPhone #labQuietActions .labQuietTop #labQuietMenu{grid-row:2}
 #labPanel.labQuiet.labLandscape.labPhone #labQuietActions .labQuietTop #labQuietMenu svg{display:none}
 #labPanel.labQuiet.labLandscape.labPhone #labQuietActions .labQuietTop #labQuietMenu::after{content:"Меню"}
-#labPanel.labQuiet.labLandscape.labPhone #labQuietActions .labQuietTop #labQuietModes{grid-row:3}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions .labQuietTop #labQuietModes{grid-row:3;font-size:9px!important;padding-inline:1px!important;white-space:nowrap}
 #labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labPhoneModes:not([hidden]){
  pointer-events:auto;inset:calc(var(--lab-safe-top,0px) + 15px) var(--quiet-phone-right) auto auto;
  width:min(220px,45%);max-height:calc(100% - 30px);border-radius:9px;
