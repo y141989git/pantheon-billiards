@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeWorld,strikeAtSpeed} from '../physics-russian.js';
-import {mountSpinEffect,spinProjection,spinGlyph} from '../spin-effect.js';
+import {mountSpinEffect,spinProjection,spinGlyph,sandboxSpinMarkers} from '../spin-effect.js';
 
 function ballAt(side,vertical=0,angle=0){
  const world=makeWorld([{id:'cue',x:.7,y:.6}]);
@@ -46,4 +46,18 @@ test('overlay hides during pause before strike and on disable; reuse nodes betwe
  effect.paint({...world,time:1},true);assert.equal(node,svg.children[0].children[0]);
  effect.paint({...world,balls:[]},true);assert.equal(node.attrs.display,'none');
  effect.paint(world,true);effect.paint(null,true);assert.equal(node.attrs.display,'none');
+});
+
+test('sandbox marker follows measured sphere orientation, not elapsed time',()=>{
+ const r=8,reference=sandboxSpinMarkers([1,0,0,0],r);
+ const omega=Math.SQRT1_2;
+ const clockwise=sandboxSpinMarkers([omega,0,0,omega],r);
+ const anticlockwise=sandboxSpinMarkers([omega,0,0,-omega],r);
+ assert.ok(Math.abs(clockwise[0].x+reference[0].y)<1e-10);
+ assert.ok(Math.abs(clockwise[0].y-reference[0].x)<1e-10);
+ assert.ok(Math.abs(anticlockwise[0].x-reference[0].y)<1e-10);
+ assert.ok(Math.abs(anticlockwise[0].y+reference[0].x)<1e-10);
+ assert.deepEqual(sandboxSpinMarkers([omega,0,0,omega],r,true),reference);
+ assert.equal(reference[4],null);
+ assert.notEqual(sandboxSpinMarkers([0,1,0,0],r)[4],null);
 });

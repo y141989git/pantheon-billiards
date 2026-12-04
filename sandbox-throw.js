@@ -3,20 +3,57 @@
 // by a tilted spin axis bends the path, then decays; no path is scripted.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const MAX_HAND_SPEED=5.25;
-export function launchFromHand(world,id,x,y,curve=0){
+export function launchFromHand(world,id,x,y,curve=0,gestureSpin=0){
  const b=world.balls.find(ball=>ball.id===id&&!ball.potted);
- if(!b||![x,y,curve].every(Number.isFinite))return 0;
+ if(!b||![x,y,curve,gestureSpin].every(Number.isFinite))return 0;
  const measured=Math.hypot(x,y);
- if(!Number.isFinite(measured)||measured<.16)return 0;
- const speed=Math.min(MAX_HAND_SPEED,measured),dx=x/measured,dy=y/measured;
+ if(!Number.isFinite(measured))return 0;
+ const spin=clamp(gestureSpin,-1,1);
+ const speed=measured>=.16?Math.min(MAX_HAND_SPEED,measured):0;
+ if(!speed&&!spin)return 0;
+ const dx=speed?x/measured:0,dy=speed?y/measured:0;
  const side=clamp(curve,-1,1),lateral=speed*side*.83;
  b.vx=dx*speed;b.vy=dy*speed;
  b.rx=(b.vx*.78)-dy*lateral;b.ry=(b.vy*.78)+dx*lateral;
- b.wz=-side*speed*.65;b.slideOverride=null;
- if(world.c.recordSpeed)world.speedTrace={id,launch:{time:world.time,speed},points:[{time:world.time,speed,kind:'launch'}],sampleAt:world.time,eventAt:world.events.length};
+ // A clockwise screen-space circle rotates the visible ball clockwise.
+ // Old archived throws omit this input and retain their original curve spin.
+ b.wz=spin?spin*Math.max(.78,speed*.65):-side*speed*.65;b.slideOverride=null;
  if(world.c.recordSpeed)world.speedTrace={id,launch:{time:world.time,speed},points:[{time:world.time,speed,kind:'launch'}],sampleAt:world.time,eventAt:world.events.length};
  world.running=true;
  return speed;
+}
+
+// Signed turn in a table coordinate system with y pointing down. Reject a
+// plain swipe, a zigzag and abrupt reversals; only coherent circular motion
+// charges rotation. A completed loop with no final swipe rotates in place.
+export function gestureRotation(samples,now,scale){
+ const none={spin:0,inPlace:false};
+ if(!Number.isFinite(now)||!Number.isFinite(scale)||scale<=0||samples.length<5)return none;
+ const last=samples.at(-1);
+ if(last.t>now+1||now-last.t>120)return none;
+ const points=[];
+ for(const point of samples){
+  if(![point.x,point.y,point.t].every(Number.isFinite)||point.t<last.t-860)continue;
+  const previous=points.at(-1);
+  if(!previous||Math.hypot(point.x-previous.x,point.y-previous.y)>=scale*.0075)points.push(point);
+ }
+ if(points.length<5)return none;
+ let length=0,change=0,absolute=0,count=0,previous=null;
+ for(let i=1;i<points.length;i++){
+  const delta=[points[i].x-points[i-1].x,points[i].y-points[i-1].y];
+  length+=Math.hypot(...delta);
+  if(previous){
+   const turn=Math.atan2(previous[0]*delta[1]-previous[1]*delta[0],previous[0]*delta[0]+previous[1]*delta[1]);
+   if(Math.abs(turn)>1.65)return none;
+   if(Math.abs(turn)>=.13){change+=turn;absolute+=Math.abs(turn);count++;}
+  }
+  previous=delta;
+ }
+ const magnitude=Math.abs(change);
+ if(count<3||length<scale*.045||magnitude<1.6||magnitude/absolute<.72)return none;
+ const first=points[0],end=points.at(-1);
+ const closing=Math.hypot(end.x-first.x,end.y-first.y);
+ return {spin:Math.sign(change)*clamp((magnitude-.9)/4,.20,1),inPlace:magnitude>4&&closing<length*.22};
 }
 export function gestureVelocity(samples,now,scale){
  if(!Number.isFinite(now)||!Number.isFinite(scale)||scale<=0||samples.length<2)return null;

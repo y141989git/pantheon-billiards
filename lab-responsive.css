@@ -909,3 +909,37 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailNotice:not([h
  flex:none;order:-2;margin:0;
 }
 #labPanel .labGameTools>.labMissReview.labDockReview::after{display:none}
+
+/* Sandbox is a hand-only table. These selectors leave the layout and controls
+   in Game and Training intact, including their original guide preferences. */
+#labPanel[data-session-type=sandbox] :is(
+ #labMouseStrokePanel,.labPullShot,.labPowerPanel,#labAnglePanel,#labCutPanel,
+ #labTipPopup,#labAimStatus,.labAimToolbar>small,.labAimToolbar>.labRandomControls,
+ #labFineAim,#labPocketMode,#labPredict,#labNext,#labQuickGuides,
+ #labRouteSequence,#labAutoAimStatus,#labTheory,#labRisk,.labGuideControls,
+ .labMarkupTools,#labToolsToggle,.labPrimarySettings,label:has(>[data-sidebar-check=labSpeedMode]),
+ label:has(>[data-sidebar-check=labContactGuides]),label:has(>[data-sidebar-check=labShowCueHands])
+),
+#labPanel[data-session-type=sandbox] #labMobileQuickActions>:is(#labQuickGuides,#labToolsToggle),
+#labPanel[data-session-type=sandbox] #labTable :is(
+ #lab-stick,#lab-zone,#lab-path,
+ [data-cue-hand],[data-turn],[data-aim-handle],[data-aim-overlay],[data-table-pocket-highlight],
+ g[clip-path='url(#lab-guide-clip)']:not([aria-hidden])
+){display:none!important}
+
+#labPanel[data-session-type=sandbox] #labSandboxOptions:not([hidden]){
+ grid-column:1/-1;min-width:0;
+}
+#labPanel[data-session-type=sandbox] #labSandboxOptions button{min-height:26px}
+#labPanel[data-session-type=sandbox] #labSandboxOptions label{white-space:normal}
+
+body.labImmersive #labPanel.labLandscape[data-session-type=sandbox] .labGameBody{
+ --lab-bottom-height:66px;
+}
+body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) .labLeftColumn .labGameBottom{
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;
+ grid-auto-rows:auto;
+}
+body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) #labMobileSetupNav:not([hidden]){
+ grid-row:auto;grid-column:1;
+}

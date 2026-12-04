@@ -1,4 +1,5 @@
 """Release an object ball through the real simulator, then replay it."""
+from math import cos,sin,pi
 from playwright.sync_api import expect
 
 
@@ -21,6 +22,8 @@ def check_sandbox_throw(browser, url):
         expect(sandbox).to_have_attribute("aria-pressed","true")
         panel=p.locator("#labSandboxOptions")
         expect(panel).to_be_visible()
+        expect(p.locator("#lab-stick")).to_have_css("display","none")
+        expect(p.locator("#labMouseStrokePanel")).to_be_hidden()
         table=p.locator("#labTable")
         status=p.locator("#labStatus")
         expect(p.locator("#lab-one")).to_be_visible()
@@ -56,6 +59,21 @@ def check_sandbox_throw(browser, url):
         p.keyboard.up('Shift')
         expect(status).to_contain_text("дуга влево")
         table.focus();p.keyboard.press('p')
+        for direction,name in [(1,'cw'),(-1,'ccw')]:
+            x,y=table_pos(0,0)
+            r=20
+            p.mouse.move(x,y);p.mouse.down()
+            for i in range(1,25):
+                a=direction*2*pi*i/24
+                p.mouse.move(x-r+r*cos(a),y+r*sin(a))
+                p.wait_for_timeout(12)
+            p.mouse.up()
+            expect(status).to_contain_text("Шар крутится на месте")
+            ring=p.locator('#labTable [data-spin-ball="one"]')
+            expect(ring).to_have_attribute("data-spin-direction",name)
+            x_after,y_after=table_pos(0,0)
+            assert abs(x_after-x)<3 and abs(y_after-y)<3
+            table.focus();p.keyboard.press('p')
         p.locator('#labSandboxScatter').click()
         expect(status).to_contain_text("16 шаров")
         for id in ["cue","one","two","ball15"]:

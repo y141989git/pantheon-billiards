@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gestureVelocity,launchFromHand,scatterForSandbox,MAX_HAND_SPEED} from '../sandbox-throw.js';
+import {gestureVelocity,gestureRotation,launchFromHand,scatterForSandbox,MAX_HAND_SPEED} from '../sandbox-throw.js';
 import {makeWorld,step,MODEL,ballEnergy} from '../physics-russian.js';
 import {keys} from '../exercises.js';
 
@@ -42,5 +42,41 @@ test('scatter selects 16 non-overlapping positions inside all cushions',()=>{
    assert.ok(a.x>.1&&a.x<3.4&&a.y>.1&&a.y<1.65);
    for(const b of balls.slice(i+1))assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>.068);
   }
+ }
+});
+
+
+const circle = (direction,radius=14) => Array.from({length:25},(_,i)=>{
+ const a=direction*2*Math.PI*i/24;
+ return {x:Math.cos(a)*radius,y:Math.sin(a)*radius,t:i*22};
+});
+test('coherent circle turns clockwise or counterclockwise, not an ordinary or paused swipe',()=>{
+ for(const dir of [1,-1]){
+  const points=circle(dir),got=gestureRotation(points,532,195);
+  assert.equal(Math.sign(got.spin),dir);
+  assert.ok(Math.abs(got.spin)>.8 && got.inPlace);
+  assert.equal(gestureRotation(points,652,195).spin,0);
+ }
+ const straight=Array.from({length:12},(_,i)=>({x:i*5,y:i*2,t:i*23}));
+ assert.equal(gestureRotation(straight,260,195).spin,0);
+ const arc=[...circle(1).slice(0,17)];
+ assert.equal(Math.sign(gestureRotation(arc,352,195).spin),1);
+ assert.equal(gestureRotation(arc,352,195).inPlace,false);
+});
+test('a closed circular gesture rotates in place, and a curved release combines the same solver with motion',()=>{
+ for(const dir of [-1,1]){
+  const w=makeWorld([{id:'cue',x:1.75,y:.88}]);
+  assert.equal(launchFromHand(w,'cue',0,0,0,dir),0);
+  assert.ok(w.running);
+  const ball=w.balls[0],spin=ball.wz,orientation=ball.q.slice();
+  assert.equal(Math.sign(spin),dir);
+  for(let i=0;i<60;i++)step(w);
+  assert.ok(Math.abs(ball.wz)<Math.abs(spin));
+  assert.notDeepEqual(ball.q,orientation);
+  assert.equal(ball.x,1.75);
+  assert.equal(ball.y,.88);
+  assert.equal(launchFromHand(w,'cue',2,0,dir*.6,dir),2);
+  assert.equal(Math.sign(ball.wz),dir);
+  assert.equal(ball.vx,2);
  }
 });
