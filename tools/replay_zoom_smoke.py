@@ -314,3 +314,44 @@ def check_fullscreen_replay_dock(browser, url):
         expect(dock).to_be_hidden()
     finally:
         page.close()
+
+
+def check_contact_spin_toggle(browser, url):
+    page=browser.new_page(viewport={"width":1440,"height":900},service_workers="block")
+    try:
+        page.goto(url)
+        page.evaluate("""async () => {
+          const {field}=await import('./table.js?v=136');
+          const to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+          const layout={cue:to(1.75,.95),one:to(1.75,.54)};
+          sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({
+            layout,initial:layout,heading:-Math.PI/2,mode:'free',power:1.45,
+            striker:'cue',target:'one',side:.32,vertical:0,reality:'exact'
+          }));
+          localStorage.setItem('onbill-spin-effect-v1','on');
+        }""")
+        page.reload()
+        page.locator("#labTable").focus()
+        page.keyboard.press("Space")
+        expect(page.locator("#labReplay")).to_be_enabled(timeout=12000)
+        page.keyboard.press("s")
+        contact=page.locator("#labContactLens")
+        expect(contact).to_have_attribute("data-frozen","true",timeout=12000)
+        page.locator("#labLensPause").click()
+        marks=contact.locator('[data-spin-ball]:not([display="none"])')
+        setting=contact.locator("#labContactSpin")
+        expect(setting).to_be_checked()
+        assert marks.count()>0
+        frame=contact.get_attribute("data-frame-time")
+        before=contact.locator("svg [data-ball]").evaluate_all("balls=>balls.map(b=>b.getAttribute('transform'))")
+        setting.uncheck()
+        expect(marks).to_have_count(0)
+        expect(contact).to_have_attribute("data-frozen","true")
+        expect(contact).to_have_attribute("data-frame-time",frame)
+        assert before==contact.locator("svg [data-ball]").evaluate_all("balls=>balls.map(b=>b.getAttribute('transform'))")
+        assert page.evaluate("localStorage.getItem('onbill-replay-contact-spin-v1')")=="off"
+        expect(page.locator("#labSpinEffect")).to_be_checked()
+        setting.check()
+        assert marks.count()>0
+    finally:
+        page.close()

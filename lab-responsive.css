@@ -2129,3 +2129,25 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labBoardWrap 
  font-size:clamp(8px,1vw,12px);font-weight:750
 }
 #labPanel[data-upper-bridge-blocked] #labPullCaption{visibility:hidden!important}
+
+/* These are display preferences: neither changes the shot or the freeze timing. */
+#labPanel .labCutProjection{
+ display:flex;justify-content:center;align-items:center;gap:3px 8px;flex-wrap:wrap;
+ width:100%;margin:2px 0 5px;color:inherit;font-size:clamp(10px,.87vw,14px);line-height:1.1;
+}
+#labPanel .labCutProjection label{
+ display:inline-flex;align-items:center;gap:3px;padding:3px 1px;cursor:pointer;white-space:nowrap;margin:0;
+}
+#labPanel .labCutProjection input{width:12px;height:12px;margin:0;accent-color:#eaa6b0;cursor:pointer}
+#labPanel #labQuietCut .labCutProjection{
+ position:absolute;inset:auto 2px 2px;width:auto;margin:0;gap:1px 5px;
+}
+#labPanel #labQuietCut .labCutProjection label{padding:2px 0;font-size:clamp(8px,1vw,12px)}
+#labPanel #labQuietCut #labQuietCutGraphic{height:calc(100% - 23px);align-self:start}
+#labPanel #labReplayDock .labReplayContactOptions{
+ grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;column-gap:4px;
+ background:#172932;
+}
+#labPanel #labReplayDock .labReplayContactOptions .labReplayKeepContact{
+ flex:0 1 auto;min-width:0;margin:0;cursor:pointer;
+}

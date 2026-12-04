@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
-from replay_zoom_smoke import check_replay_zoom
+from replay_zoom_smoke import check_replay_zoom, check_contact_spin_toggle
 from training_respot_smoke import check_training_respot
 from replay_rail_smoke import check_replay_rail
 from replay_cue_hold_smoke import check_replay_cue_hold
@@ -1287,6 +1287,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_simulator_manual(browser, f"http://127.0.0.1:{server.server_port}/")
     check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_zoom(browser, f"http://127.0.0.1:{server.server_port}/", output)
+    check_contact_spin_toggle(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_rail(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_cue_hold(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_cue_left(browser, f"http://127.0.0.1:{server.server_port}/")
