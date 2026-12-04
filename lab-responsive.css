@@ -1727,3 +1727,16 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labGameBottom
  #labPanel.labQuiet:not(.labQuietSide) #labMouseStrokePanel,
  #labPanel.labQuiet:not(.labQuietPower) #labQuietConsole .labPullShot{transform:translateY(8px)}
 }
+
+/* Table-only camera: detail layers remain invisible and inert at normal scale. */
+[data-table-closeup]{display:none}
+#labTable[data-zoomed] [data-table-closeup]{display:inline}
+#labPanel #labTable[data-zoomed]{overflow:hidden!important}
+#labPanel .labBoardWrap{position:relative}
+#labPanel .labBoardWrap .labOffCamera{visibility:hidden!important;pointer-events:none!important}
+#labZoomReset[hidden]{display:none!important}
+#labPanel #labZoomReset{
+ position:absolute;z-index:28;top:7px;left:8px;
+ border:1px solid #cce0d66b;border-radius:7px;padding:3px 8px;min-height:26px;
+ background:#122426e8;color:#f6faf8;font-size:12px;line-height:1.15;
+}

@@ -49,6 +49,7 @@ from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from whole_controls_scroll_smoke import check_whole_controls_scroll
 from quiet_table_smoke import check_quiet_table
+from table_zoom_smoke import check_table_zoom
 from theme_palettes_smoke import check_theme_palettes
 from start_skin_popup_smoke import check_start_skin_popup
 from window_desk_smoke import check_window_desk
@@ -374,7 +375,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert all(data[k] for k in ("rotated","wide","ordered","separate","static")),data
             assert data["left"]>data["right"] and data["board"]>140 and data["side"]>25 and data["pull"]>24,data
             nav=page.locator("#labGameTools>.labGameTop .labGameNav")
-            expect(nav.locator("button:visible")).to_have_count(4)
+            controls=nav.locator("button:visible")
+            expect(controls).to_have_count(5)
+            assert set(controls.evaluate_all("nodes=>nodes.map(b=>b.id)"))=={
+                "labPhoneModesToggle","labMenuToggle","labQuietToggleMobile","labThemeCompact","labExitFullscreen",
+            }
+            expect(nav.locator("#labThemeCompact")).to_have_accessible_name("Оформление сайта")
             expect(nav.locator("#labPhoneModesToggle")).to_have_accessible_name("Режимы")
             expect(page.locator("#labLandscapeDock button[data-lab-music]:visible")).to_have_accessible_name("Звуки")
             page.locator("#labMenuToggle").tap()
@@ -1232,6 +1238,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_whole_controls_scroll(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quiet_table(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_table_zoom(browser, f"http://127.0.0.1:{server.server_port}/")
     check_theme_palettes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_start_skin_popup(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fullscreen_release_travel(browser, f"http://127.0.0.1:{server.server_port}/")

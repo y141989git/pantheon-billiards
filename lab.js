@@ -1,10 +1,11 @@
+import {mountTableZoom} from './table-zoom.js?v=1';
 import {startTableModel,startFelt,startCushion} from './start-table.js?v=1';
 import {READY_VARIANTS} from './ready-variants.js?v=1';
 import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=208';
 import {createTrainingTray,mountTrainingTray,trayPairAvailable} from './training-tray.js?v=2';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=208';
+import {releases} from './history.js?v=209';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -53,7 +54,7 @@ import {mountShotAnalysis} from './lab-analysis.js?v=155';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
 import {createBallSurfaceRenderer} from './lab-render.js?v=185';
-import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=206';
+import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=209';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints,nearPocketPreviewMisses,previewMissReason} from './pocket-entry.js?v=179';
 import {mountLabFavoriteShots} from './lab-favorite-shots.js?v=196';
@@ -119,7 +120,7 @@ export function masterPracticeStart(shot,spin,speedScale=1,equipment=MODEL){
 }
 import {createPhysicsClient} from './physics-client.js?v=155';
 export function mountLab(){
-let userHotkeys=null;
+let userHotkeys=null,boardZoom=null,zoomSeat=null,zoomPendingPlacement=null;
 const $=id=>document.getElementById(id),svg=$('labTable'),ballSet=readBallSet(),ballSpec=ballSetProfile(ballSet),
  equipment=equipmentPhysics({ballSet}),ballRadius=ballRadiusPx(ballSet),ballSetSelect=$('labBallSet');
 ballSetSelect.value=ballSet;
@@ -221,6 +222,7 @@ function positionRailReplay(button){
  const top=id[0]==='T',g=pocketVisualGeometry(id,livePocketParams());
  const edge=top?field.y:field.y+field.h;
  const [x,y]=local(g.px,edge);
+ button.classList.toggle('labOffCamera',svg.hasAttribute('data-zoomed')&&(x<0||x>w||y<0||y>h));
  const [left]=local(field.x,edge),[right]=local(field.x+field.w,edge);
  const [,outer]=local(g.px,edge+(top?-26:26)),rail=Math.abs(y-outer);
  const available=Math.max(0,top?y:h-y);
@@ -612,7 +614,7 @@ try{
   applyCalibration(saved,saved.matchProfile===true);
 }catch(_){}
 
-svg.innerHTML=tableMarkup(keys,{free:true,models:true,ballSet,fieldMarkings:fieldMarkingsInput.checked}).replace(/id="([^"]+)"/g,(_,id)=>'id="lab-'+id+'"').replace(/url\(#([^\)]+)\)/g,(_,id)=>'url(#lab-'+id+')');paintAmberCueGradient(svg,'lab-');const nodes=new Map();const get=k=>{if(!nodes.has(k))nodes.set(k,svg.querySelector('[id="lab-'+k+'"]'));return nodes.get(k);};const cueHands=mountCueHands(svg,get('stick'),scale);const layer=document.createElementNS(ns,'g');layer.setAttribute('pointer-events','none');get('zone').after(layer);const clip=document.createElementNS(ns,'clipPath');clip.id='lab-guide-clip';const clipRect=document.createElementNS(ns,'rect');for(const [k,v] of Object.entries({x:field.x,y:field.y,width:field.w,height:field.h}))clipRect.setAttribute(k,v);clip.append(clipRect);svg.querySelector('defs').append(clip);layer.setAttribute('clip-path','url(#lab-guide-clip)');layer.dataset.quietGuide='';const stopGradient=document.createElementNS(ns,'radialGradient');stopGradient.id='lab-stop-glow';for(const [offset,opacity] of [[0,.24],[.44,.18],[.8,.05],[1,0]]){const n=document.createElementNS(ns,'stop');n.setAttribute('offset',offset);n.setAttribute('stop-color','#ffe78b');n.setAttribute('stop-opacity',opacity);stopGradient.append(n);}svg.querySelector('defs').append(stopGradient);const stopSpot=document.createElementNS(ns,'circle');stopSpot.setAttribute('fill','url(#lab-stop-glow)');stopSpot.setAttribute('pointer-events','none');stopSpot.setAttribute('data-predicted-stop','cue');stopSpot.style.display='none';layer.prepend(stopSpot);const objectStopGradient=stopGradient.cloneNode(true);objectStopGradient.id='lab-object-stop-glow';for(const n of objectStopGradient.children){n.setAttribute('stop-color','#ffffff');n.setAttribute('stop-opacity',String(Number(n.getAttribute('stop-opacity'))*1.25));}svg.querySelector('defs').append(objectStopGradient);const objectStopSpot=stopSpot.cloneNode(false);objectStopSpot.setAttribute('fill','url(#lab-object-stop-glow)');objectStopSpot.setAttribute('data-predicted-stop','object');layer.prepend(objectStopSpot);get('zone').style.display='none';get('path').style.display='none';
+svg.innerHTML=tableMarkup(keys,{free:true,models:true,closeup:true,ballSet,fieldMarkings:fieldMarkingsInput.checked}).replace(/id="([^"]+)"/g,(_,id)=>'id="lab-'+id+'"').replace(/url\(#([^\)]+)\)/g,(_,id)=>'url(#lab-'+id+')');paintAmberCueGradient(svg,'lab-');const nodes=new Map();const get=k=>{if(!nodes.has(k))nodes.set(k,svg.querySelector('[id="lab-'+k+'"]'));return nodes.get(k);};const cueHands=mountCueHands(svg,get('stick'),scale);const layer=document.createElementNS(ns,'g');layer.setAttribute('pointer-events','none');get('zone').after(layer);const clip=document.createElementNS(ns,'clipPath');clip.id='lab-guide-clip';const clipRect=document.createElementNS(ns,'rect');for(const [k,v] of Object.entries({x:field.x,y:field.y,width:field.w,height:field.h}))clipRect.setAttribute(k,v);clip.append(clipRect);svg.querySelector('defs').append(clip);layer.setAttribute('clip-path','url(#lab-guide-clip)');layer.dataset.quietGuide='';const stopGradient=document.createElementNS(ns,'radialGradient');stopGradient.id='lab-stop-glow';for(const [offset,opacity] of [[0,.24],[.44,.18],[.8,.05],[1,0]]){const n=document.createElementNS(ns,'stop');n.setAttribute('offset',offset);n.setAttribute('stop-color','#ffe78b');n.setAttribute('stop-opacity',opacity);stopGradient.append(n);}svg.querySelector('defs').append(stopGradient);const stopSpot=document.createElementNS(ns,'circle');stopSpot.setAttribute('fill','url(#lab-stop-glow)');stopSpot.setAttribute('pointer-events','none');stopSpot.setAttribute('data-predicted-stop','cue');stopSpot.style.display='none';layer.prepend(stopSpot);const objectStopGradient=stopGradient.cloneNode(true);objectStopGradient.id='lab-object-stop-glow';for(const n of objectStopGradient.children){n.setAttribute('stop-color','#ffffff');n.setAttribute('stop-opacity',String(Number(n.getAttribute('stop-opacity'))*1.25));}svg.querySelector('defs').append(objectStopGradient);const objectStopSpot=stopSpot.cloneNode(false);objectStopSpot.setAttribute('fill','url(#lab-object-stop-glow)');objectStopSpot.setAttribute('data-predicted-stop','object');layer.prepend(objectStopSpot);get('zone').style.display='none';get('path').style.display='none';
 const aim=document.createElementNS(ns,'line');aim.setAttribute('stroke','#ffe177');aim.setAttribute('stroke-dasharray','5 4');aim.setAttribute('stroke-width','1.5');aim.setAttribute('pointer-events','none');layer.append(aim);const replayAim=aim.cloneNode();replayAim.dataset.replayAim='';replayAim.style.display='none';layer.append(replayAim);const ghost=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries({r:ballRadius,fill:'#efc64e','fill-opacity':'.25',stroke:'#ffe177','stroke-width':'1.4','stroke-dasharray':'3 2'}))ghost.setAttribute(k,v);layer.append(ghost);const handle=document.createElementNS(ns,'circle');for(const [k,v] of Object.entries({r:ballRadius,fill:'#efc64e','fill-opacity':'.32',stroke:'#fff3ac','stroke-opacity':'.86','stroke-width':'.7','data-aim-handle':'1','pointer-events':'all'}))handle.setAttribute(k,v);svg.append(handle);const ghostText=document.createElementNS(ns,'text');ghostText.dataset.aimOverlay='';for(const [k,v] of Object.entries({'text-anchor':'middle','dominant-baseline':'central','font-size':ballRadius*1.8,'font-weight':900,fill:'#ffffff',stroke:'#162c23','stroke-width':'1.1','paint-order':'stroke','pointer-events':'none'}))ghostText.setAttribute(k,v);svg.append(ghostText);ghost.style.display='none';const aimHit=document.createElementNS(ns,'line'),cueHit=document.createElementNS(ns,'line');for(const el of [aimHit,cueHit]){el.setAttribute('stroke','transparent');el.setAttribute('stroke-width','18');el.setAttribute('pointer-events','stroke');el.setAttribute('data-turn',el===cueHit?'rear':'front');svg.insertBefore(el,handle);}const targetPath=document.createElementNS(ns,'line');for(const [k,v] of Object.entries({stroke:'#fff','stroke-width':'1.3','stroke-dasharray':'5 4'}))targetPath.setAttribute(k,v);layer.append(targetPath);const tangent=document.createElementNS(ns,'path'),exitPath=document.createElementNS(ns,'path');for(const [el,color,dash] of [[tangent,'#b3d5df','3 5'],[exitPath,'#ffde68','']]){el.setAttribute('fill','none');el.setAttribute('stroke',color);el.setAttribute('stroke-width',el===tangent?'1':'2.1');el.setAttribute('stroke-dasharray',dash);el.setAttribute('pointer-events','none');layer.append(el);}const yellowArrow=document.createElementNS(ns,'marker');for(const [k,v] of Object.entries({id:'lab-exit-arrow',markerWidth:6,markerHeight:6,refX:5,refY:3,orient:'auto'}))yellowArrow.setAttribute(k,v);const arrowShape=document.createElementNS(ns,'path');arrowShape.setAttribute('d','M0 0L6 3L0 6Z');arrowShape.setAttribute('fill','#ffde68');yellowArrow.append(arrowShape);svg.querySelector('defs').append(yellowArrow);exitPath.setAttribute('marker-end','url(#lab-exit-arrow)');targetPath.setAttribute('marker-end','url(#lab-arrow)');const pocketDefs=pocketGeometry(livePocketParams()),pocketNodes=new Map(),pocketGlows=new Map();
 const assistColors={cue:'#71eaff',object:'#a4f6b1'};
 for(const [kind,color] of Object.entries(assistColors)){
@@ -1126,7 +1128,7 @@ const focusSettings=mountSettingsSearch([$('labExtras'),deskMenu],(target,host)=
  }
  scrollToSetting(target);
 });
-function immersiveUI(on){if(immersive===on)return;if(!on)setQuietTable(false);closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);immersive=on;document.body.classList.toggle('labImmersive',on);$('labFullscreen').hidden=on;$('labExitFullscreen').hidden=!on;compactTools(false);scheduleBoardScale();}
+function immersiveUI(on){if(immersive===on)return;if(!on)setQuietTable(false);closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);immersive=on;boardZoom?.sync();document.body.classList.toggle('labImmersive',on);$('labFullscreen').hidden=on;$('labExitFullscreen').hidden=!on;compactTools(false);scheduleBoardScale();}
 const nativeFullscreenRoot=document.documentElement;
 function labIsNativeFullscreen(){return document.fullscreenElement===nativeFullscreenRoot;}
 async function exitLabNativeFullscreen(){
@@ -1619,7 +1621,7 @@ function setQuietTable(on){
  if(quietTable===on)return;
  if(spaceCharge)cancelCharge(true);
  closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);
- quietTable=on;quietRoot.classList.toggle('labQuiet',on);syncQuietPins();
+ quietTable=on;boardZoom?.sync();quietRoot.classList.toggle('labQuiet',on);syncQuietPins();
  // Switching to focus mode lifts any cue left from a finished shot. A cue
  // still participating in a running world is never removed retroactively.
  if(on&&!world&&parkedTableCue){
@@ -1708,7 +1710,7 @@ function syncBoardScale(){
  const align=quietTable?'xMidYMin meet':immersive&&tableMobile.matches?'xMinYMin meet':mobile||fit?'xMidYMid meet':'xMinYMid meet';
  if(svg.getAttribute('preserveAspectRatio')!==align)svg.setAttribute('preserveAspectRatio',align);
  if(mobile){if(lastBoardScale!=='mobile'){lastBoardScale='mobile';root.style.removeProperty('--lab-ball-size');root.style.removeProperty('--lab-board-width');}return;}
- const m=svg.getScreenCTM();if(!m||!svg.clientWidth)return;const s=Math.hypot(m.a,m.b);if(!Number.isFinite(s)||s<=0)return;
+ const m=svg.getScreenCTM();if(!m||!svg.clientWidth)return;const s=Math.hypot(m.a,m.b)/(boardZoom?.scale()??1);if(!Number.isFinite(s)||s<=0)return;
  const diameter=(2*ballRadius*s).toFixed(1),width=(764*s).toFixed(1),key=diameter+'/'+width;if(key===lastBoardScale)return;
  lastBoardScale=key;root.style.setProperty('--lab-ball-size',diameter+'px');root.style.setProperty('--lab-board-width',width+'px');
 }
@@ -2360,7 +2362,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEven
  else{selects(g.id,'');draw();$('labStatus').textContent=label(g.id)+' · потяните и отпустите шар на движении.';}
 },true);
 window.addEventListener('blur',cancelSandboxDrag);
-svg.addEventListener('pointerdown',e=>{if(e.button!==0||strokeRun||world?.running||spaceCharge)return;e.preventDefault();document.getSelection()?.removeAllRanges();svg.focus({preventScroll:true});const pocket=e.target.closest('[data-pocket-hit],[data-pocket-shape]');if(pocket)return;const turn=e.target.closest('[data-turn]'),mark=e.target.closest('[data-aim-handle]'),pos=point(e),hitBall=Object.entries(layout).find(([k,q])=>Math.hypot(pos.x-q[0],pos.y-q[1])<=ballRadius+2);if(!hitBall)cancelBallTaps();if(!hitBall&&!selected&&!markMode){const spot=spotDefs.find(p=>Math.hypot(pos.x-coords(p)[0],pos.y-coords(p)[1])<ballRadius*1.1);if(spot){openAnchor(spot.id);return;}}$('labAnchorMenu').hidden=true;if(!selected&&!hitBall&&(mark||turn)){aimDrag={id:e.pointerId,rear:turn?.dataset.turn==='rear',pointerAngle:Math.atan2(pos.y-layout[$('labStriker').value][1],pos.x-layout[$('labStriker').value][0]),relative:e.shiftKey};svg.classList.add('cueDragging');svg.setPointerCapture(e.pointerId);return;}if(world){dropFrames.clear();layout=Object.fromEntries(world.balls.filter(b=>!b.potted).map(b=>[b.id,coords(b)]));world=null;trace={};initial=JSON.parse(JSON.stringify(layout));selects();shelf();}const k=hitBall?.[0]??e.target.closest('[data-ball]')?.dataset.ball;if(selected){const p=point(e);if(p.x>=field.x&&p.x<=field.x+field.w&&p.y>=field.y&&p.y<=field.y+field.h&&modify(selected,p)){selected=null;selects();shelf();draw();}return;}if(k&&layout[k]){chosenBall=k;if(rulerAnchor&&rulerAnchor.k!==k)rulerAnchor=null;draw();drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};svg.setPointerCapture(e.pointerId);return;}startTablePointer(e,pos);});
+svg.addEventListener('pointerdown',e=>{if(e.button!==0||strokeRun||world?.running||spaceCharge)return;e.preventDefault();document.getSelection()?.removeAllRanges();svg.focus({preventScroll:true});const pocket=e.target.closest('[data-pocket-hit],[data-pocket-shape]');if(pocket)return;const turn=e.target.closest('[data-turn]'),mark=e.target.closest('[data-aim-handle]'),pos=point(e),hitBall=Object.entries(layout).find(([k,q])=>Math.hypot(pos.x-q[0],pos.y-q[1])<=ballRadius+2);if(!hitBall)cancelBallTaps();if(!hitBall&&!selected&&!markMode){const spot=spotDefs.find(p=>Math.hypot(pos.x-coords(p)[0],pos.y-coords(p)[1])<ballRadius*1.1);if(spot){openAnchor(spot.id);return;}}$('labAnchorMenu').hidden=true;if(!selected&&!hitBall&&(mark||turn)){aimDrag={id:e.pointerId,rear:turn?.dataset.turn==='rear',pointerAngle:Math.atan2(pos.y-layout[$('labStriker').value][1],pos.x-layout[$('labStriker').value][0]),relative:e.shiftKey};svg.classList.add('cueDragging');svg.setPointerCapture(e.pointerId);return;}if(world){dropFrames.clear();layout=Object.fromEntries(world.balls.filter(b=>!b.potted).map(b=>[b.id,coords(b)]));world=null;trace={};initial=JSON.parse(JSON.stringify(layout));selects();shelf();}const k=hitBall?.[0]??e.target.closest('[data-ball]')?.dataset.ball;if(selected){if(e.pointerType==='touch'&&immersive&&!quietTable){zoomPendingPlacement=e.pointerId;return;}placePaletteBall(point(e));return;}if(k&&layout[k]){chosenBall=k;if(rulerAnchor&&rulerAnchor.k!==k)rulerAnchor=null;draw();drag={k,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,offset:boardZoom?.scale()>1?[layout[k][0]-pos.x,layout[k][1]-pos.y]:null};svg.setPointerCapture(e.pointerId);return;}startTablePointer(e,pos);});
 svg.addEventListener('pointermove',e=>{if(aimDrag?.id===e.pointerId){if(activeKeyboardMode!=='aim')return;const p=layout[$('labStriker').value],v=point(e);if(p&&Math.hypot(v.x-p[0],v.y-p[1])>ballRadius+2){
  const a=Math.atan2(v.y-p[1],v.x-p[0]);
  if(e.shiftKey)aimDrag.relative=true;
@@ -2368,8 +2370,15 @@ svg.addEventListener('pointermove',e=>{if(aimDrag?.id===e.pointerId){if(activeKe
  aimDrag.pointerAngle=a;
  if(aimDrag.relative)aimDrag.anchor=null;
  setHeading(aimDrag.relative?heading+delta*(e.shiftKey?1/12:1):assistedHeading(a+(aimDrag.rear?Math.PI:0),aimDrag),aimDrag.relative);
- }return;}if(drag?.id!==e.pointerId)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;cancelBallTaps();if(!canPlaceBalls())return;const pos=point(e),k=drag.k;const anchor=rulerAnchor?.k===k?rulerDefs.find(p=>p.id===rulerAnchor.id):null;if(anchor&&rulerOn){const xy=[clamp(pos.x,field.x,field.x+field.w),clamp(pos.y,field.y,field.y+field.h)],r=rulerMeasure(k,anchor,xy);if(r.snap){const q=coords({x:r.snap[0],y:r.snap[1]});modify(k,{x:q[0],y:q[1]},true);}else $('labStatus').textContent='Эта позиция занята или выходит за границы поля.';}else modify(k,pos);draw();});svg.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId&&!drag.moved){const k=drag.k,old=$('labStriker').value;handleBallTap(k);}if(canPlaceBalls()&&drag?.moved&&rulerOn&&rulerAnchor?.k===drag.k)$('labStatus').textContent=$('labRulerReadout').textContent;drag=null;aimDrag=null;svg.classList.remove('cueDragging');});svg.addEventListener('pointercancel',()=>{cancelBallTaps();drag=null;aimDrag=null;svg.classList.remove('cueDragging');});
-// Pocket gestures are independent of ball dragging, table double-click and native context menus.
+ }return;}if(drag?.id!==e.pointerId)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<(drag.offset?3:5))return;drag.moved=true;cancelBallTaps();if(!canPlaceBalls())return;const pos=point(e),k=drag.k;if(drag.offset){pos.x+=drag.offset[0];pos.y+=drag.offset[1];}const anchor=rulerAnchor?.k===k?rulerDefs.find(p=>p.id===rulerAnchor.id):null;if(anchor&&rulerOn){const xy=[clamp(pos.x,field.x,field.x+field.w),clamp(pos.y,field.y,field.y+field.h)],r=rulerMeasure(k,anchor,xy);if(r.snap){const q=coords({x:r.snap[0],y:r.snap[1]});modify(k,{x:q[0],y:q[1]},true);}else $('labStatus').textContent='Эта позиция занята или выходит за границы поля.';}else modify(k,pos);draw();});svg.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId&&!drag.moved){const k=drag.k,old=$('labStriker').value;handleBallTap(k);}if(canPlaceBalls()&&drag?.moved&&rulerOn&&rulerAnchor?.k===drag.k)$('labStatus').textContent=$('labRulerReadout').textContent;drag=null;aimDrag=null;svg.classList.remove('cueDragging');});svg.addEventListener('pointercancel',()=>{cancelBallTaps();drag=null;aimDrag=null;svg.classList.remove('cueDragging');});
+function placePaletteBall(p){
+ if(selected&&p.x>=field.x&&p.x<=field.x+field.w&&p.y>=field.y&&p.y<=field.y+field.h&&modify(selected,p)){
+  selected=null;selects();shelf();draw();
+ }
+}
+svg.addEventListener('pointerup',e=>{if(zoomPendingPlacement===e.pointerId){zoomPendingPlacement=null;placePaletteBall(point(e));}});
+svg.addEventListener('pointercancel',()=>{zoomPendingPlacement=null;});
+ // Pocket gestures are independent of ball dragging, table double-click and native context menus.
 const pocketHit=e=>{const n=e.target.closest('[data-pocket-hit],[data-pocket-shape]');return n?.dataset.pocketHit??n?.dataset.pocketShape??null;};
 let pocketClickTimer=0;
 function clearPocketClick(){clearTimeout(pocketClickTimer);pocketClickTimer=0;}
@@ -3349,4 +3358,24 @@ userHotkeys=mountUserHotkeys($('labPanel'),straightButtons,{
 });
 $('labPanel').addEventListener('onbill:hotkeys-changed',()=>{syncTouchPower();syncRailShortcut();releaseCueAimLock();if(spaceCharge?.source==='keyboard')cancelCharge(true);});
 syncTouchPower();
+const resetMagnification=$('labZoomReset');
+boardZoom=mountTableZoom(svg,{
+ enabled:()=>immersive&&!quietTable&&!$('labPanel').hidden,
+ canWheel:()=>!drag&&!aimDrag&&!sandboxDrag&&!tableStroke&&!ballMarquee&&!spaceCharge,
+ onPrimary:()=>{zoomSeat={chosenBall,rulerAnchor,markStart};},
+ onPinch:()=>{
+  zoomPendingPlacement=null;cancelBallTaps();clearPocketClick();lastPocketTap=pocketTouch=null;
+  stopTableStroke();cancelSandboxDrag();stopBallMarquee();
+  if(zoomSeat){({chosenBall,rulerAnchor,markStart}=zoomSeat);}
+  zoomSeat=null;drag=aimDrag=markDrag=null;svg.classList.remove('cueDragging');
+  if(!$('labAnchorMenu').hidden)$('labAnchorClose').click();
+  draw();
+ },
+ onChange:c=>{
+  resetMagnification.hidden=c.scale===1;
+  resetMagnification.textContent=c.scale.toLocaleString('ru-RU',{maximumFractionDigits:2})+'× → 1×';
+  for(const tag of [liveReplay,railReplay,railNotice,cueFaultTag,dupletTag])positionRailReplay(tag);
+ }
+});
+resetMagnification.addEventListener('click',()=>{boardZoom.reset();svg.focus({preventScroll:true});});
 return {stop,openImmersive,exitImmersive,resumeReload,loadMaster,hotkey:id=>userHotkeys?.hint(id),sound:{getEffects:()=>soundEnabled,setEffects:setSoundEnabled,onPreview:previewImpact,attach:panel=>{soundPanel=panel;}},free(){stop();mode='free';lastShot=lastResult=null;orientations={};goalPocket=null;pocketMode=false;source=null;const saved=freeState??readFree();trainingMarks=validTrainingMarks(saved?.trainingMarks);marks=validMarks(saved?.marks);markMode='';markSelected=-1;markStart=null;markDrag=null;layout=saved?JSON.parse(JSON.stringify(saved.layout)):{cue:[520,224],one:[280,224]};initial=JSON.parse(JSON.stringify(layout));world=null;trace={};resetPrediction();selected=chosenBall=null;cut=snapCut(Number(saved?.cut)||0);[side,vertical]=tipOffset(Number(saved?.side)||0,Number(saved?.vertical)||0);selects(saved?.striker??'cue',saved?.target??'one');$('labPower').value=clamp(Number(saved?.power??2.5),0,MAX_POWER);heading=Number.isFinite(Number(saved?.angle))?Number(saved?.angle)*Math.PI/180:Math.PI;$('labAngle').value=heading*180/Math.PI;fineOpen=false;$('labCut').value=cut;$('labAuthor').checked=false;$('labSource').textContent='Расставьте шары и выберите биток и цель. Симулятор не изменяет библиотеку.';storageReady=true;shelf();draw();$('labStatus').textContent='Готово к удару.';},load(e,demonstrate=false){stop();trainingMarks=[];mode=demonstrate?'demo':'exercise';lastShot=lastResult=null;orientations={};goalPocket=null;pocketMode=false;source=structuredClone(e);$('labAuthor').checked=false;marks=validMarks((e.zones??(e.zone?.w?[e.zone]:[])).map(z=>({kind:'zone',color:z.color??'yellow',a:[z.x,z.y],b:[z.x+z.w,z.y+z.h]})));markMode='';markSelected=-1;layout=Object.fromEntries(keys.filter(k=>ballAt(e.frames[0],k)[2]!==false).map(k=>[k,ballAt(e.frames[0],k).slice(0,2)]));initial=JSON.parse(JSON.stringify(layout));world=null;trace={};resetPrediction();selected=null;const shot=e.shots?.[0],k=shot?.ball??'cue';selects(k,shot?.targetBall??(available().find(id=>id!==k)));const p=layout[k],q=layout[$('labTarget').value],base=p&&q?Math.atan2(q[1]-p[1],q[0]-p[0]):0,a=p&&shot?Math.atan2(shot.aim[1]-p[1],shot.aim[0]-p[0]):base,delta=Math.atan2(Math.sin(a-base),Math.cos(a-base))*180/Math.PI;heading=normalizeHeading(a);$('labAngle').value=heading*180/Math.PI;fineOpen=false;cut=0;$('labCut').value=cut;$('labPower').value=clamp(shot?.power??(e.technique?.power?(e.technique.power[0]+e.technique.power[1])/2:2.5),0,MAX_POWER);[side,vertical]=tipOffset(shot?.tipPoint?.[0]??0,shot?.tipPoint?.[1]??0);$('labSource').textContent=(demonstrate?'Демонстрация · ':'Игровой режим · ')+'№'+e.id+' · '+e.title;shelf();draw();$('labStatus').textContent='Готово к расчёту. Расстановка и параметры меняются свободно.';if(demonstrate)startDemo();},rack,replay(){if(source&&!world?.running){const e=structuredClone(source),d=mode==='demo';this.load(e,d);}},currentExercise(){return source;}};}
