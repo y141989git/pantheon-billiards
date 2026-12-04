@@ -16,6 +16,7 @@ const commands=Object.freeze({
  labAddBall:{key:'KeyN',title:'Добавить шар по порядку'},
  labLegacyAddBall:{key:'KeyH',title:'Добавить белый шар'},
  labCueAimLock:{key:'KeyZ',title:'Удерживать привязку прицела'},
+ labLiftCue:{key:'MetaLeft',title:'Поднять кий со стола'},
  labShotBack:{key:'BracketLeft',title:'Предыдущий удар'},
  labShotForward:{key:'BracketRight',title:'Следующий удар'},
 });
@@ -27,11 +28,16 @@ export const defaultHotkeys=Object.freeze({
 });
 const namedKeys=Object.freeze({
  Space:{label:'Пробел',aria:'Space',symbol:'␣'},
+ MetaLeft:{label:'Левый Command (⌘)',aria:'Meta',symbol:'⌘'},
  BracketLeft:{label:'[',aria:'[',symbol:'['},
  BracketRight:{label:']',aria:']',symbol:']'},
 });
 export const allowedCode=code=>typeof code==='string'&&(/^(Key[A-Z]|Digit[0-9])$/.test(code)||Object.hasOwn(namedKeys,code));
-export function keyCodeFor(e){
+export const allowedAssignment=(id,code)=>allowedCode(code)&&(code!=='MetaLeft'||id==='labLiftCue');
+export function keyCodeFor(e,action=''){
+ // Physical left Command has precisely one use. Never let a generic key
+ // handler match Meta, including synthetic events without a physical code.
+ if(e.code==='MetaLeft')return action==='labLiftCue'?'MetaLeft':'';
  if(allowedCode(e.code))return e.code;
  if(/^Numpad[0-9]$/.test(e.code??'')&&/^[0-9]$/.test(e.key??''))return 'Digit'+e.key;
  const key=String(e.key??'').toUpperCase();
@@ -55,7 +61,7 @@ export function loadHotkeyChoices(raw,ids){
  const result={},used=new Set(),options=raw&&typeof raw==='object'?raw:{};
  for(const id of ids){
   const value=Object.hasOwn(options,id)?options[id]:(defaultHotkeys[id]??'');
-  const code=allowedCode(value)&&!used.has(value)?value:'';
+  const code=allowedAssignment(id,value)&&!used.has(value)?value:'';
   result[id]=code;if(code)used.add(code);
  }
  return result;
@@ -95,6 +101,7 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
   labStrike:['labStrike'],
   labReplay:['labReplay','labMissReplay','labLiveReplay'],
   labReset:['labReset'],labRemove:['labRemove'],labShotBack:['labShotBack'],labShotForward:['labShotForward'],
+  labLiftCue:['labLiftCue'],
   labFullscreen:commands.labFullscreen.targets,
  };
  const setShortcuts=(el,code,extra='')=>{
@@ -161,14 +168,15 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
    const label=document.createElement('label'),span=document.createElement('span'),select=document.createElement('select');
    span.textContent=title;select.setAttribute('aria-label','Клавиша: '+title);
    select.dataset.customKeyFor=id;
-   for(const k of shortcuts)select.add(new Option(formatHotkey(k)||'Не назначена',k));
+   const choices=id==='labLiftCue'?[shortcuts[0],'MetaLeft',...shortcuts.slice(1)]:shortcuts;
+   for(const k of choices)select.add(new Option(formatHotkey(k)||'Не назначена',k));
    select.value=codes[id];
    select.addEventListener('change',()=>{
     const next=select.value;
     const other=next&&byKey.get(next);
     if(other&&other.id!==id){select.value=codes[id];warning('Клавиша '+formatHotkey(next)+' уже назначена: «'+other.title+'».');return;}
     if(next===codes[id])return;
-    if(next&&!allowedCode(next)){select.value=codes[id];return;}
+    if(next&&!allowedAssignment(id,next)){select.value=codes[id];return;}
     codes[id]=next;save();apply(true);warning(next?'Назначено: '+formatHotkey(next)+' · '+title+'.':'Назначение снято: '+title+'.');
    });
    label.append(span,select);return label;
@@ -192,6 +200,6 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
   },
   hint:getHint,
   code:id=>codes[id]??'',
-  matches:(id,e)=>!!codes[id]&&codes[id]===keyCodeFor(e),
+  matches:(id,e)=>!!codes[id]&&codes[id]===keyCodeFor(e,id),
  };
 }

@@ -45,3 +45,19 @@ test('conflicts are deterministic across commands, toggles, and presets',()=>{
  });
  assert.equal(loadHotkeyChoices({labStrike:'Escape'},ids).labStrike,'');
 });
+
+test('only cue lifting can use the physical left Command key',()=>{
+ const physical={code:'MetaLeft',key:'Meta',metaKey:true,location:1},ids=['labStrike','labLiftCue','labContactGuides'];
+ assert.equal(keyCodeFor(physical),'');
+ assert.equal(keyCodeFor(physical,'labStrike'),'');
+ assert.equal(keyCodeFor(physical,'labLiftCue'),'MetaLeft');
+ assert.equal(keyCodeFor({...physical,code:'MetaRight',location:2},'labLiftCue'),'');
+ assert.equal(keyCodeFor({key:'Meta',metaKey:true},'labLiftCue'),'');
+ assert.equal(keyCodeFor({code:'KeyU',key:'u'},'labLiftCue'),'KeyU');
+ assert.equal(formatHotkey('MetaLeft'),'Левый Command (⌘)');
+ assert.equal(loadHotkeyChoices({labStrike:'MetaLeft'},ids).labStrike,'');
+ assert.equal(loadHotkeyChoices({},ids).labLiftCue,'MetaLeft');
+ assert.equal(loadHotkeyChoices({labLiftCue:'KeyU'},ids).labLiftCue,'KeyU');
+ assert.equal(loadHotkeyChoices({labLiftCue:'Space'},ids).labLiftCue,'');
+ assert.equal(loadHotkeyChoices({labLiftCue:''},ids).labLiftCue,'');
+});

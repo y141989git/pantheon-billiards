@@ -3,10 +3,10 @@ import {recordedBallImpact} from './ball-impact-sample.js?v=073';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Ball event velocity is normal relative closing speed (m/s), not the cue's power setting.
 export function impactProfile(kind,velocity){
- const speed=clamp(Number.isFinite(velocity)?velocity:0,0,8),strength=clamp(speed/4,0,1),key=['ball','cue','rail','jaw','pocket','iron','rack'].includes(kind)?kind:'rail',level=Math.min(7,Math.floor(strength*8)),tone=level/7,hard=key==='ball'?clamp((speed-2.5)/1.5,0,1):0;
+ const speed=clamp(Number.isFinite(velocity)?velocity:0,0,8),strength=clamp(speed/4,0,1),key=['ball','cue','rail','jaw','pocket','iron','rack','wood','woodTip'].includes(kind)?kind:'rail',level=Math.min(7,Math.floor(strength*8)),tone=level/7,hard=key==='ball'?clamp((speed-2.5)/1.5,0,1):0;
  return {key,level,tone,
-  gain:(key==='iron'?.94:key==='pocket'?.50:key==='ball'?.90+.065*hard:key==='rack'?.74:key==='cue'?.44:key==='rail'?.18:.23)*Math.min(1,(speed/3.4)**(key==='ball'?.72:key==='pocket'||key==='iron'?.62:1.05)),
-  cutoff:key==='iron'?5650-700*tone:key==='ball'?16000-4000*tone+6000*hard:key==='rack'?9800:key==='cue'?6100+2300*tone:key==='jaw'?1600-550*tone:key==='pocket'?1480+290*tone:550-180*tone,
+  gain:(key==='iron'?.94:key==='pocket'?.50:key==='ball'?.90+.065*hard:key==='rack'?.74:key==='cue'?.44:key==='rail'?.18:key==='wood'||key==='woodTip'?.60:.23)*Math.min(1,(speed/3.4)**(key==='ball'?.72:key==='pocket'||key==='iron'?.62:1.05)),
+  cutoff:key==='iron'?5650-700*tone:key==='ball'?16000-4000*tone+6000*hard:key==='rack'?9800:key==='cue'?6100+2300*tone:key==='jaw'?1600-550*tone:key==='pocket'?1480+290*tone:key==='wood'||key==='woodTip'?2800+700*tone:550-180*tone,
   rate:1-(key==='ball'?.022:.05)*tone};
 }
 function ballImpact(level,sr,variant){
@@ -40,7 +40,22 @@ function rackImpact(level,sr,variant){
  if(peak>.80)for(let i=0;i<wave.length;i++)wave[i]*=.80/peak;
  return wave;
 }
-export function synthesizeImpact(kind,level,sr=44100,variant=0){if(kind==='rack')return rackImpact(level,sr,variant);if(kind==='ball')return ballImpact(level,sr,variant);if(kind==='pocket'||kind==='iron')return pocketImpact(kind,level,sr,variant);const q=clamp(level/7,0,1),ball=kind==='ball',cue=kind==='cue',pocket=kind==='pocket',jaw=kind==='jaw',iron=kind==='iron',duration=iron?.115:ball?.045:cue?.06:pocket?.18:.09,n=Math.ceil(sr*duration),data=new Float32Array(n);let seed=(1731+variant*374761393+level*101)|0,low=0,mid=0,peak=0;const modes=iron?[[520,.30,.008],[1120,.4,.006],[2430,.48,.003],[4110,.26,.0017],[155,.23,.023]]:ball?[[1050-240*q,.39+.19*q,.0025+.002*q],[2140-400*q,.30-.12*q,.0014+.0008*q],[3820-850*q,.20-.12*q,.00070+.0003*q],[370,.06+.25*q,.004+.004*q]]:cue?[[490+variant*16,.24,.005],[1460+variant*110,.28,.0032],[3100+variant*190,.20+.14*q,.0018],[5800-variant*130,.063+.13*q,.0009],[210,.14+.13*q,.008]]:pocket?[[93,.57,.037],[175,.23,.014],[310,.10,.008]]:[[jaw?235:120,.45,jaw?.013:.019],[jaw?440:370,.24,.007],[85,.15+.13*q,.022]];for(let i=0;i<n;i++){const t=i/sr;seed=(Math.imul(seed,1664525)+1013904223)|0;const noise=seed/2147483648;low+=.055*(noise-low);mid+=.33*(noise-mid);let x=0;for(const [hz,amp,tau] of modes)x+=amp*Math.sin(2*Math.PI*hz*(1+(variant-2.5)*.007)*t)*Math.exp(-t/tau);x+=(iron?.65*(noise-mid)*Math.exp(-t/.0015):ball?(.32-.18*q)*(noise-mid)*Math.exp(-t/.00085):cue?(.26*(mid-low)*Math.exp(-t/.0024)+(.28+.35*q)*(noise-mid)*Math.exp(-t/.00125)):.35*low*Math.exp(-t/(pocket?.035:.014)));const attack=1-Math.exp(-t/(iron?.00009:ball?.000085:cue?.00023:.0008));data[i]=x*attack;peak=Math.max(peak,Math.abs(data[i]));}if(peak>0)for(let i=0;i<n;i++)data[i]*=.84/peak;return data;}
+export function synthesizeImpact(kind,level,sr=44100,variant=0){
+ if(kind==='wood'||kind==='woodTip'){
+  const tip=kind==='woodTip',tone=clamp(level/7,0,1),n=Math.ceil(sr*.096),out=new Float32Array(n);
+  let seed=(711+101*level+613*variant)|0,damp=0;
+  const modes=tip?[510,1030,2860]:[265,690,1480];
+  for(let i=0;i<n;i++){
+   const t=i/sr;
+   seed=(Math.imul(seed,1664525)+1013904223)|0;damp+=.17*(seed/2147483648-damp);
+   const resonance=.59*Math.sin(2*Math.PI*modes[0]*(1+.10*tone)*t)*Math.exp(-t/.014)
+    +.23*Math.sin(2*Math.PI*modes[1]*t)*Math.exp(-t/.011)
+    +.15*Math.sin(2*Math.PI*modes[2]*t)*Math.exp(-t/.005);
+   out[i]=(.68*resonance+.45*damp*Math.exp(-t/.004))*(1-Math.exp(-t/.00045))*Math.min(1,(n-i)/(sr*.008));
+  }
+  return out;
+ }
+if(kind==='rack')return rackImpact(level,sr,variant);if(kind==='ball')return ballImpact(level,sr,variant);if(kind==='pocket'||kind==='iron')return pocketImpact(kind,level,sr,variant);const q=clamp(level/7,0,1),ball=kind==='ball',cue=kind==='cue',pocket=kind==='pocket',jaw=kind==='jaw',iron=kind==='iron',duration=iron?.115:ball?.045:cue?.06:pocket?.18:.09,n=Math.ceil(sr*duration),data=new Float32Array(n);let seed=(1731+variant*374761393+level*101)|0,low=0,mid=0,peak=0;const modes=iron?[[520,.30,.008],[1120,.4,.006],[2430,.48,.003],[4110,.26,.0017],[155,.23,.023]]:ball?[[1050-240*q,.39+.19*q,.0025+.002*q],[2140-400*q,.30-.12*q,.0014+.0008*q],[3820-850*q,.20-.12*q,.00070+.0003*q],[370,.06+.25*q,.004+.004*q]]:cue?[[490+variant*16,.24,.005],[1460+variant*110,.28,.0032],[3100+variant*190,.20+.14*q,.0018],[5800-variant*130,.063+.13*q,.0009],[210,.14+.13*q,.008]]:pocket?[[93,.57,.037],[175,.23,.014],[310,.10,.008]]:[[jaw?235:120,.45,jaw?.013:.019],[jaw?440:370,.24,.007],[85,.15+.13*q,.022]];for(let i=0;i<n;i++){const t=i/sr;seed=(Math.imul(seed,1664525)+1013904223)|0;const noise=seed/2147483648;low+=.055*(noise-low);mid+=.33*(noise-mid);let x=0;for(const [hz,amp,tau] of modes)x+=amp*Math.sin(2*Math.PI*hz*(1+(variant-2.5)*.007)*t)*Math.exp(-t/tau);x+=(iron?.65*(noise-mid)*Math.exp(-t/.0015):ball?(.32-.18*q)*(noise-mid)*Math.exp(-t/.00085):cue?(.26*(mid-low)*Math.exp(-t/.0024)+(.28+.35*q)*(noise-mid)*Math.exp(-t/.00125)):.35*low*Math.exp(-t/(pocket?.035:.014)));const attack=1-Math.exp(-t/(iron?.00009:ball?.000085:cue?.00023:.0008));data[i]=x*attack;peak=Math.max(peak,Math.abs(data[i]));}if(peak>0)for(let i=0;i<n;i++)data[i]*=.84/peak;return data;}
 // Original sound design: quiet catch versus short rear-wall crack and damped body, no long ring.
 export function pocketImpact(kind,level,sr=44100,variant=0){
  const hard=kind==='iron',q=clamp(level/7,0,1),n=Math.ceil(sr*(hard?.078:.060)),out=new Float32Array(n);let seed=(7919+variant*374761393+level*101)|0,lo=0,mid=0,peak=0;

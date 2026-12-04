@@ -1102,3 +1102,11 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 #labPanel.labLandscape #labLandscapeDock .labFavoriteShotControls button{min-height:32px!important}
 #labPanel.labLandscape #labMobileSetupNav>.labFavoriteShotControls{margin-inline-start:5px}
 #labPanel.labLandscape #labMobileSetupNav>.labFavoriteShotControls button{min-height:27px!important}
+
+/* Only shown while the cue rests on the table; never resize the side console. */
+#labPanel #labLiftCue:not([hidden]){
+ position:absolute;z-index:4;right:5px;top:3px;min-height:21px;
+ padding:1px 7px!important;white-space:nowrap;line-height:1.15;
+ color:#f8fff8;background:#174d3e;border:1px solid #9dc9aa;border-radius:6px;
+}
+#labPanel #labLiftCue:focus-visible{outline:2px solid #ffe394;outline-offset:1px}

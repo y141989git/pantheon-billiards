@@ -10,6 +10,8 @@ from playwright.sync_api import expect, sync_playwright
 from replay_zoom_smoke import check_replay_zoom
 from replay_rail_smoke import check_replay_rail
 from replay_cue_hold_smoke import check_replay_cue_hold
+from table_cue_left_smoke import check_table_cue_left
+from fine_aim_smoke import check_fine_aim
 from early_replay_smoke import check_early_replay
 from user_hotkeys_smoke import check_user_hotkeys
 from simulator_manual_smoke import check_simulator_manual
@@ -1215,6 +1217,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_replay_zoom(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_replay_rail(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_cue_hold(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_table_cue_left(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_fine_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_near_pocket_replay(browser, f"http://127.0.0.1:{server.server_port}/")
     check_aim_preview(browser, f"http://127.0.0.1:{server.server_port}/")
     check_lab_favorite_shots(browser, f"http://127.0.0.1:{server.server_port}/")

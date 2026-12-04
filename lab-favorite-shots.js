@@ -20,15 +20,16 @@ export function favoriteSnapshot(entry,keys){
 }
 
 export function favoriteSignature(shot){
- if(!snapshots.has(shot)){
+ const cueKey=JSON.stringify(shot.execution.tableCue??null);
+ if(snapshots.get(shot)?.cueKey!==cueKey){
   const {angle,power,vertical,side,params,handThrow,recordedSpeed,matchBreak,trainingBreak}=shot.execution;
-  snapshots.set(shot,JSON.stringify(stable({
+  snapshots.set(shot,{cueKey, signature:JSON.stringify(stable({
    layout:shot.layout,orientations:shot.orientations,striker:shot.striker,target:shot.target,
    nominal:[shot.heading,shot.power,shot.vertical,shot.side],equipment:shot.ballSet,params:shot.params,
    actual:{angle,power,vertical,side,params,handThrow,recordedSpeed,matchBreak,trainingBreak}
-  })));
+  }))});
  }
- return snapshots.get(shot);
+ return snapshots.get(shot).signature+'|'+cueKey;
 }
 
 export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,allowedSave,allowedOpen}){
@@ -120,6 +121,14 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
  sync();
  return {
   controls:wrap,
+  cueLifted(historyId,at){
+   if(!historyId||!Number.isFinite(at))return;
+   const index=entries.findIndex(entry=>entry.shot?.historyId===historyId&&entry.shot?.execution?.tableCue);
+   if(index<0)return;
+   const entry=structuredClone(entries[index]);entry.shot.execution.tableCue.removedAt=at;
+   const next=entries.slice();next[index]=entry;
+   if(saveWorkspace(storage,FAVORITE_SHOTS_KEY,next)){entries=next;sync();}
+  },
   update(entry,blockSave,blockOpen){
    last=favoriteSnapshot(entry,keys);saveBlocked=!!blockSave;openBlocked=!!blockOpen;sync();
   }

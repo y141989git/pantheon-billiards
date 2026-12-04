@@ -74,7 +74,7 @@ test('a deliberately broken candidate with unchanged evidence emits a report and
  const scratch=mkdtempSync(join(tmpdir(),'pba-physics-'));
  const root=new URL('../',import.meta.url),toolsRoot=join(scratch,'tools'),fixture=join(scratch,'docs','match-analysis','accuracy');
  mkdirSync(toolsRoot,{recursive:true});mkdirSync(fixture,{recursive:true});
- for(const f of ['physics.js','physics-russian.js','package.json'])cpSync(new URL(f,root),join(scratch,f));
+ for(const f of ['physics.js','physics-russian.js','cue-left-on-table.js','package.json'])cpSync(new URL(f,root),join(scratch,f));
  cpSync(fixtureUrl,fixture,{recursive:true});
  const source=join(toolsRoot,'physics-benchmark.mjs');
  cpSync(new URL('./physics-benchmark.mjs',import.meta.url),source);
