@@ -2391,3 +2391,25 @@ body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) #labGam
 .labAutoPyramidActions{display:flex;flex-wrap:wrap;gap:.35rem}
 #labPanel[data-session-type=auto] #labStrike{opacity:.72}
 #labAutoPyramid[hidden],#labAutoPyramid button[hidden]{display:none!important}
+
+#labMixedShelf{
+ position:absolute;z-index:75;right:10px;top:14px;box-sizing:border-box;
+ width:min(340px,100% - 20px);max-height:calc(100% - 26px);padding:11px;overflow:auto;
+ overscroll-behavior:contain;color:var(--text);background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;box-shadow:0 10px 24px #08233766;
+}
+body.labImmersive #labMixedShelf{right:calc(var(--lab-safe-right,0px) + 10px);top:calc(var(--lab-safe-top,0px) + 8px);width:min(310px,40%);max-height:calc(100% - 16px)}
+#labMixedShelf .labMixedHead{display:flex;align-items:center;justify-content:space-between}
+#labMixedShelf .labMixedHead h2{margin:0;font-size:1.04rem}
+#labMixedShelf :is(p,h3){margin:0;font-size:clamp(.72rem,2.1vmin,.85rem);line-height:1.35}
+#labMixedShelf h3{margin:8px 0 3px}
+#labMixedShelf .labMixedRow{display:flex;gap:4px;flex-wrap:wrap}
+#labMixedShelf .labMixedRow button{
+ display:grid;place-items:center;box-sizing:border-box;width:36px;height:36px;min-height:0;
+ margin:0;padding:2px;border-radius:8px;touch-action:none;user-select:none;cursor:grab;
+}
+#labMixedShelf .labMixedRow svg{display:block;width:26px;height:26px;pointer-events:none}
+#labMixedShelf .labMixedHead button{min-width:31px;min-height:31px;padding:0 5px}
+#labMixedStatus{padding-top:5px}
+#labPanel #labMixedToggle{font-weight:750}
+#labMixedShelf .labMixedRow button.is-mixed-dragging{border-color:#e4b34b;outline:2px solid #e4b34b;cursor:grabbing}
