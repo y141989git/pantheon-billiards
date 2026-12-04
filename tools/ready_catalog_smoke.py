@@ -22,6 +22,46 @@ def assert_compact_catalog(page, dialog, columns, mobile=False):
     assert board.bounding_box()==canvas and close.bounding_box()==closer
     inner.evaluate("e=>e.scrollTop=0")
 
+def check_iron_ready_shot(browser,url):
+    # Open an actual ready position and compare the same line under two
+    # powers. The browser report is populated by the physical pocket event.
+    iron=browser.new_page(viewport={"width":1440,"height":900})
+    try:
+        iron.goto(url)
+        iron.locator("#labTab").evaluate("el=>el.click()")
+        dialog=iron.locator("#labReadyCatalog")
+        ready=iron.locator("#labReadyToggle")
+        card=dialog.locator('[data-ready-card="iron-finish"]')
+        table=iron.locator("#labTable")
+        for power,is_iron in ((4.5,True),(1,False)):
+            if is_iron:
+                ready.click()
+            else:
+                iron.locator("#labFullscreen").click()
+                iron.locator("#labQuietToggle").click()
+                expect(iron.locator("#labQuietActions")).to_be_visible()
+                iron.locator("#labQuietMenu").click()
+                iron.locator('[data-focus-action="labReadyToggle"]').click()
+            expect(card).to_contain_text("На забой · под железо")
+            card.click()
+            expect(dialog).to_be_hidden()
+            expect(iron.locator("#labPower")).to_have_value("4.5")
+            expect(iron.locator("#labStatus")).to_contain_text("удар не выполнен")
+            if power!=4.5:
+                iron.locator("#labPower").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}",str(power))
+            table.focus()
+            iron.keyboard.press("Space")
+            report=iron.locator("#labPocketReport")
+            expect(report).to_contain_text("Луза 3",timeout=12000)
+            if is_iron:
+                expect(report).to_contain_text("под железо",timeout=12000)
+            expect(iron.locator("#labNext")).to_be_enabled(timeout=12000)
+            if not is_iron:
+                expect(report).not_to_contain_text("под железо")
+    finally:
+        iron.close()
+
+
 def check_ready_catalog(browser, url):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
@@ -34,8 +74,8 @@ def check_ready_catalog(browser, url):
         dialog = page.locator("#labReadyCatalog")
         ready.click()
         expect(dialog).to_be_visible()
-        expect(dialog.locator("[data-ready-card]")).to_have_count(17)
-        expect(dialog.locator("[data-ready-card] svg")).to_have_count(17)
+        expect(dialog.locator("[data-ready-card]")).to_have_count(18)
+        expect(dialog.locator("[data-ready-card] svg")).to_have_count(18)
         expect(ready).to_have_css("background-color", "rgb(221, 245, 157)")
         assert_compact_catalog(page, dialog, 3)
         page.keyboard.press("Escape")
@@ -176,6 +216,8 @@ def check_ready_catalog(browser, url):
         assert not errors, errors
     finally:
         page.close()
+
+    check_iron_ready_shot(browser,url)
 
     # The reported case was fullscreen at 2048×1332.
     desktop=browser.new_page(viewport={"width":2048,"height":1332})
