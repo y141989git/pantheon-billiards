@@ -8,7 +8,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=220';
+import {releases} from './history.js?v=221';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -30,8 +30,8 @@ import {actualReplayPot,replayWorldAt} from './replay-timeline.js?v=212';
 import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS} from './replay-zoom.js?v=2';
 import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket} from './miss-review.js?v=193';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
-import {sortedBallPockets} from './pocket-shot-planner.js?v=175';
-import {mountPocketShotMenu} from './pocket-shot-menu.js?v=175';
+import {sortedBallPockets} from './pocket-shot-planner.js?v=221';
+import {mountPocketShotMenu} from './pocket-shot-menu.js?v=221';
 import {mountSidebar} from './sidebar-layout.js?v=214-appearance';
 import {dupletBank,flukePots,hangingBalls} from './shot-outcome.js?v=199';
 import {mountMatchLab} from './lab-match.js?v=157';
@@ -2764,12 +2764,14 @@ function currentPocketPair(striker){
 let acceptedPocketPlan=null,lastPocketTap=null,pocketTouch=null;
 function pocketPlanKey(force){return JSON.stringify([layout,$('labStriker').value,goalTarget,goalPocket,goalKind,heading,force,side,vertical,config()]);}
 function planBusy(){return !!(sessionType==='sandbox'||world?.running||spaceCharge||strokeRun||mouseStroke.active()||replaying||demoRunning||seriesOriginal||markMode||selected||rulerOn||$('labPanel').hidden);}
-const ballAutoClient=createPhysicsClient(()=>new Worker(new URL('./pocket-plan-worker.js?v=175',import.meta.url),{type:'module'}));
+const ballAutoClient=createPhysicsClient(()=>new Worker(new URL('./pocket-plan-worker.js?v=221',import.meta.url),{type:'module'}));
 const BALL_CLICK_MS=340;
-let autoAimSerial=0;
+let autoAimSerial=0,lastAutoChoice=null;
 const autoAimCache=new Map();
+let releaseBallAuto=null;
 function cancelBallTaps(){
  clearTimeout(ballTapTimer);ballTapTimer=0;lastBallTap=null;
+ releaseBallAuto?.(false);releaseBallAuto=null;
  autoAimSerial++;hideRailNotice('auto');ballAutoClient?.cancel();
 }
 function handleBallTap(k){
@@ -2788,12 +2790,15 @@ function handleBallTap(k){
  if(count===2&&k!==old&&aimAssisted()){
    const b=inputLayout().find(ball=>ball.id===k),nearest=sortedBallPockets(b,config())[0];
    if(nearest)showRailNotice('auto',nearest.id);
-   const start=ballAutoState();
-   ballTapTimer=setTimeout(()=>{
-     lastBallTap=null;ballTapTimer=0;
-     if(ballAutoState()===start)void chooseShotForBall(k);
-     else hideRailNotice('auto');
-   },BALL_CLICK_MS);
+   // Use the triple-click recognition window for the worker calculation.
+   // Commit only if no third click follows and the table is still unchanged.
+   const ready=new Promise(resolve=>{
+     releaseBallAuto=resolve;
+     ballTapTimer=setTimeout(()=>{
+       lastBallTap=null;ballTapTimer=0;releaseBallAuto=null;resolve(true);
+     },BALL_CLICK_MS);
+   });
+   void chooseShotForBall(k,ready);
    return;
  }
  if(k===old){fineOpen=false;$('labStatus').textContent='Выберите прицельный шар.';draw();}
@@ -2801,11 +2806,14 @@ function handleBallTap(k){
  else {selects(k,'');fineOpen=false;draw();}
 }
 const ballAutoState=()=>JSON.stringify([layout,$('labStriker').value,chosenBall,heading,side,vertical,$('labPower').value,config(),sessionType]);
-async function chooseShotForBall(k){
+async function chooseShotForBall(k,ready){
  if(!aimAssisted()||planBusy()||!layout[k]||k===$('labStriker').value||chosenBall!==k){hideRailNotice('auto');return;}
  const before=ballAutoState(),serial=++autoAimSerial;
  const args={balls:inputLayout(),strikerId:$('labStriker').value,targetId:k,gameKey:'russian',
    force:Number($('labPower').value),tip:{side,vertical},aim:heading,physicsOptions:config()};
+ const pairKey=JSON.stringify([args.balls,args.strikerId,k,args.physicsOptions,sessionType]);
+ const preference=lastAutoChoice?.key===pairKey&&lastAutoChoice.kind==='object'?'self':'object';
+ args.preference=preference;
  const key=JSON.stringify(args);
  $('labStatus').textContent='Автоматический режим · проверяю '+label(k)+'…';
  try{
@@ -2820,12 +2828,17 @@ async function chooseShotForBall(k){
      if(autoAimCache.size>=16)autoAimCache.delete(autoAimCache.keys().next().value);
      autoAimCache.set(key,value);
    }
-   if(autoAimSerial!==serial||planBusy()||ballAutoState()!==before)return;
-   if(!value){$('labStatus').textContent='Автоматический режим · подтверждённый вариант не найден.';return;}
+   if(!await ready||autoAimSerial!==serial||planBusy()||ballAutoState()!==before)return;
+   if(!value){
+     if(preference==='self')lastAutoChoice=null;
+     $('labStatus').textContent=preference==='self'?'Автоматический режим · подтверждённый свояк не найден.':'Автоматический режим · подтверждённый вариант не найден.';return;
+   }
    const {pocketId,kind,plan}=value;
+   lastAutoChoice={key:pairKey,kind};
+
    applyPocketShot({...args,pocketId},kind,'Автоматический режим · '+(kind==='object'?'чужой':'свояк')+' · '+pocketLabel(pocketId),plan);
  }catch(_){
-   if(autoAimSerial===serial&&!planBusy()&&ballAutoState()===before)
+   if(await ready&&autoAimSerial===serial&&!planBusy()&&ballAutoState()===before)
      $('labStatus').textContent='Автоматический расчёт недоступен. Прицел не менялся.';
  }finally{
    if(autoAimSerial===serial)hideRailNotice('auto');

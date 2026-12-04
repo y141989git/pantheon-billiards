@@ -11,7 +11,7 @@ def check_ball_auto_aim(browser, url):
         page.evaluate("""async () => {
             const {field}=await import('./table.js?v=166');
             const xy=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
-            const layout={cue:xy(.65,.30),one:xy(.285,.18),two:xy(.105,1.55)};
+            const layout={cue:xy(.95,.85),one:xy(.265,.28),two:xy(.105,1.55)};
             sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({
                 layout,initial:layout,heading:1,mode:'free',power:2.2,
                 striker:'cue',target:'',side:0,vertical:0,reality:'exact'
@@ -35,6 +35,11 @@ def check_ball_auto_aim(browser, url):
         expect(striker).to_have_value("cue")
         expect(notice).to_be_hidden()
         expect(obj).to_have_attribute("transform", before)
+        obj.dblclick()
+        expect(status).to_contain_text("Автоматический режим · свояк · Луза 1", timeout=14000)
+        expect(striker).to_have_value("cue")
+        expect(obj).to_have_attribute("transform", before)
+        expect(notice).to_be_hidden()
         obj.click(click_count=3)
         expect(striker).to_have_value("one")
         expect(status).to_contain_text("Новый биток")

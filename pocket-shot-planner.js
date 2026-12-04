@@ -1,10 +1,10 @@
 import {MODEL,MAX_POWER, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
-  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=155';
+  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=221';
 
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.
 export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
-  force, tip, aim, physicsOptions = {}, onlyTarget = false, auto = false}, onObjectReady) {
+  force, tip, aim, physicsOptions = {}, onlyTarget = false, auto = false, autoKind = 'either'}, onObjectReady) {
   const plans = {object: null, inOffThick: null, inOffThin: null};
   if (gameKey === 'pool' || !Array.isArray(balls) || !Number.isFinite(aim)
       || !(force >= 0 && force <= MAX_POWER) || !Number.isFinite(tip?.side)
@@ -12,7 +12,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   const active = balls.filter(b => !b.potted);
   const cue = active.find(b => b.id === strikerId);
   if (!cue || active.length < 2) return plans;
-  const config = {...MODEL, ...physicsOptions, recordTrails: false};
+  const config = {...MODEL, ...physicsOptions, recordTrails: false, recordVisuals: false};
   const [horizontal, vertical] = tipOffset(tip.side, tip.vertical);
   tip = {side: horizontal, vertical};
   const pocket = pocketGeometry(config).find(p => p.id === pocketId);
@@ -23,11 +23,20 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   const selected=nearest.find(b=>b.id===targetId);
   if((onlyTarget&&!selected)||!nearest.length)return plans;
   let target=selected??nearest[0],to=layout[target.id];
+  const verifications = new Map();
 
   function verify(angle, power, point, kind, pairOnly=false) {
+    const key=JSON.stringify([target.id,angle,power,point.side,point.vertical,kind,pairOnly]);
+    if(verifications.has(key))return verifications.get(key);
+    const plan=simulate(angle,power,point,kind,pairOnly);
+    verifications.set(key,plan);
+    return plan;
+  }
+  function simulate(angle, power, point, kind, pairOnly) {
     const world = makeWorld(pairOnly?[cue,target]:active, config);
     strike(world, strikerId, angle, power, point.vertical, point.side);
     const wanted = kind === 'object' ? target.id : strikerId;
+    const moving = world.balls.find(b=>b.id===wanted);
     let contact = false, cursor = 0, jaws = 0;
     // A slow direct pot can spend most of four seconds reaching a distant
     // object ball, then still needs time to reach and clear the jaws.
@@ -51,6 +60,10 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
           if ((kind === 'inOffThick' && offset > .60) || (kind === 'inOffThin' && offset < .72)) return null;
         }
       }
+      // The selected ball already settled. Any later ball collision would
+      // invalidate the direct route, so don't simulate unrelated rolling.
+      if(contact && moving.vx===0 && moving.vy===0 && moving.rx===0 &&
+         moving.ry===0 && moving.wz===0) return null;
     }
     return null;
   }
@@ -68,7 +81,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   }
 
   const clampPower=n=>Math.round(Math.max(.15,Math.min(MAX_POWER,n))*100)/100;
-  const directTargets=onlyTarget?[selected]:selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
+  const directTargets=autoKind==='self'?[]:onlyTarget?[selected]:selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
   const directOffsets=[0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
   // Prefer the nearest viable object when there is no explicit selection,
   // trying current power first for each ball. Preserve the legacy ranked
@@ -76,7 +89,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   const powers=[force,...(force>0?[force+.10,force+.20].map(clampPower):[]),...(auto?[1.6,2.1,2.7,3.3,4]:[])];
   const directs=directTargets.map(ball=>({ball,geometry:pocketAim(layout,strikerId,ball.id,[pocket.x,pocket.y],config.radius)}))
     .filter(({geometry})=>!geometry.error);
-  const powerChoices=[...new Set(powers)],points=auto?[{side:0,vertical:0},tip]:[tip];
+  const powerChoices=[...new Set(powers)],points=auto&&(tip.side!==0||tip.vertical!==0)?[{side:0,vertical:0},tip]:[tip];
   const directAttempts=selected&&!onlyTarget?powerChoices.flatMap(power=>directs.map(({ball,geometry})=>({ball,geometry,power}))):
     directs.flatMap(({ball,geometry})=>powerChoices.map(power=>({ball,geometry,power})));
   directSearch: for(const {ball,geometry,power} of directAttempts){
@@ -98,6 +111,8 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     }
     onObjectReady?.(plans.object);
   }
+
+  if(autoKind==='object')return plans;
 
   // Limit an unlocked in-off scan to the three nearest balls to keep the
   // worker responsive. A geometric contact only seeds offsets, not the pair.
@@ -243,9 +258,10 @@ export function planBallAutoAim(args,onPocket){
  const complexity=kind=>kind==='object'?0:kind==='inOffThin'?2:1;
  const score=(kind,plan)=>4*(plan.toleranceHits??0)-Math.min(plan.jaws??0,4)
   -.5*complexity(kind)-.1*Math.abs(plan.force-args.force);
- for(const pocket of pockets){
+ const passes=args.preference==='object'?['object','self']:args.preference==='self'?['self']:['either'];
+ for(const autoKind of passes)for(const pocket of pockets){
   onPocket?.(pocket.id);
-  const plans=planPocketShots({...args,pocketId:pocket.id,onlyTarget:true,auto:true});
+  const plans=planPocketShots({...args,pocketId:pocket.id,onlyTarget:true,auto:true,autoKind});
   const options=Object.entries(plans).filter(([,p])=>p).sort(([ak,a],[bk,b])=>score(bk,b)-score(ak,a));
   if(options.length){const [kind,plan]=options[0];return {pocketId:pocket.id,kind,plan};}
  }
