@@ -387,6 +387,58 @@ export function pocketInteriorSurfaces(p){
   end:pocketPoint(p,p.depth,p.m+p.flare),normal:[-p.nx,-p.ny]}];
 }
 const axialRPM=(wz,r)=>wz/r*60/(2*Math.PI);
+// Passage telemetry belongs to the ball so a replay checkpoint can clone it.
+// No state is added to the default simulation. A return to the cloth ends
+// this passage; a later attempt gets a separate entry/capture pair.
+function pocketPassage(b,p){
+ if(b.pocketPassage?.pocket!==p.id)b.pocketPassage={pocket:p.id,contacts:[],contactCount:0,hadJawContact:false,hadBackContact:false};
+ return b.pocketPassage;
+}
+function notePocketContact(b,p,e){
+ const pass=pocketPassage(b,p);
+ pass.contactCount++;
+ if(e.kind==='jaw')pass.hadJawContact=true;
+ if(e.kind==='pocket-wall'&&e.surface==='back')pass.hadBackContact=true;
+ if(pass.contacts.length<24)pass.contacts.push({kind:e.kind,surface:e.surface,time:e.time});
+}
+function trackPocketOverflight(b,w,p,previous){
+ const now=[b.x,b.y],depth=pocketDepth(p,...now),d0=pocketDepth(p,...previous);
+ const pass=pocketPassage(b,p);
+ if(depth < -1e-8){
+  // If the disk crossed the opening already and then returns over it, do not
+  // count the excursion as a successful passage on a later approach.
+  if(pass.entry)delete b.pocketPassage;
+  return;
+ }
+ if(!pass.entry&&d0<=0&&depth>d0&&b.vx*p.nx+b.vy*p.ny>0){
+  const u=-d0/(depth-d0),x=previous[0]+u*(b.x-previous[0]),y=previous[1]+u*(b.y-previous[1]);
+  const offset=pocketSide(p,x,y);
+  if(Math.abs(offset)<=p.m){
+   const speed=Math.hypot(b.vx,b.vy),angle=Math.atan2(b.vx*p.tx+b.vy*p.ty,b.vx*p.nx+b.vy*p.ny)*180/Math.PI;
+   pass.entry={time:w.time,point:[x,y],speed};
+   pass.at=pass.entry.point;pass.distanceM=0;
+   // Position is linearly interpolated to the opening; time uses the
+   // integrator's event clock (the beginning of that substep).
+   if(w.events.length<500)w.events.push({kind:'pocket-entry',pocket:p.id,ids:[b.id],time:w.time,
+    x,y,entryDepth:0,entryOffset:offset,entrySpeed:speed,entryAngle:angle,before:{[b.id]:ballMotion(b)}});
+  }
+ }
+ if(!pass.entry)return;
+ pass.distanceM+=Math.hypot(now[0]-pass.at[0],now[1]-pass.at[1]);pass.at=now;
+}
+function pocketOverflight(b,w,p,endSpeed){
+ const pass=b.pocketPassage;
+ // Do not guess the span for a replay or synthetic shot that starts inside
+ // the opening and never actually crosses the mouth plane in this world.
+ if(pass?.pocket!==p.id)return {};
+ const {entry,at,distanceM,hadJawContact,hadBackContact,contacts,contactCount}=pass;
+ delete b.pocketPassage;
+ if(!entry)return {};
+ return {overflight:{startTime:entry.time,endTime:w.time,duration:w.time-entry.time,
+  distanceM,start:entry.point,end:at,startSpeed:entry.speed,endSpeed,hadJawContact,hadBackContact,contacts,contactCount}};
+}
+const isMouthCrossing=e=>e.kind==='pocket-entry';
+
 function jawSurface(p,x,y){
  const side=pocketSide(p,x,y)<0?'left':'right';
  return (pocketDepth(p,x,y)>=p.supportDepth?'inside-':'jaw-')+side;
@@ -428,20 +480,21 @@ function interiorSideWalls(b,w,p){
   applyJawImpulse(b,c,a,z,v,speedBefore);w.rails++;
   const after=ballMotion(b),speedAfter=Math.hypot(b.vx,b.vy),tangentAfter=b.vx*(-z)+b.vy*a;
   if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}
-  if(w.events.length<500)w.events.push({kind:'jaw',time:w.time,ids:[b.id],x:b.x,y:b.y,pocket:p.id,
+  const event={kind:'jaw',time:w.time,ids:[b.id],x:b.x,y:b.y,pocket:p.id,
    ...wallTelemetry(p,...point,b,before,after,a,z,sign<0?'inside-left':'inside-right'),
    impact:-v,nx:a,ny:z,speedBefore,speedAfter,before:{[b.id]:before},after:{[b.id]:after},
    sideBefore:before.wz,sideAfter:after.wz,tangentBefore:vt,tangentAfter,reversed:vt*tangentAfter<0,
    inAngle:Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:Math.atan2(Math.abs(tangentAfter),b.vx*a+b.vy*z)*180/Math.PI,
-   compression,contactSlip:vt-before.wz});
+   compression,contactSlip:vt-before.wz};
+  notePocketContact(b,p,event);if(w.events.length<500)w.events.push(event);
  }
 }
 
 function rail(b,w){const c=w.c,r=b.radius;for(const {s:[x,y,X,Y],kind:segmentKind,pocket:segmentPocket,minX,maxX,minY,maxY} of w.railsGeometry){if(b.x<minX||b.x>maxX||b.y<minY||b.y>maxY)continue;const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const tip=segmentKind==='rail'&&(u<=1e-8||u>=1-1e-8),kind=tip?'jaw':segmentKind,pocket=tip?w.pockets.reduce((best,p)=>Math.hypot(p.x-qx,p.y-qy)<Math.hypot(best.x-qx,best.y-qy)?p:best).id:segmentPocket,well=kind==='jaw'&&hasPocketInteriors(c)?w.pockets.find(p=>p.id===pocket):null;
  if(well&&segmentKind==='jaw'&&pocketDepth(well,b.x,b.y)>=well.supportDepth&&pocketDepth(well,qx,qy)>=well.supportDepth)continue;
-const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){const beforeMotion=w.events.length<500?ballMotion(b):null;const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz','slideOverride'])b[k]=response[k];}}else applyJawImpulse(b,c,a,z,v,before);w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,...(well?wallTelemetry(well,qx,qy,b,beforeMotion,b,a,z):{}),impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),before:{[b.id]:beforeMotion},after:{[b.id]:ballMotion(b)},sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)});}}}
+const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){const beforeMotion=w.events.length<500?ballMotion(b):null;const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz','slideOverride'])b[k]=response[k];}}else applyJawImpulse(b,c,a,z,v,before);w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length>=500&&well)notePocketContact(b,well,{kind,surface:jawSurface(well,qx,qy),time:w.time});if(w.events.length<500){const event={kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,...(well?wallTelemetry(well,qx,qy,b,beforeMotion,b,a,z):{}),impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),before:{[b.id]:beforeMotion},after:{[b.id]:ballMotion(b)},sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)};if(well)notePocketContact(b,well,event);w.events.push(event);}}}}
 
-function approachPocketInterior(b,w,p){
+function approachPocketInterior(b,w,p,previous){
  const c=w.c,r=b.radius,backDepth=p.depth-r,k=p.flare/p.depth,L=Math.hypot(1,k);
  interiorSideWalls(b,w,p);
  const d=pocketDepth(p,b.x,b.y),t=pocketSide(p,b.x,b.y);
@@ -452,39 +505,56 @@ function approachPocketInterior(b,w,p){
  // The narrowed apparent gap is the distance-to-line of each sloping wall,
  // rather than subtracting the disk radius horizontally from the width.
  const clear=width-Math.abs(t)>=r*L-1e-7;
- if(d<p.supportDepth||d>p.depth+r||!clear||d<fallDepth||forward < -1e-8)return false;
- const captureDepth=Math.min(d,backDepth),iron=hard&&d>=backDepth;
+ if(d<p.supportDepth||d>p.depth+r||!clear||d<fallDepth||forward < -1e-8){
+  trackPocketOverflight(b,w,p,previous);
+  return false;
+ }
+ const iron=hard&&d>=backDepth;
+ // Resolve the center on the first reached falling plane, not beyond it
+ // because of the finite step. If a side hit lowered the threshold mid-step,
+ // do not move the ball backward beyond its preceding position.
+ const captureDepth=iron?backDepth:Math.min(d,backDepth,Math.max(fallDepth,pocketDepth(p,...previous)));
  const before=ballMotion(b),entryAngle=Math.atan2(tangent,forward)*180/Math.PI;
+ [b.x,b.y]=pocketPoint(p,captureDepth,t);
+ trackPocketOverflight(b,w,p,previous);
  if(iron){
-  const [x,y]=pocketPoint(p,backDepth,t);b.x=x;b.y=y;
+  const {x,y}=b;
   const a=-p.nx,z=-p.ny,vt=b.vx*(-z)+b.vy*a;
   // Resolve the rear impact while the ball still has dynamics. No modelled
   // shelf remains behind it: the pocket captures it in this solver step.
   applyJawImpulse(b,c,a,z,-forward,entrySpeed);
   const after=ballMotion(b),speedAfter=Math.hypot(b.vx,b.vy);
   const tangentAfter=b.vx*(-z)+b.vy*a,[wx,wy]=pocketPoint(p,p.depth,t);
-  w.events.push({kind:'pocket-wall',time:w.time,ids:[b.id],x,y,pocket:p.id,
+  const wall={kind:'pocket-wall',time:w.time,ids:[b.id],x,y,pocket:p.id,
    ...wallTelemetry(p,wx,wy,b,before,after,a,z,'back'),
    impact:forward,nx:a,ny:z,speedBefore:entrySpeed,speedAfter,
    before:{[b.id]:before},after:{[b.id]:after},
    sideBefore:before.wz,sideAfter:after.wz,tangentBefore:vt,tangentAfter,reversed:vt*tangentAfter<0,
    inAngle:Math.atan2(Math.abs(vt),forward)*180/Math.PI,outAngle:Math.atan2(Math.abs(tangentAfter),b.vx*a+b.vy*z)*180/Math.PI,
-   compression:0,contactSlip:vt-before.wz});
+   compression:0,contactSlip:vt-before.wz};
+  notePocketContact(b,p,wall);w.events.push(wall);
   if(w.trails)w.trails[b.id].at(-1).points.push([x,y]);
  }
  const captureMotion=ballMotion(b);
  b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);
  w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,
   entrySpeed,entryAngle,entrySpin:before.wz,before:{[b.id]:captureMotion},entryOffset:t,iron,captureDepth,
-  backWallDepth:iron?backDepth:null});
+  backWallDepth:iron?backDepth:null,...pocketOverflight(b,w,p,entrySpeed)});
  return true;
 }
-function pocket(b,w){const c=w.c,W=c.width,H=c.height,r=b.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);const near=d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r;
+function pocket(b,w,previous){const c=w.c,W=c.width,H=c.height,r=b.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);const near=d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r;
  if(near)corridor=true; // corridor is not itself a capture condition
- if(hasPocketInteriors(c)){if(near&&d>=p.supportDepth&&approachPocketInterior(b,w,p))return;continue;}
+ if(previous){
+  if(near){
+   if(d>=p.supportDepth){if(approachPocketInterior(b,w,p,previous))return;}
+   else if(d>=0||b.pocketPassage)trackPocketOverflight(b,w,p,previous);
+  }
+  continue;
+ }
 // Speed-dependent unsupported travel: the center cannot pass the rear wall minus its radius.
 
 const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=p.supportDepth&&d<=p.depth+r&&clear&&forward>=-1e-8){const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-.55)/.90,0,.93);if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz,before=ballMotion(b);b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,entrySpeed,entryAngle,entrySpin,before:{[b.id]:before},entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}
+if(previous&&b.pocketPassage&&!corridor)delete b.pocketPassage;
 if(corridor)return; // Prevent numerical escape outside the modelled pocket corridors.
 if(b.x<0||b.x>W){b.x=clamp(b.x,r,W-r);b.vx=b.x<=r?Math.abs(b.vx)*c.railRestitution:-Math.abs(b.vx)*c.railRestitution;}if(b.y<0||b.y>H){b.y=clamp(b.y,r,H-r);b.vy=b.y<=r?Math.abs(b.vy)*c.railRestitution:-Math.abs(b.vy)*c.railRestitution;}}
 // Subdivide fast contacts to limit penetration to about 2 mm; preserve the external 1 ms clock.
@@ -505,7 +575,7 @@ function recordCueSpeed(w){
  t.sampleAt=w.time;
  if(!w.running)t.done=true;
 }
-function substep(w,dt){if(!w.running)return;const c=w.c,balls=w.balls.filter(b=>!b.potted),cue=w.tableCue?tableCueActive(w,w.time+dt):null;if(cue)prepareTableCue(w,cue);for(const b of balls){friction(b,c,dt);if(c.recordVisuals!==false){advanceOrientation(b,dt);b.distance+=Math.hypot(b.vx,b.vy)*dt;}b.x+=b.vx*dt;b.y+=b.vy*dt;if(cue)collideWithTableCue(w,b,cue,w.time+dt);rail(b,w);pocket(b,w);}const contactBalls=w.templateRackContacts??balls;for(let pass=0;pass<4;pass++){let overlap=false;for(let i=0;i<contactBalls.length;i++){const a=contactBalls[i];if(a.potted)continue;for(let j=i+1;j<contactBalls.length;j++){const b=contactBalls[j],D=a.radius+b.radius;if(b.potted||Math.abs(b.x-a.x)>=D||Math.abs(b.y-a.y)>=D)continue;overlap=true;collide(a,b,w,D);}}if(!overlap)break;}w.time+=dt;if(w.trails&&w.time-w.trailSample>=.039999){w.trailSample=w.time;recordTrail(w);}if(w.time>=c.maxTime||w.balls.every(b=>b.potted||Math.hypot(b.vx,b.vy,b.rx,b.ry,b.wz)<.002)){w.termination=w.time>=c.maxTime?'time-limit':'rest';w.running=false;if(w.trails)recordTrail(w);for(const b of w.balls)b.vx=b.vy=b.rx=b.ry=b.wz=0;}}
+function substep(w,dt){if(!w.running)return;const c=w.c,balls=w.balls.filter(b=>!b.potted),cue=w.tableCue?tableCueActive(w,w.time+dt):null;if(cue)prepareTableCue(w,cue);for(const b of balls){friction(b,c,dt);if(c.recordVisuals!==false){advanceOrientation(b,dt);b.distance+=Math.hypot(b.vx,b.vy)*dt;}const previous=hasPocketInteriors(c)?[b.x,b.y]:null;b.x+=b.vx*dt;b.y+=b.vy*dt;if(cue)collideWithTableCue(w,b,cue,w.time+dt);rail(b,w);pocket(b,w,previous);}const contactBalls=w.templateRackContacts??balls;for(let pass=0;pass<4;pass++){let overlap=false;for(let i=0;i<contactBalls.length;i++){const a=contactBalls[i];if(a.potted)continue;for(let j=i+1;j<contactBalls.length;j++){const b=contactBalls[j],D=a.radius+b.radius;if(b.potted||Math.abs(b.x-a.x)>=D||Math.abs(b.y-a.y)>=D)continue;overlap=true;collide(a,b,w,D);}}if(!overlap)break;}w.time+=dt;if(w.trails&&w.time-w.trailSample>=.039999){w.trailSample=w.time;recordTrail(w);}if(w.time>=c.maxTime||w.balls.every(b=>b.potted||Math.hypot(b.vx,b.vy,b.rx,b.ry,b.wz)<.002)){w.termination=w.time>=c.maxTime?'time-limit':'rest';w.running=false;if(w.trails)recordTrail(w);for(const b of w.balls)b.vx=b.vy=b.rx=b.ry=b.wz=0;}}
 function recordTrail(w){for(const b of w.balls){const a=w.trails[b.id].at(-1).points,last=a.at(-1);if(Math.hypot(b.x-last[0],b.y-last[1])>1e-6)a.push([b.x,b.y]);}}
 export function run(w){while(w.running)step(w);return w;}
 
@@ -528,7 +598,7 @@ export function nearestGuidePocket(origin,dir,c=MODEL,maxDistance=8*c.radius){co
 // Predict the striker's exit from its first actual ball collision, until its next
 // contact with a ball/cushion/pocket or rest. No invented curves or forced angles.
 // Physical cue exit, including the continuous slip-to-roll transition.
-export function exitGuide(layout,id,target,angle,power,vertical=0,side=0,params={},includeRebound=false){if(power<=0)return null;const w=makeWorld(layout,params),radius=w.balls.find(b=>b.id===id)?.radius;strike(w,id,angle,power,vertical,side);let cursor=0,hit=null,points=[],lastSample=0,initialHeading=null,bendDistance=null,rollDistance=null,rollPoint=null,initialSpeed=0,rebound=null,firstEnd=null,firstPocket=null,preRailHeading=null,drawBack=0,drawAngle=0,drawMaxAngle=0,drawStart=null,drawEnd=null;const ux=Math.cos(angle),uy=Math.sin(angle),b=w.balls.find(b=>b.id===id);function result(event){const vin=hit.before[id],vc=hit.after[id],vo=hit.after[target],headingIn=Math.atan2(vin.vy,vin.vx),headingCue=Math.atan2(vc.vy,vc.vx),headingObject=Math.atan2(vo.vy,vo.vx),angleBetween=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))*180/Math.PI;return {contactAngles:{incoming:headingIn,initialCue:Math.hypot(vc.vx,vc.vy)>.001?angleBetween(headingCue,headingIn):null,separation:Math.hypot(vc.vx,vc.vy)>.001&&Math.hypot(vo.vx,vo.vy)>.001?angleBetween(headingCue,headingObject):null,preRail:preRailHeading===null?null:angleBetween(preRailHeading,headingIn)},points,normal:hit.ids[0]===id?hit.normal:hit.normal.map(x=>-x),contact:hit.centers[id],objectContact:hit.centers[target],objectVelocity:[hit.after[target].vx,hit.after[target].vy],objectSpin:hit.after[target].wz,throwAngle:Math.atan2(hit.after[target].vy,hit.after[target].vx),event:firstEnd??event,initialSpeed,initialHeading,bendDistance,rollDistance,rollPoint,rebound,firstPocket,draw:{backwardDistance:drawBack,maxTurnAngle:drawMaxAngle,exitAngle:drawAngle,reversePoint:drawStart,farthestPoint:drawEnd,contactSpeed:Math.hypot(hit.before[id].vx,hit.before[id].vy),remainingSpeed:initialSpeed,contactLongitudinal:(hit.before[id].rx*vin.vx+hit.before[id].ry*vin.vy)/Math.max(1e-9,Math.hypot(vin.vx,vin.vy))/radius*60/(2*Math.PI),residualLongitudinal:(hit.after[id].rx*ux+hit.after[id].ry*uy)/radius*60/(2*Math.PI)}};}function track(x,y,vx,vy){if(!hit||firstEnd)return;const p=hit.centers[id],back=-(x-p[0])*ux-(y-p[1])*uy;if(back>drawBack){drawBack=back;drawEnd=[x,y];}const speed=Math.hypot(vx,vy);if(speed>.01){drawAngle=Math.acos(clamp((vx*ux+vy*uy)/speed,-1,1))*180/Math.PI;drawMaxAngle=Math.max(drawMaxAngle,drawAngle);if(!drawStart&&vx*ux+vy*uy<0){drawStart=[x,y];points.push(drawStart);}}}while(w.running){step(w);for(;cursor<w.events.length;cursor++){const ev=w.events[cursor];if(!ev.ids.includes(id))continue;if(!hit){if(ev.kind!=='ball'||!ev.ids.includes(target))return null;hit=ev;points.push(ev.centers[id]);lastSample=w.time;const v=ev.after[id];initialHeading=Math.atan2(v.vy,v.vx);initialSpeed=Math.hypot(v.vx,v.vy);track(...hit.centers[id],v.vx,v.vy);}else if(rebound){rebound.points.push(ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y]);rebound.end=ev.kind;if(ev.kind==='pocket')rebound.pocket=ev.pocket;return result(ev.kind);}else{const p=ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y];points.push(p);const dx=p[0]-hit.centers[id][0],dy=p[1]-hit.centers[id][1],back=-(dx*ux+dy*uy);if(back>drawBack){drawBack=back;drawEnd=p.slice();}if(ev.kind==='pocket')firstPocket=ev.pocket;if((ev.kind==='rail'||ev.kind==='jaw')&&Number.isFinite(ev.tangentBefore)&&Number.isFinite(ev.impact)){preRailHeading=Math.atan2(-ev.impact*ev.ny+ev.tangentBefore*ev.nx,-ev.impact*ev.nx-ev.tangentBefore*ev.ny);}if(!includeRebound||(ev.kind!=='rail'&&ev.kind!=='jaw'))return result(ev.kind);firstEnd=ev.kind;rebound={points:[p.slice()],inAngle:ev.inAngle,outAngle:ev.outAngle,english:ev.english,reversed:ev.reversed,sideBefore:ev.sideBefore,sideAfter:ev.sideAfter,tangentBefore:ev.tangentBefore,tangentAfter:ev.tangentAfter,speedBefore:ev.speedBefore,speedAfter:ev.speedAfter,end:null};lastSample=w.time;}}if(rebound){if(w.time-lastSample>=.009999){rebound.points.push([b.x,b.y]);lastSample=w.time;}if(Math.hypot(b.vx,b.vy,b.rx,b.ry)<.002){rebound.points.push([b.x,b.y]);rebound.end='rest';return result('rest');}continue;}if(hit){track(b.x,b.y,b.vx,b.vy);const d=Math.hypot(b.x-hit.centers[id][0],b.y-hit.centers[id][1]);if(initialSpeed>.01&&bendDistance===null&&Math.hypot(b.vx,b.vy)>.01){const a=Math.atan2(b.vy,b.vx)-initialHeading;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>=5*Math.PI/180)bendDistance=d;}if(rollDistance===null&&slipState(b)<=1e-5){rollDistance=d;rollPoint=[b.x,b.y];points.push(rollPoint);}if(w.time-lastSample>=.004999){points.push([b.x,b.y]);lastSample=w.time;}}}if(!hit)return null;if(rebound){rebound.points.push([b.x,b.y]);rebound.end=w.termination??'rest';}else points.push([b.x,b.y]);return result('rest');}
+export function exitGuide(layout,id,target,angle,power,vertical=0,side=0,params={},includeRebound=false){if(power<=0)return null;const w=makeWorld(layout,params),radius=w.balls.find(b=>b.id===id)?.radius;strike(w,id,angle,power,vertical,side);let cursor=0,hit=null,points=[],lastSample=0,initialHeading=null,bendDistance=null,rollDistance=null,rollPoint=null,initialSpeed=0,rebound=null,firstEnd=null,firstPocket=null,preRailHeading=null,drawBack=0,drawAngle=0,drawMaxAngle=0,drawStart=null,drawEnd=null;const ux=Math.cos(angle),uy=Math.sin(angle),b=w.balls.find(b=>b.id===id);function result(event){const vin=hit.before[id],vc=hit.after[id],vo=hit.after[target],headingIn=Math.atan2(vin.vy,vin.vx),headingCue=Math.atan2(vc.vy,vc.vx),headingObject=Math.atan2(vo.vy,vo.vx),angleBetween=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))*180/Math.PI;return {contactAngles:{incoming:headingIn,initialCue:Math.hypot(vc.vx,vc.vy)>.001?angleBetween(headingCue,headingIn):null,separation:Math.hypot(vc.vx,vc.vy)>.001&&Math.hypot(vo.vx,vo.vy)>.001?angleBetween(headingCue,headingObject):null,preRail:preRailHeading===null?null:angleBetween(preRailHeading,headingIn)},points,normal:hit.ids[0]===id?hit.normal:hit.normal.map(x=>-x),contact:hit.centers[id],objectContact:hit.centers[target],objectVelocity:[hit.after[target].vx,hit.after[target].vy],objectSpin:hit.after[target].wz,throwAngle:Math.atan2(hit.after[target].vy,hit.after[target].vx),event:firstEnd??event,initialSpeed,initialHeading,bendDistance,rollDistance,rollPoint,rebound,firstPocket,draw:{backwardDistance:drawBack,maxTurnAngle:drawMaxAngle,exitAngle:drawAngle,reversePoint:drawStart,farthestPoint:drawEnd,contactSpeed:Math.hypot(hit.before[id].vx,hit.before[id].vy),remainingSpeed:initialSpeed,contactLongitudinal:(hit.before[id].rx*vin.vx+hit.before[id].ry*vin.vy)/Math.max(1e-9,Math.hypot(vin.vx,vin.vy))/radius*60/(2*Math.PI),residualLongitudinal:(hit.after[id].rx*ux+hit.after[id].ry*uy)/radius*60/(2*Math.PI)}};}function track(x,y,vx,vy){if(!hit||firstEnd)return;const p=hit.centers[id],back=-(x-p[0])*ux-(y-p[1])*uy;if(back>drawBack){drawBack=back;drawEnd=[x,y];}const speed=Math.hypot(vx,vy);if(speed>.01){drawAngle=Math.acos(clamp((vx*ux+vy*uy)/speed,-1,1))*180/Math.PI;drawMaxAngle=Math.max(drawMaxAngle,drawAngle);if(!drawStart&&vx*ux+vy*uy<0){drawStart=[x,y];points.push(drawStart);}}}while(w.running){step(w);for(;cursor<w.events.length;cursor++){const ev=w.events[cursor];if(isMouthCrossing(ev))continue;if(!ev.ids.includes(id))continue;if(!hit){if(ev.kind!=='ball'||!ev.ids.includes(target))return null;hit=ev;points.push(ev.centers[id]);lastSample=w.time;const v=ev.after[id];initialHeading=Math.atan2(v.vy,v.vx);initialSpeed=Math.hypot(v.vx,v.vy);track(...hit.centers[id],v.vx,v.vy);}else if(rebound){rebound.points.push(ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y]);rebound.end=ev.kind;if(ev.kind==='pocket')rebound.pocket=ev.pocket;return result(ev.kind);}else{const p=ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y];points.push(p);const dx=p[0]-hit.centers[id][0],dy=p[1]-hit.centers[id][1],back=-(dx*ux+dy*uy);if(back>drawBack){drawBack=back;drawEnd=p.slice();}if(ev.kind==='pocket')firstPocket=ev.pocket;if((ev.kind==='rail'||ev.kind==='jaw')&&Number.isFinite(ev.tangentBefore)&&Number.isFinite(ev.impact)){preRailHeading=Math.atan2(-ev.impact*ev.ny+ev.tangentBefore*ev.nx,-ev.impact*ev.nx-ev.tangentBefore*ev.ny);}if(!includeRebound||(ev.kind!=='rail'&&ev.kind!=='jaw'))return result(ev.kind);firstEnd=ev.kind;rebound={points:[p.slice()],inAngle:ev.inAngle,outAngle:ev.outAngle,english:ev.english,reversed:ev.reversed,sideBefore:ev.sideBefore,sideAfter:ev.sideAfter,tangentBefore:ev.tangentBefore,tangentAfter:ev.tangentAfter,speedBefore:ev.speedBefore,speedAfter:ev.speedAfter,end:null};lastSample=w.time;}}if(rebound){if(w.time-lastSample>=.009999){rebound.points.push([b.x,b.y]);lastSample=w.time;}if(Math.hypot(b.vx,b.vy,b.rx,b.ry)<.002){rebound.points.push([b.x,b.y]);rebound.end='rest';return result('rest');}continue;}if(hit){track(b.x,b.y,b.vx,b.vy);const d=Math.hypot(b.x-hit.centers[id][0],b.y-hit.centers[id][1]);if(initialSpeed>.01&&bendDistance===null&&Math.hypot(b.vx,b.vy)>.01){const a=Math.atan2(b.vy,b.vx)-initialHeading;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>=5*Math.PI/180)bendDistance=d;}if(rollDistance===null&&slipState(b)<=1e-5){rollDistance=d;rollPoint=[b.x,b.y];points.push(rollPoint);}if(w.time-lastSample>=.004999){points.push([b.x,b.y]);lastSample=w.time;}}}if(!hit)return null;if(rebound){rebound.points.push([b.x,b.y]);rebound.end=w.termination??'rest';}else points.push([b.x,b.y]);return result('rest');}
 // Ruler is anchored at the center of the pocket throat, not the decorative outer rim.
 // A count of N means N ball diameters from the throat to the object center.
 export function pocketRuler(pocket,position,layout={},id=null,c=MODEL){const dx=position[0]-pocket.x,dy=position[1]-pocket.y,D=2*c.radius,d=Math.hypot(dx,dy),u=d>1e-9?[dx/d,dy/d]:[-pocket.nx,-pocket.ny],inward=-(u[0]*pocket.nx+u[1]*pocket.ny),start=c.radius/3/Math.max(.25,inward),count=1+(d-start)/D,n=Math.max(1,Math.round(count)),at=i=>[pocket.x+u[0]*(start+(i-1)*D),pocket.y+u[1]*(start+(i-1)*D)],q=at(n);const inside=v=>v[0]>=c.radius-1e-9&&v[0]<=c.width-c.radius+1e-9&&v[1]>=c.radius-1e-9&&v[1]<=c.height-c.radius+1e-9;const fits=v=>segments(c).every(({s:[x,y,X,Y]})=>{const a=X-x,b=Y-y,t=clamp(((v[0]-x)*a+(v[1]-y)*b)/(a*a+b*b),0,1);return Math.hypot(v[0]-x-t*a,v[1]-y-t*b)>=c.radius-1e-7;});const legal=v=>inside(v)||inward>.25&&fits(v)&&Math.hypot(v[0]-pocket.x,v[1]-pocket.y)<D;return {count:Math.max(1,count),distance:d,n,snap:legal(q)&&!Object.entries(layout).some(([k,p])=>k!==id&&Math.hypot(p[0]-q[0],p[1]-q[1])<D-1e-9)?q:null,ghosts:Array.from({length:Math.min(60,Math.max(1,Math.floor(count+1e-8)))},(_,i)=>at(i+1)).filter(legal),start};}
@@ -565,14 +635,14 @@ export function tangentGuide(report,origin,direction,c=MODEL){if(!report?.points
 // Keyboard aim is continuous: crossing the edge of a target does not clamp at 1%.
 export function keyboardHeading(layout,id,angle,sign,shift=false,r=MODEL.radius){const g=firstAimContact(layout,id,angle,r),step=(shift?2.5:.25)*Math.PI/180;if(!g)return angle+sign*step;const p=layout[id],q=layout[g.id],next=Math.round((g.offset+sign*(shift?.1:.01))*100)/100;if(Math.abs(next)<1)return cutAim(p,q,r,next).angle;const dx=q[0]-p[0],dy=q[1]-p[1],edge=Math.asin(clamp(2*r/Math.hypot(dx,dy),0,1));return Math.atan2(dy,dx)+sign*(edge+Math.min(step,.05*Math.PI/180));}
 // Limited rail-first preview. All balls are simulated, but only the striker and first target are drawn.
-export function bankGuide(layout,id,angle,power,vertical=0,side=0,params={}){if(power<=0)return null;const w=makeWorld(layout,params),b=w.balls.find(b=>b.id===id);if(!b)return null;strike(w,id,angle,power,vertical,side);let cursor=0,last=0,rail=null,contact=null,end='rest',pocket=null,points=[],approach=[[b.x,b.y]],after=[],objectPoints=[],target=null,objectEnd=null;function result(){return rail?{rail,approach,points,contact,after,objectPoints,target,end,pocket}:null;}while(w.running){step(w);for(;cursor<w.events.length;cursor++){const ev=w.events[cursor];if(target&&ev.ids.includes(target)&&!objectEnd&&ev.time>contact.time){objectPoints.push(ev.kind==='ball'?ev.centers[target]:[ev.x,ev.y]);objectEnd=ev.kind;}if(!ev.ids.includes(id))continue;const p=ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y];if(!rail){if(ev.kind!=='rail'&&ev.kind!=='jaw')return null;rail=ev;approach.push(p);points.push(p);last=w.time;continue;}if(!contact&&ev.kind==='ball'){contact=ev;target=ev.ids.find(k=>k!==id);points.push(p);after.push(p);objectPoints.push(ev.centers[target]);last=w.time;continue;}const dest=contact?after:points;dest.push(p);end=ev.kind;if(ev.kind==='pocket')pocket=ev.pocket;return result();}if(w.time-last>=.019999){last=w.time;(rail?(contact?after:points):approach).push([b.x,b.y]);if(target&&!objectEnd){const o=w.balls.find(q=>q.id===target);if(o&&!o.potted)objectPoints.push([o.x,o.y]);}}if(rail&&Math.hypot(b.vx,b.vy,b.rx,b.ry)<.002){(contact?after:points).push([b.x,b.y]);return result();}}if(rail)(contact?after:points).push([b.x,b.y]);end=w.termination??'rest';return result();}
+export function bankGuide(layout,id,angle,power,vertical=0,side=0,params={}){if(power<=0)return null;const w=makeWorld(layout,params),b=w.balls.find(b=>b.id===id);if(!b)return null;strike(w,id,angle,power,vertical,side);let cursor=0,last=0,rail=null,contact=null,end='rest',pocket=null,points=[],approach=[[b.x,b.y]],after=[],objectPoints=[],target=null,objectEnd=null;function result(){return rail?{rail,approach,points,contact,after,objectPoints,target,end,pocket}:null;}while(w.running){step(w);for(;cursor<w.events.length;cursor++){const ev=w.events[cursor];if(isMouthCrossing(ev))continue;if(target&&ev.ids.includes(target)&&!objectEnd&&ev.time>contact.time){objectPoints.push(ev.kind==='ball'?ev.centers[target]:[ev.x,ev.y]);objectEnd=ev.kind;}if(!ev.ids.includes(id))continue;const p=ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y];if(!rail){if(ev.kind!=='rail'&&ev.kind!=='jaw')return null;rail=ev;approach.push(p);points.push(p);last=w.time;continue;}if(!contact&&ev.kind==='ball'){contact=ev;target=ev.ids.find(k=>k!==id);points.push(p);after.push(p);objectPoints.push(ev.centers[target]);last=w.time;continue;}const dest=contact?after:points;dest.push(p);end=ev.kind;if(ev.kind==='pocket')pocket=ev.pocket;return result();}if(w.time-last>=.019999){last=w.time;(rail?(contact?after:points):approach).push([b.x,b.y]);if(target&&!objectEnd){const o=w.balls.find(q=>q.id===target);if(o&&!o.potted)objectPoints.push([o.x,o.y]);}}if(rail&&Math.hypot(b.vx,b.vy,b.rx,b.ry)<.002){(contact?after:points).push([b.x,b.y]);return result();}}if(rail)(contact?after:points).push([b.x,b.y]);end=w.termination??'rest';return result();}
 
 // Rank reachable direct shots by angular correction from the current cue axis, then distance.
 export function choosePocketTarget(layout,striker,pocket,heading,r){return Object.keys(layout).filter(id=>id!==striker).map(id=>({id,aim:pocketAim(layout,striker,id,pocket,r)})).filter(v=>!v.aim.error).sort((a,b)=>Math.abs(Math.atan2(Math.sin(a.aim.angle-heading),Math.cos(a.aim.angle-heading)))-Math.abs(Math.atan2(Math.sin(b.aim.angle-heading),Math.cos(b.aim.angle-heading)))||a.aim.distance-b.aim.distance)[0]??null;}
-export function masseGuide(layout,id,angle,power,vertical,side,params){const w=makeWorld(layout,params),b=w.balls.find(q=>q.id===id);if(!b||power<=0)return null;strike(w,id,angle,power,vertical,side);const points=[[b.x,b.y]];let i=0;while(w.running){step(w);if(w.events.some(e=>e.ids.includes(id))){points.push([b.x,b.y]);break;}if(++i%10===0)points.push([b.x,b.y]);}points.push([b.x,b.y]);const event=w.events.find(e=>e.ids.includes(id));return {masse:true,points,event:event?.kind,target:event?.kind==='ball'?event.ids.find(k=>k!==id):null};}
+export function masseGuide(layout,id,angle,power,vertical,side,params){const w=makeWorld(layout,params),b=w.balls.find(q=>q.id===id);if(!b||power<=0)return null;strike(w,id,angle,power,vertical,side);const points=[[b.x,b.y]];let i=0;while(w.running){step(w);if(w.events.some(e=>!isMouthCrossing(e)&&e.ids.includes(id))){points.push([b.x,b.y]);break;}if(++i%10===0)points.push([b.x,b.y]);}points.push([b.x,b.y]);const event=w.events.find(e=>!isMouthCrossing(e)&&e.ids.includes(id));return {masse:true,points,event:event?.kind,target:event?.kind==='ball'?event.ids.find(k=>k!==id):null};}
 
 // Initial flight sampled by the actual integrator, including real first contact. The second pass supplies the usual post-contact guide.
-function initialCueApproach(layout,id,angle,power,vertical,side,params,contactOnly){const w=makeWorld(layout,params),b=w.balls.find(q=>q.id===id);if(!b||power<=0)return null;strike(w,id,angle,power,vertical,side);const initialAngle=Math.atan2(b.vy,b.vx),squirt=Math.atan2(Math.sin(initialAngle-angle),Math.cos(initialAngle-angle)),start=[b.x,b.y],points=[start],ux=Math.cos(angle),uy=Math.sin(angle);let i=0,ev=null,maxAway=0,returnDistance=null;while(w.running){step(w);ev=w.events.find(e=>e.ids.includes(id));const dx=b.x-start[0],dy=b.y-start[1],lateral=-uy*dx+ux*dy,along=ux*dx+uy*dy;if(lateral*squirt>0&&Math.abs(lateral)>Math.abs(maxAway))maxAway=lateral;if(returnDistance===null&&Math.abs(maxAway)>.0001&&lateral*maxAway<=0&&along>0)returnDistance=along;if(ev){points.push(ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y]);break;}if(!contactOnly&&++i%10===0)points.push([b.x,b.y]);}if(!ev)points.push([b.x,b.y]);const target=ev?.kind==='ball'?ev.ids.find(k=>k!==id):null;let contact=null,exit=null,bank=null;if(target){const q=ev.centers[target],g=ev.centers[id],v=ev.before[id],speed=Math.hypot(v.vx,v.vy),dx=q[0]-g[0],dy=q[1]-g[1],D=b.radius+w.balls.find(o=>o.id===target).radius,offset=speed>1e-9?clamp((v.vy*dx-v.vx*dy)/(speed*D),-1,1):0;contact={id:target,ghost:g,object:q,offset,overlap:1-Math.abs(offset),angle:Math.atan2(v.vy,v.vx),cutAngle:Math.asin(Math.abs(offset))*180/Math.PI};if(!contactOnly)exit=exitGuide(layout,id,target,angle,power,vertical,side,params,true);}else if(!contactOnly&&(ev?.kind==='rail'||ev?.kind==='jaw'))bank=bankGuide(layout,id,angle,power,vertical,side,params);return contactOnly?contact:{curved:true,approach:points,initialAngle,squirt,maxAway,returnDistance,event:ev?.kind??'rest',pocket:ev?.pocket,target,contact,exit,bank};}
+function initialCueApproach(layout,id,angle,power,vertical,side,params,contactOnly){const w=makeWorld(layout,params),b=w.balls.find(q=>q.id===id);if(!b||power<=0)return null;strike(w,id,angle,power,vertical,side);const initialAngle=Math.atan2(b.vy,b.vx),squirt=Math.atan2(Math.sin(initialAngle-angle),Math.cos(initialAngle-angle)),start=[b.x,b.y],points=[start],ux=Math.cos(angle),uy=Math.sin(angle);let i=0,ev=null,maxAway=0,returnDistance=null;while(w.running){step(w);ev=w.events.find(e=>!isMouthCrossing(e)&&e.ids.includes(id));const dx=b.x-start[0],dy=b.y-start[1],lateral=-uy*dx+ux*dy,along=ux*dx+uy*dy;if(lateral*squirt>0&&Math.abs(lateral)>Math.abs(maxAway))maxAway=lateral;if(returnDistance===null&&Math.abs(maxAway)>.0001&&lateral*maxAway<=0&&along>0)returnDistance=along;if(ev){points.push(ev.kind==='ball'?ev.centers[id]:[ev.x,ev.y]);break;}if(!contactOnly&&++i%10===0)points.push([b.x,b.y]);}if(!ev)points.push([b.x,b.y]);const target=ev?.kind==='ball'?ev.ids.find(k=>k!==id):null;let contact=null,exit=null,bank=null;if(target){const q=ev.centers[target],g=ev.centers[id],v=ev.before[id],speed=Math.hypot(v.vx,v.vy),dx=q[0]-g[0],dy=q[1]-g[1],D=b.radius+w.balls.find(o=>o.id===target).radius,offset=speed>1e-9?clamp((v.vy*dx-v.vx*dy)/(speed*D),-1,1):0;contact={id:target,ghost:g,object:q,offset,overlap:1-Math.abs(offset),angle:Math.atan2(v.vy,v.vx),cutAngle:Math.asin(Math.abs(offset))*180/Math.PI};if(!contactOnly)exit=exitGuide(layout,id,target,angle,power,vertical,side,params,true);}else if(!contactOnly&&(ev?.kind==='rail'||ev?.kind==='jaw'))bank=bankGuide(layout,id,angle,power,vertical,side,params);return contactOnly?contact:{curved:true,approach:points,initialAngle,squirt,maxAway,returnDistance,event:ev?.kind??'rest',pocket:ev?.pocket,target,contact,exit,bank};}
 export function cueApproachGuide(layout,id,angle,power,vertical=0,side=0,params={}){return initialCueApproach(layout,id,angle,power,vertical,side,params,false);}
 export function cueApproachContact(layout,id,angle,power,vertical=0,side=0,params={}){return initialCueApproach(layout,id,angle,power,vertical,side,params,true);}
 
