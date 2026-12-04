@@ -164,6 +164,7 @@ export function updateTablePocketGeometry(svg,config,prefix='lab-'){
   node.dataset.openingMm=pocketOpeningAttrs(g);
   const skin=node.querySelector('[data-table-pocket-skin]');if(skin)skin.innerHTML=ref(tablePocketLayers(g,true,models));
   node.querySelector('[data-table-pocket-highlight]')?.setAttribute('d',g.highlight);
+  for(const contour of node.querySelectorAll('[data-pocket-contour]'))contour.setAttribute('d',g.cavity);
   const number=svg.querySelector('[data-pocket-number="'+g.id+'"]');
   if(number)for(const [mode,xy] of Object.entries(pocketLabelPositions(g)))number.setAttribute('data-label-'+mode,xy.join(' '));
  }

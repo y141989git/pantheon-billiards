@@ -1,5 +1,5 @@
 import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
-import {setPocketLabels,tableMarkup,field,scale} from './table.js?v=174';
+import {setPocketLabels,tableMarkup,field,scale} from './table.js?v=175';
 import {buildOverheadCatalog,mountOverheadCatalog} from './overhead-views.js?v=163';
 const NS='http://www.w3.org/2000/svg';
 const CATALOG={

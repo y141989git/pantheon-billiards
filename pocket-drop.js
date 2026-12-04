@@ -1,21 +1,68 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
-export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034){
+const offset=(p,v,d)=>[p[0]+v[0]*d,p[1]+v[1]*d];
+
+function drawnIronContact(from,p,event,radius,units,geometry){
+ // Both table skins draw the same two quadratic rear-rim segments.
+ // Read the canonical rim path, not the cavity or the jaw opening.
+ const path=geometry?.rim?.match(/[MLQ]|-?(?:\d*\.)?\d+(?:e[+-]?\d+)?/gi);
+ if(!path||path.length!==13||path[0]!=='M'||path[3]!=='Q'||path[8]!=='Q')return null;
+ const {px,py,sx,sy}=geometry;
+ const at=i=>[px+sx*Number(path[i]),py+sy*Number(path[i+1])];
+ const segments=[[at(1),at(4),at(6)],[at(6),at(9),at(11)]];
+ const normal=[p.nx,p.ny];
+ const slope=clamp(Math.tan((event.entryAngle||0)*Math.PI/180),-.35,.35),norm=Math.hypot(1,slope);
+ const direction=[(p.nx+slope*p.tx)/norm,(p.ny+slope*p.ty)/norm];
+ const r=Math.max(0,radius*units-.35); // bracket has a narrow stroke on the cavity edge
+ function hit(dir){
+  let nearest=Infinity;
+  for(const [a,b,c] of segments)for(let i=0;i<=64;i++){
+   const t=i/64,pt=mix(mix(a,b,t),mix(b,c,t),t),x=pt[0]-from[0],y=pt[1]-from[1];
+   // The two rim ends can be beside the ball, rather than behind it.
+   if(x*normal[0]+y*normal[1]<r*.50)continue;
+   const along=x*dir[0]+y*dir[1],across=x*dir[1]-y*dir[0];
+   if(along<0||Math.abs(across)>r)continue;
+   const first=Math.max(0,along-Math.sqrt(Math.max(0,r*r-across*across)));
+   if(first<nearest)nearest=first;
+  }
+  return nearest<Infinity?{point:offset(from,dir,nearest),distance:nearest}:null;
+ }
+ return hit(direction)??hit(normal);
+}
+
+export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034,visualGeometry=null){
  const timeScale=clamp(1/Math.max(.1,rate),1,5),from=coords(event),d=(event.x-p.x)*p.nx+(event.y-p.y)*p.ny,t=(event.x-p.x)*p.tx+(event.y-p.y)*p.ty;
- // Iron capture has already occurred at the simulated back wall: recoil is display only.
  const iron=!!event.iron,back=Math.max(.012,p.depth-radius),depth=clamp(d,.012,back);
  const speed=Number.isFinite(event.entrySpeed)?Math.max(0,event.entrySpeed):0;
- const recoilDepth=iron?Math.max(.012,depth-clamp(.002+speed*.0015,.004,.008)):Math.min(back,depth+.003);
- const lateral=iron?clamp(t*.8,-.012,.012):clamp(t*.65,-.007,.007);
- const settle=coords({x:p.x+p.nx*recoilDepth+p.tx*lateral,y:p.y+p.ny*recoilDepth+p.ty*lateral});
- const travel=0,hold=(iron?36:0)*timeScale,fall=(iron?105:145+Math.min(45,speed*18))*timeScale;
- return {start:now,duration:travel+hold+fall,travel,hold,fall,from,wall:from,settle,pocket:p.id,iron};
+ const lateral=clamp(t*.65,-.007,.007);
+ if(iron){
+  // The physical engine already crossed the throat and captured at its rear plane.
+  // This remaining full-size motion reconciles that plane with the deeper artwork.
+  const forward=coords({x:event.x+p.nx,y:event.y+p.ny}),units=Math.hypot(forward[0]-from[0],forward[1]-from[1]);
+  const hit=drawnIronContact(from,p,event,radius,units,visualGeometry);
+  const wall=hit?.point??from;
+  const travel=hit?.distance>.15?clamp((hit.distance/units)/Math.max(1.45,speed)*1000,18,55)*timeScale:0;
+  const recoil=clamp(.004+speed*.0015,.005,.009)*units;
+  const settle=offset(wall,[p.nx,p.ny],-recoil);
+  const hold=42*timeScale,fall=145*timeScale;
+  return {start:now,duration:travel+hold+fall,travel,hold,fall,from,wall,settle,pocket:p.id,iron};
+ }
+ const settle=coords({x:p.x+p.nx*Math.min(back,depth+.003)+p.tx*lateral,y:p.y+p.ny*Math.min(back,depth+.003)+p.ty*lateral});
+ const fall=(145+Math.min(45,speed*18))*timeScale;
+ return {start:now,duration:fall,travel:0,hold:0,fall,from,wall:from,settle,pocket:p.id,iron};
 }
+
 export function pocketDropFrame(d,now){
  const elapsed=Math.max(0,now-d.start);if(elapsed>=d.duration)return null;
- if(d.travel>0&&elapsed<d.travel){const u=elapsed/d.travel;return {point:mix(d.from,d.wall,1-(1-u)**2),scale:1,shade:0,opacity:1,clip:false};}
- if(elapsed<d.travel+d.hold){const u=(elapsed-d.travel)/Math.max(1,d.hold);return {point:mix(d.wall,d.settle,d.iron?.44*(1-(1-u)**2):0),scale:1,shade:.05,opacity:1,clip:d.iron};}
- const u=clamp((elapsed-d.travel-d.hold)/d.fall,0,1),z=u*u;
- return {point:mix(d.wall,d.settle,d.iron?.44+.56*(1-(1-u)**2):1-(1-u)**2),scale:1-.76*z,shade:.08+.72*z,opacity:1-.98*Math.pow(u,2.8),clip:true};
+ if(elapsed<d.travel){
+  const u=elapsed/d.travel;
+  return {point:mix(d.from,d.wall,u),scale:1,shade:0,opacity:1,clip:false,phase:'approach'};
+ }
+ if(elapsed<d.travel+d.hold){
+  const u=(elapsed-d.travel)/d.hold;
+  return {point:mix(d.wall,d.settle,.38*(1-(1-u)**2)),scale:1,shade:.045*u,opacity:1,clip:false,phase:'iron'};
+ }
+ const u=clamp((elapsed-d.travel-d.hold)/d.fall,0,1),z=u*u,ease=1-(1-u)**2;
+ return {point:mix(d.wall,d.settle,d.iron?.38+.62*ease:ease),scale:1-.76*z,shade:d.iron?.045+.755*z:.08+.72*z,opacity:1-.98*Math.pow(u,2.8),clip:true,phase:'sink'};
 }

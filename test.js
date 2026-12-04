@@ -436,15 +436,51 @@ test('099 measured in-off terminal state isolates capture; full stroke is not fa
   assert.equal(a.events.at(-1).pocket,'BR');
   assert.ok(a.events.some(e=>e.kind==='jaw'));
 });
-test('099 iron recoil starts at the rear and moves without a discontinuity',()=>{
-  const p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075};
-  const d=makePocketDrop({x:1.75,y:-.041,entrySpeed:3,iron:true},p,q=>[q.x,q.y],1,100);
-  assert.deepEqual(pocketDropFrame(d,100).point,d.from);
-  assert.ok(pocketDropFrame(d,100).clip);
-  for(let ms=0;ms<d.duration;ms++){const f=pocketDropFrame(d,100+ms);assert.ok(f.clip&&f.point[1]<=-.012);}
-  assert.ok(pocketDropFrame(d,136).point[1]>d.from[1]);
-  assert.ok(Math.abs(pocketDropFrame(d,136).point[1]-pocketDropFrame(d,135.999).point[1])<.00001);
-  assert.ok(pocketDropFrame(d,145).clip);
+test('iron pot crosses the drawn rear rim at full size, briefly recoils, then sinks',()=>{
+  const coords=q=>[field.x+q.x*scale*1000,field.y+q.y*scale*1000];
+  const frames={};
+  for(const p of pocketGeometry(MODEL)){
+    const geometry=pocketVisualGeometry(p.id,MODEL),r=MODEL.radius;
+    const w=makeWorld([{id:'cue',x:p.x-p.nx*.30,y:p.y-p.ny*.30}]);
+    strike(w,'cue',Math.atan2(p.ny,p.nx),4);run(w);
+    const event=w.events.find(e=>e.kind==='pocket');
+    assert.equal(event?.pocket,p.id);
+    assert.ok(event.iron);
+    const d=makePocketDrop(event,p,coords,1,100,r,geometry);
+    const slow=makePocketDrop(event,p,coords,.25,100,r,geometry);
+    assert.equal(slow.travel,d.travel*4);
+    assert.equal(slow.duration,d.duration*4);
+    assert.ok(d.travel>0);
+    assert.equal(pocketDropFrame(d,100).phase,'approach');
+    assert.deepEqual(pocketDropFrame(d,100).point,d.from);
+    const hit=pocketDropFrame(d,100+d.travel+.000001);
+    for(const f of [pocketDropFrame(d,100+d.travel/2),hit]){
+      assert.equal(f.scale,1);assert.equal(f.opacity,1);assert.ok(!f.clip);
+    }
+    assert.equal(hit.phase,'iron');
+    assert.ok(Math.hypot(hit.point[0]-d.wall[0],hit.point[1]-d.wall[1])<1e-5);
+    const dx=d.wall[0]-d.from[0],dy=d.wall[1]-d.from[1],forward=dx*p.nx+dy*p.ny;
+    assert.ok(forward>3, p.id);
+    frames[p.id]=forward;
+    // At contact the disk edge touches the rendered quadratic iron rim,
+    // which is common to both the standard and Liverpool skins.
+    const [a,b]=geometry.jawEnds;
+    const c=geometry.middle?[0,a[1]-3.7]:[Math.min(a[0],b[0])-3,Math.min(a[1],b[1])-3];
+    const qa=geometry.middle?[a[0],a[1]-3.7]:[a[0]-3,a[1]-6];
+    const qb=geometry.middle?[b[0],b[1]-3.7]:[b[0]-6,b[1]-3];
+    const distances=[[a,qa,c],[c,qb,b]].flatMap(([start,control,end])=>Array.from({length:257},(_,i)=>{
+      const t=i/256,u=1-t,at=k=>u*u*start[k]+2*u*t*control[k]+t*t*end[k];
+      return Math.hypot(geometry.px+geometry.sx*at(0)-d.wall[0],geometry.py+geometry.sy*at(1)-d.wall[1]);
+    }));
+    assert.ok(Math.abs(Math.min(...distances)-(r*scale*1000-.35))<.1,p.id);
+    const elapsed=d.travel+d.hold,near=pocketDropFrame(d,100+elapsed-.00001);
+    const start=pocketDropFrame(d,100+elapsed+.00001),sink=pocketDropFrame(d,100+elapsed+d.fall*.8);
+    assert.ok(Math.hypot(near.point[0]-start.point[0],near.point[1]-start.point[1])<1e-5);
+    assert.equal(start.phase,'sink');assert.ok(sink.clip&&sink.scale<.6&&sink.opacity<1);
+    assert.ok(Math.hypot(sink.point[0]-d.wall[0],sink.point[1]-d.wall[1])<.010*scale*1000);
+    assert.equal(pocketDropFrame(d,100+d.duration+1),null);
+  }
+  assert.ok(frames.BR>frames.BM*2);
 });
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');

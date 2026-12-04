@@ -14,6 +14,7 @@ from user_hotkeys_smoke import check_user_hotkeys
 from simulator_manual_smoke import check_simulator_manual
 from pocket_profiles_smoke import check_pocket_profiles
 from pocket_label_modes_smoke import check_pocket_label_modes
+from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
 from settings_search_smoke import check_settings_search
@@ -1201,6 +1202,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_pocket_profiles(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_label_modes(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_iron_drop(browser, f"http://127.0.0.1:{server.server_port}/")
     check_user_hotkeys(browser, f"http://127.0.0.1:{server.server_port}/")
     check_simulator_manual(browser, f"http://127.0.0.1:{server.server_port}/")
     check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")

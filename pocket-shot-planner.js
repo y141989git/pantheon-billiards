@@ -70,20 +70,20 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   const clampPower=n=>Math.round(Math.max(.15,Math.min(MAX_POWER,n))*100)/100;
   const directTargets=onlyTarget?[selected]:selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
   const directOffsets=[0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
-  // Prefer keeping the current power and tip, even if another nearby ball is
-  // the direct option. Small force adjustments are real simulations, not pots
-  // inferred from the geometric guide.
+  // Prefer the nearest viable object when there is no explicit selection,
+  // trying current power first for each ball. Preserve the legacy ranked
+  // search for callers passing a soft target; the UI now passes hard locks.
   const powers=[force,...(force>0?[force+.10,force+.20].map(clampPower):[]),...(auto?[1.6,2.1,2.7,3.3,4]:[])];
   const directs=directTargets.map(ball=>({ball,geometry:pocketAim(layout,strikerId,ball.id,[pocket.x,pocket.y],config.radius)}))
     .filter(({geometry})=>!geometry.error);
-  directSearch: for(const power of new Set(powers)){
-    for(const {ball,geometry} of directs){
-      target=ball;to=layout[target.id];
-      const points=auto?[{side:0,vertical:0},tip]:[tip];
-      for(const point of points)for(const delta of directOffsets){
-        plans.object=candidate(geometry.offset+delta,power,point,'object');
-        if(plans.object)break directSearch;
-      }
+  const powerChoices=[...new Set(powers)],points=auto?[{side:0,vertical:0},tip]:[tip];
+  const directAttempts=selected&&!onlyTarget?powerChoices.flatMap(power=>directs.map(({ball,geometry})=>({ball,geometry,power}))):
+    directs.flatMap(({ball,geometry})=>powerChoices.map(power=>({ball,geometry,power})));
+  directSearch: for(const {ball,geometry,power} of directAttempts){
+    target=ball;to=layout[target.id];
+    for(const point of points)for(const delta of directOffsets){
+      plans.object=candidate(geometry.offset+delta,power,point,'object');
+      if(plans.object)break directSearch;
     }
   }
   if(plans.object){
@@ -99,12 +99,12 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     onObjectReady?.(plans.object);
   }
 
-  // Check balls closest to the mouth first; an aimed ball remains a candidate
-  // even when a different object was selected on-screen.
+  // Limit an unlocked in-off scan to the three nearest balls to keep the
+  // worker responsive. A geometric contact only seeds offsets, not the pair.
   const list=onlyTarget?[selected]:nearest.slice(0,3);
   if(selected&&!list.includes(selected))list.push(selected);
   const current=firstAimContact(layout,strikerId,aim,config.radius);
-  if(!onlyTarget&&current&&nearest.some(b=>b.id===current.id)&&!list.some(b=>b.id===current.id))list.push(nearest.find(b=>b.id===current.id));
+  if(selected&&!onlyTarget&&current&&nearest.some(b=>b.id===current.id)&&!list.some(b=>b.id===current.id))list.push(nearest.find(b=>b.id===current.id));
   for(const ball of list){
     if(plans.inOffThick&&plans.inOffThin)break;
     target=ball;to=layout[target.id];
@@ -170,6 +170,13 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
       if(kind==='inOffThin'&&backRoute)
         plans[kind]=angledSearch(kind,drawLeft,shortPowers,[.77,.82,.87,.92,.97],sign);
       if(oldAim&&!plans[kind])plans[kind]=checkTolerance(oldAim,kind);
+      if(!plans[kind]&&onlyTarget&&!auto&&!backRoute&&kind==='inOffThick'){
+        // Half-ball follow also has a right-side family. Probe it explicitly
+        // instead of requiring the player to enter a right tip beforehand.
+        const rightFollow=followLeft.map(p=>tipPoint(-p.side,p.vertical));
+        plans[kind]=angledSearch(kind,rightFollow,[force,3.4,3.9,2.4],
+          [.428,.415,.44,.47,.51,.55,.39,.33,.28],sign);
+      }
       if(plans[kind])continue;
       const aimOffsets=center===null?[]:[center,center+.008,center-.008,center+.016,center-.016,center+.027,center-.027];
       const narrow=kind==='inOffThick'?[.428,.415,.44,.47]:[.86,.90,.94];

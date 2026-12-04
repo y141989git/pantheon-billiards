@@ -41,6 +41,17 @@ def check_pocket_profiles(browser,url):
     page=browser.new_page(viewport={"width":1440,"height":900})
     page.add_init_script("""(() => {
         window.applauseRequests = 0;
+        window.potFlashes = [];
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function(frames, opts) {
+            if (this.dataset.pocketContour === 'pot') {
+                const shape = this.closest('[data-pocket-shape]');
+                window.potFlashes.push({id:shape.dataset.pocketShape,
+                  glow:getComputedStyle(this).stroke, path:this.getAttribute('d'),
+                  cavity:shape.querySelector('[data-pocket-surface]').getAttribute('d')});
+            }
+            return animate.call(this, frames, opts);
+        };
         const play = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function() {
             if (this.hasAttribute('data-lab-applause')) {
@@ -55,6 +66,13 @@ def check_pocket_profiles(browser,url):
         table=page.locator("#labTable")
         expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm","82")
         expected={"strict":("71","81"),"normal":("72","82"),"worn":("79","90")}
+        hit=table.locator('[data-pocket-hit="BR"]')
+        page.keyboard.press("Tab")
+        hit.focus()
+        expect(hit).to_have_css("outline-style","none")
+        expect(table.locator('[data-pocket-shape="BR"] [data-pocket-contour="focus"]')).to_have_css("opacity","1")
+        expect(table.locator('[data-pocket-shape="TL"] [data-pocket-contour="focus"]')).to_have_css("opacity","0")
+        table.focus()
         for profile,(corner,middle) in expected.items():
             page.locator("#labClothToggle").click()
             page.locator("#labPocketProfile").select_option(profile)
@@ -99,6 +117,12 @@ def check_pocket_profiles(browser,url):
             assert ("Белый 1 → Луза 1 (левая верхняя)" in report)==(profile=="normal"),(profile,report)
             plays = page.evaluate("window.applauseRequests")
             assert plays == int(page.locator("#labPotted").text_content() != "0"), (profile, report, plays)
+            flashes=page.evaluate("window.potFlashes")
+            assert len(flashes)==int(page.locator("#labPotted").text_content()), (profile, flashes)
+            for flash in flashes:
+                assert flash["path"]==flash["cavity"] and flash["glow"]=="rgb(169, 251, 121)", flash
+            if profile=="normal":
+                assert any(f["id"]=="TL" for f in flashes), flashes
         # Fullscreen mirror operates on the same option and updates the canvas.
         page.locator("#labFullscreen").click()
         page.locator("#labSidebarAppearance summary").click()

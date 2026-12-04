@@ -9,7 +9,7 @@ const labels = {
 };
 
 export function mountPocketShotMenu(parent, apply) {
-  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=170', import.meta.url), {type: 'module'}));
+  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=175', import.meta.url), {type: 'module'}));
   const dialog = document.createElement('dialog');
   dialog.id = 'labPocketPlans';
   dialog.setAttribute('aria-labelledby', 'labPlanTitle');
@@ -28,7 +28,9 @@ export function mountPocketShotMenu(parent, apply) {
       client.cancel();
       dialog.querySelector('strong').textContent = name;
       choices.replaceChildren();
-      message.textContent = args ? 'Проверяю прямые варианты от ближайших шаров…' : 'На столе нужны биток и хотя бы один прицельный шар.';
+      const selectedBall=args?.onlyTarget?args.ballLabels?.[args.targetId]:null;
+      message.textContent = args ? selectedBall?'Анализирую варианты · '+selectedBall+'…':
+        'Анализирую варианты от ближайших шаров…' : 'На столе нужны биток и хотя бы один прицельный шар.';
       dialog.showModal();
       if (!args) return;
       const buttons = new Map();
@@ -66,7 +68,8 @@ export function mountPocketShotMenu(parent, apply) {
         for (const key of Object.keys(labels)) show(key,result.value?.[key]);
         message.textContent = choices.querySelector(':enabled')
           ? 'Выбор выставит настройки, но не запустит удар.'
-          : 'В проверенных прямых вариантах попадание не найдено.';
+          : selectedBall?'Выбранный шар: '+selectedBall+'. Подтверждённое попадание не найдено.'
+            :'В проверенных прямых вариантах попадание не найдено.';
       } catch {
         if(dialog.open)message.textContent=buttons.has('object')?'Чужой найден. Свояки не удалось проверить.':'Не удалось рассчитать варианты.';
       }
