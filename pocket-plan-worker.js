@@ -1,4 +1,4 @@
-import {planPocketShots,planBallAutoAim} from './pocket-shot-planner.js?v=221';
+import {planPocketShots,planBallAutoAim} from './pocket-shot-planner.js?v=223';
 
 self.onmessage = async ({data: {id, kind, args}}) => {
   try {

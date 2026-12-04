@@ -128,7 +128,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             nap=page.locator("#labTable [data-cloth-nap=pyramid]")
             expect(nap).to_be_visible()
             expect(page.locator("#lab-clothWeave path")).to_have_count(2)
-            expect(page.locator("#lab-clothWear ellipse")).to_have_count(2)
+            expect(page.locator("#lab-clothWear > ellipse")).to_have_count(2)
             page.locator("#labClothToggle").click()
             page.locator("#labClothWearLevel").select_option("clean")
             expect(page.locator("#lab-clothWear")).to_be_hidden()

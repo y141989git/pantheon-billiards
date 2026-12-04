@@ -2042,3 +2042,27 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labBoardWrap 
  #labPanel #labQuietHistory button{font-size:11px;padding-inline:4px}
  #labPanel #labQuietGuides{font-size:11px;padding-inline:4px}
 }
+#labPanel #labRailPowerHelp[hidden]{display:none!important}
+#labPanel #labRailPowerHelp{
+ position:absolute;z-index:4;left:5px;top:3px;box-sizing:border-box;max-width:22%;
+ display:grid;gap:0;line-height:1.04;padding:2px 4px;
+ color:#fff2dc;background:#36291bec;border:1px solid #d59b60;border-radius:4px;
+ font-size:clamp(8px,1vw,12px);font-weight:750;pointer-events:none;
+}
+#labPanel #labRailPowerHelp small{font-size:.87em;color:inherit}
+#labPanel[data-rail-power-limit] #labPull{isolation:isolate}
+#labPanel[data-rail-power-limit] #labPull::before{
+ content:"";position:absolute;inset:0 auto 0 0;width:22.22%;z-index:3;pointer-events:none;
+ background:repeating-linear-gradient(130deg,#c9945d26 0 2px,transparent 2px 6px);
+ border-right:1px solid #ddbd86;
+}
+#labPanel[data-rail-power-limit] #labPullCaption{visibility:hidden!important}
+#labPanel[data-upper-bridge-blocked] #labMouseStroke [data-cue-bridge]{visibility:hidden!important}
+#labPanel[data-upper-bridge-blocked] #labBridgeType{color:#ffd2af}
+#labPanel #labUpperBridgeHelp[hidden]{display:none!important}
+#labPanel #labUpperBridgeHelp{
+ position:absolute;z-index:5;pointer-events:none;left:5px;top:3px;
+ padding:2px 6px;border-radius:4px;background:#3a261c;color:#fff4e3;
+ font-size:clamp(8px,1vw,12px);font-weight:750
+}
+#labPanel[data-upper-bridge-blocked] #labPullCaption{visibility:hidden!important}

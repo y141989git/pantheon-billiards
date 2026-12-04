@@ -25,7 +25,7 @@ def check_rail_bridge(browser, url):
         expect(top).to_have_attribute("data-bridge-surface", "rail")
         expect(top).to_have_attribute("data-bridge-type", "open")
         expect(top).to_have_attribute("data-bridge-edge", "left")
-        expect(top.locator('[data-rail-finger]')).to_have_count(5)
+        expect(top.locator('[data-rail-finger]')).to_have_count(4)
         expect(side.locator('[data-rail-side-bridge-art]')).to_have_attribute("data-rail-side-bridge-art", "open")
         expect(page.locator('[data-side-rail-bridge-rim]')).to_be_visible()
         cue_transform = page.locator('#lab-stick').get_attribute('transform')
@@ -46,5 +46,48 @@ def check_rail_bridge(browser, url):
         expect(top).to_have_attribute("data-bridge-surface", "cloth")
         expect(side).to_have_attribute("data-bridge-surface", "cloth")
         expect(page.locator('[data-side-rail-bridge-rim]')).to_be_hidden()
+        at(.045, 0)
+        expect(page.locator('#labRailPowerHelp')).to_contain_text("Биток у борта")
+        expect(page.locator('#labPull')).to_have_attribute('aria-valuemax','3.5')
+        power=page.locator('#labPower')
+        power.evaluate("el=>{el.value='4.5';el.dispatchEvent(new Event('input',{bubbles:true}));}")
+        expect(power).to_have_value('3.5')
+        page.locator('#labTable').focus()
+        page.keyboard.down('Space')
+        page.wait_for_function("Number(document.querySelector('#labPower').value)<3")
+        page.wait_for_function("document.querySelector('#labPower').value==='3.5'")
+        page.keyboard.down('Shift')
+        page.wait_for_function("Number(document.querySelector('#labPower').value)<3.5")
+        page.keyboard.up('Shift')
+        page.keyboard.up('Space')
+        expect(page.locator('#labStatus')).to_contain_text("Начальная скорость",timeout=9000)
+        at(.21,0)
+        expect(page.locator('#labRailPowerHelp')).to_be_hidden()
+        expect(page.locator('#labPull')).to_have_attribute('aria-valuemax','4.5')
+        def upper(blockers):
+            page.evaluate("""xs=>{
+              const xy=x=>[52+684*x/3.5,53+342/2];
+              const layout={cue:xy(1.75),...Object.fromEntries(xs.map((x,i)=>[['one','two','three'][i],xy(x)]))};
+              localStorage.setItem('pantheon-bridge-cm-v1','28');
+              sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({
+                layout,initial:layout,heading:0,mode:'free',power:2,
+                striker:'cue',target:'',side:0,vertical:0,reality:'exact'
+              }));
+            }""",blockers)
+            page.reload()
+        upper([1.64,1.50])
+        expect(top.locator('[data-upper-bridge-top]')).to_be_visible()
+        expect(side.locator('[data-upper-bridge-side]')).to_be_visible()
+        # The four feet are on the far side of the nearest blocking ball.
+        assert top.evaluate("""hand=>{
+          const m=hand.transform.baseVal.getItem(0).matrix;
+          const ball=document.getElementById('lab-two');
+          return m.e<ball.transform.baseVal.getItem(0).matrix.e-6;
+        }""")
+        upper([1.64,1.47])
+        expect(page.locator('#labPanel')).to_have_attribute('data-upper-bridge-blocked','')
+        expect(top).to_be_hidden()
+        expect(side).to_be_hidden()
+
     finally:
         page.close()

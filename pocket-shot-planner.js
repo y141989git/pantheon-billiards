@@ -1,5 +1,6 @@
+import {tightRailPower} from './rail-bridge.js?v=223';
 import {MODEL,MAX_POWER, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
-  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=221';
+  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=223';
 
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.
@@ -26,6 +27,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   const verifications = new Map();
 
   function verify(angle, power, point, kind, pairOnly=false) {
+    if(config.railPowerLimit)power=Math.min(power,tightRailPower(cue,angle,point.side,config,MAX_POWER));
     const key=JSON.stringify([target.id,angle,power,point.side,point.vertical,kind,pairOnly]);
     if(verifications.has(key))return verifications.get(key);
     const plan=simulate(angle,power,point,kind,pairOnly);

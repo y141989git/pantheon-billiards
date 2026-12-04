@@ -1,4 +1,4 @@
-import {railBridgeHandMarkup,railBridgeLoopMarkup} from './rail-bridge.js?v=1';
+import {railBridgeHandMarkup,railBridgeLoopMarkup,upperBridgeTopMarkup} from './rail-bridge.js?v=223';
 
 import {MAX_POWER} from './physics-russian.js?v=155';
 // Animation only: the engine still applies its calibrated impulse at tip contact.
@@ -100,8 +100,8 @@ export function mountCueHands(svg,stick,scale){
  function updateArt(){
   const kind=rail?.kind??(closed?'closed':'open'),key=(rail?'rail-':'')+kind;
   if(key===artKey)return;
-  artKey=key;bridge.dataset.bridgeType=kind;bridge.dataset.bridgeSurface=rail?'rail':'cloth';
-  bridge.innerHTML=rail?railBridgeHandMarkup(scale,kind):bridgeHandMarkup(scale,closed);
+  artKey=key;bridge.dataset.bridgeType=kind;bridge.dataset.bridgeSurface=kind==='upper'?'upper':rail?'rail':'cloth';
+  bridge.innerHTML=kind==='upper'?upperBridgeTopMarkup(scale):rail?railBridgeHandMarkup(scale,kind):bridgeHandMarkup(scale,closed);
   loop.innerHTML=rail?railBridgeLoopMarkup(scale):bridgeLoopMarkup(scale);
  }
  function setClosed(value){closed=!!value;updateArt();}
@@ -113,7 +113,7 @@ export function mountCueHands(svg,stick,scale){
   bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&(rail?rail.kind==='closed':closed)?'':'none';grip.style.display=ok?'':'none';if(!ok){delete stick.dataset.cueFlex;return;}
   const h=cueHandPose(p,a,r,side,Math.min(travel,bridgeMM*scale),scale,1550,bridgeMM);
   if(follow>0){const x=Math.cos(a)*follow,y=Math.sin(a)*follow;h.tip[0]+=x;h.tip[1]+=y;h.grip[0]+=x;h.grip[1]+=y;}
-  const point=rail?.point??h.bridge;
+  const point=(rail?.kind==='open'?rail.fingerPoint:rail?.point)??h.bridge;
   bridge.setAttribute('transform',tr(point,rail?.angle??a));
   loop.setAttribute('transform',tr(point,a));
   grip.setAttribute('transform',tr(h.grip,a));fingers.setAttribute('transform','rotate('+gripRelease(travel/scale,bridgeMM)+' -30 16)');

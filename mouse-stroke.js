@@ -1,8 +1,8 @@
-import {railBridgeSideMarkup} from './rail-bridge.js?v=1';
+import {railBridgeSideMarkup,upperBridgeSideMarkup} from './rail-bridge.js?v=223';
 import {MAX_POWER} from './physics-russian.js?v=155';
 import {burgundyGradient} from './ball-finish.js?v=117';
 // Physical distance in metres, screen input measured by SVG coordinates and time.
-import {BRIDGE_MM,MAX_BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=216-rail';
+import {BRIDGE_MM,MAX_BRIDGE_MM,manualBridgeMM,strokeGeometry,gripRelease,cueImpactFlex} from './cue-stroke.js?v=223';
 export const STROKE_SCALE=360,BRIDGE_M=BRIDGE_MM/1000,MAX_GAP=.24,INITIAL_GAP=.005,BALL_Y=159.28;
 export const BALL_R=12.24;
 export function sideTargetX(m){const x=BALL_Y-m*STROKE_SCALE;return Number.isFinite(m)&&m>=2*BALL_R/STROKE_SCALE-1e-9&&x>=BALL_R+4?x:null;}
@@ -77,8 +77,8 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
  function updateBridgeArt(){
   const kind=rail?.kind??(closed?'closed':'open'),key=(rail?'rail-':'')+kind;
   if(key===artKey)return;
-  artKey=key;hand.dataset.bridgeType=kind;hand.dataset.bridgeSurface=rail?'rail':'cloth';
-  const handShape=rail?railBridgeSideMarkup(kind):closed?'<path d="M-49 14 Q-45 11 -36 11 L-26 8 Q-20 1 -12 1 L-3 2 L8 5 Q14 6 17 10 L31 13 Q36 15 33 18 H-42 Q-48 18 -49 14Z" fill="#bf9479"/><path d="M-34 12 L-25 9 Q-18 5 -11 5 Q-7 5 -5 9 L3 13 L22 14 Q27 14 29 17 L-24 17" fill="#d9aa8b"/><path d="M-6 10 Q1 9 10 12 L25 13 M-3 12 L12 15 M-15 10 L-9 13" fill="none" stroke="#986957"/><path d="M-12 9 Q-15 5 -11 0 Q-8 -5 -3 -5 Q4 -6 7 -2 Q11 3 6 6 L3 5 Q4 1 1 0 Q-3 -1 -4 3 L-6 8Z" fill="#e3b697"/>':
+  artKey=key;hand.dataset.bridgeType=kind;hand.dataset.bridgeSurface=kind==='upper'?'upper':rail?'rail':'cloth';
+  const handShape=kind==='upper'?upperBridgeSideMarkup():rail?railBridgeSideMarkup(kind):closed?'<path d="M-49 14 Q-45 11 -36 11 L-26 8 Q-20 1 -12 1 L-3 2 L8 5 Q14 6 17 10 L31 13 Q36 15 33 18 H-42 Q-48 18 -49 14Z" fill="#bf9479"/><path d="M-34 12 L-25 9 Q-18 5 -11 5 Q-7 5 -5 9 L3 13 L22 14 Q27 14 29 17 L-24 17" fill="#d9aa8b"/><path d="M-6 10 Q1 9 10 12 L25 13 M-3 12 L12 15 M-15 10 L-9 13" fill="none" stroke="#986957"/><path d="M-12 9 Q-15 5 -11 0 Q-8 -5 -3 -5 Q4 -6 7 -2 Q11 3 6 6 L3 5 Q4 1 1 0 Q-3 -1 -4 3 L-6 8Z" fill="#e3b697"/>':
    // The side projection shoots to the left. Keep the finger pads level
    // with the cloth and the thumb-index saddle at the existing pivot.
    '<g data-open-side-bridge-art>'+
@@ -138,13 +138,14 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   grip.setAttribute('transform','translate('+gx+' '+gy+') rotate('+(-g.angle*180/Math.PI)+') scale('+k+')');
   fingers.setAttribute('transform','rotate('+gripRelease(t*1000,displayBridge*1000)+' -10 3)');
   const bx=cx+displayBridge*s*ux,by=cy-displayBridge*s*uy;
-  const railHeight=rail?Math.min(g.bedY-5,by+12*k):g.bedY;
-  railShelf.style.display=rail?'':'none';
-  if(rail){
+  const boardRail=rail&&rail.kind!=='upper';
+  const railHeight=boardRail?Math.min(g.bedY-5,by+12*k):g.bedY;
+  railShelf.style.display=boardRail?'':'none';
+  if(boardRail){
    const edgeX=cx+rail.faceDistance*s*ux;
    railShelf.setAttribute('d','M'+edgeX+' '+g.bedY+' l'+(4*k)+' '+(railHeight-g.bedY)+' h'+Math.max(14*k,bx-edgeX+40*k)+' V'+(g.bedY+7)+' H'+edgeX+'Z');
   }
-  const handHeight=Math.max(.35,(railHeight-by)/18);
+  const handHeight=rail?.kind==='upper'?Math.max(.5,(g.bedY-by)/39):Math.max(.35,(railHeight-by)/18);
   hand.setAttribute('transform','translate('+bx+' '+by+') scale('+k+' '+handHeight+')');
   const support=hand.querySelector('[data-side-support-point]');
   // Counteract the palm-height scaling so the support marker stays circular;
