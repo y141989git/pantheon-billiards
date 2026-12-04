@@ -985,7 +985,7 @@ test('release gesture only arms at the bridge and disarms when pulled forward',(
  }
 });
 
-import {clothLaunchMark,emptyBallSpot,isNewBallKey} from './table-session.js';
+import {clothLaunchMark,emptyBallSpot,isNewBallKey,randomBallSpot} from './table-session.js';
 test('N spots balls without overlap; fast launch marks are short, directional, and clipped to cloth',()=>{
  const field={x:52,y:53,w:684,h:342},positions={};
  assert.ok(isNewBallKey({code:'KeyN',key:'т'}));assert.ok(!isNewBallKey({code:'KeyH',key:'н'}));
@@ -998,6 +998,18 @@ test('N spots balls without overlap; fast launch marks are short, directional, a
  const mark=clothLaunchMark(field,[223,224],Math.PI/2,4.2,195);
  assert.ok(mark.b[1]>mark.a[1]&&Math.abs(mark.b[0]-mark.a[0])<1e-8);
  assert.equal(clothLaunchMark(field,[733,224],0,4.2,195),null);
+});
+
+test('quick add samples the whole playable cloth and avoids occupied positions',()=>{
+ const field={x:52,y:53,w:684,h:342},r=6.6;
+ let seq=[.06,.08,.91,.89],draw=()=>seq.shift();
+ const first=randomBallSpot(field,r,{},draw);
+ const second=randomBallSpot(field,r,{a:[first.x,first.y]},draw);
+ assert.ok(first.x<130&&first.y<115&&second.x>650&&second.y>340);
+ assert.ok(Math.hypot(second.x-first.x,second.y-first.y)>2*r);
+ const repeated=randomBallSpot(field,r,{a:[field.x+field.w/2,field.y+field.h/2]},()=>.5);
+ assert.ok(repeated&&Math.hypot(repeated.x-394,repeated.y-224)>2*r);
+ assert.equal(randomBallSpot({x:0,y:0,w:4,h:4},r,{},()=>.5),null);
 });
 
 import {quickPot,quickPotCandidates} from './fast-table.js';

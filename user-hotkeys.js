@@ -15,7 +15,7 @@ const commands=Object.freeze({
  labReplay:{key:'KeyS',title:'Замедленный повтор'},
  labRemove:{key:'KeyB',title:'Убрать шар'},
  labFullscreen:{key:'KeyF',title:'Полноэкранный режим',targets:['labFullscreen','labExitFullscreen','labFocusExit']},
- labAddBall:{key:'KeyN',title:'Добавить шар по порядку'},
+ labAddBall:{key:'KeyN',title:'Добавить следующий шар в случайную свободную точку'},
  // Keep the stored command ID so existing custom bindings stay assigned.
  labLegacyAddBall:{key:'KeyH',title:'Убрать один шар (тренировка)'},
  labCueAimLock:{key:'KeyZ',title:'Удерживать привязку прицела'},

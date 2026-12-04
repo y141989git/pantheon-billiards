@@ -14,6 +14,19 @@ export function emptyBallSpot(field,radius,positions,origin){
  }
  return null;
 }
+// Quick add spreads the balls across the cloth; point-and-place remains separate.
+export function randomBallSpot(field,radius,positions,random=Math.random){
+ const {x,y,w,h}=field,pad=radius*1.6;
+ if(w<2*pad||h<2*pad)return emptyBallSpot(field,radius,positions);
+ const balls=Object.values(positions),gap=2*radius+.5;
+ let first;
+ for(let attempt=0;attempt<32;attempt++){
+  const cx=x+pad+random()*(w-2*pad),cy=y+pad+random()*(h-2*pad);
+  first??=[cx,cy];
+  if(!balls.some(([bx,by])=>Math.hypot(bx-cx,by-cy)<gap))return {x:cx,y:cy};
+ }
+ return emptyBallSpot(field,radius,positions,first);
+}
 // Cosmetic nap mark from a forceful launch, not a second trajectory or a heat model.
 export function clothLaunchMark(field,point,heading,speed,unitsPerMetre){
  if(![...point,heading,speed,unitsPerMetre].every(Number.isFinite)||speed<3.25||unitsPerMetre<=0)return null;

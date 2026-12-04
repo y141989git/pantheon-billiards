@@ -21,7 +21,7 @@ def check_quiet_ipad(browser, url):
         assert rects[2]["x"]==rects[3]["x"] and rects[2]["y"]+rects[2]["height"]<rects[3]["y"],rects
         strip=page.locator("#labQuietCommandStrip")
         assert rects[3]["y"]+rects[3]["height"]<strip.bounding_box()["y"]
-        expect(page.locator("#labQuietToggleMobile")).to_have_text("Только стол")
+        expect(page.locator("#labQuietToggleMobile")).to_have_attribute("aria-label","Стол")
         tile=page.locator("#labQuietTipBall")
         loc=tile.bounding_box()
         tile.tap(position={"x":loc["width"]*.7,"y":loc["height"]*.34})

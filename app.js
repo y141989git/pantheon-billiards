@@ -6,8 +6,8 @@ mountPopupFloat(document);
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
 import {mountLabMusic} from './lab-music.js?v=225';
-import {mountLab} from './lab.js?v=232';
-import {mountPool} from './pool.js?v=127';
+import {mountLab} from './lab.js?v=233';
+import {mountPool} from './pool.js?v=233';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=155';
 import {tableMarkup,scale} from './table.js?v=209';
 import {readBallSet,ballRadiusPx} from './equipment-profiles.js?v=133';
@@ -89,10 +89,10 @@ function syncMasterCatalogNav(){
   if(id==='mastersTop')el.setAttribute('aria-pressed',String(active));
  }
 }
-function setPage(p){if(page==='masters'&&p!=='masters'&&isMastersHash(location.hash))history.replaceState(history.state,'',location.pathname+location.search);if(page==='engine'&&p!=='engine'&&['#equipment-report','#engineEquipmentReport','#calibration-guide','#engine-realism'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);if(p!=='masters')mastersView?.close();$('mastersPanel').hidden=p!=='masters';$('mastersTop').setAttribute('aria-pressed',String(p==='masters'));if(wideOpen)closeWide();if(p!=='lab')lab.exitImmersive();document.body.classList.toggle('labActive',p==='lab');lab.stop();$('labPanel').hidden=p!=='lab';$('poolPanel').hidden=true;page=p;edit=p==='editor';$('coachToggle').setAttribute('aria-pressed',String(p==='lab'));$('coachToggle').textContent='Симулятор';const inLibrary=p==='library'||p==='detail';$('editor').hidden=!edit;$('coachShelf').hidden=!edit;clearCoachTools();$('catalog').hidden=p!=='library';$('playerPanel').hidden=!(p==='detail'||edit);$('manual').hidden=p!=='manual';$('enginePanel').hidden=p!=='engine';$('historyPanel').hidden=p!=='history';$('backToList').hidden=p!=='detail';$('expandTable').hidden=p!=='detail';$('attemptNormal').hidden=p!=='detail';svg.classList.toggle('expandable',p==='detail');for(const [id,on] of [['libraryTab',inLibrary],['editorTab',edit],['manualTab',p==='manual'],['labTab',p==='lab'],['engineTab',p==='engine'],['mastersTab',p==='masters'],['historyTab',p==='history']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-current',on?'page':'false');}syncMasterCatalogNav();svg.classList.toggle('editing',edit);stop();if(!edit){playback=playbackTimeline(exercise);time=0;}$('exerciseGame').hidden=p!=='detail';$('reset').hidden=p==='detail';if(p==='detail')$('play').textContent='▶ Смотреть упражнение';updateViewBox();if(edit){syncEditor();time=0;draw()}if(p==='library')renderList();}
+function setPage(p){if(page==='masters'&&p!=='masters'&&isMastersHash(location.hash))history.replaceState(history.state,'',location.pathname+location.search);if(page==='engine'&&p!=='engine'&&['#equipment-report','#engineEquipmentReport','#calibration-guide','#engine-realism'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search);if(p!=='masters')mastersView?.close();$('mastersPanel').hidden=p!=='masters';$('mastersTop').setAttribute('aria-pressed',String(p==='masters'));if(wideOpen)closeWide();if(p!=='lab')lab.exitImmersive();document.body.classList.toggle('labActive',p==='lab');lab.stop();$('labPanel').hidden=p!=='lab';$('poolPanel').hidden=true;page=p;edit=p==='editor';const inLibrary=p==='library'||p==='detail';$('editor').hidden=!edit;$('coachShelf').hidden=!edit;clearCoachTools();$('catalog').hidden=p!=='library';$('playerPanel').hidden=!(p==='detail'||edit);$('manual').hidden=p!=='manual';$('enginePanel').hidden=p!=='engine';$('historyPanel').hidden=p!=='history';$('backToList').hidden=p!=='detail';$('expandTable').hidden=p!=='detail';$('attemptNormal').hidden=p!=='detail';svg.classList.toggle('expandable',p==='detail');for(const [id,on] of [['libraryTab',inLibrary],['editorTab',edit],['manualTab',p==='manual'],['labTab',p==='lab'],['engineTab',p==='engine'],['mastersTab',p==='masters'],['historyTab',p==='history']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-current',on?'page':'false');}syncMasterCatalogNav();svg.classList.toggle('editing',edit);stop();if(!edit){playback=playbackTimeline(exercise);time=0;}$('exerciseGame').hidden=p!=='detail';$('reset').hidden=p==='detail';if(p==='detail')$('play').textContent='▶ Смотреть упражнение';updateViewBox();if(edit){syncEditor();time=0;draw()}if(p==='library')renderList();}
 $('title').tabIndex=-1;
 $('backToList').onclick=goBack;
-function showPool(p='library'){if(isMastersHash(location.hash))history.replaceState(history.state,'',location.pathname+location.search);mastersView?.close();$('mastersPanel').hidden=true;$('mastersTop').setAttribute('aria-pressed','false');$('mastersTab').setAttribute('aria-current','false');$('mastersTab').classList.remove('active');document.body.classList.remove('labActive');lab.exitImmersive();lab.stop();$('labPanel').hidden=true;$('labTab').classList.remove('active');$('historyTab').classList.remove('active');$('historyTab').setAttribute('aria-current','false');$('engineTab').classList.remove('active');$('engineTab').setAttribute('aria-current','false');stop();page=p;syncMasterCatalogNav();edit=false;$('coachShelf').hidden=true;clearCoachTools();$('coachToggle').setAttribute('aria-pressed','false');$('coachToggle').textContent='Симулятор';for(const id of ['catalog','playerPanel','editor','manual','enginePanel','historyPanel','categoryMenu'])$(id).hidden=true;$('poolPanel').hidden=false;$('poolWorkspace').hidden=p==='manual';$('poolManual').hidden=p!=='manual';$('poolHeading').textContent=p==='editor'?'Конструктор расстановки · Пул':p==='manual'?'Методичка · Пул':'Упражнения · Пул';$('poolIntro').textContent=p==='editor'?'Выберите и расставьте шары. Пока это редактор начальной позиции, не анимации.':p==='manual'?'Техническая основа учебного стола.':'Упражнения будут добавляться после согласования. Ниже — интерактивная схема по авторскому макету.';for(const [id,on] of [['libraryTab',p==='library'],['editorTab',p==='editor'],['manualTab',p==='manual']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-current',on?'page':'false');}window.scrollTo(0,0);}
+function showPool(p='library'){if(isMastersHash(location.hash))history.replaceState(history.state,'',location.pathname+location.search);mastersView?.close();$('mastersPanel').hidden=true;$('mastersTop').setAttribute('aria-pressed','false');$('mastersTab').setAttribute('aria-current','false');$('mastersTab').classList.remove('active');document.body.classList.remove('labActive');lab.exitImmersive();lab.stop();$('labPanel').hidden=true;$('labTab').classList.remove('active');$('historyTab').classList.remove('active');$('historyTab').setAttribute('aria-current','false');$('engineTab').classList.remove('active');$('engineTab').setAttribute('aria-current','false');stop();page=p;syncMasterCatalogNav();edit=false;$('coachShelf').hidden=true;clearCoachTools();for(const id of ['catalog','playerPanel','editor','manual','enginePanel','historyPanel','categoryMenu'])$(id).hidden=true;$('poolPanel').hidden=false;$('poolWorkspace').hidden=p==='manual';$('poolManual').hidden=p!=='manual';$('poolHeading').textContent=p==='editor'?'Конструктор расстановки · Пул':p==='manual'?'Методичка · Пул':'Упражнения · Пул';$('poolIntro').textContent=p==='editor'?'Выберите и расставьте шары. Пока это редактор начальной позиции, не анимации.':p==='manual'?'Техническая основа учебного стола.':'Упражнения будут добавляться после согласования. Ниже — интерактивная схема по авторскому макету.';for(const [id,on] of [['libraryTab',p==='library'],['editorTab',p==='editor'],['manualTab',p==='manual']]){$(id).classList.toggle('active',on);$(id).setAttribute('aria-current',on?'page':'false');}window.scrollTo(0,0);}
 function switchDiscipline(mode){discipline=mode;document.body.dataset.discipline=mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));try{localStorage.setItem('pantheon-discipline',mode)}catch(_){}if(mode==='pool')showPool();else{setPage('library');window.scrollTo(0,0);}}
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>switchDiscipline(b.dataset.mode);
 function enterSimulator(full=false){
@@ -101,7 +101,41 @@ function enterSimulator(full=false){
  window.scrollTo(0,0);
  if(full)void lab.openImmersive();
 }
-$('coachToggle').onclick=()=>enterSimulator(true);
+const homeLaunch=$('coachToggle'),homePrefsToggle=$('homeSettingsToggle'),homePrefs=$('homeSettings');
+let homeLaunchPending=false;
+const reduceHomeMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const homeModeButtons=[...homePrefs.querySelectorAll('[data-home-session],[data-home-reality]')];
+const homeModeTarget=button=>{
+ const field=button.dataset.homeSession?'session-type':'reality';
+ return $('labPanel').querySelector('[data-'+field+'="'+(button.dataset.homeSession??button.dataset.homeReality)+'"]');
+};
+function syncHomePrefs(){
+ for(const section of homePrefs.querySelectorAll('[data-home-russian]'))section.hidden=discipline==='pool';
+ for(const button of homeModeButtons){
+  const target=homeModeTarget(button);
+  button.setAttribute('aria-pressed',target?.getAttribute('aria-pressed')??'false');
+  button.disabled=!!target?.disabled;
+ }
+}
+function setHomePrefs(open,focus=false){
+ homePrefs.hidden=!open;homePrefsToggle.setAttribute('aria-expanded',String(open));
+ if(open){syncHomePrefs();if(focus)$('homeSettingsClose').focus({preventScroll:true});}
+ else if(focus)homePrefsToggle.focus({preventScroll:true});
+}
+homePrefsToggle.onclick=()=>setHomePrefs(homePrefs.hidden,true);
+$('homeSettingsClose').onclick=()=>setHomePrefs(false,true);
+for(const button of homeModeButtons)button.onclick=()=>{homeModeTarget(button)?.click();syncHomePrefs();button.focus({preventScroll:true});};
+document.addEventListener('pointerdown',e=>{if(!homePrefs.hidden&&!e.target.closest?.('.sitePrefs'))setHomePrefs(false);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!homePrefs.hidden){e.preventDefault();e.stopImmediatePropagation();setHomePrefs(false,true);}},true);
+homeLaunch.onclick=()=>{
+ if(homeLaunchPending)return;
+ setHomePrefs(false);
+ if(reduceHomeMotion.matches){enterSimulator(true);return;}
+ homeLaunchPending=true;homeLaunch.classList.add('is-striking');homeLaunch.setAttribute('aria-busy','true');
+ const finish=()=>{homeLaunchPending=false;homeLaunch.classList.remove('is-striking');homeLaunch.removeAttribute('aria-busy');enterSimulator(true);};
+ // The fixed upper bound also covers browsers that don't expose animationend reliably.
+ setTimeout(finish,420);
+};
 function transferMaster(shot,spin){
   return lab.loadMaster(shot,spin,()=>{
     setPage('lab');
@@ -176,7 +210,7 @@ async function openCalibrationGuide(){
  guide.focus({preventScroll:true});guide.scrollIntoView({block:'start'});
 }
 $('labCalibrationGuide').onclick=openCalibrationGuide;
-$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=232');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=233');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};
@@ -195,7 +229,7 @@ const lab=mountLab();
 let labManual;
 $('labInstruction').onclick=async()=>{
  if(!labManual){
-  const {mountSimulatorManual}=await import('./simulator-manual.js?v=212');
+  const {mountSimulatorManual}=await import('./simulator-manual.js?v=233');
   labManual=mountSimulatorManual({getHotkey:id=>lab.hotkey(id),openEngine,parent:$('labPanel')});
  }
  labManual.open('start');
@@ -204,25 +238,6 @@ $('labInstruction').onclick=async()=>{
 const audioExtras=$('labSoundExtras');audioExtras.hidden=false;
 const soundPanel=mountLabMusic($('labPanel'),{...lab.sound,extras:audioExtras});
 lab.sound.attach(soundPanel);
-// Move the canonical button; one action keeps native fullscreen user activation.
-const tableLaunch=$('labFullscreen'),tableDock=$('mobileTableDock'),tableOrigin=document.createComment('table-launch-desktop');
-tableLaunch.before(tableOrigin);
-const mobileEntry=matchMedia('(max-width:720px), (pointer:coarse) and (max-width:1000px)');
-function placeTableLaunch(){
- if(mobileEntry.matches){if(tableLaunch.parentNode!==tableDock)tableDock.append(tableLaunch);}
- else if(tableLaunch.previousSibling!==tableOrigin)tableOrigin.after(tableLaunch);
-}
-mobileEntry.addEventListener('change',placeTableLaunch);
-const openTableFullscreen=tableLaunch.onclick;
-tableLaunch.onclick=function(event){
- if(this.parentNode===tableDock&&page!=='lab'){
-  if(discipline!=='russian')switchDiscipline('russian');
-  setPage('lab');lab.free();window.scrollTo(0,0);
- }
- return openTableFullscreen.call(this,event);
-};
-placeTableLaunch();
-
 let coachArrowStart=null,coachArrows=false,selectedShape=null,shelfSelected=null,aimSource=null,shelfPointer=null,shapeDrag=null,suppressTableClick=false;
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs={}){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}

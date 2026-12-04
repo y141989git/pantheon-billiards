@@ -34,6 +34,7 @@ from cut_label_layout_smoke import check_cut_label_layout
 from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
+from previous_power_smoke import check_previous_power
 from settings_search_smoke import check_settings_search
 from mobile_contrast_smoke import check_mobile_contrast
 from cue_flex_smoke import check_cue_flex
@@ -97,10 +98,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             header=page.evaluate("""() => {
                 const b=s=>document.querySelector(s).getBoundingClientRect();
                 const center=s=>b(s).y+b(s).height/2;
-                return {rows:['.siteBrand','#coachToggle','#mastersTop','.siteHeader>.themeToggle'].map(center),
+                return {rows:['.siteBrand','#coachToggle','#mastersTop','#homeSettingsToggle'].map(center),
                         height:b('.siteHeader').height,over:document.documentElement.scrollWidth>innerWidth};
             }""")
-            assert max(header["rows"])-min(header["rows"])<=3 and header["height"]<54 and not header["over"], header
+            assert max(header["rows"])-min(header["rows"])<=3 and header["height"]<=70 and not header["over"], header
             expect(page.locator("#labPanel")).to_have_class(re.compile(r"\blabWindowDesk\b"))
             expect(page.locator(".labGameTop")).to_be_hidden()
             expect(page.locator(".labAimToolbar > .labGameNav")).to_be_visible()
@@ -1279,6 +1280,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_cueball_move(browser, f"http://127.0.0.1:{server.server_port}/")
     check_chak_chak(browser, f"http://127.0.0.1:{server.server_port}/")
     check_mobile_home(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_previous_power(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_gallery(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_pocket_profiles(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_label_modes(browser, f"http://127.0.0.1:{server.server_port}/")

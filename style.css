@@ -312,14 +312,14 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
 .siteHeader .disciplineSwitch{display:flex;gap:5px;order:2;width:100%;margin:0}
 .siteHeader .disciplineSwitch button{min-height:32px;padding:4px 9px;white-space:nowrap;font-size:.81rem;gap:4px}
 .siteHeader .disciplineSwitch svg{width:17px;height:17px}
-.siteHeader>.themeToggle{order:1;margin-left:auto;min-width:32px;min-height:32px;color:#fff;background:#ffffff18;border:1px solid #ffffff65;padding:2px 6px}
+
 .siteSidebarToggle{display:none}
 #siteSidebarContent[hidden]{display:none!important}
 @media(min-width:840px){
  body>.siteHeader{flex-wrap:nowrap}
  .siteHeader .disciplineSwitch{order:1;flex:0 1 auto;width:auto}
  .siteHeader .disciplineSwitch button{flex:0 0 auto}
- .siteHeader>.themeToggle{order:2}
+
 }
 @media(min-width:721px){
  body:not(.labImmersive) #siteLayout.sidebarCollapsed{grid-template-columns:37px minmax(0,1fr)}
@@ -336,12 +336,9 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
  .siteBrand img{width:90px;height:29px}
 }
 
-/* Open the Russian table from mobile, before the secondary navigation.
-   The same #labFullscreen button stays in its original desktop toolbar. */
-.siteHeader .mobileTableDock{display:none}
 @media (max-width:720px), (pointer:coarse) and (max-width:1000px){
  body:not(.labImmersive)>.siteHeader{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand theme" "table table" "nav nav";
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand prefs" "launch launch" "nav nav";
   gap:7px 8px;align-items:center;padding:8px max(8px,env(safe-area-inset-right)) 9px max(8px,env(safe-area-inset-left));
  }
  .siteHeader .brandRow{grid-area:brand;min-width:0;justify-content:flex-start;gap:6px;flex-wrap:nowrap}
@@ -349,16 +346,8 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
  .siteHeader .siteBrand img{width:clamp(72px,23vw,101px);height:auto;max-height:30px;flex:none}
  .siteHeader .siteTagline{min-width:0;line-height:1.12;white-space:normal;overflow-wrap:normal;font-size:clamp(11px,3.35vw,15px)}
  .siteHeader .headerVersion{font-size:clamp(10px,2.7vw,12px);padding:3px 4px;line-height:1}
- .siteHeader>.themeToggle{grid-area:theme;margin:0;min-width:34px;min-height:34px}
- body:not([data-discipline=pool])>.siteHeader .mobileTableDock:not(:empty){grid-area:table;display:block;min-width:0}
- body[data-discipline=pool]:not(.labImmersive)>.siteHeader{grid-template-areas:"brand theme" "nav nav"}
- #mobileTableDock #labFullscreen:not([hidden]){
-  display:flex!important;width:100%;min-height:45px;padding:7px 12px!important;align-items:center;justify-content:center;
-  border:1px solid #fff9;border-radius:10px;background:#fff;color:#074864;font-size:clamp(16px,4.7vw,22px)!important;
-  line-height:1.15;font-weight:800;box-shadow:0 2px 6px #002c4e40
- }
- #mobileTableDock #labFullscreen:active{background:#e2f5fc}
- .siteHeader .disciplineSwitch{grid-area:nav;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;min-width:0;margin:0}
+
+ .siteHeader .disciplineSwitch{grid-area:nav;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.84fr) minmax(0,1.42fr);gap:5px;width:100%;min-width:0;margin:0}
  .siteHeader .disciplineSwitch button{
   min-width:0;max-width:100%;height:auto;min-height:34px;padding:4px 5px;
   white-space:normal;line-height:1.14;overflow-wrap:normal;text-align:center;font-size:clamp(11px,3.3vw,15px)
@@ -466,3 +455,60 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
 .labFeltSliders input[type=range]::-moz-range-track{height:.5rem;border-radius:4px;background:var(--felt-track);box-shadow:inset 0 0 0 1px #8886}
 .labFeltSliders input[type=range]::-webkit-slider-thumb{appearance:none;width:.8rem;height:.8rem;margin-top:-.15rem;border-radius:50%;border:1px solid #303139;background:#fff}
 .labFeltSliders input[type=range]::-moz-range-thumb{width:.8rem;height:.8rem;border-radius:50%;border:1px solid #303139;background:#fff}
+
+/* The header keeps one prominent simulator entry on every viewport. */
+.siteHeader .sitePrefs{position:relative;order:2;margin-left:auto;min-width:0}
+.siteHeader #homeSettingsToggle{
+ display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;
+ padding:3px 8px;white-space:nowrap;font-size:.81rem;font-weight:650;
+ color:#fff;background:#123d5c80;border:1px solid #ffffff72;border-radius:9px;
+}
+.siteHeader #homeSettingsToggle[aria-expanded=true]{background:#102e47}
+#homeSettings{
+ position:absolute;z-index:60;inset:calc(100% + 6px) 0 auto auto;
+ width:min(300px,calc(100vw - 20px));max-height:calc(100dvh - 65px);overflow:auto;
+ padding:10px;display:grid;gap:10px;background:var(--panel);color:var(--text);border:1px solid var(--line);
+ border-radius:12px;box-shadow:0 12px 30px #041e365c;overscroll-behavior:contain;
+}
+.homePrefsHead{display:flex;align-items:center;justify-content:space-between;font-size:1rem}
+.homePrefsHead button{padding:0 8px;min-height:32px;font-size:22px;line-height:1}
+.homePrefsGroup{display:grid;gap:4px;font-size:.77rem;font-weight:700}
+.homePrefsGroup>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.homePrefsGroup button{
+ min-height:36px;padding:4px 2px;font-size:clamp(10px,2.7vw,12px);line-height:1.13;
+ white-space:normal;overflow-wrap:anywhere;border-radius:8px;
+}
+.homePrefsGroup button[aria-pressed=true]{border-color:#62a08b;background:#105a48;color:#fff}
+.siteHeader #coachToggle{
+ order:3;display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:192px;min-height:48px;
+ padding:1px 9px 1px 4px;box-sizing:border-box;overflow:hidden;border-radius:12px;
+ background:radial-gradient(ellipse at 23% 0%,#236954 0,transparent 71%),linear-gradient(145deg,#134b3e,#0b342d);
+ color:#fff8e4;border:1px solid #89bfa6;font-size:clamp(.94rem,1.42vw,1.19rem);line-height:1.1;
+ font-weight:800;letter-spacing:.002em;box-shadow:0 2px 6px #062d3e60,inset 0 1px 0 #c6ffe72e;
+}
+.siteHeader #coachToggle:hover{border-color:#e9df9c;background:radial-gradient(ellipse at 23% 0%,#2d8068 0,transparent 71%),linear-gradient(145deg,#155b49,#0b342d)}
+.siteHeader :is(#coachToggle,#homeSettingsToggle):focus-visible{outline:2px solid #fff3ad;outline-offset:2px}
+.homeStrikeArt{width:72px;height:35px;flex:none;overflow:visible}
+.homeLaunchArrow{font-size:clamp(14px,1.8vw,22px);font-weight:600;color:#ffe8a6;margin-inline-start:5px}
+.homeImpactFlash{opacity:0}
+#coachToggle.is-striking .homeRollingBall{animation:homeRoll .42s ease-in-out both}
+#coachToggle.is-striking .homeStruckBall{animation:homeDeflect .42s ease-out both}
+#coachToggle.is-striking .homeImpactFlash{animation:homeFlash .42s linear both}
+@keyframes homeRoll{0%{transform:translateX(-1px)}48%,100%{transform:translateX(12px)}}
+@keyframes homeDeflect{0%,48%{transform:translateX(0)}100%{transform:translate(24px,-3px)}}
+@keyframes homeFlash{0%,46%,76%,100%{opacity:0}51%,57%{opacity:.83}}
+@media(max-width:839px){.siteHeader .disciplineSwitch{order:4}}
+@media (max-width:720px), (pointer:coarse) and (max-width:1000px){
+ .siteHeader .sitePrefs{grid-area:prefs;margin:0;justify-self:end}
+ .siteHeader #homeSettingsToggle{min-height:36px;padding:3px 6px;font-size:clamp(10px,3vw,12px)}
+ .siteHeader #homeSettingsToggle span{font-size:15px}
+ .siteHeader #coachToggle{grid-area:launch;width:100%;min-width:0;justify-content:center;position:relative;font-size:clamp(17px,5.1vw,22px);min-height:49px}
+ .homeLaunchArrow{position:absolute;right:13px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){#coachToggle.is-striking svg *{animation:none!important}}
+
+#labPanel #labPreviousForce{
+ position:absolute;z-index:3;top:3px;bottom:3px;width:2px;transform:translateX(-50%);
+ border-radius:1px;background:#ffe9a8;box-shadow:0 0 0 1px #192b3bde,0 0 3px #fff5b2a1;
+ pointer-events:none;user-select:none;
+}

@@ -1,4 +1,4 @@
-import {emptyBallSpot,isNewBallKey} from './table-session.js?v=127';
+import {randomBallSpot,isNewBallKey} from './table-session.js?v=233';
 import {clothNapDef} from './cloth-nap.js?v=122';
 // WPA 9-foot nominal playing surface; independent coordinate scale from pyramid.
 export const poolEquipment=Object.freeze({length:2540,width:1270,diameter:57.15,corner:114.3,side:127,diamond:317.5,rail:165,cushion:50.8});
@@ -37,7 +37,7 @@ export function mountPool(){
   if($('poolPanel').hidden||$('poolWorkspace').hidden||!isNewBallKey(e)||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||document.querySelector('dialog[open]'))return;
   e.preventDefault();const n=poolKeys.find(id=>!Object.hasOwn(balls,id));
   if(n===undefined){$('poolSelection').textContent='Все шары уже на столе';return;}
-  const p=emptyBallSpot(poolField,poolRadius,balls,n===0?[poolField.x+poolField.w/4,poolField.y+poolField.h/2]:undefined);
+  const p=randomBallSpot(poolField,poolRadius,balls);
   if(p){balls[n]=[p.x,p.y];selected=n;reference=false;draw();}
  });
  $('poolRemove').onclick=()=>{delete balls[selected];reference=false;draw()};$('poolClear').onclick=()=>{balls={};reference=false;draw()};$('poolReference').onclick=()=>{balls=poolLayoutPreview();reference=true;draw()};draw();

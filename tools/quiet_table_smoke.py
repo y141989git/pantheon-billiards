@@ -55,7 +55,10 @@ def check_phone_aim_keys(page):
 
 
 def check_phone_lanes(page):
-    assert page.locator("#labQuietActions").evaluate('''actions=>{
+    actions=page.locator("#labQuietActions")
+    expect(actions).to_be_visible()
+    page.evaluate("()=>document.fonts.ready")
+    geometry=actions.evaluate('''actions=>{
         const rotated=getComputedStyle(actions.closest('#labPanel')).getPropertyValue('--lab-rotated').trim()==='1';
         const b=id=>{
             const e=actions.querySelector('#'+id),r=e.getBoundingClientRect();
@@ -64,15 +67,17 @@ def check_phone_lanes(page):
                 fits:e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1};
         };
         const lane=ids=>{
-            const a=ids.map(b);
-            return a.every((r,i)=>r.width>=39&&r.height>25&&r.fits&&
+            const a=ids.map(id=>({id,...b(id)}));
+            return {buttons:a,ok:a.every((r,i)=>r.width>=39&&r.height>25&&r.fits&&
                 Math.abs(r.x-a[0].x)<1&&Math.abs(r.width-a[0].width)<1&&
-                (!i||a[i-1].y+a[i-1].height<=r.y+1));
+                (!i||a[i-1].y+a[i-1].height<=r.y+1))};
         };
-        return lane(['labQuietClose','labQuietMenu','labQuietModes','labQuietRight','labPhoneAimRight','labPhoneAimLeft','labStrike'])
-         &&lane(['labQuietGuides','labQuietBack','labQuietForward','labQuietReplay','labQuietBottom','labPhoneTipOpen'])
-         &&parseFloat(getComputedStyle(actions.querySelector('#labStrike')).borderRadius)<12;
+        return {viewport:[innerWidth,innerHeight],rotated,
+            right:lane(['labQuietClose','labQuietMenu','labQuietModes','labQuietRight','labPhoneAimRight','labPhoneAimLeft','labStrike']),
+            left:lane(['labQuietGuides','labQuietBack','labQuietForward','labQuietReplay','labQuietBottom','labPhoneTipOpen']),
+            strikeRounded:parseFloat(getComputedStyle(actions.querySelector('#labStrike')).borderRadius)};
     }''')
+    assert geometry["right"]["ok"] and geometry["left"]["ok"] and geometry["strikeRounded"]<12,geometry
     board=page.locator("#labTable")
     board.evaluate("el=>Promise.allSettled(el.parentElement.getAnimations().map(a=>a.finished))")
     before=board.bounding_box()
