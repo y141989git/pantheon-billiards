@@ -1,6 +1,6 @@
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
 import {parseFeltHex,feltPalettes,feltHexFromHsl,feltHsl} from './felt-palette.js?v=165';
-import {launchFromHand,gestureVelocity,gestureRotation,scatterForSandbox} from './sandbox-throw.js?v=172';
+import {launchFromHand,gestureVelocity,gestureRotation,elasticLaunch,scatterForSandbox} from './sandbox-throw.js?v=176';
 import {mountPersonalImpactBank} from './personal-impact-bank.js?v=157';
 import {MATCH_BREAK,matchBreakSetup,strikeExecution,matchBreakMotion,lowerRightBreakSetup,probeLowerRightBreak,BREAK_BR_POCKET} from './break-2615.js?v=158';
 import {detectChakChak,mountChakWarning} from './chak-chak.js?v=170';
@@ -1378,7 +1378,39 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEven
 window.addEventListener('blur',()=>stopTableStroke());
 tableStrokeMode.onchange=()=>{stopTableStroke();try{localStorage.setItem('onbill-table-stroke-mode-v1',tableStrokeMode.value);}catch(_){}};
 tableStrokeToggle.onchange=()=>{if(!tableStrokeToggle.checked)stopTableStroke();tableStrokeMode.disabled=!tableStrokeToggle.checked;try{localStorage.setItem('onbill-table-stroke-v1',tableStrokeToggle.checked?'on':'off');}catch(_){}};
+const sandboxPlace=$('labSandboxPlace'),sandboxElastic=$('labSandboxElastic');
+let elasticEnabled=false;
+const elasticOverlay=markEl('g',{'data-sandbox-elastic':'','aria-hidden':'true','pointer-events':'none',display:'none'});
+const elasticFork=markEl('path',{'data-elastic-part':'fork'});
+const elasticBand=markEl('path',{'data-elastic-part':'band'});
+const elasticAim=markEl('path',{'data-elastic-part':'aim'});
+const elasticGhost=markEl('circle',{'data-elastic-part':'ghost'});
+elasticOverlay.append(elasticAim,elasticFork,elasticBand,elasticGhost);svg.append(elasticOverlay);
+function setSandboxElastic(enabled){
+ cancelSandboxDrag();elasticEnabled=enabled;
+ sandboxElastic.setAttribute('aria-pressed',String(enabled));
+ if(enabled)sandboxPlace.checked=false;
+ $('labStatus').textContent=enabled?'Резинка · потяните шар назад и отпустите.':
+   'Песочница · коротким движением бросьте шар или закрутите его кругом.';
+}
+sandboxElastic.onclick=()=>setSandboxElastic(!elasticEnabled);
+sandboxPlace.onchange=()=>{if(sandboxPlace.checked&&elasticEnabled){setSandboxElastic(false);$('labStatus').textContent='Только расстановка · перетащите шар на новое место.';}};
+function paintSandboxElastic(g,p){
+ const [x,y]=g.origin,dx=p.x-g.pick.x,dy=p.y-g.pick.y,d=Math.hypot(dx,dy);
+ g.pull=[dx,dy];
+ if(d<.6){elasticOverlay.setAttribute('display','none');return;}
+ const ux=dx/d,uy=dy/d,nx=-uy,ny=ux,r=ballRadius,T=Math.min(d,S*.55),px=x+ux*T,py=y+uy*T;
+ const a=[x+nx*r*1.30,y+ny*r*1.30],b=[x-nx*r*1.30,y-ny*r*1.30];
+ const forkEnd=[x+ux*r*.76,y+uy*r*.76],lx=x-ux*r*1.45,ly=y-uy*r*1.45,
+  ex=x-ux*(r*2.35+Math.min(T*.45,34)),ey=y-uy*(r*2.35+Math.min(T*.45,34));
+ elasticFork.setAttribute('d','M'+a.join(' ')+' Q'+forkEnd.join(' ')+' '+b.join(' '));
+ elasticBand.setAttribute('d','M'+a.join(' ')+' L'+px+' '+py+' L'+b.join(' '));
+ elasticAim.setAttribute('d','M'+lx+' '+ly+' L'+ex+' '+ey+' M'+(ex+ux*5+nx*3)+' '+(ey+uy*5+ny*3)+' L'+ex+' '+ey+' L'+(ex+ux*5-nx*3)+' '+(ey+uy*5-ny*3));
+ elasticGhost.setAttribute('cx',px);elasticGhost.setAttribute('cy',py);elasticGhost.setAttribute('r',r);
+ elasticOverlay.removeAttribute('display');
+}
 function cancelSandboxDrag(){
+ elasticOverlay.setAttribute('display','none');
  const g=sandboxDrag;if(!g)return;
  sandboxDrag=null;svg.classList.remove('sandboxDragging');delete svg.dataset.sandboxSpin;
  if(svg.hasPointerCapture(g.pointer))svg.releasePointerCapture(g.pointer);
@@ -1402,7 +1434,7 @@ function startSandboxThrow(id,h){
  traceAt=0;last=null;acc=0;wasRunning=true;clock.reset();if(!analysis.enabled())clock.setRate(1);
  unlockAudio();draw();
  const spinName=h.spin>0?'вращение по часовой':h.spin<0?'вращение против часовой':'';
- $('labStatus').textContent=speed?'Бросок · '+label(id)+' · '+speed.toFixed(2).replace('.',',')+' м/с'+
+ $('labStatus').textContent=speed?(h.kind==='elastic'?'Резинка · ':'Бросок · ')+label(id)+' · '+speed.toFixed(2).replace('.',',')+' м/с'+
    (spinName?' · '+spinName:h.curve<0?' · дуга влево':h.curve>0?' · дуга вправо':' · прямо'):
    'Шар крутится на месте · '+label(id)+' · '+spinName;
  raf=requestAnimationFrame(tick);
@@ -1419,15 +1451,16 @@ svg.addEventListener('pointerdown',e=>{
  if(!pair)return;
  const [id,[x,y]]=pair;
  cancelCalculation();stopTableStroke();releaseCueAimLock();stopAimHold();stopCueMove();
- sandboxDrag={pointer:e.pointerId,id,offset:[x-p.x,y-p.y],samples:[{x:p.x,y:p.y,t:e.timeStamp}],turnSamples:[{x:p.x,y:p.y,t:e.timeStamp}],moved:false,swept:false,curve:0,spin:0};
+ sandboxDrag={pointer:e.pointerId,id,elastic:elasticEnabled&&!sandboxPlace.checked,origin:[x,y],pick:{x:p.x,y:p.y},pull:[0,0],offset:[x-p.x,y-p.y],samples:[{x:p.x,y:p.y,t:e.timeStamp}],turnSamples:[{x:p.x,y:p.y,t:e.timeStamp}],moved:false,swept:false,curve:0,spin:0};
  svg.classList.add('sandboxDragging');svg.setPointerCapture(e.pointerId);
 },true);
 function moveSandboxBall(e){
  const g=sandboxDrag,p=point(e),a=layout[g.id];
  if(!a)return;
+ if(g.elastic){paintSandboxElastic(g,p);return;}
  g.curve=e.shiftKey?(e.altKey?1:-1):0;
  const latest=g.samples.at(-1),travel=Math.hypot(p.x-latest.x,p.y-latest.y);
- if(travel>=(g.swept?.16:1.8)){
+ if(travel>=(g.swept?.16:.65)){
   const sample={x:p.x,y:p.y,t:e.timeStamp};
   g.swept=true;g.samples.push(sample);g.turnSamples.push(sample);
   while(g.turnSamples.length>110||g.turnSamples.length>2&&e.timeStamp-g.turnSamples[0].t>890)g.turnSamples.shift();
@@ -1436,7 +1469,7 @@ function moveSandboxBall(e){
   while(g.samples.length>25||g.samples.length>2&&e.timeStamp-g.samples[0].t>170)g.samples.shift();
  }
  const vector=[p.x+g.offset[0]-a[0],p.y+g.offset[1]-a[1]],length=Math.hypot(...vector);
- if(length<(g.moved?.16:1.8))return;
+ if(length<(g.moved?.16:sandboxPlace.checked?1.8:.65))return;
  const obstacles=Object.entries(layout).filter(([id])=>id!==g.id).map(([,q])=>q);
  let next=null;
  for(const fraction of [1,.75,.5,.25]){next=cueBallKeyboardPosition(a,vector,fraction,field,ballRadius,obstacles);if(next)break;}
@@ -1450,7 +1483,13 @@ svg.addEventListener('pointermove',e=>{
 for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(type,e=>{
  const g=sandboxDrag;if(g?.pointer!==e.pointerId)return;
  consume(e);
- if(type==='pointerup'&&g.swept)moveSandboxBall(e);
+ if(type==='pointerup')moveSandboxBall(e);
+ if(g.elastic){
+  const v=type==='pointerup'?elasticLaunch(g.pull[0],g.pull[1],S):null;
+  cancelSandboxDrag();
+  if(v)startSandboxThrow(g.id,{vx:v[0],vy:v[1],curve:0,spin:0,kind:'elastic'});
+  return;
+ }
  const fling=type==='pointerup'&&!$('labSandboxPlace').checked&&g.swept;
  const turn=fling?gestureRotation(g.turnSamples,e.timeStamp,S):{spin:0,inPlace:false};
  const velocity=fling&&!turn.inPlace?gestureVelocity(g.samples,e.timeStamp,S):null;
@@ -1629,7 +1668,7 @@ const sessionButtons=[...$('labPanel').querySelectorAll('[data-session-type]')];
 function syncSessionButtons(busy){
  const training=canPlaceBalls(),panel=$('labPanel'),sandbox=sessionType==='sandbox';
  $('labSandboxOptions').hidden=!sandbox;
- $('labSandboxScatter').disabled=busy||!!sandboxDrag;
+ $('labSandboxScatter').disabled=sandboxElastic.disabled=sandboxPlace.disabled=busy||!!sandboxDrag;
  if(panel.dataset.sessionType!==sessionType){
   panel.dataset.sessionType=sessionType;
   svg.setAttribute('aria-label',sessionType==='sandbox'?'Песочница: потяните шар, чтобы бросить; круговой жест задаёт вращение.':'Бильярдный стол. Стрелки поворачивают кий, прицел и удар настраиваются отдельно.');
@@ -1649,7 +1688,7 @@ for(const btn of sessionButtons)btn.onclick=()=>{
  if(drag){const {id}=drag;drag=null;if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}
  releaseCueAimLock();stopCueMove();
  sessionType=btn.dataset.sessionType;
- if(sessionType==='sandbox')$('labSandboxPlace').checked=false;
+ if(sessionType==='sandbox'){sandboxPlace.checked=false;setSandboxElastic(false);}
  try{localStorage.setItem(SESSION_TYPE,sessionType);}catch(_){}
  shelf();draw();svg.focus({preventScroll:true});
  $('labStatus').textContent=sessionType==='sandbox'?'Песочница · потяните шар и отпустите. Круговой жест задаёт вращение.':canPlaceBalls()?'Тренировка · можно расставлять шары.':'Игра · шары можно выбирать, но не расставлять.';

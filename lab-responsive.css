@@ -990,3 +990,10 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
  stroke:#a9fb79;fill:#8ff45b;fill-opacity:.16;
  filter:drop-shadow(0 0 2.2px #9bec70);
 }
+
+#labSandboxElastic[aria-pressed=true]{background:#216752;color:#fff;border-color:#488f70}
+#labTable [data-sandbox-elastic] path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#labTable [data-elastic-part=fork]{stroke:#2c1d16;stroke-width:3.1;filter:drop-shadow(0 1px 1px #fff3)}
+#labTable [data-elastic-part=band]{stroke:#fbc876;stroke-width:2.1;filter:drop-shadow(0 1px 1px #171613)}
+#labTable [data-elastic-part=aim]{stroke:#fff4ce;stroke-width:1.55;stroke-dasharray:3 2}
+#labTable [data-elastic-part=ghost]{fill:#f4cd8a;fill-opacity:.52;stroke:#fff2ce;stroke-width:1}

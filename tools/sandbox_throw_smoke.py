@@ -74,6 +74,35 @@ def check_sandbox_throw(browser, url):
             x_after,y_after=table_pos(0,0)
             assert abs(x_after-x)<3 and abs(y_after-y)<3
             table.focus();p.keyboard.press('p')
+        # Short flick under one ball diameter, far less than a table traverse.
+        x,y=table_pos(0,0)
+        p.mouse.move(x,y);p.mouse.down()
+        p.wait_for_timeout(12)
+        p.mouse.move(x-13,y)
+        p.mouse.up()
+        expect(status).to_contain_text("Бросок · Белый 1")
+        table.focus();p.keyboard.press('p')
+        spring=p.locator('#labSandboxElastic')
+        spring.click()
+        expect(spring).to_have_attribute("aria-pressed","true")
+        x,y=table_pos(0,0)
+        p.mouse.move(x,y);p.mouse.down()
+        p.mouse.move(x+55,y,steps=4)
+        elastic=table.locator('[data-sandbox-elastic]')
+        expect(elastic).not_to_have_attribute("display","none")
+        assert abs(table_pos(0,0)[0]-x)<3
+        p.wait_for_timeout(150)  # Paused hold still fires in spring mode.
+        p.mouse.up()
+        expect(elastic).to_have_attribute("display","none")
+        expect(status).to_contain_text("Резинка · Белый 1")
+        p.wait_for_function("""x=>{
+          const svg=document.querySelector('#labTable'),g=svg.querySelector('#lab-one'),m=g.transform.baseVal.getItem(0).matrix;
+          return new DOMPoint(m.e,m.f).matrixTransform(svg.getScreenCTM()).x < x-4;
+        }""",arg=x)
+        table.focus();p.keyboard.press('p')
+        p.locator('#labSandboxPlace').check()
+        expect(spring).to_have_attribute("aria-pressed","false")
+        p.locator('#labSandboxPlace').uncheck()
         p.locator('#labSandboxScatter').click()
         expect(status).to_contain_text("16 шаров")
         for id in ["cue","one","two","ball15"]:

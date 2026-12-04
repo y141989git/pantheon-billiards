@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gestureVelocity,gestureRotation,launchFromHand,scatterForSandbox,MAX_HAND_SPEED} from '../sandbox-throw.js';
+import {gestureVelocity,elasticLaunch,gestureRotation,launchFromHand,scatterForSandbox,MAX_HAND_SPEED} from '../sandbox-throw.js';
 import {makeWorld,step,MODEL,ballEnergy} from '../physics-russian.js';
 import {keys} from '../exercises.js';
 
@@ -11,6 +11,34 @@ test('recent drag becomes table-space velocity; a pause places rather than launc
  assert.equal(gestureVelocity(points,270,200),null);
  assert.equal(gestureVelocity(points.slice(0,1),105,200),null);
  assert.equal(Math.hypot(...gestureVelocity(points,165,10)).toFixed(4),MAX_HAND_SPEED.toFixed(4));
+});
+test('8–20 ms flicks launch without treating tremor, repeats or a held ending as fresh motion',()=>{
+ const one={x:100,y:50,t:100};
+ for(const elapsed of [8,12,16,20]){
+  const end={x:104,y:48,t:100+elapsed};
+  const v=gestureVelocity([one,end,{...end,t:122}],123,200);
+  assert.ok(v&&v[0]>.6&&v[0]<1.1,elapsed);
+  assert.equal(v[1],-v[0]/2);
+ }
+ const end={x:104,y:48,t:110};
+ assert.equal(gestureVelocity([one,end,{...end,t:214}],215,200),null);
+ assert.equal(gestureVelocity([one,{x:100.7,y:50.4,t:112}],114,200),null);
+ assert.equal(gestureVelocity([one,{x:140,y:40,t:104}],105,200),null);
+ const v=gestureVelocity([one,{x:1100,y:50,t:110}],111,200);
+ assert.equal(Math.hypot(...v),MAX_HAND_SPEED);
+});
+test('elastic release travels opposite the pull, grows monotonically, and caps',()=>{
+ assert.equal(elasticLaunch(1,-1,200),null);
+ assert.equal(elasticLaunch(0,0,200),null);
+ assert.equal(elasticLaunch(40,20,0),null);
+ assert.equal(elasticLaunch(Infinity,20,200),null);
+ const a=elasticLaunch(5,-2,200),b=elasticLaunch(30,-12,200),c=elasticLaunch(160,-64,200);
+ assert.ok(a[0]<0&&a[1]>0);
+ assert.ok(Math.abs(a[1]/a[0]+.4)<1e-10);
+ assert.ok(Math.hypot(...a)<Math.hypot(...b));
+ assert.ok(Math.abs(Math.hypot(...c)-MAX_HAND_SPEED)<1e-12);
+ const d=elasticLaunch(-30,12,200);
+ assert.deepEqual(d,b.map(v=>-v));
 });
 test('throws any ball through the regular solver; sends and rebounds through collisions',()=>{
  const w=makeWorld([{id:'one',x:.60,y:.60},{id:'cue',x:1.08,y:.60}],{recordSpeed:true});

@@ -57,15 +57,36 @@ export function gestureRotation(samples,now,scale){
 }
 export function gestureVelocity(samples,now,scale){
  if(!Number.isFinite(now)||!Number.isFinite(scale)||scale<=0||samples.length<2)return null;
- const last=samples.at(-1);
- if(last.t>now+1||now-last.t>95)return null;
- const viable=samples.filter(p=>p.t>=last.t-138&&last.t-p.t>=22);
- if(!viable.length)return null;
- const from=viable[0],factor=650/((last.t-from.t)*scale);
+ const points=[];
+ // Repeated coordinates on pointer-up must not turn a pause into a fresh move.
+ for(const p of samples){
+  if(![p.x,p.y,p.t].every(Number.isFinite)||p.t>now+1)continue;
+  const previous=points.at(-1);
+  if(!previous||p.t>=previous.t&&Math.hypot(p.x-previous.x,p.y-previous.y)>=scale*.002)points.push(p);
+ }
+ const last=points.at(-1);
+ if(points.length<2||now-last.t>95)return null;
+ const recent=points.slice(0,-1).filter(p=>last.t-p.t>=8&&last.t-p.t<=138&&
+  Math.hypot(last.x-p.x,last.y-p.y)>=scale*.008);
+ // Preserve the established long-swipe feel. When only a short flick is
+ // available, use its latest qualifying pair and a conservative time floor.
+ const long=recent.find(p=>last.t-p.t>=22),from=long??recent.at(-1);
+ if(!from)return null;
+ const factor=650/(Math.max(long?22:14,last.t-from.t)*scale);
  const vx=(last.x-from.x)*factor,vy=(last.y-from.y)*factor,speed=Math.hypot(vx,vy);
  if(!Number.isFinite(speed)||speed<.16)return null;
  const cap=Math.min(1,MAX_HAND_SPEED/speed);
  return [vx*cap,vy*cap];
+}
+
+// dx/dy are pointer displacement from the held ball in SVG/table units.
+// In elastic mode release sends the ball in the opposite direction.
+export function elasticLaunch(dx,dy,scale){
+ if(![dx,dy,scale].every(Number.isFinite)||scale<=0)return null;
+ const distance=Math.hypot(dx,dy),pull=distance/scale;
+ if(!Number.isFinite(pull)||pull<.012)return null;
+ const speed=Math.min(MAX_HAND_SPEED,.16+(pull-.012)*10.5);
+ return [-dx/distance*speed,-dy/distance*speed];
 }
 export function scatterForSandbox(ids,c,rand=Math.random){
  // Jitter and shuffle a 4×4 lattice. Cell gaps make overlaps impossible
