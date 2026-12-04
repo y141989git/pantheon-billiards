@@ -17,26 +17,41 @@ def check_quiet_ipad(browser, url):
         columns=[page.locator(i) for i in ("#labQuietCut","#labQuietTip","#labMouseStrokePanel",".labPullShot")]
         rects=[c.bounding_box() for c in columns]
         assert all(r["y"]>=full["y"]+full["height"]-1 and r["y"]+r["height"]<820 for r in rects),rects
-        assert all(x["x"]+x["width"]<=y["x"] for x,y in zip(rects,rects[1:])),rects
+        assert rects[0]["x"]+rects[0]["width"]<=rects[1]["x"] and rects[1]["x"]+rects[1]["width"]<=rects[2]["x"],rects
+        assert rects[2]["x"]==rects[3]["x"] and rects[2]["y"]+rects[2]["height"]<rects[3]["y"],rects
+        strip=page.locator("#labQuietCommandStrip")
+        assert rects[3]["y"]+rects[3]["height"]<strip.bounding_box()["y"]
+        expect(page.locator("#labQuietToggleMobile")).to_have_text("Только стол")
         tile=page.locator("#labQuietTipBall")
         loc=tile.bounding_box()
         tile.tap(position={"x":loc["width"]*.7,"y":loc["height"]*.34})
         assert float(page.locator("#labTipLargeDot").get_attribute("cx"))>50
-        expect(page.locator("#labQuietCutRange")).to_be_enabled()
-        page.locator("#labQuietCutRange").evaluate("el=>{el.value='.21';el.dispatchEvent(new Event('input',{bubbles:true}));}")
+        cut=page.locator("#labQuietCutGraphic")
+        expect(cut).to_have_attribute("aria-disabled","false")
+        point=cut.evaluate("""el=>[110,123.44].map(x=>{
+          const p=new DOMPoint(x,43).matrixTransform(el.getScreenCTM());return {x:p.x,y:p.y};
+        })""")
+        cdp=page.context.new_cdp_session(page)
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[point[0]]})
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[point[1]]})
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
         expect(page.locator("#labQuietCutValue")).to_contain_text("79%")
+        assert float(page.locator("#labQuietCutGhost").get_attribute("cx"))>120
         guides=page.locator("#labQuietGuides")
         guides.tap()
         expect(root).to_have_attribute("data-guide-mode","off")
+        layer=page.locator("#labTable [data-quiet-guide]")
+        expect(layer).to_have_css("visibility","hidden")
         guides.tap()
         expect(root).to_have_attribute("data-guide-mode","short")
         paths=page.locator("#labTable [data-quiet-guide] polyline")
         page.wait_for_function("document.querySelector('#labTable [data-quiet-guide] polyline')!==null")
-        assert paths.evaluate_all("els=>els.every(e=>e.getTotalLength()<80)")
+        expect(layer).to_have_css("visibility","visible")
+        assert paths.evaluate_all("els=>els.every(e=>e.getTotalLength()<80 && getComputedStyle(e).visibility==='visible')")
         guides.tap()
         expect(root).to_have_attribute("data-guide-mode","full")
         assert page.locator("#labGuideAppearanceMode").input_value()=="full"
-        assert paths.evaluate_all("els=>els.some(e=>e.getTotalLength()>80)")
+        assert paths.evaluate_all("els=>els.some(e=>e.getTotalLength()>80 && getComputedStyle(e).visibility==='visible')")
         board.focus()
         page.keyboard.press("Enter")
         expect(page.locator("#labNext")).to_be_enabled(timeout=20000)

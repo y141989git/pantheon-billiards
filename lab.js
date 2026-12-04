@@ -1333,13 +1333,14 @@ deskMenuOpen.onclick=()=>{
  $('labFocusVersion').textContent='Версия '+$('labRelease').textContent.replace(/^v/,'');
  syncDeskMenuActions();
  deskMenu.querySelector('[data-focus-action=labQuietExit]').hidden=!quietTable;
+ $('labThemeQuiet').hidden=!quietTable;
  deskMenu.showModal();
  focusSettings(deskMenu);
 };
 $('labFocusMenuClose').onclick=closeDeskMenu;
 $('labFocusExit').onclick=()=>exitImmersive();
 deskMenu.addEventListener('click',e=>{
- if(e.target===deskMenu){closeDeskMenu();return;}
+ if(e.target===deskMenu||e.target.closest?.('#labThemeQuiet')){closeDeskMenu();return;}
  const item=e.target.closest?.('[data-focus-action]');if(!item)return;
  const target=deskActionTarget(item.dataset.focusAction);
  closeDeskMenu();
@@ -1815,13 +1816,34 @@ quietConsole.id='labQuietConsole';
 let quietTable=false,quietIdle=0,quietTipPointer=null;
 const compactQuiet=matchMedia('(min-width:650px) and (min-height:520px)');
 quietConsole.insertAdjacentHTML('beforeend',`<section id="labQuietCut" class="labQuietMini" aria-label="Резка">
- <label for="labQuietCutRange">Резка <output id="labQuietCutValue">—</output></label>
- <input id="labQuietCutRange" type="range" min="-.99" max=".99" step=".0005" value="0" aria-label="Резка">
- </section><section id="labQuietTip" class="labQuietMini" aria-label="Точка на битке"><span>Точка на битке</span>
+ <output id="labQuietCutValue">—</output>
+ </section><section id="labQuietTip" class="labQuietMini" aria-label="Точка на битке">
  <svg id="labQuietTipBall" viewBox="0 0 100 100" role="slider" tabindex="0" aria-label="Точка на битке: стрелки, Home для центра" aria-valuemin="-100" aria-valuemax="100">
  <circle id="labQuietTipPaint" cx="50" cy="50" r="44"/><path d="M50 10v80M10 50h80" stroke="#131a1c" stroke-opacity=".33" fill="none"/>
  <circle id="labQuietTipDot" r="6" fill="#192027" stroke="#fff" stroke-width="2"/>
- </svg></section>`);
+ </svg></section><div id="labQuietCommandStrip" role="group" aria-label="Управление столом"></div>`);
+const quietCutGraphic=$('labCutGraphic').cloneNode(true);
+for(const el of [quietCutGraphic,...quietCutGraphic.querySelectorAll('*')]){
+ for(const attr of el.attributes)if(attr.value.includes('labCut'))el.setAttribute(attr.name,attr.value.replaceAll('labCut','labQuietCut'));
+}
+quietCutGraphic.setAttribute('role','slider');quietCutGraphic.setAttribute('tabindex','0');
+quietCutGraphic.setAttribute('aria-valuemin','-99');quietCutGraphic.setAttribute('aria-valuemax','99');
+// A small vertical reveal keeps the rear ball legible at 100%; the
+// horizontal center separation still encodes the exact overlap.
+quietCutGraphic.querySelector('circle:not([id])').setAttribute('cy','37');
+quietCutGraphic.querySelector('#labQuietCutGhost').setAttribute('cy','47');
+$('labQuietCut').prepend(quietCutGraphic);
+const quietCommandStrip=$('labQuietCommandStrip');
+const quietCommandHomes=['labQuietGuides','labQuietHistory','labQuietBottom'].map(id=>{
+ const el=$(id),home=document.createComment(id+'-home');el.before(home);return [el,home];
+});
+function arrangeQuietCommands(){
+ const compact=quietTable&&compactQuiet.matches;
+ for(const [el,home] of quietCommandHomes){
+  if(compact&&el.parentElement!==quietCommandStrip)quietCommandStrip.append(el);
+  else if(!compact&&el.parentElement===quietCommandStrip)home.after(el);
+ }
+}
 const guideSelectors=[$('labGuideMode'),$('labGuideAppearanceMode')],quietGuides=$('labQuietGuides');
 let guideMode=readGuideMode();
 function syncGuideMode(){
@@ -1884,7 +1906,7 @@ function setQuietDrawer(which,on){
   if(!on){
    if(part==='Side')closePopup('labStrokeDetails');
    area.dispatchEvent(new CustomEvent('onbill:reset-popup',{bubbles:true}));
-   if(area.contains(document.activeElement))button.focus({preventScroll:true});
+   if(!compactQuiet.matches&&area.contains(document.activeElement))button.focus({preventScroll:true});
   }
  }
  const any=Object.keys(quietParts).some(key=>quietRoot.classList.contains('labQuiet'+key));
@@ -1920,7 +1942,7 @@ function setQuietTable(on){
  clearCueTransfer();
  if(spaceCharge)cancelCharge(true);
  closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);
- quietTable=on;boardZoom?.sync();quietRoot.classList.toggle('labQuiet',on);syncQuietPins();
+ quietTable=on;boardZoom?.sync();quietRoot.classList.toggle('labQuiet',on);arrangeQuietCommands();syncQuietPins();
  // Switching to focus mode lifts any cue left from a finished shot. A cue
  // still participating in a running world is never removed retroactively.
  if(on&&!world&&parkedTableCue){
@@ -2458,9 +2480,17 @@ for(const k of keys){
 }if(replayView)paintReplayCue();if(!lite){const p=layout[$('labStriker').value],a=angle();const stick=get('stick');if(!replayView){stick.style.display=p&&!world?'':'none';const travel=strokeRun?strokeRun.distance*scale:spaceCharge?chargeTravel(visualPower,performance.now()-spaceCharge.start-TAP_MS,5,mouseStroke.manualBridgeMM())*scale:pullDrag!==null?chargeDistance(visualPower,mouseStroke.manualBridgeMM())*scale:mouseStroke.setupGap()*S;mouseStroke.setAutoTravel(!world&&(strokeRun||spaceCharge||pullDrag!==null)?Math.min(travel/S,mouseStroke.bridgeMM()/1000):null);const mousePose=mouseStroke.pose(world?.time??0),following=!!world&&!!mousePose?.following&&!!lastShot&&!replaying;if(following){const start=lastShot.layout[lastShot.striker],offset=accessibleTip({x:(start[0]-field.x)/S,y:(start[1]-field.y)/S},lastShot.heading,lastShot.side,lastShot.vertical,lastShot.params);stick.style.display='';paintCueHands(start,lastShot.heading,ballRadius,offset.side,0,true,!restEnabled,mousePose.follow*S,mousePose.flex);}else paintCueHands(p,a,ballRadius,tip.side,mousePose&&!world?mousePose.gap*S:travel,!!p&&!world,!restEnabled);}$('labTipDot').setAttribute('r',(44*cueSpec().tipDiameterMm/ballSpec.diameterMm));$('labTipLargeDot').setAttribute('r',(44*cueSpec().tipDiameterMm/ballSpec.diameterMm));$('labTipLargeDot').setAttribute('cx',50+44*tip.side);$('labTipLargeDot').setAttribute('cy',50-44*tip.vertical);const tipColor=masterPaint($('labStriker').value);$('labTipLargeBall').setAttribute('fill','url(#labTip'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy'}[tipColor])+')');$('labTipMM').textContent='Смещение: '+(tip.side*ballSpec.radius*1000).toFixed(1)+' мм по горизонтали · '+(tip.vertical*ballSpec.radius*1000).toFixed(1)+' мм по вертикали'+(railLimited?' · низкая точка ограничена бортом':'');$('labTipDot').setAttribute('cx',50+44*tip.side);$('labTipDot').setAttribute('cy',50-44*tip.vertical);$('labTip').querySelector('circle').setAttribute('fill',({yellow:'#efc64e',white:'#fffdf4',burgundy:'#65263b'}[tipColor]));}paintLeftCue();analysis.paint(world);if(motionOnly===true)return;sidebar?.sync();pocketLab.update(busy);referenceLab.update(busy);analysis.render(world??lastResult,!!world?.running,lastShot?.striker??$('labStriker').value);theory.render({layout,striker:$('labStriker').value,aim:$('labTarget').value,busy:!!world||!!spaceCharge,heading,power:Number($('labPower').value),side,vertical,params:config()});layer.querySelectorAll('polyline').forEach(n=>n.remove());const addPath=(pts,color,dash,opacity,marker)=>{if(shortGuides())pts=guidePrefix(pts,4*2*ballRadius);if(pts.length<2)return;const node=document.createElementNS(ns,'polyline');node.setAttribute('data-guide-route','');node.setAttribute('points',pts.map(p=>p.join(',')).join(' '));node.setAttribute('fill','none');node.setAttribute('stroke',color);node.setAttribute('stroke-width','1.5');node.setAttribute('stroke-opacity',opacity);if(dash)node.setAttribute('stroke-dasharray',dash);if(marker)node.setAttribute('marker-end','url(#'+marker+')');layer.insertBefore(node,aim);return node;};if($('labGuides').checked&&$('labAuthor').checked&&source){const limit=source.shots?.[1]?.start??source.frames.at(-1).t;for(const k of keys){const pts=source.frames.filter(f=>f.t<=limit&&ballAt(f,k)[2]!==false).map(f=>ballAt(f,k).slice(0,2));if(pts.some((p,i)=>i&&Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>.1))addPath(pts,'#e7a2ef','3 5','.8');}}const trails=world?.trails??prediction?.world?.trails??lastResult?.trails;if($('labGuides').checked&&trails&&(prediction||$('labTrace').checked))for(const [k,legs] of Object.entries(trails))for(const leg of (shortGuides()?legs.slice(0,1):legs)){const reverse=leg.leg%2===1, color=k==='cue'?(reverse?'#b8f5e8':'#ffde68'):(reverse?'#e1b5ff':'#fff');addPath(leg.points.map(([x,y])=>coords({x,y})),color,reverse?'5 4':prediction?'5 4':'',reverse?'.95':'.75');}const p=layout[$('labStriker').value],a=angle(),curved=curvedAim(),curvedReport=curved&&!busy&&p?getExitReport(null):null,geo=busy?aimGeometry():fineContactPreview?displayAimGeometry():curved&&!cueAimLock?.target&&!aimHeld&&!curvedReport?.previewStale?actualGeometry(curvedReport)??aimGeometry():aimGeometry(),target=geo?layout[geo.id]:null;if(!replayView)renderStrokeTargetDistance(p,target,geo?.id);$('labSquirtReport').textContent=curved&&!busy&&p&&$('labGuides').checked&&!lastResult&&!prediction?'Расчёт траектории…':'';const activeShot=world?(replayView?.snap??lastShot):(strokeRun?strikeUndo:null),measuredContact=activeShot?firstShotContact(world,activeShot.striker):null,hasMeasured=Number.isFinite(measuredContact?.cut),readCut=activeShot?(hasMeasured?measuredContact.cut:activeShot.expectedCut):geo?.offset,readTarget=activeShot?(hasMeasured?measuredContact.target:activeShot.expectedTarget):geo?.id,readAvailable=Number.isFinite(readCut),phase=activeShot?(hasMeasured?'Факт':'План'):'';
 if(!activeShot){if(geo)cut=geo.offset;$('labTarget').value=geo?.id??'';}$('labCutPanel').hidden=false;$('labFineAim').disabled=busy||!geo;$('labFineAim').setAttribute('aria-expanded',String(!!geo&&fineOpen));$('labAnglePanel').hidden=false;const cutPercent=readAvailable?Math.round(100*(1-Math.abs(readCut))):0;
 if(quietTable){
- const slider=$('labQuietCutRange');slider.disabled=busy||!geo;
- slider.value=clamp(readCut??0,-.99,.99);slider.setAttribute('aria-valuetext',readAvailable?cutPercent+'%':'Нет контакта');
- $('labQuietCutValue').textContent=readAvailable?(readCut<-.00001?'Л · ':readCut>.00001?'П · ':'')+cutPercent+'%':'—';
+ quietCutGraphic.setAttribute('aria-disabled',String(busy||!geo));
+ quietCutGraphic.setAttribute('aria-valuenow',Math.round((readCut??0)*100));
+ quietCutGraphic.setAttribute('aria-valuetext',readAvailable?cutPercent+'%':'Нет контакта');
+ $('labQuietCutValue').textContent=readAvailable?cutPercent+'%':'—';
+ const cutBall=$('labQuietCutGhost'),cutColor=masterPaint(activeShot?.striker??$('labStriker').value);
+ const cx=110+64*(readCut??0);
+ cutBall.setAttribute('cx',cx);cutBall.style.visibility=readAvailable?'visible':'hidden';
+ cutBall.setAttribute('fill','url(#labQuietCut'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy'})[cutColor]+')');
+ cutBall.setAttribute('stroke',ballEdge[cutColor]);
+ $('labQuietCutArrow').setAttribute('d','M'+cx+' 83V43');
+ $('labQuietCutArrow').style.visibility=readAvailable?'visible':'hidden';
  const tipPad=$('labQuietTipBall'),tipDot=$('labQuietTipDot');
  tipPad.setAttribute('aria-disabled',String(busy||!p));tipPad.setAttribute('aria-valuenow',Math.round(tip.side*100));
  tipPad.setAttribute('aria-valuetext',Math.round(tip.side*100)+'% вбок, '+Math.round(tip.vertical*100)+'% по вертикали');
@@ -2979,10 +3009,21 @@ for(const b of tipLengthButtons)b.onclick=()=>{
 };
 const bigTip=$('labTipLarge');bigTip.querySelector('defs').insertAdjacentHTML('beforeend',burgundyGradient('labTipBurgundy'));bigTip.setAttribute('tabindex','0');bigTip.addEventListener('keydown',e=>{const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};if(!dirs[e.key]&&e.key!=='Home')return;e.preventDefault();e.stopPropagation();if(world||spaceCharge||strokeRun)return;prepareAim();[side,vertical]=e.key==='Home'?[0,0]:keyboardTip(side,vertical,e.key,e.shiftKey);goalPocket=goalTarget=null;resetPrediction();draw();});function moveTip(e,surface=bigTip){const p=point(e,surface);prepareAim();[side,vertical]=tipOffset((p.x-50)/44,(50-p.y)/44);resetPrediction();draw();}bigTip.addEventListener('pointerdown',e=>{if(strokeRun||world?.running||spaceCharge)return;e.preventDefault();bigTip.setPointerCapture(e.pointerId);if(quietTable){quietTipPointer=e.pointerId;setQuietFocus();}moveTip(e);});bigTip.addEventListener('pointermove',e=>{if(bigTip.hasPointerCapture(e.pointerId))moveTip(e);});bigTip.addEventListener('dblclick',e=>{if(world||spaceCharge||strokeRun)return;const p=point(e,bigTip);if(Math.hypot(p.x-50,p.y-50)>9)return;e.preventDefault();$('labCenter').click();});
 const quietTipBall=$('labQuietTipBall');
-$('labQuietCutRange').oninput=e=>setCut(Number(e.target.value),true);
+quietCutGraphic.querySelector('defs').insertAdjacentHTML('beforeend',burgundyGradient('labQuietCutBurgundy'));
+function moveQuietCut(e){if(quietCutGraphic.getAttribute('aria-disabled')==='true')return;setCut((point(e,quietCutGraphic).x-110)/64,true);}
+quietCutGraphic.addEventListener('pointerdown',e=>{
+ if(e.button!==0||quietCutGraphic.getAttribute('aria-disabled')==='true')return;
+ e.preventDefault();quietCutGraphic.setPointerCapture(e.pointerId);moveQuietCut(e);
+});
+quietCutGraphic.addEventListener('pointermove',e=>{if(quietCutGraphic.hasPointerCapture(e.pointerId))moveQuietCut(e);});
+quietCutGraphic.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;
+ e.preventDefault();e.stopPropagation();if(quietCutGraphic.getAttribute('aria-disabled')==='true')return;
+ setCut(e.key==='Home'?0:cut+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey ? .0005 : .02),true);
+});
 quietTipBall.onpointerdown=e=>{
  if(e.button!==0||strokeRun||world?.running||spaceCharge||!layout[$('labStriker').value])return;
- e.preventDefault();quietTipBall.setPointerCapture(e.pointerId);moveTip(e,quietTipBall);
+ e.preventDefault();quietTipBall.setPointerCapture(e.pointerId);quietTipPointer=e.pointerId;setQuietFocus();moveTip(e,quietTipBall);
 };
 quietTipBall.onpointermove=e=>{if(quietTipBall.hasPointerCapture(e.pointerId))moveTip(e,quietTipBall);};
 quietTipBall.onkeydown=e=>{
@@ -2991,7 +3032,7 @@ quietTipBall.onkeydown=e=>{
  if(e.key==='Home'){$('labCenter').click();return;}
  prepareAim();[side,vertical]=keyboardTip(side,vertical,e.key,e.shiftKey);resetPrediction();draw();
 };
-compactQuiet.addEventListener('change',()=>{if(quietTable){setQuietDrawer('Bottom',quietRoot.classList.contains('labQuietBottom'));scheduleBoardScale();}});
+compactQuiet.addEventListener('change',()=>{if(quietTable){arrangeQuietCommands();setQuietDrawer('Bottom',quietRoot.classList.contains('labQuietBottom'));scheduleBoardScale();}});
 for(const b of document.querySelectorAll('[data-spin-tip]'))b.onclick=()=>{if(world||spaceCharge)return;prepareAim();[side,vertical]=tipOffset(...b.dataset.spinTip.split(',').map(Number));resetPrediction();draw();};$('labTipPopupCenter').onclick=()=>$('labCenter').click();$('labTangent').onchange=draw;$('labGuides').onchange=draw;$('labRebound').onchange=draw;$('labContactGuides').onchange=draw;const stopPositions=$('labStopZone');
 try{stopPositions.checked=localStorage.getItem('onbill-stop-positions-v1')!=='off';}catch(_){}
 stopPositions.onchange=()=>{try{localStorage.setItem('onbill-stop-positions-v1',stopPositions.checked?'on':'off');}catch(_){}draw();};function riskFactors(){return {execution:$('labRiskExecution').checked,table:$('labRiskTable').checked};}

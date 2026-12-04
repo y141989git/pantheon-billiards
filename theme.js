@@ -41,7 +41,7 @@ export function mountTheme(){
  function closePicker(returnFocus=false){
   if(!picker||picker.hidden)return;
   picker.hidden=true;for(const b of triggers)b.setAttribute('aria-expanded','false');
-  if(returnFocus)activeTrigger?.focus({preventScroll:true});activeTrigger=null;
+  if(returnFocus)(document.getElementById(activeTrigger?.dataset.themeReturnFocus??'')??activeTrigger)?.focus({preventScroll:true});activeTrigger=null;
  }
  for(const b of triggers)b.addEventListener('click',()=>{
   if(!picker)return;

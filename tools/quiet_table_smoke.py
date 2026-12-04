@@ -32,6 +32,9 @@ def check_quiet_table(browser, url):
             board=panel.locator("#labTable")
             actual=board.bounding_box()
             assert actual["width"]>w*.7 and actual["height"]>h*.55,(w,h,actual)
+            if not touch:
+                dock=console.bounding_box()
+                assert actual["y"]+actual["height"]<dock["y"],(actual,dock)
             for btn,area in [(page.locator("#labQuietRight"),tool),(page.locator("#labQuietBottom"),console)]:
                 btn.tap() if touch else btn.click()
                 expect(btn).to_have_attribute("aria-expanded","true")
@@ -56,7 +59,7 @@ def check_quiet_table(browser, url):
             power=console.locator(".labPullShot")
             expect(side).to_be_visible()
             expect(power).to_be_visible()
-            assert side.evaluate("(e,p)=>e.offsetLeft<p.offsetLeft",power.element_handle()),(w,h,side.bounding_box(),power.bounding_box(),side.evaluate("e=>getComputedStyle(e).gridArea"),power.evaluate("e=>getComputedStyle(e).gridArea"))
+            assert side.evaluate("(e,p)=>e.offsetTop<p.offsetTop || e.offsetLeft<p.offsetLeft",power.element_handle()),(w,h,side.bounding_box(),power.bounding_box(),side.evaluate("e=>getComputedStyle(e).gridArea"),power.evaluate("e=>getComputedStyle(e).gridArea"))
             if not touch:
                 # Click the cloth outside the two drawers; both close, never hiding the actual cue.
                 board.click(position={"x":actual["width"]*.22,"y":actual["height"]*.56})
