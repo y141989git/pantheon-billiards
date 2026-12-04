@@ -29,6 +29,7 @@ from zlock_smoke import check_zlock
 from dark_contrast_smoke import check_dark_contrast
 from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
+from ball_auto_aim_smoke import check_ball_auto_aim
 from table_field_markings_smoke import check_table_field_markings
 from stop_shot_101_smoke import check_stop_shot_101
 from cue_clock_smoke import check_cue_clock
@@ -221,9 +222,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.locator("#play").click()
         expect(page.locator("#labPanel")).to_be_visible()
         capture("simulator", "#labTable circle")
+        # The catalog Play action launches a real shot. Return to its start
+        # on both viewports before independent tests of the aiming controls.
+        page.locator("#labTable").focus()
+        page.keyboard.press("p")
+        expect(page.locator("#labReality")).to_be_enabled()
         if width >= 1024:
-            page.keyboard.press("p")
-            expect(page.locator("#labReality")).to_be_enabled()
             expect(page.locator("#labNativeFullscreen")).to_have_count(0)
             page.locator("#labFullscreen").click()
             page.wait_for_function("document.fullscreenElement === document.documentElement")
@@ -806,8 +810,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             alternate=menu.get_by_role("button",name="Свой · другой винт",exact=True)
             expect(left).to_be_enabled(timeout=14000)
             expect(left).to_contain_text("Белый 2")
-            expect(left).to_contain_text("левый винт")
-            expect(alternate).to_contain_text("без бокового")
+            expect(left).to_contain_text("левый нижний винт")
+            expect(alternate).to_contain_text(__import__("re").compile(r"центр битка|накат|оттяжка"))
+            expect(alternate).not_to_contain_text(__import__("re").compile(r"левый|правый"))
             alternate.click()
             expect(page.locator("#labStatus")).to_contain_text("прицел, сила и точка выставлены")
             page.keyboard.press("Space")
@@ -1176,6 +1181,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_zlock(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quick_pot(browser, f"http://127.0.0.1:{server.server_port}/")
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_field_markings(browser, f"http://127.0.0.1:{server.server_port}/")
     check_stop_shot_101(browser, f"http://127.0.0.1:{server.server_port}/")
     check_cue_clock(browser, f"http://127.0.0.1:{server.server_port}/")

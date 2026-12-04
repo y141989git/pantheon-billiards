@@ -4,7 +4,7 @@ import {MODEL,MAX_POWER, makeWorld, strike, step, pocketGeometry, cutAim, pocket
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.
 export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
-  force, tip, aim, physicsOptions = {}}, onObjectReady) {
+  force, tip, aim, physicsOptions = {}, onlyTarget = false, auto = false}, onObjectReady) {
   const plans = {object: null, inOffThick: null, inOffThin: null};
   if (gameKey === 'pool' || !Array.isArray(balls) || !Number.isFinite(aim)
       || !(force >= 0 && force <= MAX_POWER) || !Number.isFinite(tip?.side)
@@ -21,7 +21,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   const nearest=active.filter(b=>b.id!==strikerId&&Math.hypot(cue.x-b.x,cue.y-b.y)>=2*config.radius-1e-8)
     .sort((a,b)=>Math.hypot(a.x-pocket.x,a.y-pocket.y)-Math.hypot(b.x-pocket.x,b.y-pocket.y));
   const selected=nearest.find(b=>b.id===targetId);
-  if(!nearest.length)return plans;
+  if((onlyTarget&&!selected)||!nearest.length)return plans;
   let target=selected??nearest[0],to=layout[target.id];
 
   function verify(angle, power, point, kind, pairOnly=false) {
@@ -40,7 +40,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
         if (!e.ids.includes(strikerId) && !e.ids.includes(wanted)) continue;
         if (e.kind === 'jaw' && e.ids.includes(wanted)) jaws++;
         if (e.kind === 'pocket' && e.ids.includes(wanted))
-          return contact && e.pocket === pocketId ? {aim: angle, force: power, tip: {...point}, targetId:target.id, ...(kind==='object'?{}:{jaws})} : null;
+          return contact && e.pocket === pocketId ? {aim: angle, force: power, tip: {...point}, targetId:target.id,jaws} : null;
         if (e.kind === 'rail' && (!contact || e.ids.includes(wanted))) return null;
         if (contact && kind === 'object' && !e.ids.includes(wanted)) continue;
         if (e.kind === 'ball') {
@@ -68,31 +68,43 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   }
 
   const clampPower=n=>Math.round(Math.max(.15,Math.min(MAX_POWER,n))*100)/100;
-  const directTargets=selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
+  const directTargets=onlyTarget?[selected]:selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
   const directOffsets=[0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
   // Prefer keeping the current power and tip, even if another nearby ball is
   // the direct option. Small force adjustments are real simulations, not pots
   // inferred from the geometric guide.
-  const powers=[force,...(force>0?[force+.10,force+.20].map(n=>Math.round(clampPower(n)*100)/100):[])];
+  const powers=[force,...(force>0?[force+.10,force+.20].map(clampPower):[]),...(auto?[1.6,2.1,2.7,3.3,4]:[])];
   const directs=directTargets.map(ball=>({ball,geometry:pocketAim(layout,strikerId,ball.id,[pocket.x,pocket.y],config.radius)}))
     .filter(({geometry})=>!geometry.error);
   directSearch: for(const power of new Set(powers)){
     for(const {ball,geometry} of directs){
       target=ball;to=layout[target.id];
-      for(const delta of directOffsets){
-        plans.object=candidate(geometry.offset+delta,power,tip,'object');
+      const points=auto?[{side:0,vertical:0},tip]:[tip];
+      for(const point of points)for(const delta of directOffsets){
+        plans.object=candidate(geometry.offset+delta,power,point,'object');
         if(plans.object)break directSearch;
       }
     }
   }
-  if(plans.object)onObjectReady?.(plans.object);
+  if(plans.object){
+    // If a direct option tolerates both small angular changes and avoids the
+    // jaws, it is the simplest reliable route for this same selected ball.
+    if(auto){
+      target=selected;to=layout[target.id];
+      const d=Math.hypot(target.x-cue.x,target.y-cue.y);
+      plans.object.toleranceHits=[-.003,.003].filter(delta=>verify(plans.object.aim+2*config.radius/d*delta,
+        plans.object.force,plans.object.tip,'object')).length;
+      if(plans.object.toleranceHits===2&&!plans.object.jaws)return plans;
+    }
+    onObjectReady?.(plans.object);
+  }
 
   // Check balls closest to the mouth first; an aimed ball remains a candidate
   // even when a different object was selected on-screen.
-  const list=nearest.slice(0,3);
+  const list=onlyTarget?[selected]:nearest.slice(0,3);
   if(selected&&!list.includes(selected))list.push(selected);
   const current=firstAimContact(layout,strikerId,aim,config.radius);
-  if(current&&nearest.some(b=>b.id===current.id)&&!list.some(b=>b.id===current.id))list.push(nearest.find(b=>b.id===current.id));
+  if(!onlyTarget&&current&&nearest.some(b=>b.id===current.id)&&!list.some(b=>b.id===current.id))list.push(nearest.find(b=>b.id===current.id));
   for(const ball of list){
     if(plans.inOffThick&&plans.inOffThin)break;
     target=ball;to=layout[target.id];
@@ -178,6 +190,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
       }
     }
   }
+  if(auto)return plans;
   // The same thick (or thin) in-off can have useful separate stroked
   // alternatives. Show one only when a distinct side-spin mode also pots.
   const key=plans.inOffThick?'inOffThick':plans.inOffThin?'inOffThin':null;
@@ -206,4 +219,22 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     }
   }
   return plans;
+}
+
+// Automatic aim is limited to the ball the player actually double-clicked.
+// A pocket is viable only when a simulation pots the intended ball.
+export function planBallAutoAim(args){
+ const target=args.balls?.find(b=>b.id===args.targetId&&!b.potted);
+ if(!target||target.id===args.strikerId)return null;
+ const pockets=pocketGeometry({...MODEL,...args.physicsOptions}).sort((a,b)=>
+   Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y));
+ const complexity=kind=>kind==='object'?0:kind==='inOffThin'?2:1;
+ const score=(kind,plan)=>4*(plan.toleranceHits??0)-Math.min(plan.jaws??0,4)
+  -.5*complexity(kind)-.1*Math.abs(plan.force-args.force);
+ for(const pocket of pockets){
+  const plans=planPocketShots({...args,pocketId:pocket.id,onlyTarget:true,auto:true});
+  const options=Object.entries(plans).filter(([,p])=>p).sort(([ak,a],[bk,b])=>score(bk,b)-score(ak,a));
+  if(options.length){const [kind,plan]=options[0];return {pocketId:pocket.id,kind,plan};}
+ }
+ return null;
 }

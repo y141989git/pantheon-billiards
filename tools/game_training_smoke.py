@@ -21,7 +21,7 @@ def check_game_training(browser, url):
         expect(train).to_have_attribute("aria-pressed", "true")
         expect(cue).to_be_visible()
         expect(obj).to_be_visible()
-        expect(extra).to_be_hidden()
+        expect(extra).to_have_css("display", "none")
         expect(page.locator("#labReality")).to_have_value("exact")
         game.click()
         expect(game).to_have_attribute("aria-pressed", "true")
@@ -47,12 +47,12 @@ def check_game_training(browser, url):
                 page.keyboard.up("z")
             else:
                 page.keyboard.press(key)
-        expect(extra).to_be_hidden()
+        expect(extra).to_have_css("display", "none")
         assert spot(cue)==start
         expect(page.locator("#labReality")).to_have_value("exact")
         obj.click()
         expect(page.locator("#labTarget")).to_have_value("one")
-        obj.dblclick()
+        obj.click(click_count=3)
         expect(page.locator("#labStriker")).to_have_value("one")
         expect(page.locator("#labRemove")).to_be_disabled()
         page.keyboard.press("b")
@@ -91,7 +91,7 @@ def check_game_training(browser, url):
         page.keyboard.press("Control+b")
         expect(extra).to_be_visible()
         page.keyboard.press("b")
-        expect(extra).to_be_hidden()
+        expect(extra).to_have_css("display", "none")
         expect(cue).to_be_visible()
         expect(obj).to_be_visible()
         assert not errors, errors
