@@ -288,3 +288,16 @@
   .onbillManualStrikePoint > figure { inline-size: min(100%, 16rem); justify-self: center; box-sizing: border-box; }
   .onbillManualStrikePoint .onbillManualActions > div { grid-template-columns: minmax(4rem,25%) minmax(0,1fr); }
 }
+
+.onbillManualSpeedTable {
+  inline-size:100%;margin:.65rem 0 1rem;border-collapse:collapse;font-size:.92em;
+  font-variant-numeric:tabular-nums;color:var(--manual-text);
+}
+.onbillManualSpeedTable caption {text-align:start;font-weight:750;margin-block-end:.3rem}
+.onbillManualSpeedTable :is(th,td) {
+  padding:.3rem clamp(.25rem,1.15vw,.65rem);text-align:start;
+  border-block-end:1px solid var(--manual-line,#c4d6dc);
+}
+.onbillManualSpeedTable thead th {color:var(--manual-muted)}
+.onbillManualSpeedTable tbody td {white-space:nowrap}
+.onbillManualSpeedTable tbody th {font-weight:550}

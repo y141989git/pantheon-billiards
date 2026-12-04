@@ -1,3 +1,6 @@
+import {MAX_POWER,speedForPower} from './physics.js?v=155';
+import {equipmentPhysics} from './equipment-profiles.js?v=133';
+
 // The manual is intentionally data-led: add a section or a paragraph here
 // without changing the controls or the simulator's state.
 const esc = value => String(value).replace(/[&<>"']/g, ch =>
@@ -33,6 +36,49 @@ const powerDiagrams = `
     ${figure('2 стола',pathTable(2),'≈ 6,9 м')}
     ${figure('3 стола',pathTable(3),'≈ 10,3 м')}
   </div>`;
+
+const comparisonEquipment=equipmentPhysics({ballSet:'super-pro-67'});
+const speedOnScale=force=>speedForPower(force,1,comparisonEquipment);
+const fmtSpeed=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtScale=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+function equivalentForce(speed){
+  if(speed>speedOnScale(MAX_POWER))return null;
+  let low=0,high=MAX_POWER;
+  for(let n=0;n<32;n++){
+    const mid=(low+high)/2;
+    if(speedOnScale(mid)<speed)low=mid;else high=mid;
+  }
+  return (low+high)/2;
+}
+const comparisonShots=[
+  {name:'Тихий чужой',speed:1.06},
+  {name:'Свояк',speed:2.12},
+  {name:'Жёсткий чужой',speed:4.88},
+  {name:'Разбой',speed:4.9,upper:5.2,rangeLabel:'4,9–5,2'},
+  {name:'Сильный игровой · 12:05,5',speed:5.95},
+  {name:'Сильный игровой · 35:18,1',speed:6.69,approx:true}
+];
+const comparisonMatch=comparisonShots.map(({name,speed,upper,rangeLabel,approx})=>{
+  const lo=equivalentForce(speed),hi=upper===undefined?null:equivalentForce(upper);
+  const equivalent=lo===null?'Выше шкалы':hi===null?'≈ '+fmtScale.format(lo):fmtScale.format(lo)+'–'+fmtScale.format(hi);
+  return `<tr><th scope="row">${name}</th><td>${rangeLabel??((approx?'≈ ':'')+fmtSpeed.format(speed))}</td><td>${equivalent}</td></tr>`;
+}).join('');
+const scaleExample=fmtSpeed.format(speedOnScale(2.37));
+const speedComparison=`
+    <h3>Скорость вылета битка: OnBill и реальный матч</h3>
+    <p><strong>Сила 2,37</strong> означает выбранное деление, а <strong>53%</strong> — долю от максимума 4,5. На стандартных шарах 67 мм это <strong>${scaleExample} м/с</strong> при горизонтальном ударе штатным кием. «Ориентир битка» в метрах — условный раскат по шкале. «Путь за удар» под шкалой показывает отдельно, сколько реально прошли биток и чужой в симуляции.</p>
+    <table class="onbillManualSpeedTable" data-manual-speed="scale">
+      <caption>Расчёт OnBill · шары 67 мм, стандартный кий</caption>
+      <thead><tr><th scope="col">Сила по шкале</th><th scope="col">Скорость вылета, м/с</th></tr></thead>
+      <tbody>${[2.37,3,3.5,4,MAX_POWER].map(force=>`<tr><th scope="row">${fmtScale.format(force)}</th><td>${fmtSpeed.format(speedOnScale(force))}</td></tr>`).join('')}</tbody>
+    </table>
+    <table class="onbillManualSpeedTable" data-manual-speed="match">
+      <caption>Замеры из матча Володин — Миронова</caption>
+      <thead><tr><th scope="col">Удар</th><th scope="col">Вылет, м/с</th><th scope="col">Сила OnBill</th></tr></thead>
+      <tbody>${comparisonMatch}</tbody>
+    </table>
+    <p>На видео скорость оценивается по первым читаемым кадрам после касания наклейки, а не в самый момент контакта. Биток успевает замедлиться: в этом разбое вылет оценён в 4,9–5,2 м/с, а перед пирамидой осталось 4,6–4,8 м/с. Штатный максимум OnBill покрывает этот разбой, но не два самых быстрых замера в таблице.</p>
+    <p><a href="https://rutube.ru/video/52788c288d92851f758bcaa1c45937cd/" target="_blank" rel="noopener noreferrer">Запись матча Володин — Миронова</a></p>`;
 
 function cutDiagram(fraction){
   const shift = (1-fraction)*30;
@@ -121,6 +167,7 @@ const sections = [
     <p><strong>Один «стол» на шкале — проход по длине.</strong> На свободном столе без других шаров это ориентир по суммарному пути битка, включая путь после отскоков. Два стола — примерно туда и обратно; три — ещё один проход до дальнего борта.</p>
     ${powerDiagrams}
     <p class="onbillManualNote">Ориентиры относятся к базовой геометрии: между положениями центра шара у коротких бортов около 3,43 м. Фактический путь зависит от комплекта шаров, сукна, винта и контактов.</p>
+    ${speedComparison}
     <p>Для проводки мышью или трекпадом на самом столе включите «Удар жестом на столе» в настройках. В режиме «Самостоятельный удар» сила зависит от проведённого замаха; «Только замах кия» позволяет выполнить удар с заданной силой при отпускании после замаха. Это не обязательный способ управления.</p>
     <h3>Точка на битке</h3>
     <p>Нажмите на изображение битка. <strong>Выше центра — накат, ниже — оттяжка, левее и правее — боковой винт.</strong> Можно выставить одну или две наклейки готовыми кнопками. Для настройки с клавиатуры используйте ${key('labTipArrows','Alt / Option + стрелки')}.</p>
@@ -145,6 +192,9 @@ const sections = [
     <p>Используйте <strong>вид сбоку</strong>, чтобы увидеть точку касания и положение кия. Подъём кия используется для плоского приближения массэ, а не для полноценной симуляции прыжка.</p>`},
   {id:'layout', title:'Шары и расстановка', subtitle:'Как двигать, добавлять и сохранять', html:`
     <p>Перетаскивайте шары на сукне в «Тренировке» и «Песочнице». В «Игре» менять расстановку нельзя. Если шар упирается в борт или соседний шар, перенесите его в свободное место.</p>
+    <h3>Серия пар на одном столе</h3>
+    <p>В «Тренировке» расставьте шары и откройте «Готовые расстановки» → «Серия по всему столу». Для каждой пары выберите, какой шар будет битком и какой надо забить. Добавьте столько пар, сколько нужно, затем нажмите «Начать». Метки «Б1» и «Ц1» обозначают биток и цель текущей пары.</p>
+    <p>После забития назначенного шара и остановки всех шаров тренажёр переключит прицел на следующую пару в её текущей позиции. Промах не переключает пару. Если одного из шаров больше нет, верните его на стол или пропустите пару. Серия не сохраняется после перезагрузки страницы.</p>
     <ul>
       <li><strong>Добавить.</strong> Перетащите шар с полки или нажмите ${key('labAddBall','N / Т')}: сначала добавится биток, если его нет, затем свободные белые. В свободном месте можно добавить белый двойным кликом по сукну.</li>
       <li><strong>Убрать.</strong> Нажмите ${key('labRemove','B / И')} или «Убрать шар». Если шар выбран, убирается он. В тренировке ${key('labLegacyAddBall','H / Р')} тоже убирает по одному. Без выбора в тренировке убирается шар с наибольшим номером. Биток без выделения остаётся на столе. В режиме «Игра» эта команда недоступна.</li>
