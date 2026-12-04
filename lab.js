@@ -1124,7 +1124,7 @@ function syncBoardScale(){
  if(pinned){
   // The unchanging grid lane and the viewport decide the board size. Avoid
   // measuring the controls here: Sandbox and other panels grow independently.
-  const left=wrap.parentElement,room=clamp(innerHeight*.185,126,164);
+  const left=wrap.parentElement,room=clamp(innerHeight*.195,142,170);
   const height=Math.max(1,Math.floor(Math.min(left.clientWidth*422/764,left.clientHeight-room)));
   const size=height+'px';if(root.style.getPropertyValue('--lab-pinned-board-height')!==size)root.style.setProperty('--lab-pinned-board-height',size);
   root.style.removeProperty('--lab-fit-board');
