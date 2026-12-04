@@ -369,8 +369,119 @@ return {vx:an*nx+at*tx,vy:an*ny+at*ty,rx:outRn*nx+outRt*tx,ry:outRn*ny+outRt*ty,
 export function rubberIndentation(normalSpeed,max=0){return clamp(Number.isFinite(max)?max:0,0,.003)*clamp(Math.max(0,normalSpeed)/2,0,1);}
 // Pocket tips are rounded ends of the same rubber, not straight rail faces. Effective compliance is experimental.
 export function jawIndentation(normalSpeed,max=0){const base=rubberIndentation(normalSpeed,max);return max>0?Math.min(.005,base+.003*clamp((normalSpeed-.35)/1.65,0,1)):0;}
-function rail(b,w){const c=w.c,r=b.radius;for(const {s:[x,y,X,Y],kind:segmentKind,pocket:segmentPocket,minX,maxX,minY,maxY} of w.railsGeometry){if(b.x<minX||b.x>maxX||b.y<minY||b.y>maxY)continue;const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const tip=segmentKind==='rail'&&(u<=1e-8||u>=1-1e-8),kind=tip?'jaw':segmentKind,pocket=tip?w.pockets.reduce((best,p)=>Math.hypot(p.x-qx,p.y-qy)<Math.hypot(best.x-qx,best.y-qy)?p:best).id:segmentPocket;const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){const beforeMotion=w.events.length<500?ballMotion(b):null;const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz','slideOverride'])b[k]=response[k];}}else{b.slideOverride=null;const energyBefore=ballEnergy(b,c),rest=c.jawRestitution*(1-.12*clamp((-v-1)/3,0,1)),j=-(1+rest)*v,tx=-z,ty=a,slip=b.vx*tx+b.vy*ty-b.wz,jt=clamp(-slip/(1+SPHERE_ROTATIONAL_MASS_RATIO),-c.jawFriction*j,c.jawFriction*j);b.vx+=j*a+jt*tx;b.vy+=j*z+jt*ty;const vn=b.rx*a+b.ry*z;b.rx-=(1+rest)*vn*a;b.ry-=(1+rest)*vn*z;b.wz-=SPHERE_ROTATIONAL_MASS_RATIO*jt;const cap=Math.min(1,Math.sqrt(.96*energyBefore/Math.max(1e-12,ballEnergy(b,c))),.90*before/Math.max(1e-12,Math.hypot(b.vx,b.vy)));for(const key of ['vx','vy','rx','ry','wz'])b[key]*=cap;const rim=Math.hypot(b.rx,b.ry),speed=Math.hypot(b.vx,b.vy);if(rim>speed){b.rx*=speed/rim;b.ry*=speed/rim;}}w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),before:{[b.id]:beforeMotion},after:{[b.id]:ballMotion(b)},sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)});}}}
-function pocket(b,w){const c=w.c,W=c.width,H=c.height,r=b.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);if(d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r)corridor=true; // corridor is not itself a capture condition
+
+export const POCKET_INTERIORS_EXPERIMENTAL='planar-interior-v1';
+const hasPocketInteriors=c=>c.pocketInterior===POCKET_INTERIORS_EXPERIMENTAL;
+const pocketDepth=(p,x,y)=>(x-p.x)*p.nx+(y-p.y)*p.ny;
+const pocketSide=(p,x,y)=>(x-p.x)*p.tx+(y-p.y)*p.ty;
+const pocketPoint=(p,depth,side)=>[p.x+p.nx*depth+p.tx*side,p.y+p.ny*depth+p.ty*side];
+// Export the same solid cavity geometry for a renderer or a research lens.
+// Coordinates are metres on the cloth plane; not a measured vertical bowl.
+export function pocketInteriorSurfaces(p){
+ const k=p.flare/p.depth,L=Math.hypot(1,k);
+ const side=sign=>({surface:sign<0?'inside-left':'inside-right',
+  start:pocketPoint(p,p.supportDepth,sign*(p.m+k*p.supportDepth)),
+  end:pocketPoint(p,p.depth,sign*(p.m+p.flare)),
+  normal:[(p.nx*k-sign*p.tx)/L,(p.ny*k-sign*p.ty)/L]});
+ return [side(-1),side(1),{surface:'back',start:pocketPoint(p,p.depth,-(p.m+p.flare)),
+  end:pocketPoint(p,p.depth,p.m+p.flare),normal:[-p.nx,-p.ny]}];
+}
+const axialRPM=(wz,r)=>wz/r*60/(2*Math.PI);
+function jawSurface(p,x,y){
+ const side=pocketSide(p,x,y)<0?'left':'right';
+ return (pocketDepth(p,x,y)>=p.supportDepth?'inside-':'jaw-')+side;
+}
+// The same plane-constrained impulse and dissipation used for the cushion
+// tips. This is an equipment-profile approximation, not a measured bowl.
+function applyJawImpulse(b,c,a,z,v,before){
+ b.slideOverride=null;
+ const energyBefore=ballEnergy(b,c),rest=c.jawRestitution*(1-.12*clamp((-v-1)/3,0,1)),j=-(1+rest)*v,tx=-z,ty=a,slip=b.vx*tx+b.vy*ty-b.wz,jt=clamp(-slip/(1+SPHERE_ROTATIONAL_MASS_RATIO),-c.jawFriction*j,c.jawFriction*j);
+ b.vx+=j*a+jt*tx;b.vy+=j*z+jt*ty;b.wz-=SPHERE_ROTATIONAL_MASS_RATIO*jt;
+ const vn=b.rx*a+b.ry*z;b.rx-=(1+rest)*vn*a;b.ry-=(1+rest)*vn*z;
+ const cap=Math.min(1,Math.sqrt(.96*energyBefore/Math.max(1e-12,ballEnergy(b,c))),.90*before/Math.max(1e-12,Math.hypot(b.vx,b.vy)));
+ for(const key of ['vx','vy','rx','ry','wz'])b[key]*=cap;
+ const rim=Math.hypot(b.rx,b.ry),speed=Math.hypot(b.vx,b.vy);
+ if(rim>speed){b.rx*=speed/rim;b.ry*=speed/rim;}
+}
+function wallTelemetry(p,x,y,b,before,after,a,z,surface=jawSurface(p,x,y)){
+ const dx=after.vx-before.vx,dy=after.vy-before.vy;
+ return {surface,contactPoint:[x,y],wallDepth:pocketDepth(p,x,y),wallOffset:pocketSide(p,x,y),
+  ballRadius:b.radius,axialRPMBefore:axialRPM(before.wz,b.radius),axialRPMAfter:axialRPM(after.wz,b.radius),
+  normalImpulseNs:b.mass*(dx*a+dy*z),tangentialImpulseNs:b.mass*(dy*a-dx*z)};
+}
+// In the cavity, resolve solid side planes explicitly using disk-to-plane
+// distance. The adjacent visible jaws are still resolved by rail(). Both use
+// the same flared surfaces, inward normals and per-ball collision radii.
+function interiorSideWalls(b,w,p){
+ const c=w.c,k=p.flare/p.depth,L=Math.hypot(1,k),r=b.radius;
+ for(const sign of [-1,1]){
+  const d=pocketDepth(p,b.x,b.y),t=pocketSide(p,b.x,b.y);
+  const a=(p.nx*k-sign*p.tx)/L,z=(p.ny*k-sign*p.ty)/L;
+  const h=(p.m+k*d-sign*t)/L,contactDepth=d-h*k/L;
+  // Do not extend the two finite inner surfaces beyond the joining planes.
+  if(contactDepth<p.supportDepth||contactDepth>p.depth||h<-r)continue;
+  const v=b.vx*a+b.vy*z,compression=jawIndentation(-v,c.rubberCompression),cr=r-compression;
+  if(h>=cr||c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;
+  b.x+=a*(cr-h+1e-8);b.y+=z*(cr-h+1e-8);
+  if(v>=0)continue;
+  const point=[b.x-a*cr,b.y-z*cr],before=ballMotion(b),speedBefore=Math.hypot(b.vx,b.vy),vt=b.vx*(-z)+b.vy*a;
+  applyJawImpulse(b,c,a,z,v,speedBefore);w.rails++;
+  const after=ballMotion(b),speedAfter=Math.hypot(b.vx,b.vy),tangentAfter=b.vx*(-z)+b.vy*a;
+  if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}
+  if(w.events.length<500)w.events.push({kind:'jaw',time:w.time,ids:[b.id],x:b.x,y:b.y,pocket:p.id,
+   ...wallTelemetry(p,...point,b,before,after,a,z,sign<0?'inside-left':'inside-right'),
+   impact:-v,nx:a,ny:z,speedBefore,speedAfter,before:{[b.id]:before},after:{[b.id]:after},
+   sideBefore:before.wz,sideAfter:after.wz,tangentBefore:vt,tangentAfter,reversed:vt*tangentAfter<0,
+   inAngle:Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:Math.atan2(Math.abs(tangentAfter),b.vx*a+b.vy*z)*180/Math.PI,
+   compression,contactSlip:vt-before.wz});
+ }
+}
+
+function rail(b,w){const c=w.c,r=b.radius;for(const {s:[x,y,X,Y],kind:segmentKind,pocket:segmentPocket,minX,maxX,minY,maxY} of w.railsGeometry){if(b.x<minX||b.x>maxX||b.y<minY||b.y>maxY)continue;const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const tip=segmentKind==='rail'&&(u<=1e-8||u>=1-1e-8),kind=tip?'jaw':segmentKind,pocket=tip?w.pockets.reduce((best,p)=>Math.hypot(p.x-qx,p.y-qy)<Math.hypot(best.x-qx,best.y-qy)?p:best).id:segmentPocket,well=kind==='jaw'&&hasPocketInteriors(c)?w.pockets.find(p=>p.id===pocket):null;
+ if(well&&segmentKind==='jaw'&&pocketDepth(well,b.x,b.y)>=well.supportDepth&&pocketDepth(well,qx,qy)>=well.supportDepth)continue;
+const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){const beforeMotion=w.events.length<500?ballMotion(b):null;const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz','slideOverride'])b[k]=response[k];}}else applyJawImpulse(b,c,a,z,v,before);w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length<500)w.events.push({kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,...(well?wallTelemetry(well,qx,qy,b,beforeMotion,b,a,z):{}),impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),before:{[b.id]:beforeMotion},after:{[b.id]:ballMotion(b)},sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)});}}}
+
+function approachPocketInterior(b,w,p){
+ const c=w.c,r=b.radius,backDepth=p.depth-r,k=p.flare/p.depth,L=Math.hypot(1,k);
+ interiorSideWalls(b,w,p);
+ const d=pocketDepth(p,b.x,b.y),t=pocketSide(p,b.x,b.y);
+ const width=p.m+p.flare*clamp(d/p.depth,0,1);
+ const forward=b.vx*p.nx+b.vy*p.ny,tangent=b.vx*p.tx+b.vy*p.ty,entrySpeed=Math.hypot(b.vx,b.vy);
+ const hard=forward>=1.45&&entrySpeed>=1.8;
+ const fallDepth=hard?backDepth:p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-.55)/.90,0,.93);
+ // The narrowed apparent gap is the distance-to-line of each sloping wall,
+ // rather than subtracting the disk radius horizontally from the width.
+ const clear=width-Math.abs(t)>=r*L-1e-7;
+ if(d<p.supportDepth||d>p.depth+r||!clear||d<fallDepth||forward < -1e-8)return false;
+ const captureDepth=Math.min(d,backDepth),iron=hard&&d>=backDepth;
+ const before=ballMotion(b),entryAngle=Math.atan2(tangent,forward)*180/Math.PI;
+ if(iron){
+  const [x,y]=pocketPoint(p,backDepth,t);b.x=x;b.y=y;
+  const a=-p.nx,z=-p.ny,vt=b.vx*(-z)+b.vy*a;
+  // Resolve the rear impact while the ball still has dynamics. No modelled
+  // shelf remains behind it: the pocket captures it in this solver step.
+  applyJawImpulse(b,c,a,z,-forward,entrySpeed);
+  const after=ballMotion(b),speedAfter=Math.hypot(b.vx,b.vy);
+  const tangentAfter=b.vx*(-z)+b.vy*a,[wx,wy]=pocketPoint(p,p.depth,t);
+  w.events.push({kind:'pocket-wall',time:w.time,ids:[b.id],x,y,pocket:p.id,
+   ...wallTelemetry(p,wx,wy,b,before,after,a,z,'back'),
+   impact:forward,nx:a,ny:z,speedBefore:entrySpeed,speedAfter,
+   before:{[b.id]:before},after:{[b.id]:after},
+   sideBefore:before.wz,sideAfter:after.wz,tangentBefore:vt,tangentAfter,reversed:vt*tangentAfter<0,
+   inAngle:Math.atan2(Math.abs(vt),forward)*180/Math.PI,outAngle:Math.atan2(Math.abs(tangentAfter),b.vx*a+b.vy*z)*180/Math.PI,
+   compression:0,contactSlip:vt-before.wz});
+  if(w.trails)w.trails[b.id].at(-1).points.push([x,y]);
+ }
+ const captureMotion=ballMotion(b);
+ b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);
+ w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,
+  entrySpeed,entryAngle,entrySpin:before.wz,before:{[b.id]:captureMotion},entryOffset:t,iron,captureDepth,
+  backWallDepth:iron?backDepth:null});
+ return true;
+}
+function pocket(b,w){const c=w.c,W=c.width,H=c.height,r=b.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);const near=d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r;
+ if(near)corridor=true; // corridor is not itself a capture condition
+ if(hasPocketInteriors(c)){if(near&&d>=p.supportDepth&&approachPocketInterior(b,w,p))return;continue;}
 // Speed-dependent unsupported travel: the center cannot pass the rear wall minus its radius.
 
 const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=p.supportDepth&&d<=p.depth+r&&clear&&forward>=-1e-8){const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-.55)/.90,0,.93);if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz,before=ballMotion(b);b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,entrySpeed,entryAngle,entrySpin,before:{[b.id]:before},entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}

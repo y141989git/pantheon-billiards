@@ -19,6 +19,7 @@ from user_hotkeys_smoke import check_user_hotkeys, check_strike_and_repeat_keys
 from table_mode_and_ball_hold_smoke import check_table_mode_and_ball_hold
 from simulator_manual_smoke import check_simulator_manual
 from pocket_profiles_smoke import check_pocket_profiles
+from pocket_interior_experiment_smoke import check_pocket_interior_experiment
 from pocket_label_modes_smoke import check_pocket_label_modes
 from near_pocket_replay_smoke import check_near_pocket_replay
 from aim_preview_smoke import check_aim_preview
@@ -1321,6 +1322,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_system_theme(browser, f"http://127.0.0.1:{server.server_port}/")
     check_charge_recovery(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quiet_mixed_strike(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_pocket_interior_experiment(browser, f"http://127.0.0.1:{server.server_port}/")
     check_zone_quick_delete(browser, f"http://127.0.0.1:{server.server_port}/")
     check_appearance_rows(browser, f"http://127.0.0.1:{server.server_port}/")
     check_stop_endpoint(browser, f"http://127.0.0.1:{server.server_port}/")

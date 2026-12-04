@@ -11,7 +11,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=241';
+import {releases} from './history.js?v=242';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -29,7 +29,7 @@ import {emptyBallSpot,randomBallSpot,clothLaunchMark} from './table-session.js?v
 import {TRAINING_RESPOT_KEY,planTrainingRespot,trainingPlacementPose,mountTrainingPlacement} from './training-respot.js?v=1';
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw,nearTableCue} from './table-stroke.js?v=220';
 import {createReplayPreshot} from './replay-preshot.js?v=228';
-import {actualReplayPot,replayWorldAt} from './replay-timeline.js?v=236';
+import {actualReplayPot,replayWorldAt} from './replay-timeline.js?v=242';
 import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS,CONTACT_SPARK_MS,pinnedContactFrame} from './replay-zoom.js?v=239-mixed';
 import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket,trainingRetryCut,trainingRetryGoal} from './miss-review.js?v=239';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
@@ -52,6 +52,7 @@ import {mountMotionTrail} from './motion-trail.js?v=084';
 import {recordTrainingMarks,validTrainingMarks} from './training-marks.js?v=083';
 import {sampleExecution} from './risk-model.js?v=155';
 import {shotVariation,aimFrameStep} from './shot-variation.js?v=155';
+import {interiorFallPoint,mountInteriorPaint} from './pocket-interior-view.js?v=1';
 import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-drop.js?v=181';
 import {mountReferenceLab} from './lab-reference.js?v=155';
 import {mountPocketLab} from './lab-pocket.js?v=155';
@@ -75,7 +76,7 @@ import {STRAIGHT_SETUPS,straightSetup} from './straight-setups.js?v=155';
 import {CUE_DEFAULT,normalizeCueMass} from './cue-equipment.js?v=155';
 import {projectSideMarker,nextSideObject} from './side-projection.js?v=155';
 import {keys,ballAt} from './exercises.js?v=155';
-import {MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,cueApproachContact,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=236';
+import {pocketInteriorSurfaces,POCKET_INTERIORS_EXPERIMENTAL,MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,cueApproachContact,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=242';
 const ns='http://www.w3.org/2000/svg',S=scale*1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Tip marks are measured in mm from the centre; legacy callers retain 68 mm.
 export function verticalTipPreset(count,radius=MODEL.radius,diameterMm=12.5){
@@ -129,7 +130,7 @@ export function masterPracticeStart(shot,spin,speedScale=1,equipment=MODEL){
  return {layout,colors,striker:map.get(start.striker),target:map.get(targetId)??'',heading,power,speed,
   beyondScale:speed!==null&&speed>ceiling+1e-8,side,vertical,kind,label:start.label??'',title:shot?.title??''};
 }
-import {createPhysicsClient} from './physics-client.js?v=236';
+import {createPhysicsClient} from './physics-client.js?v=242';
 export function mountLab(){
 let userHotkeys=null,boardZoom=null,zoomSeat=null,zoomPendingPlacement=null;
 const $=id=>document.getElementById(id),svg=$('labTable'),ballSet=readBallSet(),ballSpec=ballSetProfile(ballSet),
@@ -407,6 +408,17 @@ replayDock.id='labReplayDock';replayDock.hidden=true;
 replayDock.setAttribute('aria-label','Лупы Slow Mo');
 const replayTools=$('labGameTools');
 let replayToolScroll=0;
+const interiorLabel=document.createElement('label');
+interiorLabel.className='labReplayKeepContact';interiorLabel.hidden=true;
+interiorLabel.title='Стенки показаны по геометрии расчёта. Видимая глубина и затухание при падении условны.';
+interiorLabel.innerHTML='<input id="labPocketInteriorLens" type="checkbox" checked> Внутри лузы <small>(глубина условная)</small>';
+const interiorToggle=interiorLabel.querySelector('input');
+interiorToggle.onchange=()=>paintReviewLens();
+const interiorContactLabel=document.createElement('span');
+interiorContactLabel.className='labInteriorContactLabel';interiorContactLabel.hidden=true;
+interiorContactLabel.dataset.pocketInteriorContact='';
+const interiorContactNames={'jaw-left':'Левая губка','jaw-right':'Правая губка','inside-left':'Левая внутренняя стенка','inside-right':'Правая внутренняя стенка',back:'Задняя стенка'};
+pocketLens.box.append(interiorLabel,interiorContactLabel);
 const replayControls=document.createElement('div');
 replayControls.className='labReplayControls';
 replayControls.innerHTML='<div class="labReplayTransport"><button type="button" id="labLensPlay" aria-label="Продолжить воспроизведение">▶</button><button type="button" id="labLensPause" aria-label="Пауза Slow Mo">Ⅱ</button><label>Скорость <select id="labLensRate" aria-label="Скорость Slow Mo"></select></label></div><label class="labReplayScrub">Перемотка <output id="labLensTime">Готовлю шкалу…</output><input id="labLensSeek" type="range" min="0" max="0" value="0" step="1" aria-label="Перемотка Slow Mo" disabled></label>';
@@ -431,7 +443,7 @@ contactSpinToggle.onchange=()=>{
  try{localStorage.setItem('onbill-replay-contact-spin-v1',contactSpinToggle.checked?'on':'off');}catch(_){}
  paintReviewLens();
 };
-const replayTimelineClient=createPhysicsClient(()=>new Worker(new URL('./replay-timeline-worker.js?v=236',import.meta.url),{type:'module'}));
+const replayTimelineClient=createPhysicsClient(()=>new Worker(new URL('./replay-timeline-worker.js?v=242',import.meta.url),{type:'module'}));
 let requestedSeek=null,seekFrame=0;
 function replayPlaybackPaused(paused){
  const view=replayView;if(!view||!world||clock.paused===paused)return;
@@ -650,7 +662,9 @@ function paintReplayPane(pane,d,freeze=null){
  lensBox.dataset.replayTime=String(world.time);
  lensBox.dataset.frameTime=String(freeze?.marker.time??world.time);
  lensBox.toggleAttribute('data-camera-ready',!!d.center);
- if(!d.center)return;
+ const insideMode=pane===pocketLens&&world.c.pocketInterior===POCKET_INTERIORS_EXPERIMENTAL;
+ if(pane===pocketLens)interiorLabel.hidden=!insideMode;
+ if(!d.center){pane.pocketInteriorArt?.paint(null);if(pane===pocketLens)interiorContactLabel.hidden=true;return;}
  if(!lensSvg.firstElementChild){
   lensSvg.innerHTML=tableMarkup(keys,{free:true,models:true,ballSet,fieldMarkings:fieldMarkingsInput.checked}).replace(/id="([^"]+)"/g,(_,id)=>'id="'+prefix+id+'"').replace(/url\(#([^)]+)\)/g,(_,id)=>'url(#'+prefix+id+')');
   paintAmberCueGradient(lensSvg,prefix);
@@ -667,6 +681,7 @@ function paintReplayPane(pane,d,freeze=null){
    node.style.display='none';
   }
   pane.spinEffect=mountSpinEffect(lensSvg,keys,coords,S);
+  if(pane===pocketLens)pane.pocketInteriorArt=mountInteriorPaint(lensSvg);
  }
  if(pane.world!==world){
   pane.world=world;for(const node of lensNodes.values())node.style.display='none';
@@ -693,10 +708,29 @@ function paintReplayPane(pane,d,freeze=null){
   const [cx,cy]=replayZoomCenter(d,w/S,h/S,room),[x,y]=coords({x:cx,y:cy});
   const k=[x-w/2,y-h/2,w,h].join(' ');if(pane.key!==k){pane.key=k;lensSvg.setAttribute('viewBox',k);}
  }
+ const insidePocket=insideMode&&interiorToggle.checked&&d.pocket?world.pockets.find(p=>p.id===d.pocket):null;
+ const innerWalls=insidePocket?pocketInteriorSurfaces(insidePocket):null;
+ const innerContact=insidePocket?world.events.findLast(e=>e.pocket===insidePocket.id&&e.contactPoint):null;
+ const innerPot=insidePocket?world.events.findLast(e=>e.kind==='pocket'&&e.pocket===insidePocket.id):null;
+ if(pane===pocketLens){
+  const name=interiorContactNames[innerContact?.surface];
+  interiorContactLabel.hidden=!name;
+  if(name){
+   const speeds=Number.isFinite(innerContact.speedBefore)&&Number.isFinite(innerContact.speedAfter)
+    ?' · '+innerContact.speedBefore.toFixed(2)+' → '+innerContact.speedAfter.toFixed(2)+' м/с':'';
+   const text=name+speeds;if(interiorContactLabel.textContent!==text)interiorContactLabel.textContent=text;
+  }
+ }
+ pane.pocketInteriorArt?.paint(insidePocket,innerWalls,coords,innerContact,world.time-(innerContact?.time??-Infinity));
  for(const b of freeze?.balls??world.balls){
   const node=lensNodes.get(b.id);if(!node)continue;
   const drop=freeze?null:dropFrames.get(b.id),fall=drop&&pocketDropFrame(drop,dropClock);
-  const pt=freeze?(b.potted?null:coords(b)):fall?.point??renderBallPoint(b);
+  let pt=freeze?(b.potted?null:coords(b)):fall?.point??renderBallPoint(b);
+  if(fall&&innerPot?.ids[0]===b.id&&drop.pocket===insidePocket.id){
+   const progress=Math.max(0,Math.min(1,(dropClock-drop.start)/drop.duration));
+   const [x,y]=interiorFallPoint(insidePocket,innerPot,innerWalls,renderedBallRadius(b.id,world,b),progress);
+   pt=coords({x,y});
+  }
   const size=(fall?.scale??1)*renderedBallRadius(b.id,world,b)*S/ballRadius;
   if(!paintBallVisual(node,lensDrops.get(b.id),pt,size,fall))continue;
   paintBoardBall(node,b.id,prefix,playbackMeta(),fall?pocketDropOrientation(drop,dropClock,b.q):b.q);
@@ -803,6 +837,11 @@ $('labPocketComparison').append($('labPocketGallery'));
 let pocketProfile=DEFAULT_POCKET_PROFILE;
 try{pocketProfile=normalizePocketProfile(localStorage.getItem(POCKET_PROFILE_STORAGE));}catch(_){}
 pocketProfileSelect.value=pocketProfile;
+const pocketInteriorToggle=$('labPocketInteriorExperiment'),pocketInteriorSetting='onbill-experimental-pocket-interior-v1';
+let pocketInteriorEnabled=false;
+try{pocketInteriorEnabled=localStorage.getItem(pocketInteriorSetting)==='on';}catch(_){}
+pocketInteriorToggle.checked=pocketInteriorEnabled;
+const pocketInteriorAvailable=()=>sessionType==='training'&&!['reference','masters'].includes(mode);
 const planarProfiles=new Map();
 function livePocketParams(){const p=mode==='reference'?DEFAULT_POCKET_PROFILE:pocketProfile;if(!planarProfiles.has(p))planarProfiles.set(p,{...MODEL,...equipment,...pocketProfileParams(p)});return planarProfiles.get(p);}
 function restoreCalibration(values){
@@ -815,7 +854,7 @@ function restoreCalibration(values){
 function config(){
   const manual=calibrationFields();
   return {...equipment,...pocketProfileParams(mode==='reference'?DEFAULT_POCKET_PROFILE:pocketProfile),speedScale:1,cueMass:mode==='reference'?CUE_DEFAULT.massKg:cueMass,cueLength:cueSpec().lengthMm/1000,...manual,...(matchProfile.checked?{...MATCH_TABLE_PROFILE_50,manualRoll:manual.roll}:{}),
-    railCueAssist:true,rubberCompression:Number($('labRubberCompression').value)||0,
+    railCueAssist:true,...(pocketInteriorEnabled&&pocketInteriorAvailable()?{pocketInterior:POCKET_INTERIORS_EXPERIMENTAL}:{}),rubberCompression:Number($('labRubberCompression').value)||0,
     cueElevation:Number($('labCueElevation').value)||0,squirtDegrees:Number($('labSquirt').value)||0,swerveElevation:3.2,railPowerLimit:true};
 }
 try{
@@ -866,6 +905,13 @@ pocketProfileSelect.onchange=()=>{
  pocketProfile=next;try{localStorage.setItem(POCKET_PROFILE_STORAGE,pocketProfile);}catch(_){}
  resetPrediction();draw();const p=getPocketProfile(next);
  $('labStatus').textContent='Лузы · '+p.label+' · угол '+p.cornerMm+' мм, середина '+p.middleMm+' мм.';
+};
+pocketInteriorToggle.onchange=()=>{
+ if(!pocketInteriorAvailable()||world?.running||strokeRun||spaceCharge||replaying||seriesOriginal||demoRunning){pocketInteriorToggle.checked=pocketInteriorEnabled;return;}
+ pocketInteriorEnabled=pocketInteriorToggle.checked;
+ try{localStorage.setItem(pocketInteriorSetting,pocketInteriorEnabled?'on':'off');}catch(_){}
+ cancelCalculation();clearPocketClick();hideReview(true);clearRetryCut();resetPrediction();draw();
+ $('labStatus').textContent=pocketInteriorEnabled?'Тренировка · включена опытная физика внутри лузы.':'Тренировка · стандартная физика луз.';
 };
 const validTableModel=value=>[liverpoolModel,matchTvModel,startTableModel].includes(value)?value:'standard';
 let tableModel='standard';
@@ -3603,6 +3649,7 @@ function syncSessionButtons(busy){
  }
  for(const id of ['labClear','labMenuClear','labBallSet'])$(id).disabled=busy||!training;
  for(const id of ['labMixedToggle','labMixedSettings'])$(id).disabled=busy||sessionType!=='training';
+ pocketInteriorToggle.disabled=busy||!pocketInteriorAvailable();
  if(sessionType!=='training'&&!mixedPanel.hidden)closePopup('labMixedShelf');
 }
 for(const btn of sessionButtons)btn.onclick=()=>{

@@ -2450,3 +2450,9 @@ body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([
  pointer-events:none;z-index:16;
 }
 #labPanel #labRetryCutRail[hidden]{display:none!important}
+
+#labPanel #labReplayDock label:has(>#labPocketInteriorLens){grid-row:auto}
+#labPanel #labReplayDock label[hidden]:has(>#labPocketInteriorLens){display:none}
+
+#labPanel #labReplayDock .labInteriorContactLabel{display:block;color:var(--text);font-size:.77em;font-weight:720;line-height:1.28;padding:.15em .42em}
+#labPanel #labReplayDock .labInteriorContactLabel[hidden]{display:none}
