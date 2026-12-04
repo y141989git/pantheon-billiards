@@ -1,13 +1,23 @@
+import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {makeWorld,step,cushionResponse,ballEnergy} from '../physics-russian.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
 import {fitLinear} from './contact-phase-fit.mjs';
 
+const d2033=JSON.parse(readFileSync(new URL('./fixtures/zverev-volodin-2033-B.json',import.meta.url)));
+const fit2033=pts=>{
+ const {origin,span}=d2033.playfieldPx,[w,h]=d2033.tableM;
+ const {speed,direction}=fitLinear(pts.map(([t,x,y])=>[t,(x-origin[0])*w/span[0],(y-origin[1])*h/span[1]]));
+ const a=direction*Math.PI/180;
+ return [speed*Math.cos(a),speed*Math.sin(a)];
+};
+const contact2033=d2033.lowerRailContactPts.reduce((a,b)=>a+b,0)/2;
 const cases=[
  // Direction ordering is inward normal component, tangent component in table SI.
  {id:'karaneev-zaytsev-5455',role:'fit',normal:[-1,0],position:[3.466499,1.04],incoming:[1.453,1.024],after:[-.892,.958],times:[.0495,.2495,.4495]},
  {id:'grankin-averyanov-4327',role:'holdout',normal:[0,-1],position:[2.18,1.716499],incoming:[1.59,.875],after:[.913,-.427],times:[.083333,.183333,.283333,.383333]},
  {id:'zverev-volodin-2034-A',role:'holdout',normal:[-1,0],position:[3.466499,1.0],incoming:[1.481,1.370],after:[-1.058,.593],times:[1,2,3,4,5,6].map(n=>n/30)},
+ {id:'zverev-volodin-2033-B',role:'holdout',normal:[0,-1],position:[d2033.contactXApproxM,1.716499],incoming:fit2033(d2033.beforePtsPx),after:fit2033(d2033.afterPtsPx),times:d2033.afterPtsPx.map(([t])=>t-contact2033)},
  {id:'zverev-volodin-0954',role:'holdout',normal:[0,1],position:[1.54,.033501],incoming:[-1.34,-1.35],after:[-.91,.82],times:[.1165,.2165,.3165]}
 ];
 const hypot=a=>Math.hypot(...a);

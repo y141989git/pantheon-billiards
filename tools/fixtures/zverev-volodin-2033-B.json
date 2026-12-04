@@ -1,0 +1,15 @@
+{
+  "source": "02 [В ПРОЦЕССЕ] Федерация Билья - ＂BETBOOM＂Лига чемпионов 2026 3 этап Зверев Максим (RUS) - Володин Никита (RUS) Св.пирамида.webm",
+  "fps": 30,
+  "sizePx": [960, 540],
+  "playfieldPx": {"origin": [159, 107], "span": [641, 322]},
+  "tableM": [3.5, 1.75],
+  "lowerRailContactPts": [1233.667, 1233.700],
+  "beforePtsPx": [[1233.400,264.5,256.8],[1233.500,311.8,320.6],[1233.600,356.97,381.96]],
+  "nearRailPtsPx": [[1233.667,383.14,417.28],[1233.700,401.82,411.92]],
+  "afterPtsPx": [[1233.800,449.25,364.52],[1233.900,494.8,320.2],[1234.000,538.9,279.2]],
+  "speedUncertaintyMS": 0.18,
+  "contactXApproxM": 1.25,
+  "ball": "likely first object ball; smearing and overlap prevent positive ID",
+  "spin": null
+}
