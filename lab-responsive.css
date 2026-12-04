@@ -904,6 +904,12 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailReplay:not([h
  font-size:9px;white-space:nowrap;background:#ead29a;color:#173c31;
 }
 #labPanel .labRailReplay .labRailFlukeBadge[hidden]{display:none}
+#labPanel .labRailReplay .labRailCut{
+ flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+ border-inline-start:1px solid #fff4d970;padding-inline-start:5px;font-weight:650;
+ font-variant-numeric:tabular-nums;
+}
+#labPanel .labRailReplay .labRailCut[hidden]{display:none}
 
 /* Brief notices belong to the rim; long diagnostic help lives in the side pane. */
 #labPanel .labBoardWrap:has(.labRailNotice:not([hidden])){position:relative}

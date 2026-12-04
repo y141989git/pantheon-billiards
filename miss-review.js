@@ -51,12 +51,22 @@ export function diagnoseMiss(world,shot){
   observedNearPocket(world,shot,hit)??(guessed&&!events.some(e=>e.kind==='pocket'&&e.ids?.includes(guessed.id)&&e.pocket===guessed.pocket)?guessed:null):null);
  const p=world.pockets?.find(x=>x.id===want?.pocket);if(!p)return null;
  const pocket=[p.x,p.y],id=want.id,striker=shot.striker,has=(e,k)=>e.ids?.includes(k);
- const nominal=Number.isFinite(shot.expectedCut)&&contact?.target===(shot.expectedTarget??shot.target)?shot.expectedCut:null;
- const overlap=v=>Math.round((1-Math.abs(v))*100)+'%';
- const difference=cut===null||nominal===null?0:Math.abs(cut)-Math.abs(nominal);
- const cutText=cut===null?'':nominal===null?'Фактическая резка: '+overlap(cut)+'.':
-  'Резка: прицел '+overlap(nominal)+', факт '+overlap(cut)+(Math.abs(difference)>.025?(difference>0?' (тоньше)':' (толще)'):'')+'.';
- const result=(reason,e=null,at=pocket,kind=null,more='')=>({id,pocket:want.pocket,reason,kind,
+ // The first measured collision is relevant only to this ball/pocket.
+ // A different ball hit first is not a measurement of the intended shot.
+ const expectedTarget=shot.expectedTarget??shot.target;
+ const intendedPartner=id===striker?expectedTarget:id;
+ const relevantContact=!!contact&&(!intendedPartner||contact.target===intendedPartner);
+ const actual=relevantContact?cut:null;
+ const nominal=Number.isFinite(shot.expectedCut)&&expectedTarget&&expectedTarget===intendedPartner
+  ?shot.expectedCut:null;
+ const overlap=v=>Math.max(0,Math.min(100,Math.round((1-Math.abs(v))*100)));
+ const cutPercent={planned:nominal===null?null:overlap(nominal),actual:actual===null?null:overlap(actual)};
+ const difference=actual===null||nominal===null?0:Math.abs(actual)-Math.abs(nominal);
+ const cutText=cutPercent.actual===null
+  ?(cutPercent.planned===null?'':'Резка: прицел '+cutPercent.planned+'% · факт не измерен.')
+  :cutPercent.planned===null?'Фактическая резка: '+cutPercent.actual+'%.':
+   'Резка: прицел '+cutPercent.planned+'%, факт '+cutPercent.actual+'%'+(Math.abs(difference)>.025?(difference>0?' (тоньше)':' (толще)'):'')+'.';
+ const result=(reason,e=null,at=pocket,kind=null,more='')=>({id,pocket:want.pocket,reason,kind,cutPercent,
   detail:[cutText,more].filter(Boolean).join(' '),center:at,time:Number.isFinite(e?.time)?e.time:null,contactTime:hit?.time??0});
  const wrong=events.find(e=>e.kind==='pocket'&&has(e,id));
  if(wrong)return result('Шар ушёл в другую лузу.',wrong,point(wrong)??pocket);
@@ -112,4 +122,12 @@ export function suggestedReviewPocket(from,direction,end,pockets){
   return {p,along:x1*ux+y1*uy,off:Math.abs(ux*y1-uy*x1)};
  }).filter(({p,along,off})=>along>0&&along<=limit+.11&&off<=p.m+.008);
  return candidates.sort((a,b)=>a.along-b.along)[0]?.p.id??null;
+}
+
+
+// Keep the rail label short and keep missing measurements distinct from zero overlap.
+export function railMissCutLabel(info){
+ const {planned,actual}=info?.cutPercent??{};
+ return [Number.isFinite(planned)?'Прицел '+planned+'%':'',
+  Number.isFinite(actual)?'Факт '+actual+'%':Number.isFinite(planned)?'Факт —':''].filter(Boolean).join(' · ');
 }

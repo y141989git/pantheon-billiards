@@ -867,7 +867,7 @@ test('practice presets return exact centre-ball pots and one-tip in-offs without
  }
 });
 
-import {diagnoseMiss,firstShotContact,suggestedReviewPocket} from './miss-review.js';
+import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket} from './miss-review.js';
 test('realistic missed pot uses recorded collision, not predicted ideal trajectory',()=>{
  const p=pocketGeometry().find(x=>x.id==='BL'), cfg={...MODEL,railCueAssist:true,squirtDegrees:0,cueElevation:0};
  const layout=[{id:'cue',x:2.9,y:.38},{id:'one',x:.32,y:1.56}],a=2.7146057912131543;
@@ -892,6 +892,25 @@ test('actual overlap is locked to the first ball collision, not rolling centres 
  assert.equal(firstShotContact(world,'cue').target,'one');
  assert.equal(firstShotContact(world,'cue').cut,.25);
  assert.equal(firstShotContact({...world,events:[]},'cue'),null);
+});
+
+test('rail miss compares planned and measured overlap only for the relevant contact',()=>{
+ const shot={striker:'cue',target:'one',expectedTarget:'one',expectedCut:.4,reality:'realistic',
+  intent:{ball:'one',pocket:'TM'}};
+ const hit={kind:'ball',time:.2,ids:['cue','one'],centers:{cue:[0,0],one:[.06,-.01675]},before:{cue:{vx:4,vy:0}}};
+ const world={c:{radius:.0335},events:[hit],pockets:pocketGeometry(),balls:[]};
+ const info=diagnoseMiss(world,shot);
+ assert.deepEqual(info.cutPercent,{planned:60,actual:75});
+ assert.equal(railMissCutLabel(info),'Прицел 60% · Факт 75%');
+ assert.match(info.detail,/толще/);
+ const unrelated={...hit,ids:['cue','two'],centers:{cue:[0,0],two:[.06,-.01675]}};
+ assert.deepEqual(diagnoseMiss({...world,events:[unrelated]},shot).cutPercent,{planned:60,actual:null});
+ const noContact=diagnoseMiss({...world,events:[]},shot);
+ assert.equal(railMissCutLabel(noContact),'Прицел 60% · Факт —');
+ assert.match(noContact.reason,/не коснулся/);
+ const measured=diagnoseMiss(world,{...shot,expectedCut:undefined});
+ assert.equal(railMissCutLabel(measured),'Факт 75%');
+ assert.equal(railMissCutLabel({cutPercent:{planned:null,actual:0}}),'Факт 0%');
 });
 
 test('review finds an observed cue jaw without treating it as a predicted pot or a miscued aim',()=>{

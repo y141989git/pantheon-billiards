@@ -39,6 +39,7 @@ from zlock_smoke import check_zlock
 from dark_contrast_smoke import check_dark_contrast
 from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
+from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from ball_auto_aim_smoke import check_ball_auto_aim
 from table_field_markings_smoke import check_table_field_markings
@@ -721,6 +722,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 });
             }""")
             aim=page.locator("#labAngle").input_value()
+            page.keyboard.down("Alt")
             page.mouse.move(*points[0]);page.mouse.down()
             page.mouse.move(*points[1],steps=9)
             expect(page.locator("#labStatus")).to_contain_text("Замах на столе")
@@ -730,7 +732,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labStatus")).to_contain_text("Замах на столе")
             page.mouse.move(*points[3],steps=8)
             page.wait_for_timeout(200)
-            page.mouse.move(*points[4],steps=4);page.mouse.up()
+            page.mouse.move(*points[4],steps=4);page.mouse.up();page.keyboard.up("Alt")
             expect(page.locator("#labStatus")).to_contain_text("Удар мышью")
             expect(page.locator("#labAngle")).to_have_value(aim)
             page.keyboard.press("p")
@@ -745,21 +747,24 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             x0,y0=points[0]
             x1,y1=points[1]
             short=[x0+(x1-x0)*.24,y0+(y1-y0)*.24]
+            page.keyboard.down("Alt")
             page.mouse.move(*points[0]);page.mouse.down()
-            page.mouse.move(*short,steps=6);page.mouse.up()
+            page.mouse.move(*short,steps=6);page.mouse.up();page.keyboard.up("Alt")
             expect(page.locator("#labStatus")).to_contain_text("Удар не выполнен")
             expect(force).to_have_value("2.42")
+            page.keyboard.down("Alt")
             page.mouse.move(*points[0]);page.mouse.down()
             page.mouse.move(*points[1],steps=9)
             expect(page.locator("#labStatus")).to_contain_text("Мост достигнут")
             page.mouse.move(*points[2],steps=7)
-            page.mouse.up()
+            page.mouse.up();page.keyboard.up("Alt")
             expect(page.locator("#labStatus")).to_contain_text("Удар не выполнен")
+            page.keyboard.down("Alt")
             page.mouse.move(*points[0]);page.mouse.down()
             page.mouse.move(*points[1],steps=14)
             page.wait_for_timeout(200)
             expect(page.locator("#labStatus")).to_contain_text("Мост достигнут")
-            page.mouse.up()
+            page.mouse.up();page.keyboard.up("Alt")
             expect(page.locator("#labStatus")).to_contain_text("Отпускание кия · сила по шкале 2,42")
             expect(force).to_have_value("2.42")
             page.keyboard.press("p")
@@ -769,8 +774,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             gesture.select_option("manual")
             setting.evaluate("el=>el.click()")
             expect(setting).not_to_be_checked()
+            page.keyboard.down("Alt")
             page.mouse.move(*points[0]);page.mouse.down()
-            page.mouse.move(*points[1],steps=8);page.mouse.move(*points[4],steps=8);page.mouse.up()
+            page.mouse.move(*points[1],steps=8);page.mouse.move(*points[4],steps=8);page.mouse.up();page.keyboard.up("Alt")
             expect(page.locator("#labStatus")).not_to_contain_text("Начальная скорость")
             page.reload()
             expect(setting).not_to_be_checked()
@@ -1193,6 +1199,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_zlock(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quick_pot(browser, f"http://127.0.0.1:{server.server_port}/")
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_field_markings(browser, f"http://127.0.0.1:{server.server_port}/")

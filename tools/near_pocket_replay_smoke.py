@@ -25,6 +25,15 @@ def check_near_pocket_replay(browser,url):
         button=page.locator("#labRailReplay")
         expect(button).to_have_attribute("data-replay-outcome","miss")
         expect(button).to_have_attribute("data-rail-pocket","TM")
+        expect(button.locator(".labRailCut")).to_have_text("Прицел 100% · Факт 100%")
+        expect(button).to_have_accessible_name("Slow Mo · разбор промаха · Прицел 100% · Факт 100%")
+        # A horizontal badge must stay fully on the top rail, not on the cloth.
+        cloth_y=table.evaluate("""async el => {
+          const {field} = await import('./table.js?v=175');
+          return new DOMPoint(field.x,field.y).matrixTransform(el.getScreenCTM()).y;
+        }""")
+        box=button.bounding_box()
+        assert box["y"]+box["height"] <= cloth_y, (box,cloth_y)
         button.click()
         expect(table).to_have_attribute("data-replay-phase","setup")
         expect(page.locator("#labMissLens")).to_have_attribute("data-focus","jaw",timeout=12000)
