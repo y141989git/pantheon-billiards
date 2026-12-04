@@ -495,7 +495,7 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameTools{
 #labPanel.labLandscape #labGameTools>.labGameTop .labGameNav{
  width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:4px!important;
 }
-#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav button:not(:is(#labExitFullscreen,#labMenuToggle)){display:none!important}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav button:not(:is(#labExitFullscreen,#labMenuToggle,[data-lab-music])){display:none!important}
 #labPanel.labLandscape #labGameTools>.labGameTop .labGameNav :is(#labExitFullscreen,#labMenuToggle):not([hidden]){
  display:inline-flex!important;align-items:center;justify-content:center;min-height:27px!important;height:27px;
  padding:1px 6px!important;white-space:nowrap;line-height:1!important;
@@ -834,3 +834,25 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labContro
 #labFocusBar [data-reality][aria-pressed=true]{background:#156653;color:#fff;border-color:#65c1a3;font-weight:700}
 #labFocusBar .labFocusModeTip{display:none;position:absolute;z-index:2;top:calc(100% + 3px);right:0;width:min(240px,70vw);box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid #547486;background:#172831;color:#f5faff;box-shadow:0 5px 16px #0007;font-size:12px;line-height:1.35}
 #labFocusBar .labFocusMode:hover>.labFocusModeTip,#labFocusBar .labFocusMode:focus-within>.labFocusModeTip{display:block}
+
+
+/* The soundtrack uses its own controls and never changes the shot-volume setting. */
+#labPanel [data-lab-music]{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ width:30px;min-width:30px;min-height:26px!important;padding:0!important;
+ color:#224e42;background:#edf8f3;border:1px solid #82ac9e;border-radius:6px;
+ font-size:12px!important;font-weight:700;line-height:1!important;
+}
+#labPanel [data-lab-music][data-music-state="playing"],
+#labPanel [data-lab-music][data-music-state="loading"]{color:#fff;background:#205d4b;border-color:#205d4b}
+#labPanel [data-lab-music][data-music-state="error"]{color:#8a222a;background:#fff2f2;border-color:#b5686c}
+#labPanel [data-lab-music]:focus-visible{outline:2px solid #158061;outline-offset:2px}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav [data-lab-music]{order:0;margin-inline-end:auto;height:27px}
+@media(min-width:1001px) and (min-height:551px){
+ body.labImmersive #labPanel:not(.labLandscape) .labGameNav [data-lab-music]{display:none}
+ #labPanel #labFocusBar [data-lab-music]{flex:none}
+}
+.labMusicStatus{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+ clip-path:inset(50%);white-space:nowrap;border:0;
+}
