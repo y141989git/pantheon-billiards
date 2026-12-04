@@ -121,6 +121,14 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
  sync();
  return {
   controls:wrap,
+  recordReplayContact(historyId,contact){
+   if(!historyId)return;
+   const index=entries.findIndex(entry=>entry.shot?.historyId===historyId);
+   if(index<0)return;
+   const entry=structuredClone(entries[index]);entry.shot.replayContact=structuredClone(contact);
+   const next=entries.slice();next[index]=entry;
+   if(saveWorkspace(storage,FAVORITE_SHOTS_KEY,next)){entries=next;sync();}
+  },
   cueLifted(historyId,at){
    if(!historyId||!Number.isFinite(at))return;
    const index=entries.findIndex(entry=>entry.shot?.historyId===historyId&&entry.shot?.execution?.tableCue);

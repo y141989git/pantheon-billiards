@@ -1322,6 +1322,9 @@ body.labImmersive #labPanel.labLandscape.labPhone:not([hidden]) .labGameBody{
  #labPanel.labWindowDesk :is(.labAimToolbar>button,.labRealityModes>button,.labToolbarSession>button,.labGameNav>button){
   padding-inline:4px!important
  }
+ /* The duplicate sound trigger, refresh and drawing switch belong in the settings/sidebar at tight widths. */
+ #labPanel.labWindowDesk .labGameNav>:is(#labSound,#labRefresh,#labQuickGuides,#labToolsToggle){display:none!important}
+ #labPanel.labWindowDesk>.labAimToolbar>div:first-child{flex-basis:0}
 }
 /* An independent tray in the scrolling right pane, never in the table grid. */
 #labPanel #labTrainingTray:not([hidden]){
