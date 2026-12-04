@@ -17,7 +17,7 @@ def check_pocket_autofind(browser, url):
         }""")
         page.reload()
         table = page.locator("#labTable")
-        expect(table.locator('[data-pocket-number="BL"]')).to_have_text("Луза 6")
+        expect(table.locator('[data-pocket-number="BL"]')).to_have_text("6")
         expect(page.locator("#labTarget")).to_have_value("")
         pocket = table.locator('[data-pocket-hit="BL"]')
         pocket.dblclick()

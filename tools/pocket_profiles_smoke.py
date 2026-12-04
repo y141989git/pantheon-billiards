@@ -14,7 +14,7 @@ def check_pocket_labels(table, skin):
         return expected.flatMap(([id,n],i)=>{
         const tag=tags[i], well=svg.querySelector('[data-pocket-shape="'+id+'"] [data-table-decor="'+skin+'"] [data-pocket-surface]');
         const key=mode+' '+id;
-        if(!well||tag.dataset.pocketNumber!==id||tag.textContent!==(mode==='rim'?'Луза ':'')+n)return [key+': label'];
+        if(!well||tag.dataset.pocketNumber!==id||tag.textContent!==String(n))return [key+': label'];
         const css=getComputedStyle(tag), b=tag.getBBox();
         if(css.pointerEvents!=='none'||parseFloat(css.fontSize)<8||b.width<=0||tag.hasAttribute('transform'))return [key+': style'];
         const toWell=well.getScreenCTM().inverse(), fromTag=tag.getScreenCTM();
@@ -39,6 +39,17 @@ def check_pocket_labels(table, skin):
 
 def check_pocket_profiles(browser,url):
     page=browser.new_page(viewport={"width":1440,"height":900})
+    page.add_init_script("""(() => {
+        window.applauseRequests = 0;
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function() {
+            if (this.hasAttribute('data-lab-applause')) {
+                window.applauseRequests++;
+                return Promise.resolve();
+            }
+            return play.call(this);
+        };
+    })()""")
     try:
         page.goto(url)
         table=page.locator("#labTable")
@@ -76,6 +87,7 @@ def check_pocket_profiles(browser,url):
                 const layout={cue:to(x-.23*u[0],y-.23*u[1]),one:to(x,y)};
                 let lo=0,hi=4;for(let i=0;i<32;i++){const m=(lo+hi)/2;if(speedForPower(m,1,cfg)<1.8)lo=m;else hi=m;}
                 localStorage.setItem('onbill-pocket-profile-v1',profile);
+                localStorage.setItem('onbill-lab-audio-v1',JSON.stringify({applause:true}));
                 sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,mode:'free',params:{pocketProfile:profile,rubberCompression:0,cueElevation:0,squirtDegrees:0},striker:'cue',target:'one',heading:angle,power:(lo+hi)/2,side:0,vertical:0,reality:'exact'}));
             }""",profile)
             page.reload()
@@ -85,6 +97,8 @@ def check_pocket_profiles(browser,url):
             expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
             report=page.locator("#labPocketReport").text_content()
             assert ("Белый 1 → Луза 1 (левая верхняя)" in report)==(profile=="normal"),(profile,report)
+            plays = page.evaluate("window.applauseRequests")
+            assert plays == int(page.locator("#labPotted").text_content() != "0"), (profile, report, plays)
         # Fullscreen mirror operates on the same option and updates the canvas.
         page.locator("#labFullscreen").click()
         page.locator("#labSidebarAppearance summary").click()

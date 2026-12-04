@@ -39,7 +39,7 @@ from stop_shot_101_smoke import check_stop_shot_101
 from cue_clock_smoke import check_cue_clock
 from sandbox_throw_smoke import check_sandbox_throw
 from overhead_catalog_smoke import check_overhead_catalog
-from lab_music_smoke import check_lab_music
+from lab_sound_panel_smoke import check_lab_sound_panel
 from personal_sound_smoke import check_personal_sound
 from cueball_move_smoke import check_cueball_move
 from chak_chak_smoke import check_chak_chak
@@ -346,7 +346,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert data["left"]>data["right"] and data["board"]>140 and data["side"]>25 and data["pull"]>24,data
             nav=page.locator("#labGameTools>.labGameTop .labGameNav")
             expect(nav.locator("button:visible:not([data-lab-music])")).to_have_count(2)
-            expect(nav.locator("button[data-lab-music]:visible")).to_have_accessible_name("Включить музыку: После разбоя")
+            expect(nav.locator("button[data-lab-music]:visible")).to_have_accessible_name("Звуки")
             page.locator("#labMenuToggle").tap()
             expect(page.locator("#labExtras")).to_be_visible()
             expect(page.locator("#labMobileQuickActions button:visible")).to_have_count(7)
@@ -1192,7 +1192,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_cue_clock(browser, f"http://127.0.0.1:{server.server_port}/")
     check_sandbox_throw(browser, f"http://127.0.0.1:{server.server_port}/")
     check_overhead_catalog(browser, f"http://127.0.0.1:{server.server_port}/")
-    check_lab_music(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_lab_sound_panel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_dark_contrast(browser, f"http://127.0.0.1:{server.server_port}/")
     check_personal_sound(browser, f"http://127.0.0.1:{server.server_port}/")
     check_cueball_move(browser, f"http://127.0.0.1:{server.server_port}/")

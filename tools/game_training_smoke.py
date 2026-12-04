@@ -94,6 +94,22 @@ def check_game_training(browser, url):
         expect(extra).to_have_css("display", "none")
         expect(cue).to_be_visible()
         expect(obj).to_be_visible()
+        # Explicit selection wins over higher numbers; subsequent B presses
+        # remove the remaining numbered balls in descending order.
+        for _ in range(3):
+            page.keyboard.press("n")
+        three, four = page.locator("#lab-ball3"), page.locator("#lab-ball4")
+        expect(four).to_be_visible()
+        extra.click()
+        page.keyboard.press("b")
+        expect(extra).to_have_css("display","none")
+        expect(four).to_be_visible()
+        for ball in (four,three,obj):
+            page.keyboard.press("b")
+            expect(ball).to_have_css("display","none")
+        page.keyboard.press("b")
+        expect(cue).to_be_visible()
+        expect(page.locator("#labRemove")).to_be_disabled()
         assert not errors, errors
     finally:
         page.close()

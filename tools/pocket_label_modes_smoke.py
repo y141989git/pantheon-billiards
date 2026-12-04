@@ -10,7 +10,7 @@ def check_pocket_label_modes(browser,url):
         lower=table.locator('[data-pocket-number="BL"]')
         hit=table.locator('[data-pocket-hit="BL"]')
         expect(table).to_have_attribute("data-pocket-labels","rim")
-        expect(lower).to_have_text("Луза 6")
+        expect(lower).to_have_text("6")
         shape=hit.get_attribute("d")
         page.locator("#labClothToggle").click()
         chooser=page.locator("#labPocketLabels")
@@ -36,6 +36,6 @@ def check_pocket_label_modes(browser,url):
         page.locator("#labClothToggle").click()
         expect(chooser).to_have_value("felt")
         chooser.select_option("rim")
-        expect(lower).to_have_text("Луза 6")
+        expect(lower).to_have_text("6")
     finally:
         page.close()

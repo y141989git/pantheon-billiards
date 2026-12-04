@@ -146,7 +146,7 @@ export function setPocketLabels(svg,mode='rim'){
   const id=node.dataset.pocketNumber;
   const [x,y]=node.getAttribute('data-label-'+mode).split(' ');
   node.setAttribute('x',x);node.setAttribute('y',y);
-  node.textContent=(mode==='rim'?'Луза ':'')+POCKET_NUMBERS[id];
+  node.textContent=String(POCKET_NUMBERS[id]);
   if(mode==='felt')node.setAttribute('fill',feltLabelTone(svg,['BL','BM','BR'].includes(id)));
   else node.removeAttribute('fill');
  }
@@ -205,7 +205,7 @@ const pockets=['TL','TR','BL','BR','TM','BM'].map(id=>{
 }).join('');
 const numbers=free?'<g aria-hidden="true" pointer-events="none" data-pocket-label-layer="" '+labelLayerAttrs(pocketLabelModes.rim)+' stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="central">'+Object.entries(POCKET_NUMBERS).map(([id,n])=>{
  const coords=pocketLabelPositions(pocketVisualGeometry(id,geometry)),[x,y]=coords.rim;
- return `<text data-pocket-number="${id}" ${coordinateAttrs(coords)} x="${x}" y="${y}">Луза ${n}</text>`;
+ return `<text data-pocket-number="${id}" ${coordinateAttrs(coords)} x="${x}" y="${y}">${n}</text>`;
 }).join('')+'</g>':'';
 const rail='<g data-table-pocket-cushions="'+(models?'models':free?'free':'classic')+'" pointer-events="none">'+tableRailLayers(dimensions,free,models)+'</g>';
 return defs+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+(models?liverpoolDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+(models?tableDecor('standard',wear):wear)+markings

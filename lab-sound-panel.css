@@ -1,0 +1,214 @@
+/* One compact opener, reused by the normal and immersive toolbars. */
+#labPanel [data-lab-music] .labSoundTriggerLabel { display: none; }
+@media (min-width: 1200px) and (min-height: 601px) {
+  #labPanel:not(.labLandscape) [data-lab-music] {
+    gap: 5px;
+    inline-size: auto;
+    min-inline-size: 30px;
+    padding-inline: 8px !important;
+  }
+  #labPanel:not(.labLandscape) [data-lab-music] .labSoundTriggerLabel { display: inline; }
+}
+#labPanel .labSoundPanel {
+  --lab-sound-panel: var(--panel, #fff);
+  --lab-sound-text: var(--text, #17364d);
+  --lab-sound-muted: var(--muted, #55738b);
+  --lab-sound-line: var(--line, #d7e7f2);
+  --lab-sound-accent: var(--accent, #147dbd);
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  inline-size: min(460px, calc(100vw - 20px));
+  max-inline-size: none;
+  max-block-size: min(640px, calc(100dvh - 16px));
+  margin: auto;
+  border: 1px solid var(--lab-sound-line);
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  color: var(--lab-sound-text);
+  background: var(--lab-sound-panel);
+  box-shadow: 0 18px 60px #10253657;
+  text-align: start;
+}
+#labPanel .labSoundPanel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#labPanel .labSoundPanel:not([open]) { display: none; }
+.labSoundPanel::backdrop { background: #10243599; }
+.labSoundPanel :is(button,input,select):focus-visible {
+  outline: 2px solid var(--lab-sound-accent);
+  outline-offset: 3px;
+}
+.labSoundHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .56rem .8rem;
+  gap: .5rem;
+  border-block-end: 1px solid var(--lab-sound-line);
+}
+.labSoundHead h2 { margin: 0; font-size: 1.17rem; line-height: 1.2; }
+#labPanel .labSoundPanel .labSoundClose {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 38px;
+  inline-size: 38px;
+  min-block-size: 38px;
+  padding: 0;
+  color: var(--lab-sound-text);
+  background: var(--lab-sound-panel);
+  border: 1px solid var(--lab-sound-line);
+  border-radius: 7px;
+  font-size: 1.32rem;
+  line-height: 1;
+}
+.labSoundBody {
+  box-sizing: border-box;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .66rem .8rem .83rem;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+.labSoundBody h3 { margin: 0 0 .4rem; font-size: .95rem; line-height: 1.25; }
+.labSoundPlayer {
+  padding: .53rem .65rem;
+  border: 1px solid var(--lab-sound-line);
+  border-radius: 9px;
+  background: color-mix(in srgb,var(--lab-sound-accent) 6%,var(--lab-sound-panel));
+}
+.labSoundPlayRow {
+  display: grid;
+  grid-template-columns: minmax(6.6rem,auto) minmax(0,1fr);
+  align-items: end;
+  gap: .52rem;
+}
+#labPanel .labSoundPanel #labMusicPlay {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .35rem;
+  min-block-size: 38px;
+  color: var(--lab-sound-text);
+  border: 1px solid var(--lab-sound-line);
+  border-radius: 7px;
+  background: var(--lab-sound-panel);
+  padding: .26rem .45rem;
+  white-space: nowrap;
+}
+#labPanel .labSoundPanel #labMusicPlay[aria-label="Поставить музыку на паузу"] {
+  color: #fff;
+  background: #205d4b;
+  border-color: #205d4b;
+}
+#labPanel .labSoundPanel .labSoundPlayRow label {
+  display: grid;
+  gap: .14rem;
+  min-inline-size: 0;
+  color: var(--lab-sound-muted);
+  font-weight: 650;
+}
+#labPanel .labSoundPanel #labMusicTrack {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 38px;
+  margin: 0;
+  padding: .24rem .35rem;
+  font: inherit;
+  color: var(--lab-sound-text);
+  background: var(--lab-sound-panel);
+  border: 1px solid var(--lab-sound-line);
+  border-radius: 6px;
+}
+#labPanel .labSoundPanel .labSoundVolume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: .3rem;
+  margin-block-start: .49rem;
+}
+.labSoundVolume output { font-variant-numeric: tabular-nums; color: var(--lab-sound-muted); }
+#labPanel .labSoundPanel #labMusicVolume {
+  grid-column: 1/-1;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  accent-color: var(--lab-sound-accent);
+}
+.labSoundHint, .labSoundPlaybackStatus {
+  margin: .25rem 0 0;
+  color: var(--lab-sound-muted);
+  font-size: .8rem;
+}
+.labSoundEffects { margin-block-start: .61rem; }
+.labSoundOptions {
+  display: grid;
+  row-gap: .28rem;
+}
+#labPanel .labSoundPanel .labSoundOptions label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .34rem;
+  color: var(--lab-sound-text);
+}
+#labPanel .labSoundPanel .labSoundOptions input {
+  accent-color: var(--lab-sound-accent);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+#labPanel .labSoundPanel .labSoundOptions label:has(input:disabled) {
+  color: var(--lab-sound-muted);
+}
+.labSoundPreviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(145px,100%),1fr));
+  gap: .26rem;
+  margin-block-start: .42rem;
+}
+#labPanel .labSoundPanel [data-lab-sound-preview] {
+  margin: 0;
+  min-block-size: 36px;
+  padding: .18rem .32rem;
+  border: 1px solid var(--lab-sound-line);
+  border-radius: 6px;
+  color: var(--lab-sound-text);
+  background: var(--lab-sound-panel);
+  font: inherit;
+  line-height: 1.15;
+}
+#labPanel .labSoundPanel :is(.labSoundClose,[data-lab-sound-preview]):hover {
+  background: color-mix(in srgb,var(--lab-sound-accent) 9%,var(--lab-sound-panel));
+}
+@media (max-height: 400px) {
+  .labSoundBody { padding-block-start: .45rem; }
+  .labSoundHead { padding-block: .31rem; }
+}
+.labSoundExtras:not([hidden]) {
+  margin-block-start: .65rem;
+  padding-block-start: .5rem;
+  border-block-start: 1px solid var(--lab-sound-line);
+  overflow-wrap: anywhere;
+}
+#labPanel .labSoundPanel .labSoundExtras fieldset {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0 0 .4rem;
+  padding: .3rem .5rem .5rem;
+  border: 1px solid var(--lab-sound-line);
+  border-radius: 6px;
+}
+#labPanel .labSoundPanel .labSoundExtras input[type=file] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin-block: .2rem;
+}
+.labSoundExtras legend { font-weight: 650; }
+.labSoundExtras small { display: block; color: var(--lab-sound-muted); }
+.labSoundExtras a { color: var(--lab-sound-accent); }
+
+#labPanel #labSound:not([data-mobile-label]){display:none!important}

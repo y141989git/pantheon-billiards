@@ -36,7 +36,7 @@ for(const {force,targetId,delayed} of [
 
 test('working table defaults to non-interactive clockwise rim labels', () => {
   const svg=tableMarkup([],{free:true,models:true});
-  assert.deepEqual([...svg.matchAll(/data-pocket-number="(\w+)"[^>]*>Луза (\d)<\/text>/g)]
+  assert.deepEqual([...svg.matchAll(/data-pocket-number="(\w+)"[^>]*>(\d)<\/text>/g)]
     .map(m=>m.slice(1)),[['TL','1'],['TM','2'],['TR','3'],['BR','4'],['BM','5'],['BL','6']]);
   assert.match(svg,/<g aria-hidden="true" pointer-events="none" data-pocket-label-layer=""[^>]+><text data-pocket-number="TL"/);
 });

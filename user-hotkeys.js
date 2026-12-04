@@ -11,7 +11,7 @@ const commands=Object.freeze({
  labStrike:{key:'Space',title:'Удар'},
  labReset:{key:'KeyP',title:'Вернуть позицию'},
  labReplay:{key:'KeyS',title:'Замедленный повтор'},
- labRemove:{key:'KeyB',title:'Убрать выбранный шар'},
+ labRemove:{key:'KeyB',title:'Убрать шар'},
  labFullscreen:{key:'KeyF',title:'Полноэкранный режим',targets:['labFullscreen','labExitFullscreen','labFocusExit']},
  labAddBall:{key:'KeyN',title:'Добавить шар по порядку'},
  labLegacyAddBall:{key:'KeyH',title:'Добавить белый шар'},

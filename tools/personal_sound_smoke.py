@@ -13,7 +13,7 @@ def check_personal_sound(browser, url):
     try:
         page.goto(url+"#lab")
         expand=lambda: (page.locator("#labSettingsToggle").click(),
-                        page.get_by_text("Звук · проверка ударов", exact=True).click())
+                        page.locator("#labPanel button[data-sound-open]:visible").click())
         expand()
         state=page.locator("#labImpactBankState")
         expect(state).to_have_text("Личных звуков пока нет.")
