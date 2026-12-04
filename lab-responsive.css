@@ -1106,7 +1106,7 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 #labPanel #labOpenFavoriteShots{min-width:28px;min-height:26px!important;padding:2px 6px!important;color:var(--text);line-height:1}
 #labPanel #labOpenFavoriteShots:not([data-count="0"]){color:#725008;background:#f8e6ab;border-color:#c49b4d}
 #labPanel #labFavoriteShotsDialog{
- width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
+ width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
  box-sizing:border-box;padding:12px;border:1px solid var(--line,#9ab9bf);border-radius:11px;
  color:var(--text,#193e51);background:var(--surface-f4faff,#f4faff);
 }
@@ -1116,10 +1116,21 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 #labPanel #labFavoriteShotsDialog .labFavoriteShotsHead button{min-width:30px;font-size:18px}
 #labPanel #labFavoriteShotsDialog p{margin:6px 0;font-size:.88em}
 #labPanel #labFavoriteShotsDialog [data-favorite-list]{display:grid;gap:6px}
-#labPanel .labFavoriteShotCard{display:grid;gap:4px;padding:8px;border:1px solid var(--line,#9ab9bf);border-radius:8px}
+#labPanel .labFavoriteShotCard{
+ position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+ align-items:center;gap:8px;padding:8px;border:1px solid var(--line,#9ab9bf);border-radius:8px
+}
+#labPanel .labFavoriteShotDetails{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
 #labPanel .labFavoriteShotCard small{font-size:.76em}
-#labPanel .labFavoriteShotCard>div{display:flex;gap:5px;margin-top:3px}
-#labPanel .labFavoriteShotCard button{min-height:30px}
+#labPanel .labFavoriteShotActions{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;pointer-events:none}
+#labPanel .labFavoriteShotActions button{min-height:30px;pointer-events:auto}
+#labPanel .labFavoriteShotPreview{display:block;width:100%;height:auto;border-radius:4px}
+#labPanel .labFavoriteShotCard>.labFavoriteShotPlay{
+ position:absolute;inset:0;z-index:1;border:0;border-radius:inherit;padding:0;
+ background:transparent!important;box-shadow:none;cursor:pointer
+}
+#labPanel .labFavoriteShotPlay:hover{box-shadow:inset 0 0 0 1px var(--accent,#51a688)}
+#labPanel .labFavoriteShotPlay:focus-visible{outline:2px solid var(--accent,#51a688);outline-offset:1px}
 #labPanel.labLandscape #labLandscapeDock .labFavoriteShotControls button{min-height:32px!important}
 #labPanel.labLandscape #labMobileSetupNav>.labFavoriteShotControls{margin-inline-start:5px}
 #labPanel.labLandscape #labMobileSetupNav>.labFavoriteShotControls button{min-height:27px!important}

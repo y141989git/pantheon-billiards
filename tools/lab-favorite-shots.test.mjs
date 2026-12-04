@@ -33,3 +33,24 @@ test('a saved snapshot remains replayable once normal history evicts it',()=>{
  assert.ok(history.every(e=>e.before.historyId));
  assert.deepEqual(saved,shot);
 });
+
+import {favoriteOutcome} from '../favorite-shot-kind.js';
+const contact=(...ids)=>({kind:'ball',ids});
+const rail=id=>({kind:'rail',ids:[id]});
+const jaw=id=>({kind:'jaw',ids:[id]});
+const pot=id=>({kind:'pocket',ids:[id],pocket:'tl'});
+test('favorite kinds follow actual contacts and pots, not the aimed ball',()=>{
+ const hit=contact('cue','one');
+ const check=(kind,events)=>assert.equal(favoriteOutcome(events,'cue','rest').kind,kind);
+ check('object',[hit,jaw('one'),pot('one')]);
+ check('self',[hit,rail('cue'),pot('cue')]);
+ check('third',[hit,contact('one','two'),pot('two')]);
+ check('duplet',[hit,rail('one'),pot('one')]);
+ check('abricol',[rail('cue'),hit,pot('cue')]);
+ check('abricol',[rail('cue'),hit,pot('one')]);
+ check('scratch',[rail('cue'),pot('cue')]);
+ check('miss',[hit,rail('cue')]);
+ assert.deepEqual(favoriteOutcome([hit,pot('one'),pot('cue')],'cue','rest').pots,
+  [{kind:'object',pocket:'tl'},{kind:'self',pocket:'tl'}]);
+ assert.equal(favoriteOutcome([hit],'cue','time-limit').kind,'unknown');
+});

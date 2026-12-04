@@ -1,3 +1,4 @@
+import {favoriteKindLabels} from './favorite-shot-kind.js?v=211';
 import {MAX_POWER} from './physics-russian.js?v=155';
 import {readWorkspace,saveWorkspace,validPosition} from './workspace-state.js?v=155';
 
@@ -32,7 +33,7 @@ export function favoriteSignature(shot){
  return snapshots.get(shot).signature+'|'+cueKey;
 }
 
-export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,allowedSave,allowedOpen}){
+export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,play,preview,inspectOutcome,cancelInspection,notify,allowedSave,allowedOpen}){
  const wrap=document.createElement('span');
  wrap.id='labFavoriteShotControls';wrap.className='labFavoriteShotControls';
  wrap.innerHTML='<button id="labSaveFavoriteShot" type="button">В избранное</button><button id="labOpenFavoriteShots" type="button" aria-label="Открыть избранные удары" title="Открыть избранные удары" aria-haspopup="dialog" aria-controls="labFavoriteShotsDialog">★</button>';
@@ -41,7 +42,7 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
  const dialog=document.createElement('dialog');
  dialog.id='labFavoriteShotsDialog';dialog.className='labFavoriteShotsDialog';
  dialog.setAttribute('aria-labelledby','labFavoriteShotsTitle');
- dialog.innerHTML='<div class="labFavoriteShotsHead"><h2 id="labFavoriteShotsTitle">Избранные удары</h2><button type="button" aria-label="Закрыть избранные удары" autofocus>×</button></div><p>Сохранены только в этом браузере. Slow Mo не меняет текущую расстановку.</p><p data-favorite-feedback role="status" hidden></p><div data-favorite-list></div>';
+ dialog.innerHTML='<div class="labFavoriteShotsHead"><h2 id="labFavoriteShotsTitle">Избранные удары</h2><button type="button" aria-label="Закрыть избранные удары" autofocus>×</button></div><p>Нажмите на карточку, чтобы сразу выполнить удар. Slow Mo показывает повтор, не меняя текущую расстановку.</p><p data-favorite-feedback role="status" hidden></p><div data-favorite-list></div>';
  parent.append(dialog);
  const list=dialog.querySelector('[data-favorite-list]'), feedback=dialog.querySelector('[data-favorite-feedback]');
  const close=dialog.querySelector('[aria-label="Закрыть избранные удары"]');
@@ -52,7 +53,34 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
  let last=null,saveBlocked=true,openBlocked=false,confirm=null;
  let entries=readWorkspace(storage,FAVORITE_SHOTS_KEY).filter(entry=>typeof entry?.id==='string'&&
    Number.isFinite(entry.savedAt)&&favoriteSnapshot({before:entry.shot},keys)).slice(0,FAVORITE_SHOTS_LIMIT);
- const describe=id=>id==='cue'?'Биток':keys.includes(id)?'Шар '+keys.indexOf(id):'';
+ let generation=0;
+ const titleFor=result=>result?.pots?.length>1
+  ?[...new Set(result.pots.map(p=>favoriteKindLabels[p.kind]).filter(Boolean))].join(' + ')+' · забито: '+result.pots.length
+  :favoriteKindLabels[result?.kind]??'Определяю тип…';
+ const outcomeTitles=new Map();
+ function storeOutcome(index,outcome){
+  const next=entries.slice();next[index]={...next[index],shot:{...next[index].shot,favoriteResult:outcome}};
+  entries=next;saveWorkspace(storage,FAVORITE_SHOTS_KEY,next);
+  const e=entries[index],pair=outcomeTitles.get(e.id);
+  if(pair){pair.title.textContent=titleFor(outcome);pair.control.setAttribute('aria-label','Выполнить: '+pair.title.textContent);}
+ }
+ async function inspectLegacy(version){
+  for(const entry of entries){
+   if(version!==generation||!dialog.open)return;
+   if(entry.shot.favoriteResult&&entry.shot.favoriteResult.kind!=='pending')continue;
+   try{
+    const outcome=await inspectOutcome(entry.shot);
+    if(version!==generation||!dialog.open)return;
+    const i=entries.findIndex(e=>e.id===entry.id);
+    if(i>=0&&outcome)storeOutcome(i,outcome);
+   }catch{
+    if(version!==generation||!dialog.open)return;
+    const pair=outcomeTitles.get(entry.id);
+    if(pair){pair.title.textContent=favoriteKindLabels.unknown;pair.control.setAttribute('aria-label','Выполнить сохранённый удар');}
+   }
+  }
+ }
+ dialog.addEventListener('close',()=>{if(!dialog.open){generation++;cancelInspection();}});
  const button=(name,action)=>{
   const el=document.createElement('button');el.type='button';el.textContent=name;el.onclick=action;return el;
  };
@@ -68,7 +96,7 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
  }
  function say(message){feedback.hidden=!message;feedback.textContent=message;}
  function render(focusId=null,focusOp=null){
-  list.replaceChildren();
+  list.replaceChildren();outcomeTitles.clear();generation++;cancelInspection();
   if(!entries.length){
    const text=document.createElement('p');text.textContent='Пока ничего нет. Выполните удар и нажмите «В избранное».';
    list.append(text);if(focusId)close.focus();return;
@@ -77,8 +105,16 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
    const {shot}=entry,card=document.createElement('article'),title=document.createElement('strong');
    const time=document.createElement('small'),info=document.createElement('small'),actions=document.createElement('div');
    card.className='labFavoriteShotCard';card.dataset.favoriteId=entry.id;
-   const arrow=shot.target&&shot.target!==shot.striker?' → '+describe(shot.target):'';
-   title.textContent=describe(shot.striker)+arrow;
+   const launch=button('',()=>{
+    if(openBlocked||!allowedOpen())return;
+    dialog.close();play(structuredClone(shot));
+   });
+   title.textContent=titleFor(shot.favoriteResult);
+   launch.className='labFavoriteShotPlay';
+   launch.setAttribute('aria-label','Выполнить: '+title.textContent);
+   outcomeTitles.set(entry.id,{title,control:launch});
+   const diagram=preview(shot);diagram.classList.add('labFavoriteShotPreview');diagram.setAttribute('aria-hidden','true');
+   actions.className='labFavoriteShotActions';
    time.textContent=new Date(entry.savedAt).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
    const hand=shot.execution.handThrow;
    info.textContent=hand?'Бросок рукой · '+Math.hypot(hand.vx,hand.vy).toLocaleString('ru-RU',{maximumFractionDigits:2})+' м/с':
@@ -95,16 +131,18 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
     actions.append(focusButton,button('Отмена',()=>{confirm=null;say('');render(entry.id,'remove');}));
     say('Удалить этот удар из избранного?');
    }else{
-    const play=button('▶ Slow Mo',()=>{
+    const slow=button('▶ Slow Mo',()=>{
      if(openBlocked||!allowedOpen())return;
      dialog.close();replay(structuredClone(shot));
     });
     focusButton=button('Удалить',()=>{confirm=entry.id;render(entry.id,'confirm');});
-    actions.append(play,focusButton);
+    actions.append(slow,focusButton);
    }
-   card.append(title,time,info,actions);list.append(card);
+   const details=document.createElement('div');details.className='labFavoriteShotDetails';
+   details.append(title,time,info,actions);card.append(details,diagram,launch);list.append(card);
    if(entry.id===focusId&&(['remove','confirm'].includes(focusOp)))focusButton.focus();
   }
+  const version=generation;queueMicrotask(()=>void inspectLegacy(version));
  }
  star.onclick=()=>{
   if(openBlocked||!allowedOpen()||dialog.open)return;
@@ -121,11 +159,11 @@ export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,
  sync();
  return {
   controls:wrap,
-  recordReplayContact(historyId,contact){
+  recordOutcome(historyId,contact,outcome){
    if(!historyId)return;
    const index=entries.findIndex(entry=>entry.shot?.historyId===historyId);
    if(index<0)return;
-   const entry=structuredClone(entries[index]);entry.shot.replayContact=structuredClone(contact);
+   const entry=structuredClone(entries[index]);entry.shot.replayContact=structuredClone(contact);entry.shot.favoriteResult=outcome;
    const next=entries.slice();next[index]=entry;
    if(saveWorkspace(storage,FAVORITE_SHOTS_KEY,next)){entries=next;sync();}
   },

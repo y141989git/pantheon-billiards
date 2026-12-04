@@ -71,3 +71,19 @@ test('identified simulation-time removal is deterministic and prevents later con
  assert.deepEqual(dynamic.balls,preset.balls);
  assert.deepEqual(dynamic.events,preset.events);
 });
+
+import {tableCueLiftPose,TABLE_CUE_LIFT_SECONDS} from '../cue-table-visual.js';
+
+test('cue lift pivots at the rear before the grip rises and retreats',()=>{
+ const tip=[500,220],rear=[200,220],scale=200;
+ const start=tableCueLiftPose(tip,rear,0,scale);
+ const early=tableCueLiftPose(tip,rear,TABLE_CUE_LIFT_SECONDS*.25,scale);
+ const later=tableCueLiftPose(tip,rear,TABLE_CUE_LIFT_SECONDS*.85,scale);
+ assert.deepEqual(start.tip,tip);
+ assert.deepEqual(early.rear,rear);
+ assert.ok(early.tip[1]<tip[1]-3);
+ assert.equal(early.opacity,1);
+ assert.ok(later.rear[0]<rear[0]&&later.rear[1]<rear[1]);
+ assert.ok(later.opacity<.6);
+ assert.equal(tableCueLiftPose(tip,rear,TABLE_CUE_LIFT_SECONDS,scale).opacity,0);
+});

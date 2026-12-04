@@ -1,4 +1,4 @@
-"""Favorite launch snapshot persists outside the shot ring, and does not restore the board."""
+"""Favorite cards restore exact launches; Slow Mo leaves the live board alone."""
 from playwright.sync_api import expect
 
 
@@ -27,6 +27,10 @@ def check_lab_favorite_shots(browser,url):
         save.click()
         expect(save).to_have_text("В избранном")
         expect(save).to_be_disabled()
+        page.locator("#labSpeedMode").evaluate("el=>el.checked=true")
+        table.focus()
+        page.keyboard.press("Space")
+        page.locator("#labSpeedMode").evaluate("el=>el.checked=false")
         expect(star).to_be_enabled(timeout=22000)
         shot=page.evaluate("""() => {
           const history=JSON.parse(localStorage.getItem('pantheon-shots-v1')||'[]');
@@ -35,6 +39,7 @@ def check_lab_favorite_shots(browser,url):
           if(JSON.stringify(entries[0].shot)!==JSON.stringify(history[0].before))throw Error('actual execution differs');
           return entries[0].shot;
         }""")
+        original_after=page.evaluate("JSON.parse(localStorage.getItem('pantheon-shots-v1'))[0].after.layout")
         assert shot["reality"]=="realistic" and shot["execution"]["seed"] is not None
         assert shot["execution"]["angle"] != shot["heading"] or shot["execution"]["power"] != shot["power"]
 
@@ -45,6 +50,11 @@ def check_lab_favorite_shots(browser,url):
           const next=Array.from({length:10},(_,i)=>({...entry,before:{...entry.before,historyId:'later-'+i}}));
           localStorage.setItem(k,JSON.stringify(next));
         }""")
+        page.evaluate("""() => {
+          const k='onbill-favorite-shots-v1', e=JSON.parse(localStorage.getItem(k));
+          delete e[0].shot.favoriteResult;
+          localStorage.setItem(k,JSON.stringify(e));
+        }""")
         page.reload()
         expect(star).to_have_attribute("data-count","1")
         live=page.locator("#lab-cue").get_attribute("transform")
@@ -53,6 +63,11 @@ def check_lab_favorite_shots(browser,url):
         expect(modal).to_have_count(1)
         expect(modal.locator("[data-favorite-id]")).to_have_count(1)
         expect(modal).to_contain_text("Реалистичный")
+        card=modal.locator("[data-favorite-id]")
+        expect(card.locator(".labFavoriteShotPreview")).to_be_visible()
+        expect(card.locator(".labFavoriteShotPreview circle")).to_have_count(6+len(shot["layout"]))
+        expect(card.locator("strong")).to_have_text("Без забития",timeout=12000)
+        assert card.locator(".labFavoriteShotPreview").bounding_box()["x"]>card.locator("strong").bounding_box()["x"]
         modal.get_by_role("button",name="Slow Mo").click()
         expect(modal).to_be_hidden()
         expect(table).to_have_attribute("data-replay-phase","setup")
@@ -65,6 +80,21 @@ def check_lab_favorite_shots(browser,url):
         assert page.locator("#lab-cue").get_attribute("transform")==live
         assert page.evaluate("localStorage.getItem('pantheon-shots-v1')")==history
 
+        star.click()
+        card.locator(".labFavoriteShotPreview").click(position={"x":12,"y":12},force=True)
+        expect(modal).to_be_hidden()
+        expect(page.locator("#labStatus")).to_contain_text("Избранный удар · Начальная скорость",timeout=12000)
+        expect(table).not_to_have_attribute("data-replay-phase","flight")
+        # Advance the remaining rollout through the game's own fast mode.
+        page.locator("#labSpeedMode").evaluate("el=>el.checked=true")
+        table.focus()
+        page.keyboard.press("Space")
+        page.locator("#labSpeedMode").evaluate("el=>el.checked=false")
+        expect(star).to_be_enabled(timeout=22000)
+        replayed=page.evaluate("JSON.parse(localStorage.getItem('pantheon-shots-v1')).at(-1)")
+        assert replayed["before"]["layout"]==shot["layout"]
+        assert replayed["before"]["execution"]==shot["execution"]
+        assert replayed["after"]["layout"]==original_after
         star.click()
         modal.get_by_role("button",name="Удалить",exact=True).click()
         modal.get_by_role("button",name="Отмена",exact=True).click()
