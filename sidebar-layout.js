@@ -100,8 +100,10 @@ export function mountSidebar(root,{dockCut,openAppearance}){
   const kind=select.dataset.sidebarChoice;
   const buttons=[...document.querySelectorAll(kind==='cloth'?'[data-cloth]':kind==='rail'?'[data-rail-theme]':'input[name=labCueFinish]')];
   buttons.forEach((b,i)=>select.add(new Option(b.getAttribute('aria-label')??b.closest('label')?.textContent.trim()??b.textContent.trim(),String(i))));
+  if(kind==='cloth'){const custom=new Option('Свой цвет','custom');custom.disabled=true;select.add(custom);}
   const update=()=>{
-   select.value=String(buttons.findIndex(b=>b.tagName==='INPUT'?b.checked:b.getAttribute('aria-pressed')==='true'));
+   const active=buttons.findIndex(b=>b.tagName==='INPUT'?b.checked:b.getAttribute('aria-pressed')==='true');
+   select.value=active<0&&kind==='cloth'?'custom':String(active);
    if(kind!=='cue')select.parentElement.hidden=get('labClassicFinishes').hidden;
   };
   select.addEventListener('change',()=>{buttons[Number(select.value)]?.click();sync();});
