@@ -7,6 +7,9 @@ import {READY_VARIANTS,planReadyVariant,variantScene,verifyReadyVariant} from '.
 import {variantSeeds} from '../ready-variant-seeds.js';
 import {normalizePracticeHistory,rememberPracticePosition} from '../practice-layout.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
+import {POCKET_PROFILE_ORDER,pocketProfileParams} from '../pocket-profiles.js';
+import {makePocketDrop,pocketDropFrame} from '../pocket-drop.js';
+import {field,scale,pocketVisualGeometry} from '../table.js';
 import {firstAimContact,makeWorld,MODEL,run,strike} from '../physics-russian.js';
 import {keys} from '../exercises.js';
 
@@ -55,6 +58,37 @@ test('authored pair recipes pot the intended ball in both equipment sets; half-b
     const [x,y]=w.events.find(e=>e.kind==='ball').centers.cue;
     assert.ok(Math.hypot(w.balls[0].x-x,w.balls[0].y-y)<.005,d.id);
    }
+  }
+ }
+});
+
+test('iron drill contrasts hard rear-rim contact with a soft drop along exactly the same line',()=>{
+ const coords=b=>[field.x+b.x*scale*1000,field.y+b.y*scale*1000];
+ for(const ballSet of ['super-pro-67','premier-68'])for(const profile of POCKET_PROFILE_ORDER){
+  const c={...defaults(ballSet),...pocketProfileParams(profile)};
+  const s=planReadyInsertion('iron-finish',c,[],keys);
+  const {heading,vertical,side,power}=s.preset;
+  assert.equal(power,4.5);assert.equal(side,0);assert.equal(s.pocket,'TR');
+  let priorDepth;
+  for(const force of [1,power]){
+   const w=makeWorld(s.added,c);
+   strike(w,'cue',heading,force,vertical,side);run(w);
+   const p=w.pockets.find(p=>p.id===s.pocket),pot=w.events.filter(e=>e.kind==='pocket');
+   assert.equal(pot.length,1);const [event]=pot;
+   assert.deepEqual(event.ids,['one']);assert.equal(event.pocket,p.id);
+   assert.equal(event.iron,force===power);
+   assert.ok(!w.events.some(e=>e.kind==='jaw'&&e.ids.includes('one')));
+   const d=makePocketDrop(event,p,coords,.25,0,c.radius,pocketVisualGeometry(p.id,c));
+   if(force!==power){priorDepth=event.captureDepth;assert.equal(d.hold,0);continue;}
+   assert.ok(event.captureDepth>priorDepth);
+   assert.ok(Math.abs(event.backWallDepth-(p.depth-c.radius))<1e-10);
+   assert.ok(d.travel>0);
+   const approach=pocketDropFrame(d,d.travel/2),rim=pocketDropFrame(d,d.travel);
+   const falling=pocketDropFrame(d,d.travel+d.hold+d.fall/2);
+   assert.ok(approach.phase==='approach'&&approach.scale===1&&approach.opacity===1&&!approach.clip);
+   assert.ok(rim.phase==='iron'&&rim.scale===1&&rim.opacity===1&&!rim.clip);
+   assert.deepEqual(rim.point,d.wall);
+   assert.ok(falling.phase==='sink'&&falling.scale<1&&falling.opacity<1&&!falling.clip);
   }
  }
 });

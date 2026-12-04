@@ -1,5 +1,5 @@
 import {READY_VARIANTS,readyVariantPreview} from './ready-variants.js?v=212-random';
-import {cutAim,firstAimContact,pocketGeometry} from './physics-russian.js?v=184';
+import {cutAim,firstAimContact,MAX_POWER,pocketGeometry} from './physics-russian.js?v=184';
 import {straightSetup} from './straight-setups.js?v=155';
 import {frenchSpinPosition} from './french-spin.js?v=155';
 
@@ -28,6 +28,13 @@ function french(c,corner){
  const s=frenchSpinPosition(c.ballSet,corner);
  return {balls:s.layout,preset:{heading:s.angle,power:s.power,vertical:s.vertical,side:s.side},pocket:corner,kind:'self'};
 }
+// Aim directly through the mouth of a corner, without relying on jaw
+// deflection or rubber compression. The softer control uses the same line.
+function ironFinish(c){
+ const p=pocketGeometry(c).find(p=>p.id==='TR');
+ const onAxis=distance=>[p.x-distance*p.nx,p.y-distance*p.ny];
+ return pair(onAxis(.80),onAxis(.23),Math.atan2(p.ny,p.nx),MAX_POWER,-.23,0,p.id);
+}
 const chaotic={balls:[[.46,.65],[.97,1.32],[1.59,.31],[2.18,1.08],[2.78,.44],[3.06,1.43]].map(([x,y])=>point(x,y))};
 const card=(id,title,copy,make,variant=null)=>({id,title,copy,make,variant});
 export const readyCards=Object.freeze([
@@ -36,6 +43,7 @@ export const readyCards=Object.freeze([
  card('scatter','Любая позиция','Случайная расстановка и разное число шаров, без готового удара',()=>chaotic,'scatter'),
  card('straight-middle','Прямой в середину','В лоб, без бокового винта',c=>straight(c,'middle-up')),
  card('straight-corner','Прямой в угол','В лоб, цель — верхний левый угол',c=>straight(c,'corner-left')),
+ card('iron-finish','На забой · под железо','Сила 4,5 в угол. В Slow Mo виден удар о дальнюю стенку; сравните с силой 1,0.',ironFinish),
  card('half-top','Свояк в полшара','Верхняя средняя, лёгкий накат',c=>half(c,0)),
  card('half-bottom','Свояк в полшара · зеркально','Нижняя средняя, лёгкий накат',c=>half(c,1)),
  card('stop-top','Клапштос · ближний','Короткий прямой удар в верхнюю среднюю',()=>pair(...stops[0])),
