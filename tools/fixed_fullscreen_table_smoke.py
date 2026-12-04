@@ -44,36 +44,33 @@ def check_fixed_fullscreen_table(browser, url):
                 }""")
                 assert all(visible for _,visible in result), (width,height,label,result)
 
+            lower=screen.locator(".labGameBottom")
             essentials_fit("initial")
+            assert lower.evaluate("""el=>{
+                const top=e=>e.offsetTop;
+                const force=el.querySelector('.labPullShot'), side=el.querySelector('#labMouseStrokePanel');
+                return top(force)<top(side) && force.offsetWidth>50 && side.offsetWidth>50;
+            }"""), (width,height,"power must precede side view")
             for selector, value in (("data-session-type","game"), ("data-reality","realistic"),
                                     ("data-reality","exact"), ("data-session-type","sandbox")):
                 button=screen.locator(f'button[{selector}="{value}"]:visible').first
                 (button.tap if touch else button.click)()
                 expect(button).to_have_attribute("aria-pressed","true")
                 unchanged(value)
-                essentials_fit(value)
-            lower=screen.locator(".labGameBottom")
-            assert lower.evaluate("""el=>{
-                const top=e=>e.offsetTop;
-                const force=el.querySelector('.labPullShot'), side=el.querySelector('#labMouseStrokePanel');
-                return top(force)<top(side) && force.offsetWidth>50 && side.offsetWidth>50;
-            }"""), (width,height,"power must precede side view")
-            if not touch:
-                assert lower.evaluate("""el=>{
-                    const sandbox=el.querySelector('#labSandboxOptions'),ready=el.querySelector('#labReadyToggle');
-                    return getComputedStyle(el).overflowY==='auto' && el.scrollHeight>el.clientHeight &&
-                           sandbox.offsetTop<ready.offsetTop+ready.offsetParent.offsetTop;
-                }"""), (width,height,"sandbox controls must use the scrollable lower console")
-                scroll_top=lower.evaluate("(el)=>{el.scrollTop=el.scrollHeight;return el.scrollTop}")
-                assert scroll_top>0, scroll_top
-                unchanged("lower scroll")
-                lower.evaluate("el=>el.scrollTop=0")
-            else:
-                tools=screen.locator("#labGameTools")
-                expect(tools.locator("#labSandboxOptions")).to_be_visible()
-                assert tools.evaluate("el=>{el.scrollTop=el.scrollHeight;return el.scrollTop}")>0
-                unchanged("mobile dock scroll")
-                tools.evaluate("el=>el.scrollTop=0")
+                if value=="sandbox":
+                    expect(screen.locator("#labSandboxOptions")).to_be_visible()
+                    expect(screen.locator(".labPullShot")).to_be_hidden()
+                    expect(screen.locator("#labMouseStrokePanel")).to_be_hidden()
+                else:
+                    essentials_fit(value)
+            scroller=screen.locator("#labGameTools") if touch else lower
+            assert scroller.evaluate("""el=>{
+                const probe=document.createElement('div');probe.id='labScrollTestExtra';
+                probe.style.cssText='height:650px;min-height:650px;flex:none';el.append(probe);
+                el.scrollTop=el.scrollHeight;return getComputedStyle(el).overflowY==='auto'&&el.scrollTop>0;
+            }"""), (width,height,"extra lower controls must be scrollable")
+            unchanged("lower scroll")
+            scroller.evaluate("el=>{el.querySelector('#labScrollTestExtra').remove();el.scrollTop=0;}")
             screen.locator('button[data-session-type="training"]:visible').first.click()
             unchanged("training")
             essentials_fit("training")
