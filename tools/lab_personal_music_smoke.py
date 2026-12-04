@@ -90,7 +90,7 @@ def check_lab_personal_music(browser,url):
         snap_switch=panel.get_by_role("checkbox",name="Щелчки пальцами после забития")
         effect.uncheck()
         expect(snap_switch).to_be_disabled()
-        with page.expect_request("**/assets/pocket-snaps.mp3"):
+        with page.expect_request("**/assets/pocket-snaps-five.mp3"):
             panel.get_by_role("button",name="Прослушать щелчки пальцами").click()
         expect(effect).not_to_be_checked()
         expect(snap_switch).not_to_be_checked()
