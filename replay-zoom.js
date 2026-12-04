@@ -151,16 +151,16 @@ export function pinnedContactFrame(marker,anchor,radius){
  return {...marker,center:shift(marker.center),centers:Object.fromEntries(Object.entries(marker.centers).map(([id,p])=>[id,shift(p)]))};
 }
 
-export function firstReplayImpact(events,striker,radius=.0335,start=0){
+export function firstReplayImpact(events,striker,radius=.0335,start=0,radii=null){
  for(let i=start;i<(events?.length??0);i++){
   const e=events[i];
   if(e.kind!=='ball'||!Number.isFinite(e.time)||!finitePoint(pos(e)))continue;
   const ids=e.ids??[];
   if(striker&&ids.length&&!ids.includes(striker))continue;
   const target=ids.find(id=>id!==striker),a=e.centers?.[striker],b=e.centers?.[target],v=e.before?.[striker];
-  const speed=v&&Math.hypot(v.vx,v.vy);
-  const fraction=finitePoint(a)&&finitePoint(b)&&speed>.01&&radius>0?
-   Math.max(0,1-Math.abs(v.vx*(b[1]-a[1])-v.vy*(b[0]-a[0]))/(speed*2*radius)):null;
+  const speed=v&&Math.hypot(v.vx,v.vy),touch=(radii?.[striker]??radius)+(radii?.[target]??radius);
+  const fraction=finitePoint(a)&&finitePoint(b)&&speed>.01&&touch>0?
+   Math.max(0,1-Math.abs(v.vx*(b[1]-a[1])-v.vy*(b[0]-a[0]))/(speed*touch)):null;
   const centers=Object.fromEntries(ids.filter(id=>finitePoint(e.centers?.[id])).map(id=>[id,[...e.centers[id]]]));
   return {kind:'contact',center:pos(e),points:Object.values(centers),centers,time:e.time,
    target,targetSpeed:e.before?.[target]?Math.hypot(e.before[target].vx,e.before[target].vy):null,
@@ -178,12 +178,12 @@ export function replayZoomCameras(){
  return (world,review=null,hasDrop=()=>false,options={})=>{
   if(activeWorld!==world||cursor>(world?.events.length??0)){
    activeWorld=world;impact=null;planned=null;cursor=0;pocketCamera(null);
-   if(world)planned=options.firstContact??firstReplayImpact(options.events,options.shot?.striker,world.c?.radius);
+   if(world)planned=options.firstContact??firstReplayImpact(options.events,options.shot?.striker,world.c?.radius,0,options.radii);
   }
   if(!world)return empty;
   const shot=options.shot;
   if(!impact&&cursor<world.events.length){
-   impact=firstReplayImpact(world.events,shot?.striker,world.c?.radius,cursor);
+   impact=firstReplayImpact(world.events,shot?.striker,world.c?.radius,cursor,options.radii);
    cursor=world.events.length;
   }
   const time=world.time;

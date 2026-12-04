@@ -133,3 +133,15 @@ test('time rewind or a new shot does not transfer tracked side spin to plain rol
  b.wz=0;world.time=.1;effect.paint(world,true);
  assert.equal(node.attrs.display,'none');
 });
+
+test('mixed replay arrows use each recorded ball radius for the SVG and angular speed',()=>{
+ const {svg,effect}=spinLayer(['cue','one']);
+ const cue={id:'cue',x:10,y:15,vx:.4,vy:0,rx:0,ry:0,wz:.2,radius:.028575};
+ const one={...cue,id:'one',radius:.034};
+ effect.paint({running:true,balls:[cue,one],c:{radius:.0335},time:0},true);
+ const [small,large]=svg.children[0].children;
+ const arcRadius=node=>Number(node.children[1].attrs.d.match(/ A ([0-9.]+)/)[1]);
+ assert.equal(arcRadius(small),Number((cue.radius*200*1.42).toFixed(2)));
+ assert.equal(arcRadius(large),Number((one.radius*200*1.42).toFixed(2)));
+ assert.ok(Number(small.attrs['data-spin-rpm'])>Number(large.attrs['data-spin-rpm']));
+});
