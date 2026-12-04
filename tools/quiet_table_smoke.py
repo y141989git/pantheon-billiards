@@ -54,6 +54,49 @@ def check_phone_aim_keys(page):
     page.locator("#labCenter").evaluate("el=>el.click()")
 
 
+def check_phone_lanes(page):
+    assert page.locator("#labQuietActions").evaluate('''actions=>{
+        const rotated=getComputedStyle(actions.closest('#labPanel')).getPropertyValue('--lab-rotated').trim()==='1';
+        const b=id=>{
+            const e=actions.querySelector('#'+id),r=e.getBoundingClientRect();
+            return {x:rotated?r.top:r.left,y:rotated?innerWidth-r.right:r.top,
+                width:rotated?r.height:r.width,height:rotated?r.width:r.height,
+                fits:e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1};
+        };
+        const lane=ids=>{
+            const a=ids.map(b);
+            return a.every((r,i)=>r.width>=39&&r.height>25&&r.fits&&
+                Math.abs(r.x-a[0].x)<1&&Math.abs(r.width-a[0].width)<1&&
+                (!i||a[i-1].y+a[i-1].height<=r.y+1));
+        };
+        return lane(['labQuietClose','labQuietMenu','labQuietModes','labQuietRight','labPhoneAimRight','labPhoneAimLeft','labStrike'])
+         &&lane(['labQuietGuides','labQuietBack','labQuietForward','labQuietReplay','labQuietBottom','labPhoneTipOpen'])
+         &&parseFloat(getComputedStyle(actions.querySelector('#labStrike')).borderRadius)<12;
+    }''')
+    board=page.locator("#labTable")
+    board.evaluate("el=>Promise.allSettled(el.parentElement.getAnimations().map(a=>a.finished))")
+    before=board.bounding_box()
+    trigger=page.locator("#labQuietModes")
+    popup=page.locator("#labPhoneModes")
+    for mode in ["game","sandbox","training"]:
+        trigger.tap()
+        expect(trigger).to_have_attribute("aria-expanded","true")
+        expect(popup).to_be_visible()
+        option=popup.locator(f'[data-session-type="{mode}"]')
+        option.tap()
+        expect(popup).to_be_hidden()
+        expect(option).to_have_attribute("aria-pressed","true")
+        after=board.bounding_box()
+        assert all(abs(after[k]-before[k])<1 for k in before),(mode,before,after)
+    striker=page.locator("#labStriker")
+    assert striker.evaluate('''e=>{
+        const color=document.querySelector('#lab-'+CSS.escape(e.value))?.dataset.matchColor;
+        const ball=document.querySelector('#labPhoneTipOpen svg circle');
+        return !!color&&ball.getAttribute('fill')==='url(#lab-'+color+')';
+    }''')
+
+
+
 def check_quiet_table(browser, url):
     for w,h,touch in [(1440,900,False),(390,844,True),(844,390,True)]:
         page=browser.new_page(viewport={"width":w,"height":h},is_mobile=touch,has_touch=touch)
@@ -153,11 +196,10 @@ def check_quiet_table(browser, url):
             initial_position=page.locator("#lab-"+initial_striker).get_attribute("transform")
             if touch:
                 page.locator("#labQuietBottom").tap()
-                round_strike=page.locator("#labQuietStrike #labStrike")
-                expect(round_strike).to_be_visible()
-                expect(round_strike).to_have_text("Удар")
-                round_rect=round_strike.bounding_box()
-                assert abs(round_rect["width"]-round_rect["height"])<1
+                compact_strike=page.locator("#labQuietStrike #labStrike")
+                expect(compact_strike).to_be_visible()
+                expect(compact_strike).to_have_text("Удар")
+                assert compact_strike.evaluate("e=>parseFloat(getComputedStyle(e).borderRadius)<=9")
                 page.locator("#labQuietBottom").tap()
                 strike=console.locator("#labStrike")
                 expect(strike).to_be_visible()
@@ -218,5 +260,25 @@ def check_quiet_table(browser, url):
                 page.reload()
                 expect(panel).to_have_attribute("data-floor-cover","wine")
             assert not errors,errors
+        finally:
+            page.close()
+
+def check_phone_side_layout(browser,url):
+    for w,h in [(667,375),(844,390),(390,844),(640,320)]:
+        page=browser.new_page(viewport={"width":w,"height":h},has_touch=True,is_mobile=True,service_workers="block")
+        try:
+            page.goto(url+"#lab")
+            page.locator("#labFullscreen").tap()
+            nav=page.locator("#labGameTools>.labGameTop .labGameNav")
+            expect(nav.locator("button:visible")).to_have_count(5)
+            assert nav.evaluate('''nav=>{
+                const buttons=[...nav.querySelectorAll('button')].filter(e=>e.offsetWidth>0);
+                const bounds=nav.getBoundingClientRect();
+                return buttons.every(e=>{const r=e.getBoundingClientRect();return e.offsetHeight===buttons[0].offsetHeight&&
+                  e.scrollWidth<=e.clientWidth+1&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&
+                  r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5;});
+            }'''),(w,h)
+            page.locator("#labQuietToggleMobile").tap()
+            check_phone_lanes(page)
         finally:
             page.close()

@@ -56,7 +56,7 @@ from training_tray_smoke import check_training_tray
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from whole_controls_scroll_smoke import check_whole_controls_scroll
-from quiet_table_smoke import check_quiet_table
+from quiet_table_smoke import check_phone_side_layout, check_quiet_table
 from quiet_ipad_smoke import check_quiet_ipad, check_quiet_touch_stroke
 from table_zoom_smoke import check_table_zoom
 from theme_palettes_smoke import check_theme_palettes
@@ -1258,6 +1258,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_whole_controls_scroll(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quiet_table(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_phone_side_layout(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quiet_ipad(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quiet_touch_stroke(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_zoom(browser, f"http://127.0.0.1:{server.server_port}/")

@@ -1134,7 +1134,7 @@ svg.addEventListener('pointerdown',e=>{
 svg.addEventListener('pointermove',e=>{if(!markDrag||markDrag.id!==e.pointerId)return;consume(e);const p=markPoint(e),d=markDrag;if(d.creation)return;const m=marks[markSelected];if(!m)return;if(d.corner<0){const a=d.original.a,b=d.original.b,dx=clamp(p[0]-d.p[0],field.x-Math.min(a[0],b[0]),field.x+field.w-Math.max(a[0],b[0])),dy=clamp(p[1]-d.p[1],field.y-Math.min(a[1],b[1]),field.y+field.h-Math.max(a[1],b[1]));m.a=[a[0]+dx,a[1]+dy];m.b=[b[0]+dx,b[1]+dy];}else if(m.kind!=='zone'){m[d.corner===0?'a':'b']=p;}else{const opposite=markCorners(d.original)[(d.corner+2)%4];m.a=opposite;m.b=p;}draw();},true);
 svg.addEventListener('pointerup',e=>{if(!markDrag||markDrag.id!==e.pointerId)return;consume(e);const d=markDrag,p=markPoint(e);markDrag=null;if(d.creation&&(d.hadStart||Math.hypot(p[0]-d.p[0],p[1]-d.p[1])>4)){if(marks.length<100&&Math.hypot(p[0]-markStart[0],p[1]-markStart[1])>4){marks.push({kind:markMode,color:$('labMarkColor').value,a:markStart,b:p});markSelected=marks.length-1;markMode='select';}markStart=null;}draw();},true);
 svg.addEventListener('pointercancel',e=>{if(markDrag){consume(e);markDrag=null;markStart=null;draw();}},true);
-const popupTriggers={labPhoneModes:['labPhoneModesToggle'],labReadyPositions:['labReadyToggle','labReadyAll'],labStrokeDetails:['labStrokeMenuButton'],labClothMenu:['labClothToggle','labSidebarAppearanceMore'],labExtras:['labSettingsToggle','labMenuToggle'],labHotkeys:['labQuickKeys','labSettingsKeys']};
+const popupTriggers={labPhoneModes:['labPhoneModesToggle','labQuietModes'],labReadyPositions:['labReadyToggle','labReadyAll'],labStrokeDetails:['labStrokeMenuButton'],labClothMenu:['labClothToggle','labSidebarAppearanceMore'],labExtras:['labSettingsToggle','labMenuToggle'],labHotkeys:['labQuickKeys','labSettingsKeys']};
 function closePopup(id){$(id).hidden=true;for(const key of popupTriggers[id]??[])$(key).setAttribute('aria-expanded','false');}
 function closeSettingsPopups(except=null){for(const id of Object.keys(popupTriggers))if(id!==except)closePopup(id);}
 function positionDeskControlPopup(id){
@@ -1279,7 +1279,7 @@ $('labReadyPositions').addEventListener('click',e=>{
  if(e.target.closest?.('#labPyramid,#labExercises,#labRandomSelf,#labRandomObject,#labPhotoPosition,#labPositionArchive,[data-french-spin],[data-straight-setup]'))closePopup('labReadyPositions');
 });
 document.addEventListener('pointerdown',e=>{if($('labPanel').hidden)return;const target=e.target;if(!(target instanceof Node))return;for(const [id,triggers] of Object.entries(popupTriggers)){if(!$(id).hidden&&!$(id).contains(target)&&!triggers.some(key=>$(key).contains(target)))closePopup(id);}if(!$('labAnchorMenu').hidden&&!$('labAnchorMenu').contains(target))$('labAnchorClose').click();if(!$('labExercisePicker').hidden&&!$('labExercisePicker').contains(target)&&!$('labExercises').contains(target))$('labExercisePicker').hidden=true;if($('labPanel').classList.contains('toolsOpen')&&!$('labGameTools').contains(target)&&!$('labToolsToggle').contains(target))compactTools(false);},true);
-document.addEventListener('keydown',e=>{if($('labPanel').hidden||e.key!=='Escape')return;if(tableStroke){e.preventDefault();e.stopImmediatePropagation();stopTableStroke();return;}if(spaceCharge){e.preventDefault();e.stopImmediatePropagation();cancelCharge(true);draw();$('labStatus').textContent='Набор силы отменён.';return;}const open=Object.keys(popupTriggers).filter(id=>!$(id).hidden);if(!open.length)return;e.preventDefault();e.stopImmediatePropagation();const fromModes=open.includes('labPhoneModes');closeSettingsPopups();(fromModes?$('labPhoneModesToggle'):svg).focus({preventScroll:true});},true);
+document.addEventListener('keydown',e=>{if($('labPanel').hidden||e.key!=='Escape')return;if(tableStroke){e.preventDefault();e.stopImmediatePropagation();stopTableStroke();return;}if(spaceCharge){e.preventDefault();e.stopImmediatePropagation();cancelCharge(true);draw();$('labStatus').textContent='Набор силы отменён.';return;}const open=Object.keys(popupTriggers).filter(id=>!$(id).hidden);if(!open.length)return;e.preventDefault();e.stopImmediatePropagation();const fromModes=open.includes('labPhoneModes');if(fromModes)closePhoneModes();closeSettingsPopups();if(!fromModes)svg.focus({preventScroll:true});},true);
 // F switches the CSS desk. The adjacent button controls native fullscreen separately.
 let immersive=false,returnScroll=0,tableOwnsFullscreen=false;
 const deskMenu=$('labFocusMenu'),deskArrow=$('labRevealHeader'),deskMenuOpen=$('labFocusMenuOpen');
@@ -1886,7 +1886,7 @@ function syncGuideMode(){
  const active=$('labGuides').checked?guideMode:'off';
  for(const select of guideSelectors)if(select.value!==active)select.value=active;
  const titles={off:'выкл.',short:'короткие',full:'полные'};
- quietGuides.textContent='Стрелки: '+titles[active];
+ quietGuides.replaceChildren(document.createTextNode('Стрелки '),Object.assign(document.createElement('small'),{textContent:titles[active]}));
  quietGuides.setAttribute('aria-label','Стрелки: '+titles[active]+'. Переключить режим');
  quietRoot.dataset.guideMode=active;
 }
@@ -1979,7 +1979,7 @@ function setQuietTable(on){
  clearCueTransfer();
  if(spaceCharge)cancelCharge(true);
  closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);
- quietTable=on;boardZoom?.sync();quietRoot.classList.toggle('labQuiet',on);arrangeQuietCommands();syncQuietPins();
+ quietTable=on;syncPhoneModesHost();boardZoom?.sync();quietRoot.classList.toggle('labQuiet',on);arrangeQuietCommands();syncQuietPins();
  // Switching to focus mode lifts any cue left from a finished shot. A cue
  // still participating in a running world is never removed retroactively.
  if(on&&!world&&parkedTableCue){
@@ -1997,7 +1997,7 @@ function setQuietTable(on){
  scheduleBoardScale();svg.focus({preventScroll:true});draw();
 }
 for(const id of ['labQuietToggle','labQuietToggleMobile'])$(id).onclick=()=>setQuietTable(true);
-$('labQuietMenu').onclick=()=>deskMenuOpen.click();
+$('labQuietMenu').onclick=()=>{closePopup('labPhoneModes');deskMenuOpen.click();};
 $('labQuietClose').onclick=()=>exitImmersive();
 $('labQuietBack').onclick=()=>$('labShotBack').click();
 $('labQuietForward').onclick=()=>$('labShotForward').click();
@@ -2315,6 +2315,15 @@ deskBottom.addEventListener('wheel',event=>{
  }));
 },{passive:false});
 const phoneDock=$('labLandscapeDock'),phoneModes=$('labPhoneModes'),phoneToggle=$('labPhoneModesToggle');
+const phoneModesHome=document.createComment('phone-modes-home'),quietModesToggle=$('labQuietModes');
+phoneModes.before(phoneModesHome);
+let phoneModesInvoker=null;
+function syncPhoneModesHost(){
+ const inQuiet=phoneControlsActive&&quietTable;
+ if(inQuiet===(phoneModes.parentElement===$('labQuietActions')))return;
+ closePopup('labPhoneModes');
+ if(inQuiet)$('labQuietActions').append(phoneModes);else phoneModesHome.after(phoneModes);
+}
 const deskSoundTrigger=gameNav.querySelector('[data-lab-music]');
 const phoneGroups=[['.labToolbarSession','labPhoneSessionOptions'],['.labRealityModes','labPhonePhysicsOptions']].map(([selector,destination])=>{
  const node=$('labPanel').querySelector(selector),home=document.createComment('mode-home');
@@ -2324,7 +2333,7 @@ let phoneControlsActive=false,phoneScrollTop=0;
 const phoneTools=$('labGameTools');
 function syncPhoneControls(active){
  if(active===phoneControlsActive)return;
- phoneControlsActive=active;
+ phoneControlsActive=active;syncPhoneModesHost();
  phoneToggle.hidden=!active;
  if(active){
   for(const {node,destination} of phoneGroups)destination.append(node);
@@ -2335,14 +2344,15 @@ function syncPhoneControls(active){
   if(deskSoundTrigger.parentElement!==gameNav)gameNav.prepend(deskSoundTrigger);
  }
 }
-phoneToggle.onclick=()=>{
+phoneToggle.onclick=quietModesToggle.onclick=e=>{
+ phoneModesInvoker=e.currentTarget;if(e.currentTarget===quietModesToggle)closeDeskMenu();
  phoneScrollTop=phoneTools.scrollTop;
  togglePopup('labPhoneModes');
  if(!phoneModes.hidden)(phoneModes.querySelector('button[aria-pressed=true]:not(:disabled)')??$('labPhoneModesClose')).focus({preventScroll:true});
 };
 function closePhoneModes(){
  const previous=phoneScrollTop;
- closePopup('labPhoneModes');phoneToggle.focus({preventScroll:true});
+ closePopup('labPhoneModes');(phoneModesInvoker??phoneToggle).focus({preventScroll:true});
  if(phoneControlsActive)phoneTools.scrollTop=previous;
 }
 $('labPhoneModesClose').onclick=closePhoneModes;
@@ -3080,10 +3090,12 @@ function syncPhoneQuickAim(blocked,tip){
  for(const key of phoneAimKeys)key.disabled=blocked;
  phoneTipOpen.disabled=blocked;
  if(blocked&&!phoneTipPopup.hidden)closePhoneTip();
- const fill=$('labQuietTipPaint').getAttribute('fill');
+ const striker=$('labStriker').value,color=masterPaint(striker),dark=color==='burgundy';
  for(const surface of [phoneMini,phoneTipSurface]){
   const [ball,dot]=surface.querySelectorAll('circle');
-  ball.setAttribute('fill',fill);
+  ball.setAttribute('fill','url(#lab-'+color+')');ball.setAttribute('stroke',ballEdge[color]);
+  surface.querySelector('path').setAttribute('stroke',dark?'#fffdf4':'#131a1c');
+  dot.setAttribute('fill',dark?'#fffdf4':'#131a1c');
   dot.setAttribute('cx',50+44*tip.side);dot.setAttribute('cy',50-44*tip.vertical);
  }
  phoneTipSurface.setAttribute('aria-valuenow',Math.round(tip.side*100));
