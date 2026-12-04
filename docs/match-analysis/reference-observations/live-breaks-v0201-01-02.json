@@ -1,0 +1,567 @@
+{
+  "date_of_analysis": "2026-12-04",
+  "engine_sha": "c4b4fd7ffc04d0971738c01c515f9ad773b9499e",
+  "equipment": {
+    "ball_set": "super-pro-67",
+    "diameter_m": 0.067,
+    "mass_kg": 0.256
+  },
+  "columns": [
+    "local_pts_ms",
+    "x_px",
+    "y_px",
+    "x_m",
+    "y_m"
+  ],
+  "clock": "Local native WEBM frame PTS; 30 nominal FPS, source sampling has high-low motion increments. Continuously visible live break sequence in both cases; no independent one-second timer fit obtained in either exact interval. Replay speed not assigned. Times are not official player clocks.",
+  "cases": [
+    {
+      "match": 1,
+      "t0": 1577384,
+      "br": [
+        1577367,
+        1577400
+      ],
+      "rack": [
+        1577767,
+        1577833
+      ],
+      "windows": [
+        [
+          1577433,
+          1577567
+        ],
+        [
+          1577633,
+          1577767
+        ]
+      ],
+      "track": [
+        [
+          1577333,
+          1292.56,
+          433.29,
+          2.636700993108134,
+          0.586687520652666
+        ],
+        [
+          1577367,
+          1292.56,
+          433.29,
+          2.636700993108134,
+          0.586687520652666
+        ],
+        [
+          1577400,
+          1265.52,
+          435.59,
+          2.5634915809011303,
+          0.5931411689093863
+        ],
+        [
+          1577433,
+          1192.59,
+          439.5,
+          2.3661698585256667,
+          0.6043393791049119
+        ],
+        [
+          1577467,
+          1156.82,
+          442,
+          2.26946808544114,
+          0.6113999995026556
+        ],
+        [
+          1577500,
+          1085.19,
+          446.33,
+          2.075968953190929,
+          0.6237024509357808
+        ],
+        [
+          1577533,
+          1014.55,
+          450.57,
+          1.8853405175347349,
+          0.6357410207405944
+        ],
+        [
+          1577567,
+          980.1,
+          452.51,
+          1.7924443491949569,
+          0.641262902180729
+        ],
+        [
+          1577600,
+          910.76,
+          456.49,
+          1.6056062023725017,
+          0.6525716450054242
+        ],
+        [
+          1577633,
+          842.61,
+          460.54,
+          1.4221574796571714,
+          0.6640479516324879
+        ],
+        [
+          1577667,
+          808.09,
+          462.54,
+          1.3293040752500422,
+          0.669718130685186
+        ],
+        [
+          1577700,
+          741.07,
+          466.84,
+          1.1491638695297923,
+          0.6818415994238738
+        ],
+        [
+          1577733,
+          675.82,
+          470.58,
+          0.973947693309552,
+          0.6924320189396298
+        ],
+        [
+          1577767,
+          642.84,
+          472.51,
+          0.8854492099264907,
+          0.6978877504398265
+        ],
+        [
+          1577800,
+          578.64,
+          475.79,
+          0.7132952370967182,
+          0.7072176225552197
+        ]
+      ],
+      "base": [
+        2.636700993108134,
+        0.586687520652666
+      ],
+      "angle": 3.0790095493476226,
+      "video": [
+        {
+          "dt": 0.134,
+          "dist": 0.5749124338654652,
+          "speed": 4.290391297503471,
+          "sensitivity": [
+            4.145177219085696,
+            4.438068062488411
+          ]
+        },
+        {
+          "dt": 0.134,
+          "dist": 0.5377740220395759,
+          "speed": 4.013238970444596,
+          "sensitivity": [
+            3.872182176932703,
+            4.156758450523653
+          ]
+        }
+      ],
+      "participants": "Володин — Миронова",
+      "source_event": "BETBOOM League 2026, stage 3; documented archive break 26:15",
+      "calibration": "Native-camera homography in trajectories.json; nominal 3.5 x 1.75 m.",
+      "spin": null,
+      "heading_deg": 176.41425225809633,
+      "collision_evidence": "Rack pixel region starts changing at 1577800 and shows dispersed balls at 1577833. Separate local audio peak for cue impact is 1577405 ms; audio clock can lag image.",
+      "simulated": {
+        "match": 1,
+        "nominal": [
+          [
+            3,
+            {
+              "v": 3.5184795921875,
+              "similarWindows": [
+                3.290397092187485,
+                2.8979970921874836
+              ]
+            }
+          ],
+          [
+            3.5,
+            {
+              "v": 4.088151331250001,
+              "similarWindows": [
+                3.8600688312500053,
+                3.4676688312499824
+              ]
+            }
+          ],
+          [
+            4,
+            {
+              "v": 4.587516980078125,
+              "similarWindows": [
+                4.359597980078013,
+                3.967034480077926
+              ]
+            }
+          ],
+          [
+            4.5,
+            {
+              "v": 5.2427656226562505,
+              "similarWindows": [
+                5.014846622656135,
+                4.62244662265595
+              ]
+            }
+          ]
+        ],
+        "reference505": {
+          "v": 5.05,
+          "similarWindows": [
+            4.8220809999998915,
+            4.429680999999699
+          ]
+        },
+        "matchedEarly": {
+          "v": 4.518327376805246,
+          "similarWindows": [
+            4.290391294715585,
+            3.897844876805074
+          ]
+        },
+        "startExtremes": [
+          {
+            "v": 5.2427656226562505,
+            "similarWindows": [
+              4.981492622656123,
+              4.589092622655935
+            ]
+          },
+          {
+            "v": 5.2427656226562505,
+            "similarWindows": [
+              5.046238622656155,
+              4.653838622655964
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "match": 2,
+      "t0": 2505450,
+      "br": [
+        2505433,
+        2505467
+      ],
+      "rack": [
+        2505833,
+        2505867
+      ],
+      "windows": [
+        [
+          2505500,
+          2505633
+        ],
+        [
+          2505700,
+          2505833
+        ]
+      ],
+      "track": [
+        [
+          2505333,
+          1289.08,
+          646.36,
+          2.63606976744186,
+          1.170356589147287
+        ],
+        [
+          2505367,
+          1289,
+          646.28,
+          2.635852713178295,
+          1.170139534883721
+        ],
+        [
+          2505400,
+          1289.03,
+          646.24,
+          2.6359341085271315,
+          1.1700310077519378
+        ],
+        [
+          2505433,
+          1288.22,
+          646.1,
+          2.633736434108527,
+          1.1696511627906976
+        ],
+        [
+          2505467,
+          1256.33,
+          643.92,
+          2.5472131782945735,
+          1.163736434108527
+        ],
+        [
+          2505500,
+          1181.26,
+          639.33,
+          2.3435348837209307,
+          1.1512829457364344
+        ],
+        [
+          2505533,
+          1107.81,
+          634.32,
+          2.144251937984496,
+          1.13768992248062
+        ],
+        [
+          2505567,
+          1071.13,
+          632.27,
+          2.0447325581395353,
+          1.1321279069767443
+        ],
+        [
+          2505600,
+          998.82,
+          627.71,
+          1.848542635658915,
+          1.1197558139534884
+        ],
+        [
+          2505633,
+          926.9,
+          623.46,
+          1.6534108527131783,
+          1.1082248062015505
+        ],
+        [
+          2505667,
+          891.78,
+          620.88,
+          1.5581240310077518,
+          1.1012248062015504
+        ],
+        [
+          2505700,
+          821.63,
+          616.12,
+          1.3677945736434107,
+          1.08831007751938
+        ],
+        [
+          2505733,
+          751.8,
+          611.72,
+          1.178333333333333,
+          1.0763720930232559
+        ],
+        [
+          2505767,
+          718.17,
+          609.54,
+          1.0870891472868214,
+          1.070457364341085
+        ],
+        [
+          2505800,
+          649.01,
+          605.3,
+          0.8994457364341084,
+          1.058953488372093
+        ],
+        [
+          2505833,
+          582.3,
+          600.7,
+          0.7184496124031007,
+          1.0464728682170545
+        ]
+      ],
+      "base": [
+        2.63606976744186,
+        1.170356589147287
+      ],
+      "angle": -3.077079456416119,
+      "video": [
+        {
+          "dt": 0.133,
+          "dist": 0.6914659655793586,
+          "speed": 5.198992222401192,
+          "sensitivity": [
+            5.013959746374221,
+            5.387332969104855
+          ]
+        },
+        {
+          "dt": 0.133,
+          "dist": 0.6506913483137656,
+          "speed": 4.89241615273508,
+          "sensitivity": [
+            4.7135151981014305,
+            5.07462537804542
+          ]
+        }
+      ],
+      "participants": "Зверев — Володин",
+      "source_event": "BETBOOM League 2026, stage 3; match 02 catalog 147",
+      "calibration": "Affine 768x432 [127,643,86,344] rail noses (observation 210), scaled to 1920x1080; nominal 3.5 x 1.75 m.",
+      "spin": null,
+      "heading_deg": 183.69633392094684,
+      "collision_evidence": "Yellow changes direction and rack movement visible by 2505867.",
+      "simulated": {
+        "match": 2,
+        "nominal": [
+          [
+            3,
+            {
+              "v": 3.5184795921875,
+              "similarWindows": [
+                3.2894160921874893,
+                2.897016092187468
+              ]
+            }
+          ],
+          [
+            3.5,
+            {
+              "v": 4.088151331250001,
+              "similarWindows": [
+                3.859087831250025,
+                3.466687831250005
+              ]
+            }
+          ],
+          [
+            4,
+            {
+              "v": 4.587516980078125,
+              "similarWindows": [
+                4.358616980078112,
+                3.96605348007817
+              ]
+            }
+          ],
+          [
+            4.5,
+            {
+              "v": 5.2427656226562505,
+              "similarWindows": [
+                5.013865622656246,
+                4.621465622656216
+              ]
+            }
+          ]
+        ],
+        "reference505": {
+          "v": 5.05,
+          "similarWindows": [
+            4.821099999999991,
+            4.428699999999961
+          ]
+        },
+        "matchedEarly": {
+          "v": 5.427892220206559,
+          "similarWindows": [
+            5.1989922202065575,
+            4.806592220206527
+          ]
+        },
+        "startExtremes": [
+          {
+            "v": 5.2427656226562505,
+            "similarWindows": [
+              4.9805116226562465,
+              4.588111622656213
+            ]
+          },
+          {
+            "v": 5.2427656226562505,
+            "similarWindows": [
+              5.0472196226562485,
+              4.654819622656218
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "archive_preset_reconstruction": {
+    "v": 5.05,
+    "mean": [
+      4.823770562062056,
+      4.662066964134957
+    ],
+    "firstBall": {
+      "kind": "ball",
+      "time": 0.40833333333333965,
+      "ids": [
+        "cue",
+        "other14"
+      ],
+      "x": 0.6771884100597605,
+      "y": 0.7240717958355014,
+      "impact": 4.142787296935877,
+      "impulse": 1.0446452447953507,
+      "normal": [
+        -0.8627321177313377,
+        0.5056612433584374
+      ],
+      "centers": {
+        "cue": [
+          0.706089940317421,
+          0.7071321416546875
+        ],
+        "other14": [
+          0.6482868798021001,
+          0.7410114500163152
+        ]
+      },
+      "before": {
+        "cue": {
+          "vx": -4.637225754364016,
+          "vy": 0.2810254955102013,
+          "rx": -4.637225754364016,
+          "ry": 0.2810254955102013,
+          "wz": -1.997406599999882
+        },
+        "other14": {
+          "vx": 0,
+          "vy": 0,
+          "rx": 0,
+          "ry": 0,
+          "wz": 0
+        }
+      },
+      "after": {
+        "cue": {
+          "vx": -1.1150409547135545,
+          "vy": -1.7795309539380848,
+          "rx": -4.241233961185149,
+          "ry": 0.04892830290177838,
+          "wz": -2.0057168894797686
+        },
+        "other14": {
+          "vx": -3.522184799650461,
+          "vy": 2.060556449448286,
+          "rx": 0.39599179317886657,
+          "ry": -0.2320971926084229,
+          "wz": -0.008310289479886605
+        }
+      },
+      "energyBefore": 4.071913790307631,
+      "energyAfter": 3.8337751489783023
+    },
+    "method": "Exact matchBreakSetup geometry and parameters, including its hypothetical spin and squirt, default cloth and nominal cue mass. Measured-force sweeps instead use observed cue center and heading, open cloth and central strike; measured windows end before contact, so rack omitted for those runs.",
+    "limits": "Cloth calibration and measured spin unavailable. Rack trajectory and impact outcome not validated."
+  },
+  "mironova_4046": "Replay #43 at local 40:46. Live camera with matching layout after #30 cuts away before onset. See volodin-mironova-043-inverse-track.json; excluded from real-time comparison.",
+  "method": "Segment yellow at chroma grid Y>125 U<92 V>122 in targeted strip. Center of mask, homogeneous projection. Window speed is endpoint displacement divided by PTS difference, interval 133–134 ms. Sensitivity +/-2 px along track per endpoint, scale +/-1.5% in 01 and +/-2% in 02. Launch alignment is midpoint of first visible motion bracket, +/-17 ms. Run the exact reference physics-russian.js in Node stepping at 1 ms; sample model centers at corresponding PTS offsets. Default 67mm equipment, measured heading and observed starting cue center; central hit is a controlled baseline, not an estimate of tip point. No post-impact force inference."
+}
