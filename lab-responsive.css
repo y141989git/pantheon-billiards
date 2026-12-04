@@ -958,3 +958,15 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) #labMobileSetupNav:not([hidden]){
  grid-row:auto;grid-column:1;
 }
+
+/* Reserve the same two control rows in landscape, even when Sandbox hides
+   the cue and power controls. Their absence must not resize the board. */
+body.labImmersive #labPanel.labLandscape[data-session-type=sandbox] .labGameBody{
+ --lab-bottom-height:calc(var(--lab-side-height) + var(--lab-power-height) + 6px);
+}
+body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom{
+ box-sizing:border-box;height:calc(var(--lab-side-height) + var(--lab-power-height) + 4px)!important;
+}
+body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) .labLeftColumn .labGameBottom{
+ align-content:start;
+}
