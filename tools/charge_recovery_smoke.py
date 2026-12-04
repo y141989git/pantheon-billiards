@@ -41,7 +41,7 @@ def check_charge_recovery(browser,url):
         page.keyboard.press("Escape")
         expect(shot).to_be_enabled()
         expect(modes).to_be_enabled()
-        expect(status).to_have_text("Удар отменён.")
+        expect(status).to_have_text("Набор силы отменён.")
         assert page.evaluate("JSON.parse(localStorage.getItem('pantheon-shots-v1')).length")==1
 
         # A new nonrepeating press recovers even when the previous keyup
