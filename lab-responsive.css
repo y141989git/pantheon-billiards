@@ -856,3 +856,56 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labContro
  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
  clip-path:inset(50%);white-space:nowrap;border:0;
 }
+
+/* A potted-ball replay follows the horizontal wooden/metal rail, never the cloth. */
+#labPanel .labBoardWrap:has(.labRailReplay:not([hidden])){position:relative}
+body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailReplay:not([hidden])){position:absolute}
+#labPanel .labRailReplay[hidden]{display:none}
+#labPanel :is(.labRailReplay,.labLiveReplay)[data-rail-pocket]{
+ position:absolute;z-index:16;inset:auto;
+ left:var(--replay-rail-left);top:var(--replay-rail-top);
+ width:var(--replay-rail-width);height:var(--replay-rail-height);min-height:0;
+ display:flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;
+ padding:0 6px;border:1px solid #d5bd85;border-radius:20px;
+ color:#fafff7;background:linear-gradient(180deg,#27624e,#123e32);
+ box-shadow:inset 0 1px #e4f6e928,0 1px 5px #071a17a3;
+ font-size:clamp(10px,1vw,12px);font-weight:760;letter-spacing:.01em;
+ line-height:1;text-align:center;white-space:nowrap;touch-action:manipulation;
+}
+#labPanel :is(.labRailReplay,.labLiveReplay)[data-rail-pocket]::before{
+ content:"▶";display:grid;place-items:center;flex:0 0 auto;width:14px;height:14px;
+ font-size:8px;line-height:1;border-radius:50%;background:#ead29a;color:#173c31;
+}
+#labPanel :is(.labRailReplay,.labLiveReplay)[data-rail-pocket]:hover{
+ background:linear-gradient(180deg,#33775d,#18493a);border-color:#ffe8b5;
+}
+#labPanel :is(.labRailReplay,.labLiveReplay)[data-rail-pocket]:focus-visible{
+ outline:2px solid #ffdc8d;outline-offset:1px;
+}
+#labPanel :is(.labRailReplay,.labLiveReplay)[hidden]{display:none}
+#labPanel .labRailReplay[data-fluke="true"]::before{display:none}
+#labPanel .labRailReplay .labRailFlukeBadge{
+ display:block;padding:2px 4px;border-radius:20px;line-height:1;
+ font-size:9px;white-space:nowrap;background:#ead29a;color:#173c31;
+}
+#labPanel .labRailReplay .labRailFlukeBadge[hidden]{display:none}
+
+/* Brief notices belong to the rim; long diagnostic help lives in the side pane. */
+#labPanel .labBoardWrap:has(.labRailNotice:not([hidden])){position:relative}
+body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailNotice:not([hidden])){position:absolute}
+#labPanel .labRailNotice[hidden]{display:none}
+#labPanel .labRailNotice[data-rail-pocket]:not([hidden]){
+ position:absolute;z-index:15;left:var(--replay-rail-left);top:var(--replay-rail-top);
+ width:var(--replay-rail-width);height:var(--replay-rail-height);pointer-events:none;
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;
+ border:1px solid #deb780;border-radius:20px;background:#1f382c;color:#fff4d9;
+ font-size:clamp(9px,1vw,12px);font-weight:750;line-height:1;text-align:center;white-space:nowrap;
+}
+#labPanel .labRailNotice[data-notice-kind=auto]::before{
+ content:"";width:.54em;height:.54em;border-radius:50%;background:#ffe5a0;
+}
+#labPanel .labGameTools>.labMissReview.labDockReview{
+ position:relative;inset:auto;z-index:1;max-width:none;box-shadow:none;
+ flex:none;order:-2;margin:0;
+}
+#labPanel .labGameTools>.labMissReview.labDockReview::after{display:none}

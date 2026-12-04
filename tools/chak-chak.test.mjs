@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {detectChakChak} from '../chak-chak.js';
+import {detectChakChak,chakRailLabelPlacement} from '../chak-chak.js';
 import {predict} from '../physics-russian.js';
 import {cueStopZone} from '../stop-zone.js';
 
@@ -36,4 +36,16 @@ test('same predictive event sequence in full and interactive engine on a short-r
  aimed[2]=.009;
  assert.equal(detectChakChak(predict(...aimed).world.events,'cue'),null);
  assert.equal(cueStopZone(...aimed,false,'one').chakChak,null);
+});
+
+test('chak warning uses the nearest long rail without sitting over a pocket',()=>{
+ const field={x:52,y:53,w:684,h:342},mid=field.x+field.w/2;
+ const top=chakRailLabelPlacement(field,mid+1,60,0,1);
+ const bottom=chakRailLabelPlacement(field,mid-1,392,0,-1);
+ assert.equal(top.edge,'top');
+ assert.equal(bottom.edge,'bottom');
+ assert.ok(top.x-53>mid&&bottom.x+53<mid);
+ assert.ok(top.y+8<field.y&&bottom.y-8>field.y+field.h);
+ assert.equal(chakRailLabelPlacement(field,733,315,-1,0).edge,'bottom');
+ assert.equal(chakRailLabelPlacement(field,56,85,1,0).edge,'top');
 });

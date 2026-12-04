@@ -20,7 +20,12 @@ def check_chak_chak(browser, url):
         expect(alert).to_be_visible(timeout=10000)
         expect(alert).to_have_text("Жди чак-чак!")
         expect(alert).to_have_css("pointer-events", "none")
+        expect(alert).to_have_attribute("data-rail-edge","bottom",timeout=10000)
         assert float(alert.locator("circle").get_attribute("cx")) > 710
+        assert alert.locator("[data-chak-rail-label]").evaluate("""node=>{
+            const b=node.getBBox();
+            return node.transform.baseVal.getItem(0).matrix.f+b.y>=395;
+        }""")
 
         change_heading = """radians => {
             const aim=document.querySelector('#labAngle');
@@ -34,10 +39,10 @@ def check_chak_chak(browser, url):
 
         page.locator("#labTable").focus()
         page.keyboard.press("Space")
-        expect(alert).to_be_hidden()
+        expect(alert).to_have_css("display","none")
         expect(page.locator("#labLiveReplay")).to_be_visible(timeout=5000)
         page.keyboard.press("s")
         expect(page.locator("#labTable")).to_have_attribute("data-replay-phase", "setup", timeout=5000)
-        expect(alert).to_be_hidden()
+        expect(alert).to_have_css("display","none")
     finally:
         page.close()

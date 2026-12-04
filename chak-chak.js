@@ -26,6 +26,16 @@ export function detectChakChak(events,striker){
  return null;
 }
 
+// Keep the full label on one half of a long rail, clear of the three pockets.
+// For a kiss off a short rail, use the closer top/bottom rail and the same end.
+export function chakRailLabelPlacement(field,x,y,nx,ny){
+ const {x:left,y:top,w,h}=field,mid=left+w/2;
+ const upper=Math.abs(ny)>Math.abs(nx)?ny>0:y<=top+h/2;
+ const half= x<mid?0:1, min=left+half*w/2+74,max=left+(half+1)*w/2-74;
+ return {x:min<=max?Math.min(max,Math.max(min,x)):left+(half+.5)*w/2,
+  y:upper?top-11.2:top+h+11.2,edge:upper?'top':'bottom'};
+}
+
 export function mountChakWarning(svg,field,coords){
  const ns=svg.namespaceURI;
  const label=document.createElementNS(ns,'g');
@@ -34,19 +44,16 @@ export function mountChakWarning(svg,field,coords){
  label.setAttribute('role','img');
  label.setAttribute('aria-label','Жди чак-чак!');
  label.style.display='none';
- label.innerHTML='<path fill="none" stroke="#ffde85" stroke-width="1.5"/><circle r="3" fill="#ffde85"/><rect x="-61" y="-13" width="122" height="26" rx="7" fill="#202b25" stroke="#ffde85"/><text y="1" dominant-baseline="middle" text-anchor="middle" fill="#fff1c9" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700">Жди чак-чак!</text>';
- const [line,dot,box,text]=label.children;
+ label.innerHTML='<circle r="2.6" fill="#ffde85" opacity=".8"/><g data-chak-rail-label=""><rect x="-53" y="-8" width="106" height="16" rx="8" fill="#202b25" stroke="#ffde85" stroke-width=".8"/><text y=".5" dominant-baseline="middle" text-anchor="middle" fill="#fff1c9" font-family="system-ui,sans-serif" font-size="10.5" font-weight="750">Жди чак-чак!</text></g>';
+ const [dot,caption]=label.children;
  svg.append(label);
  return bounce=>{
   if(!bounce){label.style.display='none';return;}
   const [x,y]=coords({x:bounce.point[0],y:bounce.point[1]});
-  const [nx,ny]=bounce.normal;
-  const lx=Math.min(field.x+field.w-67,Math.max(field.x+67,x+nx*78));
-  const ly=Math.min(field.y+field.h-18,Math.max(field.y+18,y+ny*27));
+  const [nx,ny]=bounce.normal,p=chakRailLabelPlacement(field,x,y,nx,ny);
   dot.setAttribute('cx',x);dot.setAttribute('cy',y);
-  line.setAttribute('d','M'+x+','+y+' L'+lx+','+ly);
-  box.setAttribute('transform','translate('+lx+' '+ly+')');
-  text.setAttribute('transform','translate('+lx+' '+ly+')');
+  caption.setAttribute('transform','translate('+p.x+' '+p.y+')');
+  label.dataset.railEdge=p.edge;
   label.style.display='';
  };
 }

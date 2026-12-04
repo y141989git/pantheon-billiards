@@ -9,7 +9,7 @@ const labels = {
 };
 
 export function mountPocketShotMenu(parent, apply) {
-  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=167', import.meta.url), {type: 'module'}));
+  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=170', import.meta.url), {type: 'module'}));
   const dialog = document.createElement('dialog');
   dialog.id = 'labPocketPlans';
   dialog.setAttribute('aria-labelledby', 'labPlanTitle');

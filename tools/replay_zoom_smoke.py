@@ -26,7 +26,7 @@ def check_replay_zoom(browser, url, output):
         initial = [ball.get_attribute("transform") for ball in balls]
         page.keyboard.press("Space")
         expect(page.locator("#labMissReview")).to_have_attribute("data-outcome", "pot", timeout=12000)
-        expect(page.locator("#labMissReview")).to_be_visible()
+        expect(page.locator("#labRailReplay")).to_be_visible()
         page.keyboard.press("s")
         expect(table).to_have_attribute("data-replay-phase", "setup")
         for ball, saved in zip(balls, initial):

@@ -27,8 +27,13 @@ def check_ball_auto_aim(browser, url):
         page.wait_for_timeout(380)  # Deliberately separate one-click and double-click actions.
         before=obj.get_attribute("transform")
         obj.dblclick()
+        notice=page.locator("#labRailNotice")
+        expect(notice).to_have_text("Анализирую варианты…")
+        expect(notice).to_have_attribute("data-rail-pocket","TL")
+        assert notice.evaluate("e=>{const b=e.getBoundingClientRect(),m=document.querySelector('#labTable').getScreenCTM();return b.width>b.height && b.bottom<=new DOMPoint(52,53).matrixTransform(m).y+1;}")
         expect(status).to_contain_text("Автоматический режим · чужой · Луза 1", timeout=14000)
         expect(striker).to_have_value("cue")
+        expect(notice).to_be_hidden()
         expect(obj).to_have_attribute("transform", before)
         obj.click(click_count=3)
         expect(striker).to_have_value("one")

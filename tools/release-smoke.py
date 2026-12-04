@@ -8,6 +8,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 from replay_zoom_smoke import check_replay_zoom
+from replay_rail_smoke import check_replay_rail
 from early_replay_smoke import check_early_replay
 from user_hotkeys_smoke import check_user_hotkeys
 from simulator_manual_smoke import check_simulator_manual
@@ -1202,5 +1203,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_simulator_manual(browser, f"http://127.0.0.1:{server.server_port}/")
     check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_zoom(browser, f"http://127.0.0.1:{server.server_port}/", output)
+    check_replay_rail(browser, f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()

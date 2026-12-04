@@ -156,6 +156,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     const centerPoint={side:0,vertical:0};
     for(const [kind,offsets] of [['inOffThick',[.5,.4,.58,.3,.2,.1,0]],
       ['inOffThin',[.84,.92,.76,.97,.80,.88,.99]]]){
+      if(auto&&plans.inOffThick?.toleranceHits===2&&!plans.inOffThick.jaws)return plans;
       if(plans[kind])continue;
       const shortPowers=backRoute?[3.35,3.15,force,clampPower(force*.85),2.4]:[clampPower(force*.65),clampPower(force*.85),force,2.4,3.15];
       const oldAim=center!==null&&force>0?verify(aim,force,tip,kind):null;
@@ -223,15 +224,20 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
 
 // Automatic aim is limited to the ball the player actually double-clicked.
 // A pocket is viable only when a simulation pots the intended ball.
-export function planBallAutoAim(args){
+export function sortedBallPockets(target,physicsOptions={}){
+ if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y))return [];
+ return pocketGeometry({...MODEL,...physicsOptions}).sort((a,b)=>
+   Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y));
+}
+export function planBallAutoAim(args,onPocket){
  const target=args.balls?.find(b=>b.id===args.targetId&&!b.potted);
  if(!target||target.id===args.strikerId)return null;
- const pockets=pocketGeometry({...MODEL,...args.physicsOptions}).sort((a,b)=>
-   Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y));
+ const pockets=sortedBallPockets(target,args.physicsOptions);
  const complexity=kind=>kind==='object'?0:kind==='inOffThin'?2:1;
  const score=(kind,plan)=>4*(plan.toleranceHits??0)-Math.min(plan.jaws??0,4)
   -.5*complexity(kind)-.1*Math.abs(plan.force-args.force);
  for(const pocket of pockets){
+  onPocket?.(pocket.id);
   const plans=planPocketShots({...args,pocketId:pocket.id,onlyTarget:true,auto:true});
   const options=Object.entries(plans).filter(([,p])=>p).sort(([ak,a],[bk,b])=>score(bk,b)-score(ak,a));
   if(options.length){const [kind,plan]=options[0];return {pocketId:pocket.id,kind,plan};}
