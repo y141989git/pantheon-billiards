@@ -1489,7 +1489,7 @@ function spaceForStroke(e){
  if(!userHotkeys?.matches('labStrike',e)||$('labPanel').hidden||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return false;
  if(document.querySelector('dialog[open]'))return false;
  // Space inside text entry must remain a character, not launch a shot.
- const textEntry='textarea,select,input:not([type=range]),[contenteditable]:not([contenteditable=false])';
+ const textEntry='textarea,select,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=password],input[type=tel],[contenteditable]:not([contenteditable=false])';
  return !e.target?.closest?.(textEntry+', [data-lab-music]');
 }
 document.addEventListener('keydown',e=>{
