@@ -1,11 +1,11 @@
 import {mountPopupFloat} from './popup-float.js?v=1';
-import {mountTheme} from './theme.js?v=136';
+import {mountTheme} from './theme.js?v=208';
 mountTheme();
 mountPopupFloat(document);
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
 import {mountLabMusic} from './lab-music.js?v=199';
-import {mountLab} from './lab.js?v=207';
+import {mountLab} from './lab.js?v=208';
 import {mountPool} from './pool.js?v=127';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=155';
 import {tableMarkup,scale} from './table.js?v=206';
@@ -175,7 +175,7 @@ async function openCalibrationGuide(){
  guide.focus({preventScroll:true});guide.scrollIntoView({block:'start'});
 }
 $('labCalibrationGuide').onclick=openCalibrationGuide;
-$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=207');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
+$('labEquipmentReport').onclick=$('engineToEquipment').onclick=$('historyToEquipment').onclick=openEquipmentReport;$('engineTab').onclick=$('labEngine').onclick=$('labMenuEngine').onclick=openEngine;$('engineBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};const openHistory=async()=>{setPage('history');window.scrollTo(0,0);if(!historyReady){try{const m=await import('./history.js?v=208');if(!historyReady){m.renderHistoryPage();historyReady=true;}}catch(e){$('historyCount').textContent='Не удалось загрузить историю. Откройте раздел повторно.';}}};$('historyTab').onclick=$('labHistory').onclick=$('labMenuHistory').onclick=$('engineToHistory').onclick=openHistory;$('historyToEngine').onclick=openEngine;$('historyBack').onclick=()=>{switchDiscipline('russian');setPage('lab');lab.free();window.scrollTo(0,0);};$('labEditor').onclick=()=>setPage('editor');
 function openPhysical(e,demo=false){exercise=structuredClone(e);if(page!=='lab')setPage('lab');lab.load(exercise,demo);window.scrollTo(0,0);}
 $('exerciseGame').onclick=()=>openPhysical(exercise,false);
 $('labFromExercise').onclick=()=>{if(edit){try{exercise=fromJSON()}catch(e){message(e.message);return;}}openPhysical(exercise,false);};

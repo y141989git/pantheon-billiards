@@ -1,5 +1,5 @@
 // The same title-grab affordance for modal dialogs and anchored game menus.
-const POPUPS='dialog[open],[role="dialog"]:not([hidden]),#labExtras,#labClothMenu,#labAnchorMenu,#labExercisePicker,#labHotkeys,#labStrokeDetails,#labReadyPositions,#labPhoneModes,#labMissReview';
+const POPUPS='dialog[open],[role="dialog"]:not([hidden]),#labExtras,#labClothMenu,#labAnchorMenu,#labExercisePicker,#labHotkeys,#labStrokeDetails,#labReadyPositions,#labPhoneModes,#labMissReview,#labThemePicker';
 const HEADS='header,.labExtrasHead,.labFocusMenuHead,.labStrokeDetailsHead,.labReadyHead,.labPhoneModesHead,.labMissHead,.labPlanHeading,.labSoundHead,.labFavoriteShotsHead,.onbillManualHeader,[data-popup-grip]';
 const INTERACTIVE='button,a,input,select,textarea,summary,[contenteditable=true],[role=button],[role=slider]';
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,Math.max(l,h)));
@@ -39,14 +39,15 @@ export function mountPopupFloat(doc=document){
   if(!el){
    const panel=lab();
    if(panel?.classList.contains('labQuietRight')&&target.closest('#labCutPanel .shelfTitle strong')){el=panel.querySelector('#labGameTools');head=target.closest('.shelfTitle');}
-   else if(panel?.classList.contains('labQuietBottom')&&target.closest('.labPullShot .shelfTitle strong')){el=panel.querySelector('#labQuietConsole');head=target.closest('.shelfTitle');}
+   else if(panel?.classList.contains('labQuietPower')&&target.closest('.labPullShot .shelfTitle strong')){el=target.closest('.labPullShot');head=target.closest('.shelfTitle');}
+   else if(panel?.classList.contains('labQuietSide')&&target.closest('.labQuietSideTitle')){el=target.closest('#labMouseStrokePanel');head=target.closest('.labQuietSideTitle');}
   }
   if(!el||!head||!el.contains(head)||el.hidden||el.inert||!el.getClientRects().length)return null;
   return {el,head};
  }
  function prepare(a){
   const {el}=a;if(states.has(el))return;
-  const panel=lab(),modal=el.matches('dialog'),drawer=el.matches('#labGameTools,#labQuietConsole'),portal=!modal&&!drawer&&panel?.contains(el);
+  const panel=lab(),modal=el.matches('dialog'),drawer=el.matches('#labGameTools,.labPullShot,#labMouseStrokePanel'),portal=!modal&&!drawer&&panel?.contains(el);
   const old={style:remember(el),home:null,x:0,y:0,
    watch:new MutationObserver(()=>{
     if(el.hidden||el.inert||modal&&!el.open)reset(el);

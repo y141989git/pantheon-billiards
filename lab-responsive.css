@@ -495,8 +495,8 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameTools{
 #labPanel.labLandscape #labGameTools>.labGameTop .labGameNav{
  width:100%;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:4px!important;
 }
-#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav button:not(:is(#labExitFullscreen,#labQuietToggleMobile,#labMenuToggle,[data-lab-music])){display:none!important}
-#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav :is(#labExitFullscreen,#labQuietToggleMobile,#labMenuToggle):not([hidden]){
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav button:not(:is(#labExitFullscreen,#labThemeCompact,#labQuietToggleMobile,#labMenuToggle,[data-lab-music])){display:none!important}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav :is(#labExitFullscreen,#labThemeCompact,#labQuietToggleMobile,#labMenuToggle):not([hidden]){
  display:inline-flex!important;align-items:center;justify-content:center;min-height:27px!important;height:27px;
  padding:1px 6px!important;white-space:nowrap;line-height:1!important;
 }
@@ -1573,4 +1573,157 @@ body.labImmersive #labPanel.labQuiet .labGameBottom #labDeskToolsScroll:not([hid
  :is(header,.labExtrasHead,.labFocusMenuHead,.labStrokeDetailsHead,.labReadyHead,.labPhoneModesHead,.labMissHead,.labPlanHeading,.labSoundHead,.labFavoriteShotsHead,.onbillManualHeader,[data-popup-grip]),
  #labPanel.labQuietRight #labCutPanel .shelfTitle strong,#labPanel.labQuietBottom .labPullShot .shelfTitle strong{cursor:grab}
  [data-popup-dragging]{cursor:grabbing!important;user-select:none!important}
+}
+
+/* Table-only view: dark glass, independent lower instruments, no hidden SVG bleed. */
+#labPanel .labQuietSideTitle{display:none}
+#labPanel.labQuiet{
+ --lab-quiet-panel:rgba(13,25,26,.55);--lab-quiet-line:#9dbeb052;
+ --lab-quiet-control:#131e20;--lab-quiet-ink:#f0f7f3;--lab-quiet-lower-height:96px;
+}
+#labPanel.labQuiet #labQuietActions button:not(#labStrike),
+#labPanel.labQuiet #labQuietConsole button:not(#labStrike),
+#labPanel.labQuiet #labGameTools button,
+#labPanel.labQuiet #labFocusMenu button{
+ background:var(--lab-quiet-control)!important;color:var(--lab-quiet-ink)!important;
+ border:1px solid var(--lab-quiet-line)!important;box-shadow:none;
+}
+#labPanel.labQuiet #labQuietActions #labQuietClose{
+ background:#080d0e!important;color:white!important;
+ font-size:17px;font-weight:600;min-width:28px;min-height:28px;padding:1px 5px;
+}
+#labPanel.labQuiet #labQuietActions .labQuietTop{align-items:center}
+#labPanel.labQuiet #labQuietMenu{font-size:12px}
+#labPanel.labQuiet #labQuietBottom{bottom:4px}
+#labPanel.labQuiet #labQuietActions #labQuietRight{right:7px;top:44%}
+#labPanel.labQuiet.labQuietRight #labQuietActions #labQuietRight{right:calc(var(--lab-quiet-right) + 4px)}
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labGameBody{inset:30px 0 42px!important}
+body.labImmersive #labPanel.labQuiet:not([hidden]) #labGameTools{
+ color:var(--lab-quiet-ink)!important;border-color:var(--lab-quiet-line)!important;
+ inset:7px 0 0 auto!important;isolation:isolate;
+}
+#labPanel.labQuiet #labGameTools :is(#labCutPanel,#labTipPopup,#labTrainingTray){
+ background:rgba(10,27,26,.23)!important;color:var(--lab-quiet-ink)!important;
+ border-color:var(--lab-quiet-line)!important;box-shadow:none!important;
+}
+#labPanel.labQuiet #labGameTools :is(.shelfTitle,.labTrainingTraySetup,#labTipReadout,#labTipPopup strong,#labTipPopup summary),
+#labPanel.labQuiet #labQuietConsole :is(.shelfTitle,strong,small,output){color:inherit!important}
+#labPanel.labQuiet #labGameTools :is(button,summary)[aria-pressed=true],
+#labPanel.labQuiet #labQuietConsole button[aria-pressed=true]{
+ color:#e0ffbc!important;background:#294335!important;border-color:#94bd76!important;
+}
+#labPanel.labQuiet:not(.labQuietRight) #labGameTools,
+#labPanel.labQuiet:not(.labQuietRight) #labGameTools *,
+#labPanel.labQuiet:not(.labQuietRight) #labCutPanel{visibility:hidden!important;pointer-events:none!important}
+#labPanel.labQuiet:not(.labQuietRight) #labGameTools{opacity:0!important}
+
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labGameBottom,
+body.labImmersive #labPanel.labQuiet.labLandscape:not([hidden]) .labLeftColumn .labGameBottom,
+body.labImmersive #labPanel.labQuiet.labLandscape:not([hidden]):has(#labTable[data-table-model]) .labLeftColumn .labGameBottom{
+ position:absolute!important;inset:auto 4% -4px!important;display:grid!important;
+ grid-template:1fr / minmax(0,1.15fr) minmax(0,1fr)!important;gap:7px!important;
+ width:92%!important;height:var(--lab-quiet-lower-height)!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ background:none!important;box-shadow:none!important;border:0!important;
+ pointer-events:none;align-items:end!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) #labDeskToolsScroll:not([hidden]){
+ display:contents!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) :is(.labGameBottom,.labDeskLower)>:not(:is(#labDeskToolsScroll,#labMouseStrokePanel,.labPullShot)){
+ display:none!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) :is(.labGameBottom,.labDeskLower)>#labMouseStrokePanel,
+body.labImmersive #labPanel.labQuiet:not([hidden]) :is(.labGameBottom,.labDeskLower)>.labPullShot{
+ box-sizing:border-box;display:block!important;position:relative!important;grid-area:1 / 1 / 2 / 2!important;
+ width:100%!important;height:var(--lab-quiet-lower-height)!important;min-height:0!important;
+ margin:0!important;padding:5px!important;border:1px solid var(--lab-quiet-line)!important;border-radius:10px!important;
+ background:var(--lab-quiet-panel)!important;color:var(--lab-quiet-ink)!important;
+ pointer-events:auto;opacity:1;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) :is(.labGameBottom,.labDeskLower)>.labPullShot{
+ grid-area:1 / 2 / 2 / 3!important;padding-inline:8px!important;
+}
+#labPanel.labQuiet #labQuietConsole #labMouseStroke{
+ display:block;width:100%!important;height:calc(var(--lab-quiet-lower-height) - 27px)!important;
+ margin:0!important;background:transparent!important;
+}
+#labPanel.labQuiet #labQuietConsole [data-side-bg]{fill:#0c2826;fill-opacity:.38}
+#labPanel.labQuiet #labQuietConsole .labQuietSideTitle,
+#labPanel.labQuiet #labQuietConsole .labPullShot .shelfTitle{
+ display:flex!important;align-items:center;justify-content:space-between;gap:6px;min-height:21px;
+ padding:0 3px;color:inherit!important;font-size:12px!important;font-weight:650;
+}
+#labPanel.labQuiet #labQuietConsole .labQuietSideTitle{padding-left:31px}
+#labPanel.labQuiet #labQuietConsole .labPowerLabels{display:flex!important}
+#labPanel.labQuiet #labQuietConsole .labPullShot :is(.labPowerKeyboardHelp,.labPowerReference,#labShotTravel,#labPullCaption){display:none!important}
+#labPanel.labQuiet #labQuietConsole button:is(#labQuietPinSide,#labQuietPinPower){
+ min-width:20px;min-height:19px;padding:0 3px;font-size:10px;line-height:1;border-radius:5px;
+}
+#labPanel.labQuiet #labQuietConsole #labStrokeMenuButton{top:5px;left:5px}
+#labPanel.labQuiet #labQuietConsole .labQuietSideTitle,
+#labPanel.labQuiet #labQuietConsole .labPullShot .shelfTitle strong{cursor:grab}
+#labPanel.labQuiet:not(.labQuietSide) #labMouseStrokePanel,
+#labPanel.labQuiet:not(.labQuietPower) #labQuietConsole .labPullShot,
+#labPanel.labQuiet[data-quiet-focus=tip] :is(#labQuietConsole,#labQuietActions),
+#labPanel.labQuiet[data-quiet-focus=power] :is(#labGameTools,#labMouseStrokePanel,#labQuietActions)>:not(#labQuietStrike){
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+#labPanel.labQuiet[data-quiet-focus=power] :is(#labGameTools,#labMouseStrokePanel){
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}
+#labPanel.labQuiet[data-quiet-focus=tip] #labGameTools{
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+ overflow:hidden!important;
+}
+#labPanel.labQuiet[data-quiet-focus=tip] #labGameTools #labTipPopup{
+ background:transparent!important;border-color:transparent!important;
+}
+#labPanel.labQuiet[data-quiet-focus=tip] #labGameTools>:not(#labTipPopup),
+#labPanel.labQuiet[data-quiet-focus=tip] #labTipPopup>:not(#labTipLarge){
+ opacity:0!important;pointer-events:none!important;
+}
+#labPanel.labQuiet #labFocusMenu,
+#labPanel.labQuiet #labReadyCatalog,
+#labPanel.labQuiet :is(#labExtras,#labClothMenu,#labStrokeDetails,#labHotkeys,#labSoundPanel){
+ background:#101f22e3!important;color:var(--lab-quiet-ink)!important;border-color:var(--lab-quiet-line)!important;
+}
+#labPanel.labQuiet #labFocusMenu :is(input,select),
+#labPanel.labQuiet #labReadyCatalog :is(header,footer),
+#labPanel.labQuiet #labGameTools :is(input,select){
+ background:#172629b3!important;color:var(--lab-quiet-ink)!important;border-color:var(--lab-quiet-line)!important;
+}
+#labPanel.labQuiet #labFocusMenu :is(h2,h3,small),#labPanel.labQuiet #labReadyCatalog :is(h2,p){color:inherit}
+@media (max-height:520px), (pointer:coarse){
+ #labPanel.labQuiet{--lab-quiet-lower-height:66px}
+ #labPanel.labQuiet #labQuietConsole .labPowerLabels{display:none!important}
+ #labPanel.labQuiet #labQuietConsole .labPullShot .shelfTitle{min-height:17px}
+}
+#labReadyCatalog .labReadyAddMode{
+ display:flex;align-items:center;gap:6px;margin-top:5px;font-weight:650;font-size:.81rem;cursor:pointer;
+}
+#labReadyCatalog .labReadyAddMode input{accent-color:#70a83e;margin:0}
+#labReadyCatalog .labReadyAddHint{display:block;font-size:.72rem;line-height:1.2;margin-top:2px}
+#labReadyCatalog .labReadyGrid button:disabled{opacity:.55;cursor:not-allowed}
+body.labImmersive #labPanel.labQuiet.labFitDesk.labOrganizerActive .labLeftColumn :is(.labGameBottom,.labDeskLower)>.labPullShot,
+body.labImmersive #labPanel.labQuiet.labLandscape:not([hidden]) .labLeftColumn .labGameBottom>.labPullShot{
+ grid-area:1 / 2 / 2 / 3!important;
+}
+body.labImmersive #labPanel.labQuiet.labFitDesk.labOrganizerActive .labLeftColumn :is(.labGameBottom,.labDeskLower)>#labMouseStrokePanel,
+body.labImmersive #labPanel.labQuiet.labLandscape:not([hidden]) .labLeftColumn .labGameBottom>#labMouseStrokePanel{
+ grid-area:1 / 1 / 2 / 2!important;height:var(--lab-quiet-lower-height)!important;
+}
+body.labImmersive #labPanel.labQuiet #labQuietConsole #labMouseStroke{
+ background:transparent!important;height:calc(var(--lab-quiet-lower-height) - 30px)!important;
+}
+#labPanel.labQuiet #labQuietConsole #labMouseStroke [data-side-bg]{fill:#133f38;fill-opacity:.40}
+body.labImmersive #labPanel.labQuiet.labFitDesk.labOrganizerActive #labDeskToolsScroll>.labPullShot{
+ grid-area:1 / 2 / 2 / 3!important;width:100%!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labGameBottom{z-index:36}
+#labPanel.labQuiet #labGameTools #labTipMM{color:inherit!important}
+@media (prefers-reduced-motion:no-preference){
+ #labPanel.labQuiet #labQuietConsole :is(#labMouseStrokePanel,.labPullShot){transition:opacity .15s,transform .15s}
+ #labPanel.labQuiet:not(.labQuietSide) #labMouseStrokePanel,
+ #labPanel.labQuiet:not(.labQuietPower) #labQuietConsole .labPullShot{transform:translateY(8px)}
 }

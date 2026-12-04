@@ -1,0 +1,65 @@
+:root[data-theme-palette=green]{--palette-h:150;--palette-ink:#173b2d;--palette-accent:#217554}
+:root[data-theme-palette=violet]{--palette-h:268;--palette-ink:#39284f;--palette-accent:#6e49a5}
+:root[data-theme-palette=gray]{--palette-h:215;--palette-ink:#29343f;--palette-accent:#51606e}
+:root[data-theme-palette=gray]{--palette-s:12%}
+:root:is([data-theme-palette=green],[data-theme-palette=violet],[data-theme-palette=gray]){
+ --palette-surface:hsl(var(--palette-h) var(--palette-s,55%) 97%);
+ --palette-panel:hsl(var(--palette-h) var(--palette-s,44%) 94%);
+ --palette-line:hsl(var(--palette-h) var(--palette-s,33%) 84%);
+ --palette-muted:hsl(var(--palette-h) var(--palette-s,27%) 33%);
+ --palette-header-a:hsl(var(--palette-h) var(--palette-s,50%) 32%);
+ --palette-header-b:hsl(var(--palette-h) var(--palette-s,51%) 43%);
+ --bg:var(--palette-surface);--panel:var(--palette-panel);--text:var(--palette-ink);
+ --muted:var(--palette-muted);--line:var(--palette-line);--accent:var(--palette-accent);
+ --surface-fff:var(--palette-surface);--surface-f4faff:var(--palette-surface);
+ --surface-f2faff:var(--palette-panel);--surface-f7fbff:var(--palette-surface);
+ --surface-f0f8ff:var(--palette-panel);--surface-edf7ff:var(--palette-panel);
+ --edge-d5e5ee:var(--palette-line);--ink-18384c:var(--palette-ink);
+}
+:root[data-theme=dark]:is([data-theme-palette=green],[data-theme-palette=violet],[data-theme-palette=gray]){
+ --palette-surface:hsl(var(--palette-h) var(--palette-s,21%) 12%);
+ --palette-panel:hsl(var(--palette-h) var(--palette-s,21%) 17%);
+ --palette-line:hsl(var(--palette-h) var(--palette-s,22%) 33%);
+ --palette-ink:hsl(var(--palette-h) 29% 92%);--palette-muted:hsl(var(--palette-h) 23% 73%);
+ --palette-accent:hsl(var(--palette-h) 51% 76%);
+ --palette-header-a:hsl(var(--palette-h) var(--palette-s,28%) 14%);
+ --palette-header-b:hsl(var(--palette-h) var(--palette-s,30%) 25%);
+}
+:root:is([data-theme-palette=green],[data-theme-palette=violet],[data-theme-palette=gray]) body>header{
+ background:linear-gradient(115deg,var(--palette-header-a),var(--palette-header-b));
+}
+#labPanel .labThemePickerTrigger{
+ display:inline-grid!important;place-items:center;flex:none;min-width:28px;min-height:26px;
+ padding:1px 5px!important;border-radius:6px;line-height:1;font-size:15px;
+}
+#labPanel:not(.labPhone) #labThemeCompact{display:none!important}
+body:not(.labImmersive) #labPanel #labThemeCompact{display:none!important}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav #labThemeCompact{display:inline-grid!important}
+#labPanel.labQuiet #labGameTools .labGameTop #labThemeCompact{display:none!important}
+#labThemePicker[hidden]{display:none!important}
+#labThemePicker{
+ position:absolute;z-index:63;inset:38px 9px auto auto;width:min(252px,calc(100% - 18px));padding:8px;
+ border:1px solid var(--line,#c9dee6);border-radius:11px;background:var(--surface-f4faff,#f4faff);
+ color:var(--text,#17364d);box-shadow:0 12px 30px #04191f55;box-sizing:border-box;
+}
+#labThemePicker header{
+ display:flex;align-items:center;justify-content:space-between;margin:0 0 7px;padding:0;
+ background:none;color:inherit;box-shadow:none;
+}
+#labThemePicker :is(.labThemeMode,.labThemeSwatches){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:5px}
+#labThemePicker button{
+ padding:4px 5px;min-height:27px;font-size:12px;line-height:1.15;white-space:normal;
+ color:inherit;background:var(--surface-fff,#fff);border:1px solid var(--line,#c9dee6);border-radius:6px;
+}
+#labThemePicker button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:750}
+#labThemePicker [data-palette-choice]{display:flex;align-items:center;justify-content:center;gap:4px}
+#labThemePicker [data-palette-choice]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--swatch);border:1px solid #536674}
+#labThemePicker [data-palette-choice=blue]{--swatch:#abcee9}
+#labThemePicker [data-palette-choice=green]{--swatch:#b7d9c7}
+#labThemePicker [data-palette-choice=violet]{--swatch:#d4beeb}
+#labThemePicker [data-palette-choice=gray]{--swatch:#c4cbd0}
+#labPanel.labQuiet #labThemePicker{color:#f0f7f3;background:#152729e8;border-color:#78969066}
+#labPanel.labQuiet #labThemePicker button{background:#192c2c;color:#f0f7f3;border-color:#78969066}
+#labPanel.labQuiet #labThemePicker button[aria-pressed=true]{border-color:#a9d8bd;box-shadow:inset 0 0 0 1px #a9d8bd}
+@media (prefers-reduced-motion:no-preference){#labThemePicker:not([hidden]){animation:onbill-theme-open .16s ease-out}@keyframes onbill-theme-open{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}}
+#labPanel.labLandscape #labGameTools>.labGameTop .labGameNav #labThemeCompact{order:2}

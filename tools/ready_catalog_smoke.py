@@ -1,4 +1,4 @@
-"""Browser smoke for scalable cards with additive placements."""
+"""Browser smoke for replace/append placements and scalable cards."""
 from playwright.sync_api import expect
 
 def assert_compact_catalog(page, dialog, columns, mobile=False):
@@ -43,6 +43,9 @@ def check_ready_catalog(browser, url):
         expect(ready).to_be_focused()
         before = page.evaluate(free)["layout"]
         ready.click()
+        append=dialog.locator("#labReadyAddExisting")
+        expect(append).not_to_be_checked()
+        append.check()
         dialog.locator('[data-ready-card="half-top"]').click()
         expect(dialog).to_be_hidden()
         after = page.evaluate(free)
@@ -61,10 +64,17 @@ def check_ready_catalog(browser, url):
         stored = page.evaluate(free)
         assert len(stored["layout"]) == 16, stored
         ready.click()
-        dialog.locator('[data-ready-card="scatter"]').click()
-        expect(dialog.locator(".labReadyCatalogStatus")).to_contain_text("На полке не хватает свободных шаров")
+        expect(append).to_be_checked()
+        expect(dialog.locator('[data-ready-card="scatter"]')).to_be_disabled()
+        expect(dialog.locator(".labReadyAddHint")).to_contain_text("Свободных шаров: 0")
         assert page.evaluate(free) == stored
-        dialog.locator(".labReadyCatalogClose").click()
+        append.uncheck()
+        expect(dialog.locator('[data-ready-card="stop-top"]')).to_be_enabled()
+        dialog.locator('[data-ready-card="stop-top"]').click()
+        expect(dialog).to_be_hidden()
+        replacement=page.evaluate(free)
+        assert sorted(replacement["layout"])==["cue","one"]
+        stored=replacement
         ready.click()
         dialog.locator('[data-ready-action="advanced"]').click()
         expect(page.locator("#labReadyPositions")).to_be_visible()
@@ -85,6 +95,7 @@ def check_ready_catalog(browser, url):
         ready.click()
         abricol=dialog.locator('[data-ready-card="any-abricol"]')
         expect(abricol).to_have_attribute("title",__import__("re").compile(r"сначала касается борта"))
+        append.check()
         abricol.click()
         expect(dialog).to_be_hidden(timeout=12000)
         first=page.evaluate(free)

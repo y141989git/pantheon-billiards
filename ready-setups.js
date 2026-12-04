@@ -111,11 +111,21 @@ export function readyPreview(scene,c,style={}){
 
 export function mountReadyCards(root,trigger,actions){
  const dialog=document.createElement('dialog');dialog.id='labReadyCatalog';dialog.setAttribute('aria-labelledby','labReadyCatalogTitle');
- dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Добавляют шары, не убирая текущие. Схемы в масштабе; у подбираемых ударов показан пример.</p></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><div class="labReadyCatalogBody"><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
+ dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Схемы в масштабе; у подбираемых ударов показан пример.</p><label class="labReadyAddMode"><input id="labReadyAddExisting" type="checkbox"> Добавлять к текущей расстановке</label><small class="labReadyAddHint">Новая расстановка заменяет текущую.</small></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><div class="labReadyCatalogBody"><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
  root.append(dialog);
  trigger.setAttribute('aria-haspopup','dialog');
  trigger.setAttribute('aria-controls',dialog.id+' labReadyPositions');
  const grid=dialog.querySelector('.labReadyGrid'),status=dialog.querySelector('[role=status]'),series=dialog.querySelector('[data-ready-action=series]');
+ const additive=dialog.querySelector('#labReadyAddExisting'),addHint=dialog.querySelector('.labReadyAddHint');
+ function syncAddMode(){
+  const slots=actions.freeSlots?.()??Infinity;
+  addHint.textContent=additive.checked?'Текущие шары остаются. Свободных шаров: '+slots+'. Чтобы открыть любую позицию, снимите флажок.':'Новая расстановка заменяет текущую.';
+  for(const button of grid.querySelectorAll('button[data-ready-card]')){
+   button.disabled=additive.checked&&Number(button.dataset.readyBalls)>slots;
+   button.title=button.disabled?'Мало свободных шаров. Снимите флажок, чтобы открыть позицию на чистом столе.':button.dataset.readyTip;
+  }
+ }
+ additive.addEventListener('change',()=>{status.hidden=true;syncAddMode();});
  const viewport=root.ownerDocument.defaultView,board=root.querySelector('#labTable');
  const fit=()=>dialog.style.setProperty('--ready-board-half',Math.round((board?.getBoundingClientRect().width??0)*.52)+'px');
  viewport.addEventListener('resize',()=>{if(dialog.open)viewport.requestAnimationFrame(fit);},{passive:true});
@@ -123,7 +133,7 @@ export function mountReadyCards(root,trigger,actions){
  function close(){if(dialog.open){opening++;dialog.close();}}
  function open(){
   if(dialog.open)return;
-  opening++;pending=false;grid.removeAttribute('aria-busy');actions.beforeOpen();
+  opening++;pending=false;additive.disabled=false;grid.removeAttribute('aria-busy');actions.beforeOpen();
   const c=actions.config(),style=actions.style?.();
   fit();
   dialog.querySelector('.labReadyCatalogBody').scrollTop=0;
@@ -131,10 +141,11 @@ export function mountReadyCards(root,trigger,actions){
   status.hidden=true;status.textContent='';
   grid.replaceChildren(...readyCards.map(d=>{
    const button=document.createElement('button');button.type='button';button.dataset.readyCard=d.id;button.title=d.copy+(d.variant==='checked'?' · Повторное нажатие предлагает другую проверенную позицию.':'');
+   const scene=d.make(c);button.dataset.readyBalls=d.id==='exercises'?0:scene.balls.length;button.dataset.readyTip=button.title;
    const title=document.createElement('strong'),copy=document.createElement('small');title.textContent=d.title;copy.textContent=d.copy;
-   button.append(readyPreview(d.make(c),c,style),title,copy);return button;
+   button.append(readyPreview(scene,c,style),title,copy);return button;
   }));
-  trigger.setAttribute('aria-expanded','true');dialog.showModal();
+  syncAddMode();trigger.setAttribute('aria-expanded','true');dialog.showModal();
  }
  dialog.querySelector('.labReadyCatalogClose').onclick=close;
  dialog.addEventListener('close',()=>{if(!actions.advancedOpen?.())trigger.setAttribute('aria-expanded','false');});
@@ -148,14 +159,14 @@ export function mountReadyCards(root,trigger,actions){
   const token=opening,current=()=>dialog.open&&opening===token;
   let error;
   if(Object.hasOwn(READY_VARIANTS,action.readyCard)){
-   pending=true;grid.setAttribute('aria-busy','true');
+   pending=true;additive.disabled=true;grid.setAttribute('aria-busy','true');
    status.textContent='Подбираю проверенный удар…';status.hidden=false;
    status.scrollIntoView({block:'nearest'});
   }
-  try{error=await actions.insert(action.readyCard,current);}
+  try{error=await actions.insert(action.readyCard,current,false,additive.checked);}
   catch(_){error='Не удалось проверить расстановку. Попробуйте ещё раз.';}
   if(!current())return;
-  pending=false;grid.removeAttribute('aria-busy');
+  pending=false;additive.disabled=false;grid.removeAttribute('aria-busy');
   if(!error){close();actions.focus();return;}
   status.textContent=error;status.hidden=false;status.scrollIntoView({block:'nearest'});
  });
