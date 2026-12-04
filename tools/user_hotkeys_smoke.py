@@ -23,7 +23,7 @@ def check_user_hotkeys(browser,url):
         speed.select_option("KeyV")
         guides.select_option("KeyB")
         expect(guides).to_have_value("KeyJ")
-        expect(page.locator("#labCustomKeysStatus")).to_contain_text("Убрать выбранный шар")
+        expect(page.locator("#labCustomKeysStatus")).to_contain_text("Убрать шар")
         strike=page.locator('[data-custom-key-for="labStrike"]')
         strike.select_option("Digit2")
         expect(strike).to_have_value("Space")
