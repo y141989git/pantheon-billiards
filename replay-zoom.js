@@ -156,7 +156,7 @@ export function replayZoomCameras(){
    impact={kind:'contact',center:pos(e),points:(e.ids??[]).map(id=>e.centers?.[id]).filter(finitePoint),time:e.time};
   }
   const called=shot?.intent?.pocket?shot.intent:shot?.goalPocket?{pocket:shot.goalPocket,ball:shot.goalKind==='self'?shot.striker:shot.goalTarget}:null;
-  const required=called?.ball?{id:called.ball,pocket:called.pocket}:null;
+  const required=options.required??(called?.ball?{id:called.ball,pocket:called.pocket}:null);
   const p=pocketCamera(world,review,hasDrop,{...options,required});
   return {
    contact:impact&&world.time>=impact.time&&world.time-impact.time<=.48?impact:null,
@@ -178,6 +178,13 @@ export function replayPocketResolution(finished,shot,review=null){
    ??(inferred?.ball&&inferred.pocket?{id:inferred.ball,pocket:inferred.pocket}:null);
  const relevant=e=>goal?idOf(e)===goal.id:idOf(e)===shot?.target||idOf(e)===shot?.striker;
  const result=(e,p,kind=e.kind)=>({kind,pocket:p.id,id:idOf(e),time:e.time,center:mouth(p),points:[]});
+ const reviewedPocket=lookup(finished,review?.pocket);
+ if(reviewedPocket&&review?.kind==='near'&&Number.isFinite(review.time))
+  return {kind:'near',pocket:review.pocket,id:review.id,time:review.time,center:mouth(reviewedPocket),points:[]};
+ if(reviewedPocket&&review?.kind==='hang'){
+  const jaw=es.findLast(e=>e.kind==='jaw'&&idOf(e)===review.id&&e.pocket===review.pocket);
+  if(jaw)return {...result(jaw,reviewedPocket,'hang'),settled:review.center};
+ }
  const pots=es.filter(e=>e.kind==='pocket'&&relevant(e)&&eventPocket(e,finished));
  const pot=(goal?pots.find(e=>e.pocket===goal.pocket):null)??pots.find(e=>idOf(e)===shot?.target)??pots[0];
  if(pot)return result(pot,eventPocket(pot,finished));
@@ -207,7 +214,8 @@ export function replayPocketResolution(finished,shot,review=null){
 
 export function replayResolutionReached(incident,events){
  if(!incident)return false;
- const kind=incident.kind==='miss'?'rail':incident.kind;
+ if(incident.kind==='near')return true;
+ const kind=incident.kind==='miss'?'rail':incident.kind==='hang'?'jaw':incident.kind;
  return events.some(e=>e.kind===kind&&idOf(e)===incident.id&&Math.abs(e.time-incident.time)<.001
    &&(kind==='rail'||e.pocket===incident.pocket));
 }

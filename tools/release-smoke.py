@@ -14,6 +14,8 @@ from user_hotkeys_smoke import check_user_hotkeys
 from simulator_manual_smoke import check_simulator_manual
 from pocket_profiles_smoke import check_pocket_profiles
 from pocket_label_modes_smoke import check_pocket_label_modes
+from near_pocket_replay_smoke import check_near_pocket_replay
+from aim_preview_smoke import check_aim_preview
 from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
@@ -1208,5 +1210,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_early_replay(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_zoom(browser, f"http://127.0.0.1:{server.server_port}/", output)
     check_replay_rail(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_near_pocket_replay(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_aim_preview(browser, f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()

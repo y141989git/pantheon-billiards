@@ -1049,3 +1049,8 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
   min-width:0;padding-inline:3px;
  }
 }
+
+#labPanel #labRailReplay[data-replay-outcome=miss]{
+ color:#fff5e0;background:linear-gradient(180deg,#784827,#55311e);border-color:#e8c389;
+}
+#labPanel #labRailReplay[data-replay-outcome=miss]:hover{background:#865535}

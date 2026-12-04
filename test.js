@@ -859,7 +859,7 @@ test('realistic missed pot uses recorded collision, not predicted ideal trajecto
  const intent={ball:'one',pocket:'BL'},shot={striker:'cue',target:'one',reality:'realistic',intent,expectedCut:0};
  assert.ok(ideal.potted.includes('one'));assert.ok(!actual.potted.includes('one'));
  assert.equal(diagnoseMiss(ideal,shot),null);
- assert.equal(diagnoseMiss(actual,{...shot,reality:'exact'}),null);
+ assert.equal(diagnoseMiss(actual,{...shot,reality:'exact'}).kind,'jaw');
  const inferred=diagnoseMiss(actual,{...shot,intent:null});
  assert.equal(inferred?.id,'one');assert.equal(inferred?.pocket,'BL');
  const reason=diagnoseMiss(actual,shot);

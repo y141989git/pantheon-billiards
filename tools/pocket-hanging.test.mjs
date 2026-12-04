@@ -5,6 +5,7 @@ import {pocketProfileParams} from '../pocket-profiles.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
 import {flukePots,hangingBalls} from '../shot-outcome.js';
 import {diagnoseMiss} from '../miss-review.js';
+import {replayPocketResolution,replayResolutionReached} from '../replay-zoom.js';
 
 function roll(profile,radius,id,offset,speed,angle) {
  const c={...equipmentPhysics({ballSet:radius===.0335?'super-pro-67':'premier-68'}),...pocketProfileParams(profile),maxTime:4};
@@ -37,6 +38,14 @@ test('real jaw collisions can leave a playable ball on the supporting shelf',()=
   const review=diagnoseMiss(w,{reality:'realistic',striker:'one',intent:{ball:'one',pocket}});
   assert.match(review.reason,/остался в створе лузы/);
   assert.deepEqual(review.center,[b.x,b.y]);
+  const exact={reality:'exact',striker:'one',intent:{ball:'one',pocket}};
+  const detail=diagnoseMiss(w,exact);
+  assert.equal(detail.kind,'hang');
+  const resolution=replayPocketResolution(w,exact,detail);
+  assert.equal(resolution.kind,'hang');
+  assert.deepEqual(resolution.settled,[b.x,b.y]);
+  assert.ok(replayResolutionReached(resolution,w.events));
+
 
   // A new shot uses the final unpotted coordinates, as the UI does.
   const p=w.pockets.find(q=>q.id===pocket);
@@ -66,6 +75,11 @@ test('a clean pot, a lip rejection and a non-jaw rest stay distinct from hanging
  assert.deepEqual(near.potted,[]);
  assert.ok(!near.events.some(e=>e.kind==='jaw'));
  assert.deepEqual(hangingBalls(near),[]);
+ const aim={reality:'exact',striker:'one',intent:{ball:'one',pocket:'TM'}};
+ const why=diagnoseMiss(near,aim);
+ assert.equal(why?.kind,'near');
+ assert.equal(replayPocketResolution(near,aim,why).kind,'near');
+
  const limit=roll('strict',.0335,'TL',-.020,.40,.40);
  limit.termination='time-limit';
  assert.deepEqual(hangingBalls(limit),[]);

@@ -55,7 +55,7 @@ def check_early_replay(browser, url):
                 original = outcome
             else:
                 assert outcome == original
-            expect(page.locator("#lab-one")).to_be_hidden()
+            expect(page.locator("#lab-one")).to_have_css("display", "none", timeout=8000)
             page.keyboard.press("p")
             expect(page.locator("#lab-one")).to_be_visible()
             assert page.evaluate("JSON.parse(localStorage.getItem('pantheon-shots-v1')).length") == 1
