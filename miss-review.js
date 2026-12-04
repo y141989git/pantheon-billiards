@@ -1,3 +1,4 @@
+import {pocketAim} from './physics-russian.js?v=236';
 import {hangingBalls} from './shot-outcome.js?v=151';
 const point=e=>Number.isFinite(e?.x)&&Number.isFinite(e?.y)?[e.x,e.y]:null;
 const dist=(a,b)=>a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):Infinity;
@@ -13,7 +14,9 @@ export function firstShotContact(world,striker){
  if(!event)return null;
  const target=event.ids.find(k=>k!==striker),a=event.centers?.[striker],b=event.centers?.[target],v=event.before?.[striker];
  const speed=Math.hypot(v?.vx??0,v?.vy??0),radius=world.c?.radius??.034;
- const cut=a&&b&&speed>.01&&radius>0?Math.max(-1,Math.min(1,-(v.vx*(b[1]-a[1])-v.vy*(b[0]-a[0]))/(speed*2*radius))):null;
+ const radiusOf=id=>world.balls?.find(b=>b.id===id)?.radius??radius;
+ const diameter=radiusOf(striker)+radiusOf(target);
+ const cut=a&&b&&speed>.01&&diameter>0?Math.max(-1,Math.min(1,-(v.vx*(b[1]-a[1])-v.vy*(b[0]-a[0]))/(speed*diameter))):null;
  return {event,target,cut:Number.isFinite(cut)?cut:null};
 }
 
@@ -132,4 +135,66 @@ export function railMissCutLabel(info,compact=false){
  if(compact&&before&&after)return 'Резка '+planned+'% → '+actual+'%';
  return 'Резка: '+[before?'задано '+planned+'%':'',
   after?'при ударе '+actual+'%':compact?'нет замера':'при ударе не измерена'].filter(Boolean).join(' · ');
+}
+
+
+// A retry badge needs a known calling pocket: the nearest observed rail/jaw
+// alone is sufficient for replay, but is not evidence of the player's goal.
+export function trainingRetryGoal(shot){
+ if(!shot)return null;
+ if(shot.retryGoal)return shot.retryGoal;
+ const striker=shot.striker,partner=shot.expectedTarget??shot.target;
+ const calledPartner=shot.goalTarget??partner;
+ const called=shot.goalPocket&&calledPartner?
+  {id:shot.goalKind==='self'?striker:calledPartner,pocket:shot.goalPocket}:null;
+ const intent=shot.intent?.ball&&shot.intent?.pocket?{id:shot.intent.ball,pocket:shot.intent.pocket}:null;
+ const nominal=(Array.isArray(shot.intent?.nominal)?shot.intent.nominal:[]).filter(g=>g?.id===partner||g?.id===striker);
+ const geom=shot.reviewIntent?.ball&&shot.reviewIntent?.pocket?{id:shot.reviewIntent.ball,pocket:shot.reviewIntent.pocket}:null;
+ const predicted=nominal.length===1&&nominal[0].id===(shot.goalKind==='self'?striker:partner)?nominal[0]:null;
+ const goal=called??intent??geom??predicted;
+ return goal?.id&&goal.pocket?{id:goal.id,pocket:goal.pocket,striker,
+  partner:goal.id===striker?(shot.goalTarget??partner):goal.id}:null;
+}
+
+export function trainingRetryCut(world,shot,start){
+ const goal=trainingRetryGoal(shot),p=world?.pockets?.find(p=>p.id===goal?.pocket);
+ if(!p||!goal.partner)return null;
+ const {id,striker,partner}=goal,events=world.events??[];
+ const on=e=>e.ids?.includes(id),pots=events.filter(e=>e.kind==='pocket'&&on(e));
+ if(pots.some(e=>e.pocket===p.id))return null;
+ const contact=firstShotContact(world,striker),hit=contact?.event;
+ const cut=contact?.target===partner?contact.cut:null;
+ const prefix=Number.isFinite(cut)?'Прошлая резка: '+Math.round((1-Math.abs(cut))*100)+'%':'Прошлая резка не измерена';
+ const tag=reason=>({...goal,text:prefix+(reason?' · '+reason:'')});
+ if(pots.length)return tag('другая луза');
+ if(!hit)return tag('не было касания');
+ if(contact.target!==partner)return tag('первым задет другой шар');
+ if(events.some(e=>e.kind==='cueContact'))return tag('шар задел кий');
+ const contacts=events.slice(events.indexOf(hit)+1).filter(on),jaw=contacts.find(e=>e.kind==='jaw'&&e.pocket===p.id);
+ if(jaw)return tag(hangingBalls(world).some(b=>b.id===id)?'остался на губках':'касание губки');
+ const rail=contacts.find(e=>['rail','jaw','ball'].includes(e.kind));
+ const r=world.c?.radius??.034;
+ if(!rail){
+  const ball=world.balls?.find(b=>b.id===id),where=point(ball);
+  return tag(world.termination==='rest'&&where&&dist(where,[p.x,p.y])>.10?'не дошёл до лузы':null);
+ }
+ const from=hit.centers?.[id],cue=hit.centers?.[striker],v=hit.after?.[id],at=point(rail);
+ // Only a direct object shot supports this inference. Compare the signed
+ // measurement with the unobstructed center route and require both the impact
+ // normal and departing velocity to agree with the first observed rail miss.
+ if(id===striker||!Number.isFinite(cut)||!from||!cue||!v||rail.kind!=='rail'||!at||
+   dist(at,[p.x,p.y])>.46||events.slice(0,events.indexOf(hit)).some(e=>e.ids?.includes(striker)))return tag(null);
+ const radii=Object.fromEntries((world.balls??[]).map(b=>[b.id,b.radius??r]));
+ const desired=pocketAim(start??{},striker,id,[p.x,p.y],r,radii);
+ if(desired.error||Math.abs(desired.offset)>.025&&desired.offset*cut<0)return tag(null);
+ const need=[p.x-from[0],p.y-from[1]],l=Math.hypot(...need),speed=Math.hypot(v.vx,v.vy);
+ if(l<r||speed<.01)return tag(null);
+ const projection=(x,y)=>(need[0]*y-need[1]*x)/l;
+ const miss=projection(at[0]-p.x,at[1]-p.y);
+ const diverge=projection(v.vx,v.vy)/speed;
+ const normal=projection(from[0]-cue[0],from[1]-cue[1]);
+ const delta=Math.abs(cut)-Math.abs(desired.offset);
+ if(Math.abs(miss)>Math.max(.018,(p.m??r)-r)&&miss*diverge>0&&miss*normal>0&&Math.abs(delta)>.025)
+  return tag(delta>0?'перерезал':'недорезал');
+ return tag(null);
 }

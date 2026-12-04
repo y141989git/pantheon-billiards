@@ -18,14 +18,14 @@ export function mountTheme(){
  const stylePicker=document.getElementById('labLampStyle'),tintPicker=document.getElementById('labLampTint');
  let saved=read(themeKey),lamp=read(lampKey),lampStyle=resolveLampStyle(read(styleKey)),lampTint=resolveLampTint(read(tintKey));
  function apply(){
-  const mode=resolveTheme(saved,media.matches),light=resolveLamp(lamp,mode);
+  const choice=saved==='light'||saved==='dark'?saved:'system',mode=resolveTheme(choice,media.matches),light=resolveLamp(lamp,mode);
   root.dataset.theme=mode;root.dataset.themePalette=palette;root.dataset.lamp=light;root.dataset.lampStyle=lampStyle;root.dataset.lampTint=lampTint;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',mode==='dark'?'#131a21':'#f4faff');
   for(const b of themeButtons){
    b.textContent=mode==='dark'?'☀':'☾';b.title=b.ariaLabel=mode==='dark'?'Светлая тема':'Тёмная тема';
    b.setAttribute('aria-pressed',String(mode==='dark'));
   }
-  for(const b of modeChoices)b.setAttribute('aria-pressed',String(b.dataset.themeChoice===mode));
+  for(const b of modeChoices)b.setAttribute('aria-pressed',String(b.dataset.themeChoice===choice));
   for(const b of paletteChoices)b.setAttribute('aria-pressed',String(b.dataset.paletteChoice===palette));
   if(lampButton){
    lampButton.textContent=light==='on'?'Освещение: вкл.':'Освещение: выкл.';
@@ -57,7 +57,7 @@ export function mountTheme(){
   if(!picker||picker.hidden||e.key!=='Escape')return;
   e.preventDefault();e.stopImmediatePropagation();closePicker(true);
  },true);
- for(const b of modeChoices)b.addEventListener('click',()=>{saved=resolveTheme(b.dataset.themeChoice,false);write(themeKey,saved);apply();});
+ for(const b of modeChoices)b.addEventListener('click',()=>{saved=b.dataset.themeChoice;write(themeKey,saved);apply();});
  for(const b of paletteChoices)b.addEventListener('click',()=>{palette=resolveThemePalette(b.dataset.paletteChoice);write(paletteKey,palette);apply();});
  lampButton?.addEventListener('click',()=>{
   lamp=resolveLamp(lamp,resolveTheme(saved,media.matches))==='on'?'off':'on';

@@ -11,7 +11,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=238';
+import {releases} from './history.js?v=239';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -30,8 +30,8 @@ import {TRAINING_RESPOT_KEY,planTrainingRespot,trainingPlacementPose,mountTraini
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw,nearTableCue} from './table-stroke.js?v=220';
 import {createReplayPreshot} from './replay-preshot.js?v=228';
 import {actualReplayPot,replayWorldAt} from './replay-timeline.js?v=236';
-import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS,CONTACT_SPARK_MS,pinnedContactFrame} from './replay-zoom.js?v=226';
-import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket} from './miss-review.js?v=193';
+import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS,CONTACT_SPARK_MS,pinnedContactFrame} from './replay-zoom.js?v=239-mixed';
+import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket,trainingRetryCut,trainingRetryGoal} from './miss-review.js?v=239';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
 import {sortedBallPockets} from './pocket-shot-planner.js?v=224';
 import {mountPocketShotMenu} from './pocket-shot-menu.js?v=224';
@@ -47,7 +47,7 @@ import {setTableCue,removeTableCue,tableCueActive} from './cue-left-on-table.js?
 import {cueAfterStroke,mountTableCueVisual,TABLE_CUE_LIFT_SECONDS,TABLE_CUE_TRANSFER_SECONDS} from './cue-table-visual.js?v=212';
 import {HISTORY_LIMIT,POSITION_LIMIT,recordShot,readWorkspace,saveWorkspace,validPosition,fineAimOffset,fineAngleStep,rightToLeftPower} from './workspace-state.js?v=143';
 import {keyboardEditMode,keyboardArrowAction,powerHoldTravel,cueBallHoldTravel,cueBallKeyboardPosition,headingForLockedCut,keyboardChargeElapsed,reverseKeyboardCharge} from './keyboard-mode.js?v=188';
-import {mountSpinEffect} from './spin-effect.js?v=215-spin';
+import {mountSpinEffect} from './spin-effect.js?v=239-mixed';
 import {mountMotionTrail} from './motion-trail.js?v=084';
 import {recordTrainingMarks,validTrainingMarks} from './training-marks.js?v=083';
 import {sampleExecution} from './risk-model.js?v=155';
@@ -168,6 +168,11 @@ const trainingDrill=createTrainingPairs(),trainingTray=createTrainingTray();
 let mixedBalls={};
 const mixedMeta=(k,meta=mixedBalls)=>meta?.[k];
 const mixedRadius=(k,meta=mixedBalls,fallback=ballRadius)=>mixedBallRadiusPx(mixedMeta(k,meta),fallback);
+const playbackMeta=()=>replayView?replayView.ballMeta:mixedBalls;
+function renderedBallRadius(id,scene=world,frame=null,meta=playbackMeta()){
+ const recorded=frame??(scene?ballMap(scene).get(id):null);
+ return recorded?.radius??(meta?.[id]?MIXED_PROFILES[meta[id].profile]?.radius:null)??scene?.c.radius??ballSpec.radius;
+}
 const physicalEntry=(id,[x,y],meta=mixedBalls)=>({id,x:(x-field.x)/S,y:(y-field.y)/S,...mixedBallPatch(meta?.[id])});
 const hasMixedGeometry=()=>Object.keys(layout).some(k=>Math.abs(mixedRadius(k)-ballRadius)>1e-8);
 function mixedName(k){
@@ -229,7 +234,11 @@ const dupletTag=document.createElement('span'),dupletWorlds=new WeakSet();
 dupletTag.id='labDupletTag';dupletTag.className='labRailNotice';dupletTag.hidden=true;
 dupletTag.dataset.noticeKind='duplet';dupletTag.setAttribute('role','status');
 dupletTag.textContent='Ай да дуплетик!';
-boardWrap.append(liveReplay,railReplay,railNotice,cueFaultTag,dupletTag);
+const retryCutRail=document.createElement('span');
+retryCutRail.id='labRetryCutRail';retryCutRail.className='labRailNotice';retryCutRail.hidden=true;
+retryCutRail.dataset.noticeKind='retry';retryCutRail.setAttribute('role','status');
+let retryCutState=null;
+boardWrap.append(liveReplay,railReplay,railNotice,cueFaultTag,dupletTag,retryCutRail);
 liveReplay.onclick=()=>$('labReplay').click();
 railReplay.onclick=()=>replayShot(null,false,railReplay.dataset.replayOutcome==='miss'?review:null,railReplay.dataset.replayOutcome==='miss'?null:settledPot);
 let livePot=null,settledPot=null;
@@ -261,7 +270,7 @@ function positionRailReplay(button){
  const gap=Math.min(27,Math.max(11,(right-left)*.045));
  const side=id[1]==='R'?-1:1;
  let railLeft=clamp(x+side*gap-(side<0?width:0),2,w-width-2),railWidth=width;
- const acrossRail=button===railReplay&&button.dataset.replayOutcome==='miss'||button.dataset.noticeKind==='miss';
+ const acrossRail=button===railReplay&&button.dataset.replayOutcome==='miss'||['miss','retry'].includes(button.dataset.noticeKind);
  if(acrossRail){
   const to=id[1]==='M'?id[0]+'R':id[0]+'M',adj=pocketVisualGeometry(to,livePocketParams());
   const border=(p,dir)=>{
@@ -290,6 +299,26 @@ function placeRailReplay(button,pot){
   delete button.dataset.railPocket;
   for(const key of ['left','top','width','height'])button.style.removeProperty('--replay-rail-'+key);
  }
+}
+function matchRetryLayout(before){
+ return before&&Object.keys(before).length===Object.keys(layout).length&&Object.entries(before)
+   .every(([id,a])=>layout[id]&&Math.hypot(a[0]-layout[id][0],a[1]-layout[id][1])<1e-6);
+}
+function clearRetryCut(){
+ retryCutState=null;retryCutRail.hidden=true;placeRailReplay(retryCutRail,null);
+}
+function syncRetryCutRail(){
+ const r=retryCutState;
+ if(!r?.restored)return;
+ if(sessionType!=='training'||r.ballSet!==ballSet||!matchRetryLayout(r.layout)||
+   $('labStriker').value!==r.result.striker||
+   (chosenBall&&chosenBall!==r.result.partner&&chosenBall!==r.result.striker)||
+   (goalPocket&&(goalPocket!==r.result.pocket||(goalTarget&&goalTarget!==r.result.partner)))){
+  clearRetryCut();return;
+ }
+ retryCutRail.hidden=!!world||replaying||!!strokeRun;
+ if(retryCutRail.textContent!==r.result.text)retryCutRail.textContent=r.result.text;
+ if(!retryCutRail.hidden)placeRailReplay(retryCutRail,r.result);
 }
 function showRailNotice(kind,pocketId,cutLabel=''){
  if(!Object.hasOwn(POCKET_NUMBERS,pocketId))return;
@@ -467,7 +496,7 @@ function startReplayTimeline(view,balls,params,review,selected){
   if(result.cancelled||!world||replayView!==view)return;
   view.timeline=result.value;
   view.knownEvents??=view.timeline.events;
-  view.confirmedContact??=firstReplayImpact(view.knownEvents,view.snap.striker,world.c.radius);
+  view.confirmedContact??=firstReplayImpact(view.knownEvents,view.snap.striker,world.c.radius,0,view.radii);
   select(view.knownEvents);
   if(!view.resolution)view.resolution=replayPocketResolution({...world,running:false,termination:view.timeline.termination,events:view.knownEvents},view.snap,review);
   selectReplayFocus(null);
@@ -492,7 +521,7 @@ function seekReplay(ms){
  dropFrames.clear();impactEffects=[];pocketEffects=[];motionTrail.clear();chalk.clear();hideCueFault();
  soundCursor=world.events.length;trace=Object.fromEntries(Object.entries(view.snap.layout).map(([id,p])=>[id,[p]]));traceAt=world.time;
  if(!inSetup){
-  const impact=firstReplayImpact(world.events,view.snap.striker,world.c.radius);
+  const impact=firstReplayImpact(world.events,view.snap.striker,world.c.radius,0,view.radii);
   if(impact){
    const at=replayWorldAt(data,impact.time+world.c.dt);
    view.contactFrame=makeReplayContactFrame(impact,at.balls,now,false);
@@ -501,7 +530,7 @@ function seekReplay(ms){
    if(ev.kind!=='pocket')continue;
    const p=world.pockets.find(p=>p.id===ev.pocket);if(!p)continue;
    const since=(world.time-ev.time)*1000/Math.max(.1,clock.rate);
-   const drop=makePocketDrop(ev,p,coords,clock.rate,now-since,world.c.radius,pocketVisualGeometry(p.id,world.c));
+   const drop=makePocketDrop(ev,p,coords,clock.rate,now-since,renderedBallRadius(ev.ids[0]),pocketVisualGeometry(p.id,world.c));
    if(since<drop.duration)dropFrames.set(ev.ids[0],drop);
   }
   if(view.resolution&&replayResolutionReached(view.resolution,world.events)){view.resolutionShown=true;view.resolutionSince=now;}
@@ -575,7 +604,7 @@ function makeReplayContactFrame(marker,source,now,hold=true){
 function captureReplayImpact(start,now){
  const view=replayView;
  if(!view||view.contactFrame||lensDismissed||!replayZoom.checked||start===world.events.length)return;
- const marker=firstReplayImpact(world.events,view.snap.striker,world.c.radius,start);
+ const marker=firstReplayImpact(world.events,view.snap.striker,world.c.radius,start,view.radii);
  if(!marker)return;
  view.contactFrame=makeReplayContactFrame(marker,world.balls,now);
 }
@@ -585,7 +614,7 @@ function paintReviewLens(){
  const view=replayView;
  const {contact,pocket}=view.pre?{}:selectReplayFocus(world,lensReview,id=>{
   const drop=dropFrames.get(id);return drop&&dropClock-drop.start<drop.duration;
- },{events:view.knownEvents,firstContact:view.confirmedContact,shot:view.snap??lastShot,required:view.resolution??null});
+ },{events:view.knownEvents,firstContact:view.confirmedContact,radii:view.radii,shot:view.snap??lastShot,required:view.resolution??null});
  const captured=view.contactFrame,freeze=captured&&(keepImpact.checked||dropClock<captured.until)?captured:null;
  const marker=captured?.marker??contact??view.confirmedContact;
  const targetId=marker?.target??Object.keys(marker?.centers??{}).find(id=>id!==view.snap.striker)??view.snap.target;
@@ -597,7 +626,7 @@ function paintReviewLens(){
   if(point)view.contactAnchor={id:targetId,point};
  }
  const pin=view.contactAnchor;
- const pinned=freeze?pinnedContactFrame(freeze.marker,pin,world.c.radius):null;
+ const pinned=freeze?pinnedContactFrame(freeze.marker,pin,renderedBallRadius(targetId)):null;
  const frozen=freeze&&pinned!==freeze.marker?{...freeze,marker:pinned,balls:freeze.balls.map(b=>pinned.centers[b.id]?{...b,x:pinned.centers[b.id][0],y:pinned.centers[b.id][1]}:b)}:freeze;
  const contactScene={...(pinned??captured?.marker??contact??{kind:'contact-wait'}),center:pin?.point??marker?.center,points:[]};
  const actual=view.resolution;
@@ -633,7 +662,7 @@ function paintReplayPane(pane,d,freeze=null){
    node.querySelector('[data-ball-number]')?.remove();
    const markings=document.createElementNS(ns,'g');markings.setAttribute('data-surface','1');node.append(markings);
    const shade=document.createElementNS(ns,'circle');
-   shade.setAttribute('r',ballRadius);shade.setAttribute('fill','#101814');shade.setAttribute('pointer-events','none');node.append(shade);
+   shade.setAttribute('r',ballRadius);shade.setAttribute('data-ball-pocket-shade','');shade.setAttribute('fill','#101814');shade.setAttribute('pointer-events','none');node.append(shade);
    lensDrops.set(id,{shade,shadow:node.querySelector('ellipse')});
    node.style.display='none';
   }
@@ -660,23 +689,17 @@ function paintReplayPane(pane,d,freeze=null){
  if(pane.size){
   const [w,h]=pane.size;
   renderPocketProfile(lensSvg,world.c,prefix);
-  const [cx,cy]=replayZoomCenter(d,w/S,h/S,world.c.radius),[x,y]=coords({x:cx,y:cy});
+  const room=Math.max(renderedBallRadius(d.id??d.target),...Object.keys(d.centers??{}).map(id=>renderedBallRadius(id)));
+  const [cx,cy]=replayZoomCenter(d,w/S,h/S,room),[x,y]=coords({x:cx,y:cy});
   const k=[x-w/2,y-h/2,w,h].join(' ');if(pane.key!==k){pane.key=k;lensSvg.setAttribute('viewBox',k);}
  }
  for(const b of freeze?.balls??world.balls){
   const node=lensNodes.get(b.id);if(!node)continue;
   const drop=freeze?null:dropFrames.get(b.id),fall=drop&&pocketDropFrame(drop,dropClock);
-  const pt=freeze?(b.potted?null:coords(b)):fall?.point??renderBallPoint(b),size=(fall?.scale??1)*world.c.radius/ballSpec.radius;
+  const pt=freeze?(b.potted?null:coords(b)):fall?.point??renderBallPoint(b);
+  const size=(fall?.scale??1)*renderedBallRadius(b.id,world,b)*S/ballRadius;
   if(!paintBallVisual(node,lensDrops.get(b.id),pt,size,fall))continue;
-  const color=masterPaint(b.id),markings=surfaceIdentity(b.id);
-  if(node.dataset.matchColor!==color||node.dataset.surfaceIdentity!==markings){
-   node.dataset.matchColor=color;node.dataset.surfaceIdentity=markings;
-   const face=node.querySelector('circle[stroke]');face.setAttribute('fill','url(#'+prefix+color+')');face.setAttribute('stroke',ballEdge[color]);
-   node.querySelector('[data-burgundy-gloss]').style.display=color==='burgundy'?'inline':'none';
-   node.querySelector('[data-small-ball-gloss]').style.display=color==='burgundy'?'none':'inline';
-   node.querySelector('[data-surface]').style.visibility=color!==(markings==='cue'?'yellow':'white')?'hidden':'';
-  }
-  surface(node,markings,fall?pocketDropOrientation(drop,dropClock,b.q):b.q);
+  paintBoardBall(node,b.id,prefix,playbackMeta(),fall?pocketDropOrientation(drop,dropClock,b.q):b.q);
  }
  if(pane===contactLens)paintContactSparks(pane,freeze);
  pane.spinEffect?.paint(freeze?{...world,time:freeze.marker.time,running:true,balls:freeze.balls}:world,spinToggle.checked&&(!freeze||pane!==contactLens||contactSpinToggle.checked),!!replayView?.execution?.handThrow,world);
@@ -721,7 +744,7 @@ function trayCueBall(id){
 const surfaceIdentity=id=>trayCueBall(id)?'cue':id;
 function masterPaint(k){
  if(trayCueBall(k))return displayedBallColor('cue',replayView?.cueFinish??cueFinish);
- const recorded=replaying&&lastShot?.masterColors?lastShot.masterColors:mode==='masters'?masterColors:null;
+ const recorded=replayView?replayView.snap.masterColors:mode==='masters'?masterColors:null;
  return displayedBallColor(k,replayView?.cueFinish??cueFinish,recorded);
 }
 const cueFinishControls=[...document.querySelectorAll('input[name="labCueFinish"]')];
@@ -824,7 +847,7 @@ for(const p of pocketDefs){const shape=svg.querySelector('[data-pocket-shape="'+
  contour.setAttribute('pointer-events','none');
  contour.setAttribute('aria-hidden','true');
  shape.append(contour);
-}for(const p of pocketDefs){const node=document.createElementNS(ns,'circle'),x=field.x+(p.x+p.nx*.05)*S,y=field.y+(p.y+p.ny*.05)*S;for(const [k,v] of Object.entries({cx:x,cy:y,r:15,fill:'transparent',stroke:'transparent','stroke-width':2,'data-pocket-hit':p.id,role:'button','aria-label':'Выбрать лузу '+p.id}))node.setAttribute(k,v);svg.append(node);pocketNodes.set(p.id,node);}const dropVisuals=new Map();for(const k of keys){const g=get(k);g.querySelector('[data-ball-number]').style.display='none';const surface=document.createElementNS(ns,'g');surface.setAttribute('data-surface',k);surface.setAttribute('pointer-events','none');g.append(surface);const shade=document.createElementNS(ns,'circle');shade.setAttribute('r',ballRadius);shade.setAttribute('fill','#101814');shade.setAttribute('opacity','0');shade.setAttribute('pointer-events','none');g.append(shade);dropVisuals.set(k,{shade,shadow:g.querySelector('ellipse')});}for(let i=0;i<8;i++){const cell=document.createElement('span');cell.className='powerCell';$('labPowerTrack').append(cell);}
+}for(const p of pocketDefs){const node=document.createElementNS(ns,'circle'),x=field.x+(p.x+p.nx*.05)*S,y=field.y+(p.y+p.ny*.05)*S;for(const [k,v] of Object.entries({cx:x,cy:y,r:15,fill:'transparent',stroke:'transparent','stroke-width':2,'data-pocket-hit':p.id,role:'button','aria-label':'Выбрать лузу '+p.id}))node.setAttribute(k,v);svg.append(node);pocketNodes.set(p.id,node);}const dropVisuals=new Map();for(const k of keys){const g=get(k);g.querySelector('[data-ball-number]').style.display='none';const surface=document.createElementNS(ns,'g');surface.setAttribute('data-surface',k);surface.setAttribute('pointer-events','none');g.append(surface);const shade=document.createElementNS(ns,'circle');shade.setAttribute('r',ballRadius);shade.setAttribute('data-ball-pocket-shade','');shade.setAttribute('fill','#101814');shade.setAttribute('opacity','0');shade.setAttribute('pointer-events','none');g.append(shade);dropVisuals.set(k,{shade,shadow:g.querySelector('ellipse')});}for(let i=0;i<8;i++){const cell=document.createElement('span');cell.className='powerCell';$('labPowerTrack').append(cell);}
 for(const node of [svg,$('labShelf'),$('labCutGraphic')]){node.addEventListener('selectstart',e=>e.preventDefault());node.addEventListener('dragstart',e=>e.preventDefault());node.addEventListener('contextmenu',e=>e.preventDefault());}
 const pocketRenderSignatures=new WeakMap();
 function renderPocketProfile(board,params,prefix){
@@ -1185,20 +1208,38 @@ function addMixedBall(meta,at=null){
  shelf();draw();saveFree();
  mixedStatus.textContent='На столе: '+label(id)+'.';
 }
-function stampMixedArt(node,id,meta,where='top'){
- const item=meta?.[id],key=item?JSON.stringify(item):'';
+function stampMixedArt(node,id,meta,where='top',nativeRussian=false){
+ const item=meta?.[id],key=item?JSON.stringify(item)+(nativeRussian?'/native':''):'';
  if(node.dataset.mixedArt!==key){
   node.dataset.mixedArt=key;
   node.querySelector('[data-mixed-paint]')?.remove();
-  if(item){
+  if(item)node.dataset.ballEquipment=item.profile;else delete node.dataset.ballEquipment;
+  if(item&&(!nativeRussian||item.profile===POOL_TRAINING_BALL)){
    const art=document.createElementNS(ns,'g');
    art.setAttribute('data-mixed-paint','');art.setAttribute('pointer-events','none');
    art.innerHTML=mixedIcon(item,'lab-'+where+'-'+id,ballRadius);
+   if(item.profile===POOL_TRAINING_BALL)art.dataset.poolNumber=String(item.number);
    const shade=node.querySelector('[data-ball-pocket-shade]');
    if(shade)shade.before(art);else node.append(art);
-   node.dataset.ballEquipment=item.profile;
-  }else delete node.dataset.ballEquipment;
+  }
  }
+}
+function paintBoardBall(node,id,prefix,meta,q){
+ const item=meta?.[id],pool=item?.profile===POOL_TRAINING_BALL;
+ stampMixedArt(node,id,meta,prefix,true);
+ const identity=item&&!pool?(item.cue?'cue':id):surfaceIdentity(id);
+ const color=item&&!pool?(item.cue?'yellow':'white'):masterPaint(id);
+ const appearance=identity+'/'+color+'/'+pool;
+ if(node.dataset.ballAppearance!==appearance){
+  node.dataset.ballAppearance=appearance;node.dataset.matchColor=color;node.dataset.surfaceIdentity=identity;
+  const face=node.querySelector('circle[stroke]');
+  face.setAttribute('fill','url(#'+prefix+color+')');face.setAttribute('stroke',ballEdge[color]);
+  face.style.visibility=pool?'hidden':'';
+  node.querySelector('[data-burgundy-gloss]').style.display=!pool&&color==='burgundy'?'inline':'none';
+  node.querySelector('[data-small-ball-gloss]').style.display=!pool&&color!=='burgundy'?'':'none';
+  node.querySelector('[data-surface]').style.visibility=pool||color!==(identity==='cue'?'yellow':'white')?'hidden':'';
+ }
+ if(!pool)surface(node,identity,q);
 }
 function mixedIcon(item,uid,r=10){
  if(item.profile===POOL_TRAINING_BALL)return poolBall(item.number,r,uid);
@@ -1674,7 +1715,7 @@ function setRulerAnchor(k,id){if(!layout[k]||!rulerDefs.some(p=>p.id===id))retur
 let rulerRenderKey='';function renderRuler(){const key=JSON.stringify([rulerOn,rulerAnchor,rulerAnchor&&layout[rulerAnchor.k],!!world,rulerOn?layout:null]);if(key===rulerRenderKey)return;rulerRenderKey=key;rulerLayer.replaceChildren();$('labRuler').setAttribute('aria-pressed',String(rulerOn));const active=rulerAnchor,p=active&&rulerDefs.find(p=>p.id===active.id),pos=active&&layout[active.k];if(!rulerOn||!p||!pos||world){$('labRulerReadout').textContent=rulerOn?'Выберите шар, затем лузу или отметку':'Линейка выключена';return;}const r=rulerMeasure(active.k,p);const from=coords(p);if(spotId(p.id)){for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){rulerLayer.append(markEl('line',{x1:from[0],y1:from[1],x2:from[0]+dx*ballRadius*4,y2:from[1]+dy*ballRadius*4,stroke:'#e8fbff','stroke-width':.8,'stroke-opacity':.6,'stroke-dasharray':'2 3'}));}rulerLayer.append(markEl('circle',{cx:from[0],cy:from[1],r:3,fill:'#fff','fill-opacity':.65}));}rulerLayer.append(markEl('line',{x1:from[0],y1:from[1],x2:pos[0],y2:pos[1],stroke:'#e8fbff','stroke-width':.85,'stroke-dasharray':'3 4','stroke-opacity':.7}));for(const q of r.ghosts){const a=coords({x:q[0],y:q[1]});if(Math.hypot(a[0]-pos[0],a[1]-pos[1])<ballRadius*1.6)continue;rulerLayer.append(markEl('circle',{cx:a[0],cy:a[1],r:ballRadius,fill:'#fff','fill-opacity':.12,stroke:'#e5faff','stroke-width':.9,'stroke-opacity':.8,'stroke-dasharray':'3 2'}));const index=spotId(p.id)?Math.round(Math.hypot(q[0]-p.x,q[1]-p.y)/(2*ballSpec.radius)):1+Math.round((Math.hypot(q[0]-p.x,q[1]-p.y)-r.start)/(2*ballSpec.radius)),n=markEl('text',{x:a[0],y:a[1]+2.7,'font-size':7.5,'text-anchor':'middle',fill:'#fff','fill-opacity':.85});n.textContent=index;rulerLayer.append(n);}const text=r.count.toLocaleString('ru-RU',{maximumFractionDigits:2})+' шар. · '+((r.distance??r.count*2*ballSpec.radius)*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+' см';$('labRulerReadout').textContent=label(active.k)+' · '+(p.name??pocketName[active.id])+' · '+(spotId(p.id)?(r.axis===0?(r.sign>0?'вправо':'влево'):(r.sign>0?'вниз':'вверх'))+' · ':'')+text;const x=clamp(pos[0],field.x+43,field.x+field.w-43),y=clamp(pos[1]+20,field.y+10,field.y+field.h-10);rulerLayer.append(markEl('rect',{x:x-41,y:y-9,width:82,height:18,rx:4,fill:'#123b49','fill-opacity':.86}));const n=markEl('text',{x,y:y+3,'font-size':9,'text-anchor':'middle',fill:'#fff'});n.textContent=text;rulerLayer.append(n);}
 $('labRuler').onclick=()=>{if(world||spaceCharge)return;clearBallMarquee();if(rulerOn)clearRuler();else{rulerOn=true;markMode='';markSelected=-1;selected=null;fineOpen=false;}shelf();draw();$('labStatus').textContent=rulerOn?'Выберите шар и лузу или отметку. При перемещении — шаг '+ballSpec.diameterMm+' мм.':'Линейка отключена.';};
 function coords(b){return [field.x+b.x*S,field.y+b.y*S];}function point(e,node=svg){return new DOMPoint(e.clientX,e.clientY).matrixTransform(node.getScreenCTM().inverse());}
-function stop(){if(drag){cancelBallHold();drag.held=true;}stopAutoPyramid();if(quickZoneMode){quickZoneMode=false;markMode='';markSelected=-1;}railPracticeKey=null;clearTrainingPlacement();clearCueTransfer();forgetReadyPair();hideCueFault();hideDuplet();soundPanel?.cancelApplause();trainingDrill.pause();trainingTray.pause();trainingTrayUI.cancel();fineContactPreview=false;clearBallMarquee();clearParkedTableCue();cancelBallTaps();cancelSandboxDrag();releaseCueAimLock();stopCueMove();fastForward=earlyReplay=null;stopTableStroke();hideReview(true);stopPowerHold();pocketPlans.close();strikeUndo=null;clearTimeout(seriesTimer);seriesTimer=0;seriesQueue=[];if(seriesOriginal){lastShot=seriesOriginal.lastShot;lastResult=seriesOriginal.lastResult;seriesOriginal=null;}mouseStroke.cancel(false);setKeyboardMode('aim');motionTrail.clear();closeSettingsPopups();stopAimHold();referenceLab.hide();if(replaying){replaying=false;world=null;clearReplayView();trace=replayTrace??{};replayTrace=null;clock.setRate(replayRateBefore);}cancelCalculation();chalk.clear();pocketLab.hide();theory.hide();clock.reset();analysis.hide();restEnabled=false;cancelDemo();$('labExercisePicker').hidden=true;clearRuler();impactEffects=[];pocketEffects=[];lastBallTap=null;fxLayer.replaceChildren();soundCursor=0;compactTools(false);cancelCharge(true);saveFree();dropFrames.clear();pullDrag=null;if(mode==='free'&&source===null&&storageReady)freeState={layout:JSON.parse(JSON.stringify(layout)),trainingMarks:structuredClone(trainingMarks),marks:JSON.parse(JSON.stringify(marks)),striker:$('labStriker').value,target:$('labTarget').value,cut,side,vertical,power:$('labPower').value,angle:heading*180/Math.PI};cancelAnimationFrame(raf);raf=0;last=null;acc=0;if(world?.running)world.running=false;wasRunning=false;}
+function stop(){clearRetryCut();if(drag){cancelBallHold();drag.held=true;}stopAutoPyramid();if(quickZoneMode){quickZoneMode=false;markMode='';markSelected=-1;}railPracticeKey=null;clearTrainingPlacement();clearCueTransfer();forgetReadyPair();hideCueFault();hideDuplet();soundPanel?.cancelApplause();trainingDrill.pause();trainingTray.pause();trainingTrayUI.cancel();fineContactPreview=false;clearBallMarquee();clearParkedTableCue();cancelBallTaps();cancelSandboxDrag();releaseCueAimLock();stopCueMove();fastForward=earlyReplay=null;stopTableStroke();hideReview(true);stopPowerHold();pocketPlans.close();strikeUndo=null;clearTimeout(seriesTimer);seriesTimer=0;seriesQueue=[];if(seriesOriginal){lastShot=seriesOriginal.lastShot;lastResult=seriesOriginal.lastResult;seriesOriginal=null;}mouseStroke.cancel(false);setKeyboardMode('aim');motionTrail.clear();closeSettingsPopups();stopAimHold();referenceLab.hide();if(replaying){replaying=false;world=null;clearReplayView();trace=replayTrace??{};replayTrace=null;clock.setRate(replayRateBefore);}cancelCalculation();chalk.clear();pocketLab.hide();theory.hide();clock.reset();analysis.hide();restEnabled=false;cancelDemo();$('labExercisePicker').hidden=true;clearRuler();impactEffects=[];pocketEffects=[];lastBallTap=null;fxLayer.replaceChildren();soundCursor=0;compactTools(false);cancelCharge(true);saveFree();dropFrames.clear();pullDrag=null;if(mode==='free'&&source===null&&storageReady)freeState={layout:JSON.parse(JSON.stringify(layout)),trainingMarks:structuredClone(trainingMarks),marks:JSON.parse(JSON.stringify(marks)),striker:$('labStriker').value,target:$('labTarget').value,cut,side,vertical,power:$('labPower').value,angle:heading*180/Math.PI};cancelAnimationFrame(raf);raf=0;last=null;acc=0;if(world?.running)world.running=false;wasRunning=false;}
 function readFree(){try{const v=JSON.parse(localStorage.getItem(FREE)||'null');if(!v||!v.layout||!Object.entries(v.layout).every(([k,p])=>keys.includes(k)&&Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=field.x&&p[0]<=field.x+field.w&&p[1]>=field.y&&p[1]<=field.y+field.h))return null;if(snapshotBallSet(v)!==ballSet){
   const adjusted=fitPositionBallSet(v.layout,field,ballSet);return adjusted?{...v,layout:adjusted,ballSet}:null;
  }return v;}catch(_){return null;}}
@@ -2656,26 +2697,16 @@ function syncPreviousForce(pull){
  return ' · '+note;
 }
 let sidebar=null,lastHudAt=0;function draw(motionOnly=false){setQuietFocus();
- const railMax=motionOnly?currentRailPower():refreshRailPower();renderPocketProfile(svg,world?.c??livePocketParams(),'lab-');const visualPower=strokeRun?.force??(world?lastShot?.power:null)??Number($('labPower').value);const lite=motionOnly===true&&!mouseStroke.pose(world?.time??0)?.following&&!get('stick').hasAttribute('data-cue-flex');let tip={side,vertical,limited:false};paintReviewLens();if(!lite){paintStopSpin();const shownId=replayView?.snap.striker??$('labStriker').value,shownMeta=mixedMeta(shownId,(replayView?replayView.snap.mixedBalls??{}:mixedBalls)),shownBall=shownMeta?MIXED_PROFILES[shownMeta.profile]:(world?ballSetProfile(world.c.ballSet??snapshotBallSet(lastShot)):ballSpec);
+ const railMax=motionOnly?currentRailPower():refreshRailPower();renderPocketProfile(svg,world?.c??livePocketParams(),'lab-');const visualPower=strokeRun?.force??(world?lastShot?.power:null)??Number($('labPower').value);const lite=motionOnly===true&&!mouseStroke.pose(world?.time??0)?.following&&!get('stick').hasAttribute('data-cue-flex');let tip={side,vertical,limited:false};paintReviewLens();if(!lite){paintStopSpin();const shownId=replayView?.snap.striker??$('labStriker').value,shownMeta=mixedMeta(shownId,playbackMeta()),shownBall=shownMeta?MIXED_PROFILES[shownMeta.profile]:(world?ballSetProfile(world.c.ballSet??snapshotBallSet(lastShot)):ballSpec);
  $('labBallDimensions').textContent='Шар '+shownBall.diameterMm+' мм · '+shownBall.massG+' г · наклейка '+String(cueSpec().tipDiameterMm).replace('.',',')+' мм';
- mouseStroke.setPower(visualPower);mouseStroke.paint();$('labExerciseInfo').hidden=!source;if(source){$('labExerciseTitle').textContent='№'+source.id+' · '+source.title;$('labExerciseDescription').textContent=source.description;$('labExerciseGoal').textContent=source.goal;}renderRuler();renderTrainingMarks();railLimited=false;const p0=layout[$('labStriker').value];tip=!world&&p0?accessibleTip({x:(p0[0]-field.x)/S,y:(p0[1]-field.y)/S},heading,side,vertical,config()):{side,vertical,limited:false};railLimited=tip.limited;renderMarks();}const visualNow=performance.now(),placing=trainingPlacementPoseAt(visualNow);chalk.update(visualNow);spinEffect.paint(replayView?.pre?null:world,spinToggle.checked,sessionType==='sandbox');motionTrail.paint(world,trailToggle.checked,lastShot?.striker??$('labStriker').value,visualNow);renderImpactEffects(visualNow);const running=!!world?.running;const busy=!!world||!!spaceCharge||!!strokeRun||!!seriesOriginal;const sizeRatio=world?world.c.radius/ballSpec.radius:1,map=world?ballMap(world):null;
+ mouseStroke.setPower(visualPower);mouseStroke.paint();$('labExerciseInfo').hidden=!source;if(source){$('labExerciseTitle').textContent='№'+source.id+' · '+source.title;$('labExerciseDescription').textContent=source.description;$('labExerciseGoal').textContent=source.goal;}renderRuler();renderTrainingMarks();railLimited=false;const p0=layout[$('labStriker').value];tip=!world&&p0?accessibleTip({x:(p0[0]-field.x)/S,y:(p0[1]-field.y)/S},heading,side,vertical,config()):{side,vertical,limited:false};railLimited=tip.limited;renderMarks();}const visualNow=performance.now(),placing=trainingPlacementPoseAt(visualNow);chalk.update(visualNow);spinEffect.paint(replayView?.pre?null:world,spinToggle.checked,sessionType==='sandbox');motionTrail.paint(world,trailToggle.checked,lastShot?.striker??$('labStriker').value,visualNow);renderImpactEffects(visualNow);const running=!!world?.running;const busy=!!world||!!spaceCharge||!!strokeRun||!!seriesOriginal;const map=world?ballMap(world):null,ballMeta=playbackMeta();
 for(const k of keys){
  const g=get(k),v=dropVisuals.get(k),b=map?.get(k),drop=dropFrames.get(k);
  const fall=drop?pocketDropFrame(drop,dropClock):null,pose=placing?.id===k?placing.pose:null;
  const at=fall?.point??(map?renderBallPoint(b):layout[k]),p=pose&&at?[at[0]+pose.dx,at[1]+pose.dy]:at;
- const ballMeta=(replayView?replayView.snap.mixedBalls??{}:mixedBalls);
- const actualRatio=ballMeta?.[k]?(b?.radius?b.radius*S:mixedRadius(k,ballMeta))/ballRadius:sizeRatio;
+ const actualRatio=renderedBallRadius(k,world,b,ballMeta)*S/ballRadius;
  if(!paintBallVisual(g,v,p,(fall?.scale??pose?.scale??1)*actualRatio,fall))continue;
- stampMixedArt(g,k,ballMeta);
- const color=masterPaint(k),markings=surfaceIdentity(k);
- if(g.dataset.matchColor!==color||g.dataset.surfaceIdentity!==markings){
-  g.dataset.matchColor=color;g.dataset.surfaceIdentity=markings;const face=g.querySelector('circle[stroke]');
-  face.setAttribute('fill','url(#lab-'+color+')');face.setAttribute('stroke',ballEdge[color]);
-  g.querySelector('[data-burgundy-gloss]').style.display=color==='burgundy'?'inline':'none';
-  g.querySelector('[data-small-ball-gloss]').style.display=color==='burgundy'?'none':'';
-  g.querySelector('[data-surface]').style.visibility=color!==(markings==='cue'?'yellow':'white')?'hidden':'';
- }
- const q=b?.q??orientations[k];surface(g,markings,fall?pocketDropOrientation(drop,dropClock,q):q);
+ const q=b?.q??orientations[k];paintBoardBall(g,k,'lab-',ballMeta,fall?pocketDropOrientation(drop,dropClock,q):q);
 }if(replayView)paintReplayCue();if(!lite){const p=layout[$('labStriker').value],a=angle(),cueRadius=mixedRadius($('labStriker').value);const stick=get('stick');if(!replayView){stick.style.display=p&&!world?'':'none';const travel=strokeRun?strokeRun.distance*scale:spaceCharge?chargeTravel(visualPower,performance.now()-spaceCharge.start-TAP_MS,5,mouseStroke.manualBridgeMM(),mouseStroke.tightBackswingMM())*scale:pullDrag!==null?chargeDistance(visualPower,mouseStroke.manualBridgeMM(),mouseStroke.tightBackswingMM())*scale:mouseStroke.setupGap()*S;mouseStroke.setAutoTravel(!world&&(strokeRun||spaceCharge||pullDrag!==null)?Math.min(travel/S,mouseStroke.bridgeMM()/1000):null);const mousePose=mouseStroke.pose(world?.time??0),following=!!world&&!!mousePose?.following&&!!lastShot&&!replaying;if(following){const start=lastShot.layout[lastShot.striker],offset=accessibleTip({x:(start[0]-field.x)/S,y:(start[1]-field.y)/S},lastShot.heading,lastShot.side,lastShot.vertical,lastShot.params);stick.style.display='';paintCueHands(start,lastShot.heading,ballRadius,offset.side,0,true,!restEnabled,mousePose.follow*S,mousePose.flex);}else paintCueHands(p,a,cueRadius,tip.side,mousePose&&!world?mousePose.gap*S:travel,!!p&&!world,!restEnabled);}$('labTipDot').setAttribute('r',(44*cueSpec().tipDiameterMm/ballSpec.diameterMm));$('labTipLargeDot').setAttribute('r',(44*cueSpec().tipDiameterMm/ballSpec.diameterMm));$('labTipLargeDot').setAttribute('cx',50+44*tip.side);$('labTipLargeDot').setAttribute('cy',50-44*tip.vertical);const tipColor=masterPaint($('labStriker').value);$('labTipLargeBall').setAttribute('fill','url(#labTip'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy'}[tipColor])+')');$('labTipMM').textContent='Смещение: '+(tip.side*ballSpec.radius*1000).toFixed(1)+' мм по горизонтали · '+(tip.vertical*ballSpec.radius*1000).toFixed(1)+' мм по вертикали'+(railLimited?' · низкая точка ограничена бортом':'');$('labTipDot').setAttribute('cx',50+44*tip.side);$('labTipDot').setAttribute('cy',50-44*tip.vertical);$('labTip').querySelector('circle').setAttribute('fill',({yellow:'#efc64e',white:'#fffdf4',burgundy:'#65263b'}[tipColor]));}paintLeftCue();analysis.paint(world);if(motionOnly===true)return;sidebar?.sync();pocketLab.update(busy);referenceLab.update(busy);analysis.render(world??lastResult,!!world?.running,lastShot?.striker??$('labStriker').value);theory.render({layout,striker:$('labStriker').value,aim:$('labTarget').value,busy:!!world||!!spaceCharge,heading,power:Number($('labPower').value),side,vertical,params:config()});layer.querySelectorAll('polyline').forEach(n=>n.remove());const addPath=(pts,color,dash,opacity,marker)=>{if(shortGuides())pts=guidePrefix(pts,4*2*ballRadius);if(pts.length<2)return;const node=document.createElementNS(ns,'polyline');node.setAttribute('data-guide-route','');node.setAttribute('points',pts.map(p=>p.join(',')).join(' '));node.setAttribute('fill','none');node.setAttribute('stroke',color);node.setAttribute('stroke-width','1.5');node.setAttribute('stroke-opacity',opacity);if(dash)node.setAttribute('stroke-dasharray',dash);if(marker)node.setAttribute('marker-end','url(#'+marker+')');layer.insertBefore(node,aim);return node;};if($('labGuides').checked&&$('labAuthor').checked&&source){const limit=source.shots?.[1]?.start??source.frames.at(-1).t;for(const k of keys){const pts=source.frames.filter(f=>f.t<=limit&&ballAt(f,k)[2]!==false).map(f=>ballAt(f,k).slice(0,2));if(pts.some((p,i)=>i&&Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>.1))addPath(pts,'#e7a2ef','3 5','.8');}}const trails=world?.trails??prediction?.world?.trails??lastResult?.trails;if($('labGuides').checked&&trails&&(prediction||$('labTrace').checked))for(const [k,legs] of Object.entries(trails))for(const leg of (shortGuides()?legs.slice(0,1):legs)){const reverse=leg.leg%2===1, color=k==='cue'?(reverse?'#b8f5e8':'#ffde68'):(reverse?'#e1b5ff':'#fff');addPath(leg.points.map(([x,y])=>coords({x,y})),color,reverse?'5 4':prediction?'5 4':'',reverse?'.95':'.75');}const p=layout[$('labStriker').value],a=angle(),curved=curvedAim(),curvedReport=curved&&!busy&&p?getExitReport(null):null,geo=busy?aimGeometry():fineContactPreview?displayAimGeometry():curved&&!cueAimLock?.target&&!aimHeld&&!curvedReport?.previewStale?actualGeometry(curvedReport)??aimGeometry():aimGeometry(),target=geo?layout[geo.id]:null;if(!replayView)renderStrokeTargetDistance(p,target,geo?.id);$('labSquirtReport').textContent=curved&&!busy&&p&&$('labGuides').checked&&!lastResult&&!prediction?'Расчёт траектории…':'';const activeShot=world?(replayView?.snap??lastShot):(strokeRun?strikeUndo:null),measuredContact=activeShot?firstShotContact(world,activeShot.striker):null,hasMeasured=Number.isFinite(measuredContact?.cut),readCut=activeShot?(hasMeasured?measuredContact.cut:activeShot.expectedCut):geo?.offset,readTarget=activeShot?(hasMeasured?measuredContact.target:activeShot.expectedTarget):geo?.id,readAvailable=Number.isFinite(readCut),phase=activeShot?(hasMeasured?'Факт':'План'):'';
 if(!activeShot){if(geo)cut=geo.offset;$('labTarget').value=geo?.id??'';}$('labCutPanel').hidden=false;$('labFineAim').disabled=busy||!geo;$('labFineAim').setAttribute('aria-expanded',String(!!geo&&fineOpen));$('labAnglePanel').hidden=false;const cutPercent=readAvailable?Math.round(100*(1-Math.abs(readCut))):0;
 if(quietTable){
@@ -2699,7 +2730,7 @@ if(quietTable){
  tipDot.setAttribute('cx',50+44*tip.side);tipDot.setAttribute('cy',50-44*tip.vertical);
  syncPhoneQuickAim(busy||!p||sessionType==='sandbox',tip);
 }$('labAimStatus').textContent=readAvailable?(phase?phase+' · ':'')+(readTarget?label(readTarget)+' · ':'')+cutDescription(readCut):activeShot?'Фактическое касание ещё не измерено':curved&&!busy&&p&&!curvedReport?'Расчёт дуги…':'Свободный прицел · нет контакта';$('labPocketMode').disabled=!aimAssisted()||busy||available().length<2||config().cueElevation>0;$('labReality').disabled=busy;syncRealityButtons(busy);$('labRefresh').disabled=busy||demoRunning;$('labQuickGuides').setAttribute('aria-pressed',String($('labContactGuides').checked));$('labQuickGuides').title=($('labContactGuides').checked?'Скрыть':'Показать')+' направляющие после контактов · '+(userHotkeys?.hint('labContactGuides')||'Нет отдельной горячей клавиши');$('labRiskRun').disabled=busy||riskClient.busy;for(const k of ['labRiskExecution','labRiskTable','labRiskSamples','labRiskKind'])$(k).disabled=busy;syncTipLengthButtons(busy);pocketProfileSelect.disabled=busy||demoRunning||mode==='reference';pocketGallery.sync();$('labCueElevation').disabled=busy;$('labSquirt').disabled=busy;const elevated=Number($('labCueElevation').value)>0;const elevationRow=$('labCueElevationRow'),elevationHelp=$('labCueElevationHelp');elevationRow.classList.toggle('isRaised',elevated);$('labCueElevationValue').textContent=$('labCueElevation').value+'°';const elevationTip=elevated?'Кий поднят. Массэ требует бокового винта. Подскок в текущей 2D-модели не рассчитывается.':'0° — обычный горизонтальный удар. Поднимайте кий, если мешает борт; сочетание с боковым винтом даёт массэ.';if(elevationHelp.textContent!==elevationTip)elevationHelp.textContent=elevationTip;$('labPocketMode').setAttribute('aria-pressed',String(pocketMode));const near=!busy&&!world?nearbyPocket():null;for(const [id,n] of pocketNodes){n.style.pointerEvents=busy?'none':'all';n.setAttribute('stroke','transparent');n.setAttribute('fill','transparent');const shape=svg.querySelector('[data-pocket-shape="'+id+'"]');shape?.classList.toggle('pocketCandidate',near===id&&!goalPocket);shape?.classList.toggle('pocketChosen',goalPocket===id);shape?.classList.toggle('pocketAvailable',pocketMode);}$('labCut').value=clamp(readCut??0,-.99,.99);$('labCutValue').textContent=readAvailable?(phase?phase+' · ':'')+(Math.abs(readCut)<.00001?'':readCut<0?'Л · ':'П · ')+cutPercent+'%':'—';$('labCutValue').dataset.cutSource=activeShot?(hasMeasured?'actual':'planned'):'aim';$('labCutValue').disabled=busy||!geo;$('labCutGhost').style.visibility=readAvailable?'visible':'hidden';$('labCutArrow').style.visibility=readAvailable?'visible':'hidden';$('labCutValue').title=readAvailable?(phase?phase+' · ':'')+cutDescription(readCut)+(activeShot?'':' — открыть точный прицел'):'';$('labFineAim').textContent=readAvailable?'◎ '+cutPercent+'%':'◎ Точный прицел';$('labCutGhost').setAttribute('cx',110+64*(readCut??0));const cutCueColor=masterPaint($('labStriker').value);$('labCutGhost').setAttribute('fill','url(#labCut'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy'}[cutCueColor])+')');$('labCutGhost').setAttribute('stroke',ballEdge[cutCueColor]);$('labCutArrow').setAttribute('d',cutGuidePath(110+64*(readCut??0)));$('labCut').disabled=busy;for(const b of document.querySelectorAll('[data-cut]'))b.disabled=busy;updateCutPresets(geo,busy||!!strikeUndo||demoRunning);ghost.style.display=targetPath.style.display='none';for(const el of [handle,ghostText])el.style.display=geo&&!world&&$('labGuides').checked?'':'none';for(const el of [aimHit,cueHit])el.style.display=p&&!world?'':'none';if(geo&&!world){const [x,y]=geo.ghost;ghost.setAttribute('cx',x);ghost.setAttribute('cy',y);handle.setAttribute('cx',x);handle.setAttribute('cy',y);handle.setAttribute('fill',$('labStriker').value==='cue'?'#efc64e':'#f3f5f4');ghostText.textContent=cutPercent+'%';const dx=(target[0]-x)/(2*ballRadius),dy=(target[1]-y)/(2*ballRadius),end=objectGuideEnd([(target[0]-field.x)/S,(target[1]-field.y)/S],[dx,dy],livePocketParams()).point;for(const [k,v] of Object.entries({x1:target[0],y1:target[1],x2:field.x+end[0]*S,y2:field.y+end[1]*S}))targetPath.setAttribute(k,v);}try{drawExit(geo,curvedReport);drawRoute(geo,addPath,curvedReport);}catch(e){console.error('Guide rendering',e);$('labExitReport').textContent='Ошибка направляющей; кий и удар доступны.';}positionCut(geo);if(!replayView)drawManualRest(p,a,!world);aim.style.display=p&&!world&&$('labGuides').checked?'':'none';if(p&&!world){aim.setAttribute('x1',p[0]);aim.setAttribute('y1',p[1]);aim.setAttribute('x2',p[0]+Math.cos(a)*850);aim.setAttribute('y2',p[1]+Math.sin(a)*850);const edge=objectGuideEnd([(p[0]-field.x)/S,(p[1]-field.y)/S],[Math.cos(a),Math.sin(a)],livePocketParams()).point;aim.setAttribute('x2',field.x+edge[0]*S);aim.setAttribute('y2',field.y+edge[1]*S);aim.setAttribute('stroke-opacity',curved||previewNoContact?'.25':'1');handle.setAttribute('opacity',previewNoContact?'.40':'1');ghostText.setAttribute('opacity',previewNoContact?'.55':'1');if(previewNoContact)$('labAimStatus').textContent=label(geo.id)+' · '+cutDescription(cut)+' · биток не доходит';if(geo&&!curved){aim.setAttribute('x2',geo.ghost[0]);aim.setAttribute('y2',geo.ghost[1]);}if(shortGuides()){const seg=guidePrefix([p,[Number(aim.getAttribute('x2')),Number(aim.getAttribute('y2'))]],4*2*ballRadius);if(seg.length>1){aim.setAttribute('x2',seg[1][0]);aim.setAttribute('y2',seg[1][1]);}}const ux=Math.cos(a),uy=Math.sin(a),rear=1550*scale;for(const [el,ends] of [[aimHit,[p[0]+ux*(ballRadius+9),p[1]+uy*(ballRadius+9),Number(aim.getAttribute('x2')),Number(aim.getAttribute('y2'))]],[cueHit,[p[0]-ux*(ballRadius+9)-uy*tip.side*ballRadius,p[1]-uy*(ballRadius+9)+ux*tip.side*ballRadius,p[0]-ux*rear-uy*tip.side*ballRadius,p[1]-uy*rear+ux*tip.side*ballRadius]]])for(const [i,k] of ['x1','y1','x2','y2'].entries())el.setAttribute(k,ends[i]);} $('labAngleValue').textContent=(heading*180/Math.PI).toFixed(1)+'°';$('labPowerValue').textContent=String(Number($('labPower').value)).replace('.',',');const force=Number($('labPower').value),pct=force/MAX_POWER*100;$('labPullFill').style.width=pct+'%';$('labPullKnob').style.left=(100-pct)+'%';$('labPullValue').textContent=scaleForce.format(force)+' · '+Math.round(pct)+'%';$('labPowerReference').textContent='Ориентир битка: '+distanceMeter.format(referenceDistance(force,equipment))+' м';drawShotTravel();$('labPull').classList.toggle('charging',!!spaceCharge);updatePowerCaption();$('labPull').setAttribute('aria-valuenow',String(force));$('labPull').setAttribute('aria-valuetext',scaleForce.format(force)+' из '+scaleForce.format(railMax)+' · '+Math.round(pct)+'%'+syncPreviousForce($('labPull')));$('labPull').setAttribute('aria-disabled',String(busy||!available().length));Array.from($('labPowerTrack').children).forEach((n,i)=>{const v=clamp((Number($('labPower').value)-i*.5)*200,0,100);n.style.background='linear-gradient(to left,#147dbd '+v+'%,var(--power-track,#dce7ef) '+v+'%)';});$('labSpinValue').textContent=[railLimited?'У борта':'',tip.vertical>.05?'Накат':tip.vertical<-.05?'Оттяжка':'',tip.side>.05?'Правый винт':tip.side<-.05?'Левый винт':''].filter(Boolean).join(' · ')||'Центр';const rpm=spinMetrics(launchSpeed(force),tip.side,tip.vertical,equipment);$('labSpinRPM').textContent='Боковое: '+Math.round(Math.abs(rpm.sideRPM))+' об/мин · продольное: '+Math.round(Math.abs(rpm.verticalRPM))+' об/мин';const metrics=world??prediction?.world??lastResult;const bounce=metrics?.events.filter(e=>e.kind==='rail'&&Number.isFinite(e.inAngle)).at(-1);$('labBounceReport').textContent=bounce?'Отражение: '+bounce.inAngle.toFixed(1)+'° → '+bounce.outAngle.toFixed(1)+'° · '+(bounce.spin>.15?'накат':bounce.spin<-.15?'оттяжка':'скольжение')+({running:' · попутный винт',reverse:' · встречный винт',gearing:' · согласованное вращение'}[bounce.english]??''):'';$('labPocketReport').textContent=metrics?metrics.events.filter(e=>e.kind==='pocket').map(e=>label(e.ids[0])+' → '+pocketLabel(e.pocket)+(e.iron?' · под железо':'')).join(' · ')||'Попаданий в лузы пока нет.':'';$('labContacts').textContent=metrics?.contacts??0;$('labRails').textContent=metrics?.rails??0;$('labPotted').textContent=metrics?.potted.length??0;const b=metrics?.balls.find(b=>b.id===$('labStriker').value);$('labDistance').textContent=b?'Путь ударного шара: '+b.distance.toFixed(2)+' м · '+(b.distance/referenceDistance(1,equipment)).toFixed(2)+' прохода между бортами':'';const strikeButton=$('labStrike');strikeButton.disabled=sessionType==='auto'||(busy&&spaceCharge?.source!=='pointer')||!available().length;strikeButton.dataset.ballColor=masterPaint($('labStriker').value);$('labPyramid').disabled=$('labExercises').disabled=$('labRandomObject').disabled=$('labRandomSelf').disabled=busy||demoRunning;$('labFreeMode').hidden=mode==='free';$('labExerciseReplay').hidden=$('labExerciseCard').hidden=!source;$('labExerciseReplay').disabled=$('labFreeMode').disabled=busy;$('labNext').disabled=busy||!lastResult;$('labRemove').disabled=!canPlaceBalls()||busy||!removableBall();$('labReset').disabled=!!spaceCharge||replaying||!!seriesOriginal||
- (busy?!(lastShot||strikeUndo):!lastShot&&!Object.keys(initial).length);updateReplayControls();updateWorkspaceControls(busy);trainingPairsUI.render();trainingTrayUI.render();positionTableCutLabel(target);if(deskMenu.open)syncDeskMenuActions();$('labPredict').disabled=busy||!available().length;$('labCenter').disabled=busy;for(const id of Object.values(fields))$(id).disabled=busy||(id===fields.roll&&matchProfile.checked);matchProfile.disabled=busy;for(const id of ['labStriker','labTarget','labAngle','labPower'])$(id).disabled=busy;syncSessionButtons(busy);if(sessionType==='auto')for(const id of ['labReset','labNext','labPredict','labCenter','labPyramid','labRandomObject','labRandomSelf'])$(id).disabled=true;for(const id of ['labMarkArrow','labMarkZone','labMarkSelect','labMarkColor'])$(id).disabled=busy;$('labMarkDelete').disabled=busy||markSelected<0;saveFree();}
+ (busy?!(lastShot||strikeUndo):!lastShot&&!Object.keys(initial).length);updateReplayControls();updateWorkspaceControls(busy);trainingPairsUI.render();trainingTrayUI.render();positionTableCutLabel(target);syncRetryCutRail();if(deskMenu.open)syncDeskMenuActions();$('labPredict').disabled=busy||!available().length;$('labCenter').disabled=busy;for(const id of Object.values(fields))$(id).disabled=busy||(id===fields.roll&&matchProfile.checked);matchProfile.disabled=busy;for(const id of ['labStriker','labTarget','labAngle','labPower'])$(id).disabled=busy;syncSessionButtons(busy);if(sessionType==='auto')for(const id of ['labReset','labNext','labPredict','labCenter','labPyramid','labRandomObject','labRandomSelf'])$(id).disabled=true;for(const id of ['labMarkArrow','labMarkZone','labMarkSelect','labMarkColor'])$(id).disabled=busy;$('labMarkDelete').disabled=busy||markSelected<0;saveFree();}
 function workspaceSnapshot(){return {...masterContext(),...(mode==='training-tray'?{trayCueIds:trainingTray.cueIds()}:{}),ballSet,mixedBalls:structuredClone(mixedBalls),railPractice:isCurrentRailPracticeGoal(),layout:structuredClone(layout),initial:structuredClone(initial),orientations:structuredClone(orientations),marks:structuredClone(marks),trainingMarks:structuredClone(trainingMarks),striker:$('labStriker').value,target:$('labTarget').value,heading,side,vertical,cut,power:Number($('labPower').value),params:structuredClone(config()),reality:$('labReality').value,goalPocket,goalTarget,goalKind};}
 function updateWorkspaceControls(busy=false){syncReadyShortcut(busy);for(const b of straightButtons)b.disabled=busy||demoRunning;const n=shotHistory.length,viewing=historyCursor<n,counter=$('labShotCounter'),current=viewing?historyCursor+1:n;
  // The launch has occurred as soon as the real world and its actual
@@ -2729,12 +2760,14 @@ function renderArchive(){const root=$('labArchiveList');root.replaceChildren();i
 $('labPositionArchive').onclick=()=>{renderArchive();$('labPositionDialog').showModal();};$('labArchiveClose').onclick=()=>$('labPositionDialog').close();
 $('labPhotoPosition').onclick=async()=>{if(world||strokeRun||spaceCharge||replaying||seriesOriginal||capturingPhoto||!available().length)return;capturingPhoto=true;const position=workspaceSnapshot();let photo=null;try{photo=await capturePositionPhoto();}catch{}finally{capturingPhoto=false;}const entry={id:globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random(),position,photo,comment:'',savedAt:Date.now()},next=[entry,...positions].slice(0,POSITION_LIMIT);if(!saveWorkspace(localStorage,ARCHIVE_KEY,next)){entry.photo=null;if(!saveWorkspace(localStorage,ARCHIVE_KEY,next)){$('labStatus').textContent='Архив заполнен. Удалите старую позицию.';return;}}positions=next;renderArchive();if(!$('labPositionDialog').open)$('labPositionDialog').showModal();$('labStatus').textContent=entry.photo?'Фото и расстановка сохранены.':'Расстановка сохранена со схематичной миниатюрой.';};
 function restore(keepGoal=false,snap=lastShot){
+ const retry=keepGoal&&snap&&sessionType==='training'&&retryCutState&&
+  (retryCutState.historyId===snap.historyId||snap===strikeUndo&&retryCutState.restored&&matchRetryLayout(retryCutState.layout))?retryCutState:null;
  const previousLayout=snap?.layout??initial,previousInitial=snap?.initial??previousLayout;
  const crossSet=snapshotBallSet(snap)!==ballSet&&!!snap;
  const nextLayout=crossSet?fitPositionBallSet(previousLayout,field,ballSet):structuredClone(previousLayout);
  const nextInitial=crossSet?fitPositionBallSet(previousInitial,field,ballSet):structuredClone(previousInitial);
  if(!nextLayout||!nextInitial){$('labStatus').textContent='Восстановление требует исходного комплекта шаров.';return false;}
- markStart=null;markDrag=null;stop();cancelAimResult(snap?.confirmedAim);if(snap?.trainingMarks)trainingMarks=validTrainingMarks(snap.trainingMarks);goalPocket=keepGoal?(snap?snap.goalPocket??null:goalPocket):null;goalTarget=keepGoal?(snap?snap.goalTarget??null:goalTarget):null;goalKind=snap?.goalKind??'object';$('labPocketKind').value=goalKind;if(snap?.marks)marks=mode==='free'?workspaceMarks(snap.marks):validMarks(snap.marks);pocketMode=keepGoal&&!!snap?.pocketMode;fineOpen=keepGoal&&!!snap?.fineOpen;restEnabled=keepGoal&&!!snap?.restEnabled;world=null;layout=nextLayout;mixedBalls=normalizeMixedBalls(snap?.mixedBalls??mixedBalls,layout);initial=nextInitial;orientations=structuredClone(snap?.orientations??{});lastResult=null;lastShot=null;trace={};resetPrediction();selected=chosenBall=null;if(snap){cut=Number(snap.cut)||0;if(snap.reality)$('labReality').value=snap.reality;heading=snap.heading;side=snap.side;vertical=snap.vertical;if(snap.params){$('labCueElevation').value=snap.params.cueElevation;$('labSquirt').value=snap.params.squirtDegrees;$('labRubberCompression').value=snap.params.rubberCompression;restoreCalibration(snap.params);}$('labPower').value=snap.power;$('labAngle').value=heading*180/Math.PI;}selects(snap?.striker,snap?.target);rememberRailPractice(keepGoal&&!!snap?.railPractice);shelf();draw();$('labStatus').textContent='Предыдущая расстановка восстановлена.';return true;}
+ markStart=null;markDrag=null;stop();cancelAimResult(snap?.confirmedAim);if(snap?.trainingMarks)trainingMarks=validTrainingMarks(snap.trainingMarks);goalPocket=keepGoal?(snap?snap.goalPocket??null:goalPocket):null;goalTarget=keepGoal?(snap?snap.goalTarget??null:goalTarget):null;goalKind=snap?.goalKind??'object';$('labPocketKind').value=goalKind;if(snap?.marks)marks=mode==='free'?workspaceMarks(snap.marks):validMarks(snap.marks);pocketMode=keepGoal&&!!snap?.pocketMode;fineOpen=keepGoal&&!!snap?.fineOpen;restEnabled=keepGoal&&!!snap?.restEnabled;world=null;layout=nextLayout;mixedBalls=normalizeMixedBalls(snap?.mixedBalls??mixedBalls,layout);initial=nextInitial;orientations=structuredClone(snap?.orientations??{});lastResult=null;lastShot=null;trace={};resetPrediction();selected=chosenBall=null;if(snap){cut=Number(snap.cut)||0;if(snap.reality)$('labReality').value=snap.reality;heading=snap.heading;side=snap.side;vertical=snap.vertical;if(snap.params){$('labCueElevation').value=snap.params.cueElevation;$('labSquirt').value=snap.params.squirtDegrees;$('labRubberCompression').value=snap.params.rubberCompression;restoreCalibration(snap.params);}$('labPower').value=snap.power;$('labAngle').value=heading*180/Math.PI;}selects(snap?.striker,snap?.target);rememberRailPractice(keepGoal&&!!snap?.railPractice);if(retry)retryCutState={...retry,restored:true};shelf();draw();$('labStatus').textContent='Предыдущая расстановка восстановлена.';return true;}
 function restorePrevious(){
  if(sessionType==='auto')return;
  if(spaceCharge||replaying||seriesOriginal)return;
@@ -3579,6 +3612,7 @@ for(const btn of sessionButtons)btn.onclick=()=>{
  selected=null;shelfDrag=null;
  if(drag){const {id}=drag;cancelBallHold();drag=null;if(svg.hasPointerCapture(id))svg.releasePointerCapture(id);}
  releaseCueAimLock();stopCueMove();
+ clearRetryCut();
  sessionType=btn.dataset.sessionType;
  if(sessionType!=='training'){trainingDrill.pause();trainingTray.pause();trainingTrayUI.cancel();}
  if(sessionType==='sandbox'){sandboxPlace.checked=false;setSandboxElastic(false);}
@@ -3589,7 +3623,7 @@ for(const btn of sessionButtons)btn.onclick=()=>{
 
 function syncRealityButtons(busy){const mode=$('labReality').value;for(const btn of realityButtons){btn.disabled=busy||sessionType==='auto';btn.setAttribute('aria-pressed',String(btn.dataset.reality===mode));}}
 for(const btn of realityButtons)btn.onclick=()=>{if(btn.disabled||$('labReality').value===btn.dataset.reality)return;$('labReality').value=btn.dataset.reality;$('labReality').dispatchEvent(new Event('change',{bubbles:true}));};
-$('labReality').onchange=()=>{invalidateRisk();hideReview(true);if(world||strokeRun||spaceCharge)return;try{localStorage.setItem('pantheon-reality-v1',$('labReality').value);}catch(_){}draw();};try{if(localStorage.getItem('pantheon-reality-v1')==='realistic')$('labReality').value='realistic';}catch(_){}
+$('labReality').onchange=()=>{invalidateRisk();hideReview(true);clearRetryCut();if(world||strokeRun||spaceCharge)return;try{localStorage.setItem('pantheon-reality-v1',$('labReality').value);}catch(_){}draw();};try{if(localStorage.getItem('pantheon-reality-v1')==='realistic')$('labReality').value='realistic';}catch(_){}
 $('labSquirt').onchange=()=>{prepareAim();goalPocket=goalTarget=null;resetPrediction();draw();};$('labCueElevation').oninput=()=>{prepareAim();goalPocket=goalTarget=null;resetPrediction();draw();};$('labCueElevation').addEventListener('keydown',e=>{if(e.key!=='Home'&&e.key!=='End')return;e.preventDefault();e.currentTarget.value=e.key==='Home'?e.currentTarget.min:e.currentTarget.max;e.currentTarget.oninput();});$('labCenter').onclick=()=>{prepareAim();side=vertical=0;resetPrediction();draw();};$('labCalSave').onclick=()=>{if(strokeRun||world?.running)return;try{localStorage.setItem(CAL,JSON.stringify({...calibrationFields(),matchProfile:matchProfile.checked}));$('labStatus').textContent='Калибровка сохранена.';}catch(_){$('labStatus').textContent='Не удалось сохранить калибровку.';}resetPrediction();draw();};$('labCalReset').onclick=()=>{if(strokeRun||world?.running)return;applyCalibration(MODEL,false);pocketLab.reset();$('labCalSave').click();};for(const id of Object.values(fields))$(id).oninput=()=>{syncClothRoll();resetPrediction();draw();};matchProfile.onchange=()=>{syncClothRoll();resetPrediction();draw();};$('labReset').onclick=()=>{if(lastShot||strikeUndo)restorePrevious();else restore(true);};$('labNext').onclick=()=>{if(world?.running||!lastResult)return;lastResult=null;draw();svg.focus({preventScroll:true});$('labStatus').textContent='Готово к следующему удару.';};function removeTableBalls(ids){
  ids=ids.filter(k=>layout[k]);
  if(!canPlaceBalls()||!ids.length||ballMarquee||strokeRun||world?.running||spaceCharge||replaying||demoRunning||seriesOriginal||tableStroke||mouseStroke.active())return false;
@@ -3928,7 +3962,7 @@ function finishShot(skipped=false,replayWhenReady=false){if(!world||world.runnin
 if(activeTray)trainingTray.finish(lastShot?.striker,finished.potted);
 const assignedPair=activeTray?trainingTray.active():activeDrill?trainingDrill.active():null;
 if(pairAvailable(assignedPair,layout))applyTrainingAim(assignedPair);
-else{selects(nextStriker,nextTarget??'');if(nextTarget&&layout[nextStriker]){const p=layout[nextStriker],q=layout[nextTarget];heading=normalizeHeading(Math.atan2(q[1]-p[1],q[0]-p[0]));$('labAngle').value=heading*180/Math.PI;cut=0;}}if(lastShot&&!demoRunning){lastShot.replayContact=firstReplayImpact(finished.events,lastShot.striker,finished.c.radius);lastShot.favoriteResult=favoriteOutcome(finished.events,lastShot.striker,finished.termination);favorites.recordOutcome(lastShot.historyId,lastShot.replayContact,lastShot.favoriteResult);shotHistory=recordShot(shotHistory,{before:structuredClone(lastShot),after:workspaceSnapshot(),savedAt:Date.now()},lastShot.historyReplace);historyCursor=shotHistory.length;saveWorkspace(localStorage,SHOTS_KEY,shotHistory);}
+else{selects(nextStriker,nextTarget??'');if(nextTarget&&layout[nextStriker]){const p=layout[nextStriker],q=layout[nextTarget];heading=normalizeHeading(Math.atan2(q[1]-p[1],q[0]-p[0]));$('labAngle').value=heading*180/Math.PI;cut=0;}}if(lastShot&&!demoRunning){lastShot.replayContact=firstReplayImpact(finished.events,lastShot.striker,finished.c.radius,0,Object.fromEntries(finished.balls.map(b=>[b.id,b.radius])));lastShot.favoriteResult=favoriteOutcome(finished.events,lastShot.striker,finished.termination);favorites.recordOutcome(lastShot.historyId,lastShot.replayContact,lastShot.favoriteResult);shotHistory=recordShot(shotHistory,{before:structuredClone(lastShot),after:workspaceSnapshot(),savedAt:Date.now()},lastShot.historyReplace);historyCursor=shotHistory.length;saveWorkspace(localStorage,SHOTS_KEY,shotHistory);}
  // The archived result and the replay still show the actual settled cloth.
  // The replacement is a new drill on the live table, not a collision event.
  if(respot){
@@ -3945,6 +3979,11 @@ else{selects(nextStriker,nextTarget??'');if(nextTarget&&layout[nextStriker]){con
  const cueFault=finished.events.findLast(e=>e.kind==='cueContact');
  if(cueFault){showCueFault(cueFault);$('labStatus').textContent='Штраф · шар задел оставленный кий. '+$('labStatus').textContent;}
  if(hanging.length)$('labStatus').textContent='Остался на губках: '+hanging.map(b=>label(b.id)).join(', ')+' · '+$('labStatus').textContent;
+ if(sessionType==='training'&&!lastShot?.execution?.handThrow&&!demoRunning&&mode!=='reference'&&lastShot?.historyId){
+  const before=Object.fromEntries(Object.entries(lastShot.layout).map(([k,[x,y]])=>[k,[(x-field.x)/S,(y-field.y)/S]]));
+  const result=trainingRetryCut(finished,lastShot,before);
+  if(result)retryCutState={result,historyId:lastShot.historyId,layout:lastShot.layout,ballSet,restored:false};
+ }
  const feedback=sessionType!=='auto'&&!lastShot?.execution?.handThrow&&!demoRunning&&mode!=='reference'?
  [diagnoseMiss(finished,lastShot),finished.potted.map(label),flukes,pickReplayPot(finished)]:null;
  livePot=null;placeRailReplay(liveReplay,null);
@@ -4028,7 +4067,7 @@ for(;soundCursor<world.events.length;soundCursor++){
  if(ev.kind==='pocket'){
   const p=world.pockets.find(p=>p.id===ev.pocket);
   if(p&&!dropFrames.has(ev.ids[0])){
-   drop=makePocketDrop(ev,p,coords,clock.rate,now,world.c.radius,pocketVisualGeometry(p.id,world.c));
+   drop=makePocketDrop(ev,p,coords,clock.rate,now,renderedBallRadius(ev.ids[0]),pocketVisualGeometry(p.id,world.c));
    if(livePotEffects())drop.potReaction={pot:ev,bounce:dupletBank(world.events,ev,lastShot?.striker)};
    dropFrames.set(ev.ids[0],drop);
   }
@@ -4072,6 +4111,16 @@ async function executeStrike(held=0,repeatExact=false,previousExecution=null,man
  // Keep it separate from a true nominal pot so fluke detection is not broadened.
  const aimed=suggestedReviewPocket(from,direction,end,pocketDefs);
  if(!lastShot.intent&&aimed)lastShot.reviewIntent={ball:g.id,pocket:aimed};}if(options.favorite){lastShot.intent=options.favorite.intent??null;lastShot.reviewIntent=options.favorite.reviewIntent??null;lastShot.params=structuredClone(options.favorite.params??lastShot.params);}
+ if(sessionType==='training'&&!options.favorite&&!options.matchBreak&&!demoRunning&&mode!=='reference'){
+  const g=plannedGeometry,a=g&&layout[g.id],from=a?.map((q,i)=>(q-(i?field.y:field.x))/S);
+  const d=a&&[(a[0]-g.ghost[0])/S,(a[1]-g.ghost[1])/S];
+  const aimed=from?suggestedReviewPocket(from,d,objectGuideEnd(from,d,livePocketParams()),pocketDefs):null;
+  lastShot.retryGoal=trainingRetryGoal({...lastShot,reviewIntent:lastShot.reviewIntent??(aimed?{ball:g.id,pocket:aimed}:null)});
+  const prior=retryCutState?.restored?retryCutState.result:null;
+  if(!lastShot.retryGoal&&prior&&prior.striker===lastShot.striker&&prior.partner===g?.id)
+   lastShot.retryGoal={id:prior.id,pocket:prior.pocket,striker:prior.striker,partner:prior.partner};
+ }
+ clearRetryCut();
  lastResult=null;resetPrediction();token=calcEpoch;world=makeWorld(inputLayout(),{...config(),...options.favorite?.params,...execution.params,ballSet,radius:ballSpec.radius,diameter:ballSpec.diameter,mass:ballSpec.mass,inertia:ballSpec.inertia,recordTrails:true,recordSpeed:true});for(const b of world.balls)if(orientations[b.id])b.q=orientations[b.id].slice();clock.reset();if(options.favorite||options.autoplay||!analysis.enabled())clock.setRate(1);if(options.autoplay)clock.pause(false);const speed=strikeExecution(world,$('labStriker').value,execution);if(speed>0&&!demoRunning&&mode!=='reference')previousShotForce=force;if(quietTable)dismissQuietDrawers();strikeUndo=null;mouseStroke.startFlight(manualStroke?Math.min(manualStroke.speed,speedForPower(force,1,config())):speed,speed,execution.power,!execution.matchBreak);const struck=world.balls.find(b=>b.id===$('labStriker').value);if(options.favorite){if(execution.tableCue)setTableCue(world,execution.tableCue);}else if(struck&&!options.autoplay)installLiveTableCue(world,execution,lastShot,struck,manualStroke?.speed??speed,manualStroke);const [cx,cy]=coords(struck),a=angle(),tip=accessibleTip(struck,a,side,vertical,config());chalk.strike(...cuePose([cx,cy],a,(struck.radius??ballSpec.radius)*S,tip.side),a,speed,performance.now());if(!demoRunning&&mode!=='reference'&&!repeatExact)leaveClothMark([cx,cy],execution.angle,speed);impactSound('cue',speed,struck.x);trace=Object.fromEntries(Object.entries(layout).map(([k,p])=>[k,[p]]));traceAt=0;last=null;acc=0;wasRunning=true;$('labStatus').textContent=(manualStroke?(manualStroke.speed<.25?'Случайное касание':'Удар мышью')+' · сила замаха '+force.toFixed(2)+(Math.abs((manualStroke.scalePower??force)-force)>.015?' вместо '+manualStroke.scalePower.toFixed(2)+' на шкале':'')+' · ':options.release?'Отпускание кия · сила по шкале '+force.toLocaleString('ru-RU')+' · ':options.favorite?'Избранный удар · ':repeatExact?'Повтор последнего удара · ':realistic?'Реалистичный режим · ':railPreset?'Изменена сила или настройка · попадание не гарантировано · ':goalPocket?(verified?'Попадание подтверждено расчётом · ':'При этой силе попадание не подтверждено · '):'')+'Начальная скорость '+speed.toFixed(2)+' м/с '+(execution.matchBreak?'(оценка по видео)':'(условная калибровка)');draw();raf=requestAnimationFrame(tick);}catch(e){if(token===calcEpoch)$('labStatus').textContent=e.message;}finally{if(!world&&strikeUndo===attempt){strikeUndo=null;draw();}if(options.release&&!world)mouseStroke.cancel(false);}}
 function endReplay(completed=false){if(!replaying)return;const reviewed=lensReview,quickAimAfter=replayView?.quickAimAfter,feedbackAfter=replayView?.feedbackAfter,trainingRespot=replayView?.trainingRespot;lensReview=null;selectReplayFocus(null);hideReplayLenses();motionTrail.clear();cancelAnimationFrame(raf);raf=0;world=null;replaying=false;mouseStroke.finish();clearReplayView();clock.reset();clock.setRate(replayRateBefore);trace=replayTrace??{};replayTrace=null;dropFrames.clear();impactEffects=[];pocketEffects=[];chalk.clear();soundCursor=0;if(trainingRespot&&respotToggle.checked)beginTrainingPlacement(trainingRespot);draw();$('labStatus').textContent=replayStatus;if(feedbackAfter)showReview(...feedbackAfter);else if(reviewed)showReview(reviewed);if(quickAimAfter&&speedMode.checked)void aimNextQuickShot();if(!completed)seriesQueue=[];if(seriesQueue.length){seriesTimer=setTimeout(()=>{seriesTimer=0;replayShot(seriesQueue.shift(),true);},500);return;}if(seriesOriginal){lastShot=seriesOriginal.lastShot;lastResult=seriesOriginal.lastResult;seriesOriginal=null;draw();$('labStatus').textContent=completed?'Повтор серии завершён.':'Повтор серии остановлен.';}}
 function paintReplayCue(){
@@ -4082,7 +4131,7 @@ function paintReplayCue(){
  // or hide it behind, the rolling balls. Hide only after a captured ball sinks.
  const visible=!!pre||view.dropFinishedAt===undefined;
  get('stick').style.display=visible?'':'none';
- paintCueHands(view.start,pre?view.sightAngle:view.execution.angle,world.c.radius*S,(pre?view.beforeTip:view.tip).side,pre?pre.gap*scale:0,
+ paintCueHands(view.start,pre?view.sightAngle:view.execution.angle,renderedBallRadius(view.snap.striker)*S,(pre?view.beforeTip:view.tip).side,pre?pre.gap*scale:0,
   visible,!view.restEnabled,pre?0:(view.cueHoldTravel??0)*S,pre?0:pose?.flex);
  // Show the stationary guidance only in the setup, not over shot playback.
  replayAim.style.display=pre&&view.guide&&$('labGuides').checked?'':'none';
@@ -4134,7 +4183,8 @@ function replayShot(override=null,series=false,withReview=null,scored=null,favor
  if(series)lastShot=snap;
  replayStatus=$('labStatus').textContent;replayTrace=trace;replayRateBefore=clock.rate;
  dropFrames.clear();impactEffects=[];pocketEffects=[];soundCursor=0;
- const balls=Object.entries(snap.layout).map(([id,p])=>physicalEntry(id,p,snap.mixedBalls));
+ const ballMeta=normalizeMixedBalls(snap.mixedBalls,snap.layout);
+ const balls=Object.entries(snap.layout).map(([id,p])=>physicalEntry(id,p,ballMeta));
  const replayParams={...equipmentPhysics({ballSet:snapshotBallSet(snap)}),...pocketProfileParams(snap.params?.pocketProfile),...snap.params,...snap.execution?.params,jawRound:snap.params?.jawRound??0,recordTrails:true,recordSpeed:true};
  const execution=snap.execution??{angle:snap.heading,power:snap.power,vertical:snap.vertical,side:snap.side};
  const stationary=()=>{
@@ -4144,11 +4194,12 @@ function replayShot(override=null,series=false,withReview=null,scored=null,favor
   return w;
  };
  world=stationary();
+ const radii=Object.fromEntries(world.balls.map(b=>[b.id,b.radius]));
  if(execution.handThrow){
   const h=execution.handThrow;launchFromHand(world,snap.striker,h.vx,h.vy,h.curve,h.spin);
   if(!world.running){world=null;return;}
   const rate=series?1:Number($('labReplayRate').value);
-  replayView={snap,pre:null,leadMs:0,makeWorld:stationary,resolution:null,autoPocket:!series,start:snap.layout[snap.striker],execution,knownEvents,confirmedContact:snap.replayContact};
+  replayView={snap,ballMeta,radii,pre:null,leadMs:0,makeWorld:stationary,resolution:null,autoPocket:!series,start:snap.layout[snap.striker],execution,knownEvents,cueFinish:snap.presentation?.cueFinish??'current',confirmedContact:snap.replayContact};
   replaying=true;svg.dataset.replayPhase='flight';
   trace=Object.fromEntries(Object.entries(snap.layout).map(([k,p])=>[k,[p]]));traceAt=0;
   clock.reset();clock.setRate(rate);startReplayTimeline(replayView,balls,replayParams,withReview,scored);draw();
@@ -4166,15 +4217,15 @@ function replayShot(override=null,series=false,withReview=null,scored=null,favor
  const makePre=()=>createReplayPreshot({power:snap.power,speed,bridgeMM,maxTravel:railBridge?.maxBackswing==null?Infinity:railBridge.maxBackswing*1000,series,rate,gap:presentation.gapMM,matchBreak:execution.matchBreak===true||execution.trainingBreak===true});
  const pre=makePre();
  const tip=accessibleTip(ball,execution.angle,execution.side,execution.vertical,world.c);
- const match=firstAimContact(snap.layout,snap.striker,sightAngle,world.c.radius*S);
- const edge=objectGuideEnd([ball.x,ball.y],[Math.cos(sightAngle),Math.sin(sightAngle)],world.c).point;
+ const match=firstAimContact(snap.layout,snap.striker,sightAngle,world.c.radius*S,Object.fromEntries(Object.entries(radii).map(([id,r])=>[id,r*S])));
+ const edge=objectGuideEnd([ball.x,ball.y],[Math.cos(sightAngle),Math.sin(sightAngle)],{...world.c,radius:ball.radius}).point;
  const guide=match?.ghost??coords({x:edge[0],y:edge[1]});
  const captured=scored&&lastResult?.events?.includes(scored)?lastResult.pockets?.find(p=>p.id===scored.pocket):null;
  const selectedResolution=captured?{kind:'pocket',pocket:scored.pocket,id:scored.ids[0],time:scored.time,center:[captured.x,captured.y],points:[]}:null;
  const reviewShot=withReview?.kind?{...snap,intent:{ball:withReview.id,pocket:withReview.pocket},goalPocket:null}:snap;
  const resolution=series||snap!==lastShot?null:selectedResolution??replayPocketResolution(lastResult,reviewShot,withReview??review);
- replayView={snap,start,sightAngle,execution,pre,makePre,makeWorld:stationary,leadMs:pre.duration,launchSpeed:speed,resolution,autoPocket:!series,restEnabled:!!snap.restEnabled,guide,tip,knownEvents,confirmedContact:snap.replayContact,
-  cueFinish:presentation.cueFinish,beforeTip,
+ replayView={snap,ballMeta,radii,start,sightAngle,execution,pre,makePre,makeWorld:stationary,leadMs:pre.duration,launchSpeed:speed,resolution,autoPocket:!series,restEnabled:!!snap.restEnabled,guide,tip,knownEvents,confirmedContact:snap.replayContact,
+  cueFinish:presentation.cueFinish??'current',beforeTip,
   railBridge,
   message:series?'Повтор серии · осталось '+seriesQueue.length:favorite?'Slow Mo · избранный удар':'Slow Mo · повтор последнего удара'};
  // The zero-velocity world supplies the recorded balls while locking live play.
@@ -4252,7 +4303,7 @@ function paintSideSpin(art,id,color){
  }
 }
 function paintSideBall(anchor,slot,key,x,y,r,visible){
- const id=slot==='striker'?(world?lastShot?.striker:null)??$('labStriker').value:key;
+ const id=slot==='striker'?replayView?.snap.striker??(world?lastShot?.striker:null)??$('labStriker').value:key;
  if(!visible||!id||!keys.includes(id)){const old=sideBallModels.get(slot);if(old)old.node.style.display='none';return;}
  const isCue=surfaceIdentity(id)==='cue';
  let art=sideBallModels.get(slot);
@@ -4271,7 +4322,7 @@ function paintSideBall(anchor,slot,key,x,y,r,visible){
  }
  const color=masterPaint(id),tile=art.node;
  tile.style.display='';
- const displayMeta=(replayView?replayView.snap.mixedBalls??{}:mixedBalls);
+ const displayMeta=playbackMeta();
  const normal=mixedRadius((replayView?.snap.striker??$('labStriker').value),displayMeta);
  const projected=slot==='striker'?r:r*mixedRadius(id,displayMeta)/Math.max(normal,1e-8);
  tile.setAttribute('transform','translate('+x+' '+(y+r-projected)+') scale('+(projected/ballRadius)+')');
@@ -4572,7 +4623,7 @@ boardZoom=mountTableZoom(svg,{
  onChange:c=>{
   resetMagnification.hidden=c.scale===1;
   resetMagnification.textContent=c.scale.toLocaleString('ru-RU',{maximumFractionDigits:2})+'× → 1×';
-  for(const tag of [liveReplay,railReplay,railNotice,cueFaultTag,dupletTag])positionRailReplay(tag);
+  for(const tag of [liveReplay,railReplay,railNotice,cueFaultTag,dupletTag,retryCutRail])positionRailReplay(tag);
  }
 });
 resetMagnification.addEventListener('click',()=>{boardZoom.reset();svg.focus({preventScroll:true});});
