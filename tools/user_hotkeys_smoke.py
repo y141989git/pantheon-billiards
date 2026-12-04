@@ -21,8 +21,15 @@ def check_user_hotkeys(browser,url):
         expect(speed).to_have_value("")
         expect(page.locator("#labCustomKeysStatus")).to_contain_text("уже назначена")
         speed.select_option("KeyV")
-        assert guides.locator('option[value="KeyS"]').count()==0
-        assert guides.locator('option[value="KeyB"]').count()==0
+        guides.select_option("KeyB")
+        expect(guides).to_have_value("KeyJ")
+        expect(page.locator("#labCustomKeysStatus")).to_contain_text("Убрать выбранный шар")
+        strike=page.locator('[data-custom-key-for="labStrike"]')
+        strike.select_option("Digit2")
+        expect(strike).to_have_value("Space")
+        expect(page.locator("#labCustomKeysStatus")).to_contain_text("уже назначена")
+        strike.select_option("KeyK")
+        expect(page.locator("#labStrike")).to_have_attribute("aria-keyshortcuts","K")
         page.locator("#labHotkeysClose").click()
         board.focus()
         page.keyboard.press("g")
@@ -46,8 +53,10 @@ def check_user_hotkeys(browser,url):
         page.locator("#labCustomKeys summary").click()
         expect(guides).to_have_value("KeyJ")
         expect(speed).to_have_value("KeyV")
+        expect(strike).to_have_value("KeyK")
         page.locator("#labResetCustomKeys").click()
         expect(guides).to_have_value("KeyG")
         expect(speed).to_have_value("")
+        expect(strike).to_have_value("Space")
     finally:
         page.close()

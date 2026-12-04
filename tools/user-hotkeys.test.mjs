@@ -1,20 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {keyCodeFor,formatHotkey,loadHotkeyChoices,allowedCode} from '../user-hotkeys.js';
-test('letters follow the physical key on both Latin and Russian layouts',()=>{
+import {keyCodeFor,formatHotkey,loadHotkeyChoices,allowedCode,defaultHotkeys} from '../user-hotkeys.js';
+
+test('physical letters, punctuation and digits are stable across Latin and Russian keyboards',()=>{
  assert.equal(keyCodeFor({code:'KeyG',key:'п'}),'KeyG');
  assert.equal(keyCodeFor({key:'п'}),'KeyG');
  assert.equal(keyCodeFor({key:'h'}),'KeyH');
+ assert.equal(keyCodeFor({key:'и'}),'KeyB');
+ assert.equal(keyCodeFor({code:'BracketLeft',key:'х'}),'BracketLeft');
+ assert.equal(keyCodeFor({key:'Х'}),'BracketLeft');
+ assert.equal(keyCodeFor({key:'ъ'}),'BracketRight');
+ assert.equal(keyCodeFor({key:' '}),'Space');
  assert.equal(keyCodeFor({code:'Numpad5',key:'5'}),'Digit5');
  assert.equal(keyCodeFor({code:'Numpad5',key:'Clear'}),'');
+ assert.equal(keyCodeFor({code:'ArrowLeft',key:'ArrowLeft'}),'');
  assert.equal(formatHotkey('KeyG'),'G / П');
+ assert.equal(formatHotkey('Space'),'Пробел');
+ assert.equal(formatHotkey('BracketRight'),']');
+ assert.equal(formatHotkey('Digit2'),'2');
 });
-test('settings cannot override fixed controls, duplicate bindings or digits for ready positions',()=>{
- for(const key of ['KeyB','KeyF','KeyH','KeyN','KeyP','KeyS','KeyZ','Digit1','Digit5','Space','Enter'])assert.equal(allowedCode(key),false,key);
- assert.equal(allowedCode('KeyJ'),true);
- assert.equal(keyCodeFor({key:'и'}),'KeyB');
- const ids=['labContactGuides','labSpeedMode','labLampToggle'];
- assert.equal(loadHotkeyChoices({labContactGuides:'KeyB'},ids).labContactGuides,'');
- assert.deepEqual(loadHotkeyChoices({},ids),{labContactGuides:'KeyG',labSpeedMode:'',labLampToggle:''});
- assert.deepEqual(loadHotkeyChoices({labContactGuides:'',labSpeedMode:'KeyG',labLampToggle:'KeyG'},ids),{labContactGuides:'',labSpeedMode:'KeyG',labLampToggle:''});
+
+test('one-key commands and presets can be edited; arrows and modifiers remain structural',()=>{
+ for(const key of ['KeyF','KeyN','KeyP','KeyS','KeyZ','KeyJ','Digit1','Digit5','Space','BracketLeft','BracketRight'])assert.equal(allowedCode(key),true,key);
+ for(const key of ['Enter','Tab','Escape','ArrowLeft','ControlLeft','ShiftRight','AltLeft','Tab','F1','Ctrl+KeyP','xKeyP','undefined',null,7])assert.equal(allowedCode(key),false,key);
+});
+
+test('migration fills missing core defaults but retains custom settings and explicit removals',()=>{
+ const ids=['labStrike','labFullscreen','labShotBack','labPreset3','labContactGuides','labSpeedMode','labLampToggle'];
+ assert.deepEqual(loadHotkeyChoices({labContactGuides:'KeyK',labSpeedMode:'KeyG'},ids),{
+  labStrike:'Space',labFullscreen:'KeyF',labShotBack:'BracketLeft',labPreset3:'Digit3',
+  labContactGuides:'KeyK',labSpeedMode:'KeyG',labLampToggle:'',
+ });
+ assert.equal(loadHotkeyChoices({labStrike:''},ids).labStrike,'');
+ assert.equal(loadHotkeyChoices({},['labReplay']).labReplay,defaultHotkeys.labReplay);
+});
+
+test('conflicts are deterministic across commands, toggles, and presets',()=>{
+ const ids=['labStrike','labFullscreen','labPreset1','labContactGuides','labSpeedMode','labLampToggle'];
+ assert.deepEqual(loadHotkeyChoices({
+  labStrike:'KeyJ',labFullscreen:'KeyJ',labPreset1:'BracketLeft',labContactGuides:'BracketLeft',
+  labSpeedMode:'KeyH',labLampToggle:'KeyH',
+ },ids),{
+  labStrike:'KeyJ',labFullscreen:'',labPreset1:'BracketLeft',labContactGuides:'',labSpeedMode:'KeyH',labLampToggle:'',
+ });
+ assert.equal(loadHotkeyChoices({labStrike:'Escape'},ids).labStrike,'');
 });
