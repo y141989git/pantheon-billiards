@@ -1477,8 +1477,8 @@ body.labImmersive #labPanel :is(#labDeskToolsScroll,.labGameBottom) #labPull{
 #labQuietActions #labQuietClose{background:#a82d32;color:#fff;border-color:#a82d32;font-weight:700}
 #labQuietRight{position:absolute;right:7px;top:45%;font-size:21px}
 #labQuietBottom{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:18px}
-#labPanel.labQuietRight #labQuietRight{right:min(34%,350px)}
-#labPanel.labQuietBottom #labQuietBottom{bottom:min(52%,255px)}
+#labPanel.labQuietRight #labQuietRight{right:calc(var(--lab-quiet-right) + 6px)}
+#labPanel.labQuietBottom #labQuietBottom{bottom:calc(var(--lab-quiet-bottom) + 9px)}
 #labQuietStrike{position:absolute;right:12px;bottom:12px}
 #labPanel #labQuietStrike #labStrike{
  width:clamp(58px,10vmin,76px)!important;height:auto!important;min-width:0!important;
@@ -1491,6 +1491,11 @@ body.labImmersive #labPanel :is(#labDeskToolsScroll,.labGameBottom) #labPull{
  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
  background:conic-gradient(#fff5b4 var(--quiet-charge,0%),transparent 0);
  mask:radial-gradient(transparent 62%,black 64%);
+}
+#labPanel.labQuiet{
+ --lab-quiet-right:clamp(136px,29%,294px);
+ --lab-quiet-bottom:min(43%,190px);
+ --lab-quiet-panel:color-mix(in srgb,var(--surface-f4faff,#f4faff) 83%,transparent);
 }
 body.labImmersive #labPanel.labQuiet:not([hidden]) :is(#labFocusBar,.labAimToolbar,.labGameTop,.labHeaderReveal){display:none!important}
 body.labImmersive #labPanel.labQuiet:not([hidden]) .labGameBody{
@@ -1512,16 +1517,16 @@ body.labImmersive #labPanel.labQuiet:not(.labQuietBottom) .labGameBottom{visibil
 body.labImmersive #labPanel.labQuiet:not([hidden]) #labGameTools,
 body.labImmersive #labPanel.labQuiet.labFitDesk.labOrganizerActive:not(.labLandscape):not([hidden]) #labGameTools{
  position:absolute!important;inset:4px 0 0 auto!important;z-index:31;margin:0!important;min-height:0!important;
- width:min(34%,350px)!important;min-width:min(164px,40%)!important;height:auto!important;max-height:100%!important;
- background:var(--surface-f4faff,#f4faff);box-shadow:-8px 0 26px #162c344d!important;
+ width:var(--lab-quiet-right)!important;min-width:0!important;height:auto!important;max-height:100%!important;
+ background:var(--lab-quiet-panel)!important;box-shadow:-8px 0 26px #162c344d!important;font-size:.88em;
  overflow:auto!important;border-radius:12px 0 0 12px!important;
 }
 body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labGameBottom{
- position:absolute!important;inset:auto 10% -16px!important;z-index:30;
- width:80%!important;max-width:none!important;height:min(50vh,242px)!important;
+ position:absolute!important;inset:auto 14% -13px!important;z-index:30;
+ width:72%!important;max-width:none!important;height:var(--lab-quiet-bottom)!important;
  min-height:0!important;max-height:53%!important;overflow:auto!important;
  box-shadow:0 -8px 22px #162c343a;border-radius:10px 10px 0 0;
- background:var(--surface-f4faff,#f4faff);align-content:start!important;
+ background:var(--lab-quiet-panel)!important;align-content:start!important;font-size:.9em;
 }
 body.labImmersive #labPanel.labQuiet .labGameBottom #labDeskToolsScroll:not([hidden]){
  max-height:100%!important;min-height:0!important;
@@ -1543,9 +1548,22 @@ body.labImmersive #labPanel.labQuiet .labGameBottom #labDeskToolsScroll:not([hid
   repeating-linear-gradient(123deg,#ffffff06 0 1px,transparent 1px 4px),
   repeating-linear-gradient(31deg,#00000026 0 1px,transparent 1px 5px)!important;
 }
-@keyframes labQuietRightEnter{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
-@keyframes labQuietBottomEnter{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+/* Leave the panel glass translucent while keeping the control text opaque. */
+#labPanel.labQuiet #labGameTools :is(#labCutPanel,#labTipPopup,#labTrainingTray),
+#labPanel.labQuiet .labGameBottom .labPullShot{
+ background-color:color-mix(in srgb,var(--surface-f4faff,#f4faff) 55%,transparent)!important;
+}
+#labPanel.labQuiet .labGameBottom #labDeskToolsScroll{background-color:transparent!important}
+#labPanel.labQuiet .labGameBottom #labMouseStrokePanel{opacity:.88}
 @media(prefers-reduced-motion:no-preference){
- #labPanel.labQuiet.labQuietRight #labGameTools{animation:labQuietRightEnter .14s ease-out}
- #labPanel.labQuiet.labQuietBottom .labGameBottom{animation:labQuietBottomEnter .14s ease-out}
+ #labPanel.labQuiet :is(#labGameTools,.labGameBottom){
+  transition:opacity .15s,transform .15s,visibility 0s linear 0s;
+ }
+ #labPanel.labQuiet:not(.labQuietRight) #labGameTools,
+ #labPanel.labQuiet:not(.labQuietBottom) .labGameBottom{
+  opacity:0;
+  transition:opacity .15s,transform .15s,visibility 0s linear .15s;
+ }
+ #labPanel.labQuiet:not(.labQuietRight) #labGameTools{transform:translateX(18px)}
+ #labPanel.labQuiet:not(.labQuietBottom) .labGameBottom{transform:translateY(12px)}
 }

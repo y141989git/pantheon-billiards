@@ -50,13 +50,19 @@ def check_table_cue_left(browser,url):
             else:
                 expect(art).to_have_attribute("data-cue-state","held",timeout=6000)
                 expect(page.locator("#labStatus")).to_contain_text("Штраф",timeout=8000)
-                expect(fault).to_be_visible()
-                expect(fault).to_have_text("Штрафчик")
-                expect(fault).to_have_attribute("data-rail-pocket",__import__("re").compile(r"^[TB][LR]$"))
-                pocket=fault.get_attribute("data-rail-pocket")
-                edge=table.evaluate("""(svg,id)=>{let v=svg.viewBox.baseVal;return new DOMPoint(v.width/2,id[0]==='T'?53:395).matrixTransform(svg.getScreenCTM()).y}""",pocket)
-                rect=fault.bounding_box()
-                assert (rect["y"]+rect["height"]<=edge+1) if pocket[0]=="T" else (rect["y"]>=edge-1), (rect,edge,pocket)
+                # Read everything in the same paint frame: the 2.6-second badge
+                # may disappear between separate Playwright round trips.
+                badge=page.wait_for_function("""() => {
+                  const f=document.querySelector('#labCueFaultTag'),svg=document.querySelector('#labTable');
+                  if(!f||f.hidden||!f.getClientRects().length)return null;
+                  const pocket=f.dataset.railPocket;
+                  if(!/^[TB][LR]$/.test(pocket))return null;
+                  const v=svg.viewBox.baseVal,r=f.getBoundingClientRect();
+                  const edge=new DOMPoint(v.width/2,pocket[0]==='T'?53:395).matrixTransform(svg.getScreenCTM()).y;
+                  return {text:f.textContent,above:pocket[0]==='T',edge,top:r.top,bottom:r.bottom};
+                }""",timeout=5000).json_value()
+                assert badge["text"]=="Штрафчик",badge
+                assert (badge["bottom"]<=badge["edge"]+1) if badge["above"] else (badge["top"]>=badge["edge"]-1),badge
                 expect(page.locator("#labNext")).to_be_enabled(timeout=13000)
                 expect(lift_button).to_be_visible()
                 lift_button.click()
