@@ -26,6 +26,8 @@ from ready_catalog_smoke import check_ready_catalog
 from lab_favorite_shots_smoke import check_lab_favorite_shots
 from replay_timeline_smoke import check_replay_timeline
 from charge_recovery_smoke import check_charge_recovery
+from zone_quick_delete_smoke import check_zone_quick_delete
+from appearance_rows_smoke import check_appearance_rows
 from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
@@ -124,10 +126,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#lab-clothWeave path")).to_have_count(2)
             expect(page.locator("#lab-clothWear ellipse")).to_have_count(2)
             page.locator("#labClothToggle").click()
-            page.locator("#labClothClean").click()
+            page.locator("#labClothWearLevel").select_option("clean")
             expect(page.locator("#lab-clothWear")).to_be_hidden()
             expect(nap).to_be_visible()
-            page.locator("#labClothWorn").click()
+            page.locator("#labClothWearLevel").select_option("worn")
             expect(page.locator("#lab-clothWear")).to_be_visible()
             table=page.locator("#labTable")
             model=page.locator("#labTableModel")
@@ -1291,5 +1293,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_lab_favorite_shots(browser, f"http://127.0.0.1:{server.server_port}/")
     check_replay_timeline(browser, f"http://127.0.0.1:{server.server_port}/")
     check_charge_recovery(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_zone_quick_delete(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_appearance_rows(browser, f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()

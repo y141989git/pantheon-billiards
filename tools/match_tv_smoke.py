@@ -30,7 +30,7 @@ def check_match_tv(browser, url):
             else:
                 saved = geometry()
                 page.locator("#labClothToggle").click()
-                page.locator("[data-cloth=mustard]").click()
+                page.locator("#labClothPreset").select_option("mustard")
                 expect(table).to_have_attribute("data-cloth-theme", "mustard")
                 page.locator("#labTableModel").select_option("match-tv")
                 expect(page.locator("#labMatchTvInfo")).to_have_js_property("hidden", False)
@@ -45,6 +45,7 @@ def check_match_tv(browser, url):
                 "el=>getComputedStyle(el).display==='none'")
             assert len(geometry()["mouths"]) == 6
             if not mobile:
+                page.locator("#labFeltAdvanced summary").click()
                 edit = page.locator("#labFeltHex")
                 edit.evaluate("""el=>{el.value="#126891";el.dispatchEvent(new InputEvent("input",{bubbles:true}));}""")
                 expect(table).to_have_attribute("data-custom-felt", "#126891")

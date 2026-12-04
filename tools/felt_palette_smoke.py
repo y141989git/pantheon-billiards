@@ -17,6 +17,7 @@ def check_felt_palette(browser, url):
             if touch and not cloth_toggle.is_visible():
                 page.locator("#labMenuToggle").tap()
             cloth_toggle.click()
+            page.locator("#labFeltAdvanced summary").click()
             table = page.locator("#labTable")
             picker = page.locator("#labFeltPicker")
             field = page.locator("#labFeltHex")
@@ -50,6 +51,7 @@ def check_felt_palette(browser, url):
             expect(table).to_have_attribute("data-custom-felt", "#aabbcc")
             page.locator("#labClothToggle").evaluate("b=>b.click()")
             expect(field).to_have_value("#aabbcc")
+            page.locator("#labFeltAdvanced summary").click()
             page.locator("#labFeltReset").click()
             expect(table).not_to_have_attribute("data-cloth-theme", "custom")
             expect(roll).to_have_value(roll_value)

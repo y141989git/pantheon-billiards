@@ -1861,3 +1861,79 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
  width:auto;display:inline-grid;place-items:center;padding:2px 6px;border-color:#84b52c;background:#c9ee76;color:#16300e;
 }
 #labPanel .labReadySplit>#labReadyAll:is(:hover,[aria-expanded=true]){border-color:#466810;background:#ddf59d;color:#16300e}
+
+/* Table appearance: every setting has one label and one control. */
+#labPanel #labClothMenu{
+ --look-bg:var(--panel);
+ --look-text:var(--text);
+ --look-help:var(--muted);
+ --look-line:var(--line);
+ --look-control:var(--surface-eef7fc,var(--panel));
+ z-index:34;width:min(390px,calc(100% - 16px));overflow-x:hidden;overscroll-behavior:contain;
+}
+#labPanel.labQuiet #labClothMenu{
+ --look-bg:#152327;--look-text:#f0f7f3;--look-help:#c4d2cc;
+ --look-line:#486166;--look-control:#1a3035;
+}
+#labPanel #labClothMenu .labExtrasHead{
+ top:-10px;margin:0 0 4px;position:sticky;z-index:3;padding:6px 0 8px;
+ background:var(--look-bg);color:var(--look-text);border-color:var(--look-line);
+}
+#labPanel #labClothMenu .labAppearanceSection{
+ min-width:0;margin:6px 0 0;padding:7px 0 5px;
+}
+#labPanel #labClothMenu .labAppearanceSection+.labAppearanceSection{border-top:1px solid var(--look-line)}
+#labPanel #labClothMenu .labAppearanceSection h3{
+ margin:1px 0 5px;line-height:1.2;font-size:.86em;font-weight:800;letter-spacing:.035em;color:var(--look-text);
+}
+#labPanel #labClothMenu .labAppearanceRow{
+ display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);
+ align-items:center;gap:7px;min-width:0;margin:0;padding:3px 0;
+}
+#labPanel #labClothMenu .labAppearanceRow[hidden]{display:none}
+#labPanel #labClothMenu .labAppearanceRow>label,#labPanel #labClothMenu .labAppearanceRow>span{
+ min-width:0;margin:0;font-size:.88em;color:var(--look-text);line-height:1.22;overflow-wrap:anywhere;
+}
+#labPanel #labClothMenu .labAppearanceRow>:is(select,input:not([type=checkbox],[type=range],[type=color])){
+ width:100%;min-width:0;box-sizing:border-box;min-height:30px;padding:3px 7px;
+ font-size:.86em;line-height:1.15;color:var(--look-text);background:var(--look-control);
+ border:1px solid var(--look-line);
+}
+#labPanel #labClothMenu .labAppearanceRow option{color:var(--look-text);background:var(--look-bg)}
+#labPanel #labClothMenu .labAppearanceRow input[type=range]{width:100%;min-width:0;margin:0}
+#labPanel #labClothMenu .labAppearanceRow :is(input[type=checkbox],#labFeltPicker),#labPanel #labClothMenu .labAppearanceCheck{
+ justify-self:end;margin:0;
+}
+#labPanel #labClothMenu .labAppearanceRow input[type=checkbox]{width:19px;height:19px;accent-color:#258d70}
+#labPanel #labClothMenu .labAppearanceCheck{
+ display:grid;place-items:center;min-height:29px;min-width:30px;
+ padding:0!important;font-size:0!important;color:var(--look-text);background:var(--look-control);
+ border:1px solid var(--look-line);border-radius:6px;
+}
+#labPanel #labClothMenu .labAppearanceCheck[aria-pressed=true]{background:#19654f;border-color:#19654f;color:#fff}
+#labPanel #labClothMenu .labAppearanceCheck[aria-pressed=true]::after{content:"✓";font-size:16px;line-height:1}
+#labPanel #labClothMenu :is(.labAppearanceNote,.labAppearanceWearPreview){
+ display:block;margin:4px 0 6px;font-size:.73em;line-height:1.3;color:var(--look-help);
+}
+#labPanel #labClothMenu .labAppearanceNote[hidden]{display:none}
+#labPanel #labClothMenu .labAppearanceWearPreview{display:flex;align-items:center;gap:7px}
+#labPanel #labClothMenu .labAppearanceWearPreview i{
+ display:inline-block;flex:0 0 30px;height:16px;border-radius:4px;
+ border:1px solid var(--look-line);background-color:var(--felt-sample,#087555);
+}
+#labPanel #labClothMenu .labAppearanceWearPreview[data-wear=worn] i{
+ background-image:radial-gradient(ellipse at 38% 55%,#ebdfaf99,transparent 71%);
+}
+#labPanel #labClothMenu .labAppearanceWearPreview[data-wear=burned] i{
+ background-image:repeating-linear-gradient(165deg,#fff1bc6e 0 1px,transparent 1px 4px),
+  radial-gradient(ellipse at 38% 55%,#ebdfafb8,transparent 76%);
+}
+#labPanel #labClothMenu .labAppearanceDetails>summary{
+ margin:4px 0;padding:5px 0;cursor:pointer;font-size:.84em;font-weight:700;color:var(--look-text);
+}
+#labPanel #labClothMenu .labAppearanceReset{display:block;margin:5px 0 4px auto;font-size:.82em}
+@media (pointer:coarse){
+ #labPanel #labClothMenu .labAppearanceRow :is(select,input:not([type=checkbox],[type=range],[type=color])),
+ #labPanel #labClothMenu .labAppearanceCheck,#labPanel #labClothMenu .labAppearanceDetails>summary{min-height:33px}
+ #labPanel #labClothMenu .labAppearanceRow input[type=checkbox]{width:22px;height:22px}
+}

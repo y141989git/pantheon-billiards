@@ -41,7 +41,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root)) as se
         cloth_button = page.locator("#labClothToggle")
         model = page.locator("#labTableModel")
         cloth_button.click()
-        page.locator("[data-cloth=mustard]").click()
+        page.locator("#labClothPreset").select_option("mustard")
         expect(table).to_have_attribute("data-cloth-theme", "mustard")
         expect(table.locator("#lab-cloth stop").first).to_have_attribute("stop-color", "#b29869")
         model.select_option("liverpool-iii")

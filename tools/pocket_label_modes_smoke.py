@@ -26,6 +26,7 @@ def check_pocket_label_modes(browser,url):
         assert hit.get_attribute("d")==shape
         expect(lower).to_have_css("pointer-events","none")
         color=lower.evaluate("e=>getComputedStyle(e).fill")
+        page.locator("#labFeltAdvanced summary").click()
         page.locator("#labFeltHex").fill("#e8bfd1")
         expect(table).to_have_attribute("data-custom-felt","#e8bfd1")
         assert lower.evaluate("e=>getComputedStyle(e).fill")!=color

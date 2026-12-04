@@ -91,27 +91,26 @@ export function mountSidebar(root,{dockCut,openAppearance}){
  const emit=(source,type)=>source.dispatchEvent(new Event(type,{bubbles:true}));
  for(const select of panel.querySelectorAll('[data-sidebar-select]')){
   const source=get(select.dataset.sidebarSelect);
-  select.replaceChildren(...[...source.options].map(o=>new Option(o.textContent,o.value,o.defaultSelected)));
-  const update=()=>{select.value=source.value;select.disabled=source.disabled;if(source.id==='labLiverpoolCloth')select.parentElement.hidden=source.parentElement.hidden;};
+  select.replaceChildren(...[...source.options].map(o=>o.cloneNode(true)));
+  const update=()=>{select.value=source.value;select.disabled=source.disabled;const row=source.closest('[data-appearance-conditional]');if(row)select.parentElement.hidden=row.hidden;};
   select.addEventListener('change',()=>{source.value=select.value;emit(source,'change');sync();});
   source.addEventListener('change',update);proxyChanges.push(update);
  }
  for(const select of panel.querySelectorAll('[data-sidebar-choice]')){
   const kind=select.dataset.sidebarChoice;
-  const buttons=[...document.querySelectorAll(kind==='cloth'?'[data-cloth]':kind==='rail'?'[data-rail-theme]':'input[name=labCueFinish]')];
+  if(kind!=='cue')continue;
+  const buttons=[...document.querySelectorAll('input[name=labCueFinish]')];
   buttons.forEach((b,i)=>select.add(new Option(b.getAttribute('aria-label')??b.closest('label')?.textContent.trim()??b.textContent.trim(),String(i))));
-  if(kind==='cloth'){const custom=new Option('Свой цвет','custom');custom.disabled=true;select.add(custom);}
   const update=()=>{
-   const active=buttons.findIndex(b=>b.tagName==='INPUT'?b.checked:b.getAttribute('aria-pressed')==='true');
-   select.value=active<0&&kind==='cloth'?'custom':String(active);
-   if(kind!=='cue')select.parentElement.hidden=get('labClassicFinishes').hidden;
+   const active=buttons.findIndex(b=>b.checked);
+   select.value=String(active);
   };
   select.addEventListener('change',()=>{buttons[Number(select.value)]?.click();sync();});
   for(const b of buttons)b.addEventListener('click',()=>queueMicrotask(update));
   proxyChanges.push(update);
  }
  get('labSidebarAppearanceMore').addEventListener('click',openAppearance);
- for(const el of [get('labLampToggle'),get('labClassicFinishes'),get('labLiverpoolClothRow')]){
+ for(const el of [get('labLampToggle'),get('labClassicFinishes'),get('labLiverpoolClothRow'),get('labRailFinishRow')]){
   new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['aria-pressed','hidden']});
  }
  function updateMode(){
