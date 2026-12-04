@@ -25,11 +25,15 @@ def check_window_desk(browser, url):
                 return {headerGap:board.top-header.bottom, fill:rail.width/board.width,
                         order:board.bottom<=force.top&&force.bottom<=side.top&&side.bottom<=innerHeight+1,
                         hit:hit.top>=force.top&&hit.right<=force.right,
-                        noOverflow:document.scrollingElement.scrollWidth===innerWidth&&
-                        [...document.querySelectorAll('.labAimToolbar button')].every(e=>e.getBoundingClientRect().right<=bar.right+.5)};
+                        clientWidth:document.documentElement.clientWidth,innerWidth,
+                        scrollWidth:document.scrollingElement.scrollWidth,
+                        toolbarOverflow:[...document.querySelectorAll('.labAimToolbar button')]
+                            .filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>bar.right+.5)
+                            .map(e=>[e.id||e.textContent.trim(),e.getBoundingClientRect().right,bar.right])};
             }""")
             assert 0 < layout["headerGap"] < 65 and layout["fill"] > .8, (width, height, layout)
-            assert layout["order"] and layout["hit"] and layout["noOverflow"], (width, height, layout)
+            assert layout["order"] and layout["hit"], (width, height, layout)
+            assert layout["scrollWidth"] <= layout["clientWidth"] and not layout["toolbarOverflow"], (width, height, layout)
 
             force = panel.locator("#labPull")
             settings = panel.locator("#labSettingsToggle")
