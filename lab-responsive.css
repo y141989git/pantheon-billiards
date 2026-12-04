@@ -1846,15 +1846,10 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
  font-size:clamp(10px,.83vw,14px);white-space:nowrap;line-height:1.28;
 }
 #labPanel #labPullCaption.labGlassCaption{
- background:transparent!important;color:#ffffffa8;text-shadow:0 1px 1px #082a4d42;
- border:0!important;box-shadow:none!important;font-weight:650;letter-spacing:.025em;
+ background:linear-gradient(180deg,#0b3049af,#0b243bc2)!important;
+ color:#d5f3ff;text-shadow:0 1px 1px #082a4d75;
+ border:0!important;box-shadow:inset 0 1px #cbf4ff39!important;font-weight:650;letter-spacing:.025em;
  font-size:clamp(12px,1.05vw,17px)!important;
-}
-@supports ((background-clip:text) or (-webkit-background-clip:text)){
- #labPanel #labPullCaption.labGlassCaption{
-  background:linear-gradient(180deg,#f7ffffc7,#c5eaff8e 65%,#eefeffcf)!important;
-  background-clip:text!important;-webkit-background-clip:text!important;color:transparent;
- }
 }
 #labPanel.labTouchPower .labPowerTouchTitle{display:inline}
 #labPanel.labTouchPower .labPowerKeyHint{display:none}

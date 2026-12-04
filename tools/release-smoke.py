@@ -8,6 +8,7 @@ from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 from replay_zoom_smoke import check_replay_zoom
+from training_respot_smoke import check_training_respot
 from replay_rail_smoke import check_replay_rail
 from replay_cue_hold_smoke import check_replay_cue_hold
 from table_cue_left_smoke import check_table_cue_left
@@ -649,6 +650,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.locator("#labExtrasClose").click()
             expect(side_bridge).to_be_visible()
             page.screenshot(path=output / f"{width}-side-view.png")
+            # These legacy pocket fixtures assert the raw physics outcome.
+            # The separate training-respot smoke covers default continuation.
+            page.locator("#labTrainingRespot").evaluate("el=>{el.checked=false;el.dispatchEvent(new Event('change'));}")
             for mode,potted,tip_mm in [("#labRandomObject","one","0.0"),("#labRandomSelf","cue","12.5")]:
                 page.locator("#labReadyToggle").click()
                 page.locator('[data-ready-action="advanced"]').click()
@@ -1242,6 +1246,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
     check_training_pairs(browser, f"http://127.0.0.1:{server.server_port}/")
     check_training_tray(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_training_respot(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_whole_controls_scroll(browser, f"http://127.0.0.1:{server.server_port}/")
