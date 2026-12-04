@@ -2255,7 +2255,7 @@ body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) #labGam
 /* Phone landscape: keep each side lane aligned, including on short displays. */
 #labQuietModes{display:none}
 #labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav{
- grid-template-columns:minmax(0,1fr) minmax(0,.5fr) minmax(0,.75fr) minmax(0,.75fr);
+ grid-template-columns:minmax(0,1.075fr) minmax(0,.425fr) minmax(0,.75fr) minmax(0,.75fr);
  grid-template-areas:"modes table table close" "theme theme menu menu";
  grid-auto-rows:clamp(29px,8vmin,35px);align-items:stretch;
 }
@@ -2264,7 +2264,7 @@ body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) #labGam
  margin:0!important;padding:2px!important;white-space:nowrap;
  font-size:clamp(8px,2.75vmin,11px)!important;line-height:1!important;
 }
-#labPanel.labLandscape.labPhone #labGameTools>.labGameTop .labGameNav #labPhoneModesToggle{grid-area:modes}
+#labPanel.labLandscape.labPhone #labGameTools>.labGameTop .labGameNav #labPhoneModesToggle:not([hidden]){grid-area:modes;font-size:clamp(8px,2.4vmin,10px)!important}
 #labPanel.labLandscape.labPhone #labGameTools>.labGameTop .labGameNav #labQuietToggleMobile:not([hidden]){grid-area:table;white-space:nowrap;gap:3px;text-wrap:balance}
 #labPanel.labLandscape.labPhone #labGameTools>.labGameTop .labGameNav #labExitFullscreen{grid-area:close;font-size:20px!important}
 #labPanel.labLandscape.labPhone #labGameTools>.labGameTop .labGameNav #labThemeCompact{grid-area:theme}
