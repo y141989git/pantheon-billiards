@@ -117,12 +117,11 @@ def check_pocket_profiles(browser,url):
             assert ("Белый 1 → Луза 1 (левая верхняя)" in report)==(profile=="normal"),(profile,report)
             plays = page.evaluate("window.applauseRequests")
             assert plays == int(page.locator("#labPotted").text_content() != "0"), (profile, report, plays)
-            flashes=page.evaluate("window.potFlashes")
-            assert len(flashes)==int(page.locator("#labPotted").text_content()), (profile, flashes)
-            for flash in flashes:
-                assert flash["path"]==flash["cavity"] and flash["glow"]=="rgb(169, 251, 121)", flash
+            assert page.evaluate("window.potFlashes") == [], (profile, report)
+            expect(table.locator('[data-pocket-contour="pot"]')).to_have_count(0)
             if profile=="normal":
-                assert any(f["id"]=="TL" for f in flashes), flashes
+                expect(page.locator("#labRailReplay")).to_be_visible()
+                expect(page.locator("#labRailReplay")).to_have_attribute("data-rail-pocket","TL")
         # Fullscreen mirror operates on the same option and updates the canvas.
         page.locator("#labFullscreen").click()
         page.locator("#labSidebarAppearance summary").click()
