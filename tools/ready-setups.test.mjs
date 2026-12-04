@@ -16,7 +16,7 @@ test('ready cards keep table geometry and distinct IDs for 67/68 mm',()=>{
   const c=defaults(ballSet);
   for(const d of readyCards.slice(1).filter(d=>d.variant!=='checked')){
    const current=Object.freeze([{id:'cue',x:.8,y:.9},{id:'one',x:2.7,y:1.55}].map(Object.freeze));
-   const added=planReadyInsertion(d.id,c,current,keys,()=>.999).added;
+   const added=planReadyInsertion(d.id,c,current,keys).added;
    assert.ok(added,d.id);assert.equal(new Set([...current,...added].map(b=>b.id)).size,2+added.length);
    for(const p of added){
     assert.ok(p.x>=c.radius&&p.x<=c.width-c.radius&&p.y>=c.radius&&p.y<=c.height-c.radius,d.id);
@@ -36,7 +36,7 @@ test('occupied preset chooses a geometric reflection; no legal alternatives or i
   const {x,y}=first.added[0];return {id:keys[n],x:n%2?c.width-x:x,y:n>1?c.height-y:y};
  });
  assert.deepEqual(planReadyInsertion('half-top',c,nowhere,keys),{error:'space'});
- assert.deepEqual(planReadyInsertion('scatter',c,keys.slice(0,11).map(id=>({id,x:1,y:1})),keys),{error:'shelf'});
+ assert.deepEqual(planReadyInsertion('scatter',c,keys.map(id=>({id,x:1,y:1})),keys),{error:'shelf'});
 });
 test('authored pair recipes pot the intended ball in both equipment sets; half-ball and stop-shot preserve distinct behaviours',()=>{
  for(const ballSet of ['super-pro-67','premier-68']){
@@ -125,5 +125,28 @@ test('service worker parses and includes the versioned rotating catalog and its 
   const asset=files.find(x=>x.startsWith('./'+name+'?v='));
   assert.ok(asset,name);
   assert.ok(existsSync(new URL('../'+asset.split('?')[0],import.meta.url)),name);
+ }
+});
+
+test('any table position varies ball counts and keeps every placed ball away from existing obstacles',()=>{
+ let seed=814;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(const ballSet of ['super-pro-67','premier-68']){
+  const c=defaults(ballSet),initial=Object.freeze([{id:'cue',x:1,y:.8},{id:'one',x:2,y:.8}].map(Object.freeze));
+  let lastCount=null;const counts=new Set(),positions=new Set();
+  for(let i=0;i<30;i++){
+   const s=planReadyInsertion('scatter',c,initial,keys,{random,lastCount});
+   assert.ok(s.added&&!s.preset);
+   assert.ok(s.added.length>=2&&s.added.length<=keys.length-initial.length);
+   assert.notEqual(s.added.length,lastCount);
+   lastCount=s.added.length;counts.add(lastCount);
+   const pos=JSON.stringify(s.added);
+   assert.ok(!positions.has(pos));positions.add(pos);
+   for(const p of s.added)for(const q of [...initial,...s.added])if(q!==p)
+    assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=2*c.radius);
+  }
+  assert.ok(counts.size>=7);
+  const almostFull=keys.slice(0,-1).map((id,i)=>({id,x:.12+.14*i,y:.32}));
+  assert.equal(planReadyInsertion('scatter',c,almostFull,keys,{random}).added.length,1);
  }
 });

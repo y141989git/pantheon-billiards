@@ -55,20 +55,40 @@ def check_ready_catalog(browser, url):
         expect(page.locator("#labCutValue")).to_contain_text("50%")
         expect(page.locator("#labStatus")).to_contain_text("удар не выполнен")
         ready.click()
-        dialog.locator('[data-ready-card="scatter"]').click()
+        scatter=dialog.locator('[data-ready-card="scatter"]')
+        expect(scatter).to_contain_text("Любая позиция")
+        # Choose the high end of the count range once without fixing locations.
+        page.evaluate("""() => {
+          const real=Math.random.bind(Math);
+          let first=true;
+          Math.random=()=>{if(!first)return real();first=false;Math.random=real;return .99999};
+        }""")
+        scatter.click()
         expect(dialog).to_be_hidden()
-        assert len(page.evaluate(free)["layout"]) == len(after["layout"]) + 6
-        ready.click()
-        dialog.locator('[data-ready-card="scatter"]').click()
-        expect(dialog).to_be_hidden()
-        stored = page.evaluate(free)
-        assert len(stored["layout"]) == 16, stored
-        ready.click()
+        stored=page.evaluate(free)
+        assert len(stored["layout"])==16,stored
+        assert all(stored["layout"][k]==v for k,v in after["layout"].items())
+        shortcut=page.locator("#labReadyNextVariant")
+        all_ready=page.locator("#labReadyAll")
+        expect(shortcut).to_have_text("Любая позиция")
+        assert all_ready.bounding_box()["x"]>shortcut.bounding_box()["x"]
+        expect(all_ready).to_have_css("background-color","rgb(201, 238, 118)")
+        all_ready.click()
+        expect(dialog).to_be_visible()
+        expect(all_ready).to_have_attribute("aria-expanded","true")
         expect(append).to_be_checked()
-        expect(dialog.locator('[data-ready-card="scatter"]')).to_be_disabled()
+        expect(scatter).to_be_disabled()
         expect(dialog.locator(".labReadyAddHint")).to_contain_text("Свободных шаров: 0")
-        assert page.evaluate(free) == stored
+        assert page.evaluate(free)==stored
         append.uncheck()
+        scatter.click()
+        expect(dialog).to_be_hidden()
+        first_random=page.evaluate(free)["layout"]
+        shortcut.click()
+        second_random=page.evaluate(free)["layout"]
+        assert len(first_random)!=len(second_random) and first_random!=second_random
+        all_ready.click()
+        expect(all_ready).to_have_attribute("aria-expanded","true")
         expect(dialog.locator('[data-ready-card="stop-top"]')).to_be_enabled()
         dialog.locator('[data-ready-card="stop-top"]').click()
         expect(dialog).to_be_hidden()

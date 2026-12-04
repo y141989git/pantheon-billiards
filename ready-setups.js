@@ -33,7 +33,7 @@ const card=(id,title,copy,make,variant=null)=>({id,title,copy,make,variant});
 export const readyCards=Object.freeze([
  card('exercises','Упражнения','Открыть библиотеку и выбрать упражнение',c=>straight(c,'middle-up')),
  ...Object.entries(READY_VARIANTS).map(([id,d])=>card(id,d.title,d.hint,c=>readyVariantPreview(id,c),'checked')),
- card('scatter','Хаотичная позиция','Шесть шаров вразброс, без готового удара',()=>chaotic,'scatter'),
+ card('scatter','Любая позиция','Случайная расстановка и разное число шаров, без готового удара',()=>chaotic,'scatter'),
  card('straight-middle','Прямой в середину','В лоб, без бокового винта',c=>straight(c,'middle-up')),
  card('straight-corner','Прямой в угол','В лоб, цель — верхний левый угол',c=>straight(c,'corner-left')),
  card('half-top','Свояк в полшара','Верхняя средняя, лёгкий накат',c=>half(c,0)),
@@ -57,16 +57,44 @@ const segmentDistance=(b,p,q)=>{
  const t=Math.max(0,Math.min(1,((b.x-p.x)*dx+(b.y-p.y)*dy)/(dx*dx+dy*dy||1)));
  return Math.hypot(p.x+dx*t-b.x,p.y+dy*t-b.y);
 };
-export function planReadyInsertion(id,c,balls,keys){
+function randomReadyPosition(c,existing,unused,random,lastCount){
+ if(!unused.length)return {error:'shelf'};
+ const margin=c.radius+.013,spacing=2*c.radius+.016,pockets=pocketGeometry(c);
+ const max=unused.length,min=max===1?1:2;
+ const counts=Array.from({length:max-min+1},(_,i)=>min+i).filter(n=>n!==lastCount);
+ const chosen=counts.length?counts[Math.min(counts.length-1,Math.floor(random()*counts.length))]:min;
+ for(let count=chosen;count>=min;count--){
+  // A sparse layout should not fail because a preceding sample happened to
+  // block the next location. Retry the whole set but never move occupied balls.
+  for(let restart=0;restart<5;restart++){
+   const added=[];
+   for(let i=0;i<count;i++){
+    let valid=null;
+    for(let tries=0;tries<90;tries++){
+     const x=margin+(c.width-2*margin)*random(),y=margin+(c.height-2*margin)*random();
+     if(!Number.isFinite(x+y)||x<margin||x>c.width-margin||y<margin||y>c.height-margin)continue;
+     if(pockets.some(p=>Math.hypot(p.x-x,p.y-y)<p.m+c.radius+.012))continue;
+     if(existing.concat(added).some(p=>Math.hypot(p.x-x,p.y-y)<spacing))continue;
+     valid={id:unused[i],x,y};break;
+    }
+    if(!valid)break;
+    added.push(valid);
+   }
+   if(added.length===count)return {balls:added,added,title:'Любая позиция'};
+  }
+ }
+ return {error:'space'};
+}
+export function planReadyInsertion(id,c,balls,keys,{random=Math.random,lastCount=null}={}){
  const def=readyCards.find(x=>x.id===id);
  if(!def||id==='exercises'||def.variant==='checked')return {error:'unknown'};
  const first=def.make(c);
  const present=new Set(balls.map(b=>b.id));
  const unused=keys.filter(k=>!present.has(k));
+ if(id==='scatter')return randomReadyPosition(c,balls,unused,random,lastCount);
  if(unused.length<first.balls.length)return {error:'shelf'};
  const pockets=pocketGeometry(c),diameter=c.radius*2+.001;
  let choices=[[false,false],[true,false],[false,true],[true,true]].map(([x,y])=>mirror(first,c,x,y));
- if(def.variant==='scatter')choices=choices.flatMap(s=>[[0,0],[.19,0],[-.19,0],[0,.18],[0,-.18]].map(([dx,dy])=>({...s,balls:s.balls.map(b=>point(b.x+dx,b.y+dy))})));
 
  for(const s of choices){
   if(!s.balls.every((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=c.radius&&p.x<=c.width-c.radius&&p.y>=c.radius&&p.y<=c.height-c.radius
@@ -113,8 +141,8 @@ export function mountReadyCards(root,trigger,actions){
  const dialog=document.createElement('dialog');dialog.id='labReadyCatalog';dialog.setAttribute('aria-labelledby','labReadyCatalogTitle');
  dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Схемы в масштабе; у подбираемых ударов показан пример.</p><label class="labReadyAddMode"><input id="labReadyAddExisting" type="checkbox"> Добавлять к текущей расстановке</label><small class="labReadyAddHint">Новая расстановка заменяет текущую.</small></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><div class="labReadyCatalogBody"><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
  root.append(dialog);
- trigger.setAttribute('aria-haspopup','dialog');
- trigger.setAttribute('aria-controls',dialog.id+' labReadyPositions');
+ const triggers=[trigger,actions.secondaryTrigger].filter(Boolean);
+ for(const t of triggers){t.setAttribute('aria-haspopup','dialog');t.setAttribute('aria-controls',dialog.id+' labReadyPositions');t.setAttribute('aria-expanded','false');}
  const grid=dialog.querySelector('.labReadyGrid'),status=dialog.querySelector('[role=status]'),series=dialog.querySelector('[data-ready-action=series]');
  const additive=dialog.querySelector('#labReadyAddExisting'),addHint=dialog.querySelector('.labReadyAddHint');
  function syncAddMode(){
@@ -141,14 +169,14 @@ export function mountReadyCards(root,trigger,actions){
   status.hidden=true;status.textContent='';
   grid.replaceChildren(...readyCards.map(d=>{
    const button=document.createElement('button');button.type='button';button.dataset.readyCard=d.id;button.title=d.copy+(d.variant==='checked'?' · Повторное нажатие предлагает другую проверенную позицию.':'');
-   const scene=d.make(c);button.dataset.readyBalls=d.id==='exercises'?0:scene.balls.length;button.dataset.readyTip=button.title;
+   const scene=d.make(c);button.dataset.readyBalls=d.id==='exercises'?0:d.id==='scatter'?1:scene.balls.length;button.dataset.readyTip=button.title;
    const title=document.createElement('strong'),copy=document.createElement('small');title.textContent=d.title;copy.textContent=d.copy;
    button.append(readyPreview(scene,c,style),title,copy);return button;
   }));
-  syncAddMode();trigger.setAttribute('aria-expanded','true');dialog.showModal();
+  syncAddMode();for(const t of triggers)t.setAttribute('aria-expanded','true');dialog.showModal();
  }
  dialog.querySelector('.labReadyCatalogClose').onclick=close;
- dialog.addEventListener('close',()=>{if(!actions.advancedOpen?.())trigger.setAttribute('aria-expanded','false');});
+ dialog.addEventListener('close',()=>{if(!actions.advancedOpen?.())for(const t of triggers)t.setAttribute('aria-expanded','false');});
  dialog.addEventListener('click',async e=>{
   if(e.target===dialog){close();return;}
   const action=e.target.closest('button')?.dataset;

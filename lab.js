@@ -2,11 +2,11 @@ import {mountTableZoom} from './table-zoom.js?v=1';
 import {startTableModel,startFelt,startCushion} from './start-table.js?v=1';
 import {READY_VARIANTS} from './ready-variants.js?v=212-random';
 import {normalizePracticeHistory,rememberPracticePosition} from './practice-layout.js?v=212-random';
-import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=212-random';
+import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v=213';
 import {createTrainingTray,mountTrainingTray,trayPairAvailable} from './training-tray.js?v=2';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=212';
+import {releases} from './history.js?v=213';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -1029,7 +1029,7 @@ svg.addEventListener('pointerdown',e=>{if(!markMode||world?.running||spaceCharge
 svg.addEventListener('pointermove',e=>{if(!markDrag||markDrag.id!==e.pointerId)return;consume(e);const p=markPoint(e),d=markDrag;if(d.creation)return;const m=marks[markSelected];if(!m)return;if(d.corner<0){const a=d.original.a,b=d.original.b,dx=clamp(p[0]-d.p[0],field.x-Math.min(a[0],b[0]),field.x+field.w-Math.max(a[0],b[0])),dy=clamp(p[1]-d.p[1],field.y-Math.min(a[1],b[1]),field.y+field.h-Math.max(a[1],b[1]));m.a=[a[0]+dx,a[1]+dy];m.b=[b[0]+dx,b[1]+dy];}else if(m.kind!=='zone'){m[d.corner===0?'a':'b']=p;}else{const opposite=markCorners(d.original)[(d.corner+2)%4];m.a=opposite;m.b=p;}draw();},true);
 svg.addEventListener('pointerup',e=>{if(!markDrag||markDrag.id!==e.pointerId)return;consume(e);const d=markDrag,p=markPoint(e);markDrag=null;if(d.creation&&(d.hadStart||Math.hypot(p[0]-d.p[0],p[1]-d.p[1])>4)){if(marks.length<100&&Math.hypot(p[0]-markStart[0],p[1]-markStart[1])>4){marks.push({kind:markMode,color:$('labMarkColor').value,a:markStart,b:p});markSelected=marks.length-1;markMode='select';}markStart=null;}draw();},true);
 svg.addEventListener('pointercancel',e=>{if(markDrag){consume(e);markDrag=null;markStart=null;draw();}},true);
-const popupTriggers={labPhoneModes:['labPhoneModesToggle'],labReadyPositions:['labReadyToggle'],labStrokeDetails:['labStrokeMenuButton'],labClothMenu:['labClothToggle','labSidebarAppearanceMore'],labExtras:['labSettingsToggle','labMenuToggle'],labHotkeys:['labQuickKeys','labSettingsKeys']};
+const popupTriggers={labPhoneModes:['labPhoneModesToggle'],labReadyPositions:['labReadyToggle','labReadyAll'],labStrokeDetails:['labStrokeMenuButton'],labClothMenu:['labClothToggle','labSidebarAppearanceMore'],labExtras:['labSettingsToggle','labMenuToggle'],labHotkeys:['labQuickKeys','labSettingsKeys']};
 function closePopup(id){$(id).hidden=true;for(const key of popupTriggers[id]??[])$(key).setAttribute('aria-expanded','false');}
 function closeSettingsPopups(except=null){for(const id of Object.keys(popupTriggers))if(id!==except)closePopup(id);}
 function positionDeskControlPopup(id){
@@ -1050,7 +1050,12 @@ $('labPanel').querySelector('.labGameBottom').addEventListener('scroll',updateDe
 $('labSettingsToggle').onclick=()=>togglePopup('labExtras');$('labExtrasClose').onclick=()=>closePopup('labExtras');
 $('labStrokeMenuButton').onclick=()=>togglePopup('labStrokeDetails');
 $('labStrokeDetailsClose').onclick=()=>{closePopup('labStrokeDetails');$('labStrokeMenuButton').focus({preventScroll:true});};
+const readyAll=document.createElement('button');
+readyAll.id='labReadyAll';readyAll.type='button';readyAll.title='Все готовые расстановки';
+readyAll.setAttribute('aria-label','Все готовые расстановки');
+readyAll.innerHTML='<svg viewBox="0 0 30 18" width="24" height="16" aria-hidden="true"><path d="m3 4 5 5-5 5m8-10 5 5-5 5m8-10 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const readyCatalog=mountReadyCards($('labPanel'),$('labReadyToggle'),{
+ secondaryTrigger:readyAll,
  beforeOpen(){closeSettingsPopups();$('labAnchorClose').click();$('labExercisePicker').hidden=true;compactTools(false);},
  config,style:()=>({cue:masterPaint('cue')==='burgundy'?'#992234':'#f5cd5b'}),
  advanced:()=>{if(quietTable)setQuietTable(false);togglePopup('labReadyPositions');},
@@ -1061,12 +1066,13 @@ const readyCatalog=mountReadyCards($('labPanel'),$('labReadyToggle'),{
  focus:()=>svg.focus({preventScroll:true}),
  freeSlots:()=>keys.length-available().length,insert:addReadyLayout
 });
-$('labReadyToggle').onclick=()=>readyCatalog.open();
+$('labReadyToggle').onclick=readyAll.onclick=()=>readyCatalog.open();
 const readyShortcut=document.createElement('section'),readyNext=document.createElement('button'),readyHint=document.createElement('small');
 readyShortcut.className='labReadyShortcut';readyShortcut.hidden=true;
 readyNext.id='labReadyNextVariant';readyNext.type='button';
 readyHint.hidden=true;readyHint.setAttribute('role','status');
-readyShortcut.append(readyNext,readyHint);
+const readySplit=document.createElement('div');readySplit.className='labReadySplit';
+readySplit.append(readyNext,readyAll);readyShortcut.append(readySplit,readyHint);
 $('labGameTools').prepend(readyShortcut);
 let readyCategory=null,readyLease=null,readyContext=0,readyPending=false;
 const straightButtons=Object.entries(STRAIGHT_SETUPS).map(([id,def])=>{
@@ -3436,7 +3442,7 @@ async function newPractice(kind){
 }
 // Catalog placements are atomic: resolve the complete position before
 // replacing the cloth or adding to it.
-const readyVariantSelections=new Map();let readyCategoryAdditive=false;
+const readyVariantSelections=new Map();let readyCategoryAdditive=false,lastScatterCount=null;
 const readySeriesActive=()=>!!(seriesOriginal||trainingDrill.active()||['running','paused'].includes(trainingTray.view().phase));
 const readyTableBusy=()=>!!(world||strokeRun||strikeUndo||spaceCharge||replaying||demoRunning||tableStroke||mouseStroke.active());
 function forgetReadyPair(){readyLease=null;readyContext++;}
@@ -3451,20 +3457,21 @@ function carryReadyPair(next){
 }
 function showReadyShortcut(id,additive,members){
  readyCategory=id;readyCategoryAdditive=additive;readyLease={id,session:sessionType,members};
- readyShortcut.hidden=false;readyNext.textContent=READY_VARIANTS[id].title;readyHint.hidden=true;
- readyNext.title='Следующий проверенный вариант: '+READY_VARIANTS[id].hint;
+ const card=readyCards.find(c=>c.id===id);if(!card)return;
+ readyShortcut.hidden=false;readyNext.textContent=card.title;readyHint.hidden=true;
+ readyNext.title=(card.variant==='checked'?'Следующий проверенный вариант: ':id==='scatter'?'Новая случайная позиция: ':'Повторить расстановку: ')+card.copy;
  syncReadyShortcut();
 }
 function syncReadyShortcut(busy=false){
  if(!readyCategory)return;
  const series=readySeriesActive();
  if(readyLease&&(sessionType!==readyLease.session||mode!=='free'||series))forgetReadyPair();
- readyNext.disabled=readyPending||busy||sessionType!=='training'||series||readyTableBusy();
+ readyNext.disabled=readyPending||busy||!canPlaceBalls()||series||readyTableBusy();
 }
 readyNext.onclick=async()=>{
  if(!readyCategory||readyNext.disabled||readyPending)return;
  const category=readyCategory;
- readyPending=true;readyHint.hidden=false;readyHint.textContent='Подбираю проверенный вариант…';syncReadyShortcut();
+ readyPending=true;readyHint.hidden=false;readyHint.textContent=category==='scatter'?'Расставляю шары…':'Подбираю расстановку…';syncReadyShortcut();
  let error;
  try{error=await addReadyLayout(category,()=>!$('labPanel').hidden,true,readyCategoryAdditive);}
  catch(_){error='Не удалось проверить расстановку. Попробуйте ещё раз.';}
@@ -3472,7 +3479,7 @@ readyNext.onclick=async()=>{
  if(!error&&!$('labPanel').hidden)svg.focus({preventScroll:true});
 };
 async function addReadyLayout(id,isCurrent=()=>true,cycle=false,additive=false){
- if(!canPlaceBalls()||cycle&&sessionType!=='training')return 'Добавление шаров доступно в тренировке и песочнице.';
+ if(!canPlaceBalls())return 'Добавление шаров доступно в тренировке и песочнице.';
  if(readySeriesActive())return 'Завершите или сбросьте тренировочную серию, чтобы выбрать расстановку.';
  if(readyTableBusy())return 'Дождитесь окончания удара и попробуйте снова.';
  const variant=Object.hasOwn(READY_VARIANTS,id),c=config(),balls=inputLayout();
@@ -3489,7 +3496,7 @@ async function addReadyLayout(id,isCurrent=()=>true,cycle=false,additive=false){
     [...replace].some(([k,p])=>layout[k]!==p)||JSON.stringify(inputLayout())!==positions||JSON.stringify(config())!==cfg||sessionType!==session)
    return 'Стол изменился во время проверки. Выберите расстановку ещё раз.';
   s=result.value;
- }else s=planReadyInsertion(id,c,base,keys);
+ }else s=planReadyInsertion(id,c,base,keys.filter(k=>!reserved.has(k)),{lastCount:lastScatterCount});
  if(s.error==='shelf')return 'Для добавления мало свободных шаров. Снимите флажок, чтобы открыть позицию на чистом столе.';
  if(s.error==='unverified')return 'Движок не подтвердил ни одного нового варианта с текущей расстановкой и настройками. Стол не изменён.';
  if(s.error)return 'Расстановка не помещается: шары перекрывают позиции. Текущий стол не изменён.';
@@ -3514,6 +3521,11 @@ async function addReadyLayout(id,isCurrent=()=>true,cycle=false,additive=false){
   if(id.startsWith('french-'))$('labSquirt').value=0;
   selects(shooter.id,target.id);cut=aimGeometry()?.offset??0;
   $('labAngle').value=heading*180/Math.PI;$('labCut').value=cut;
+ }else if(id==='scatter'&&!additive){
+  const cue=s.added[0],target=s.added[1];
+  side=vertical=cut=0;heading=target?Math.atan2(target.y-cue.y,target.x-cue.x):0;
+  $('labAngle').value=heading*180/Math.PI;$('labCut').value=0;
+  selects(cue.id,target?.id??'');
  }else if(!layout[$('labStriker').value]){selects(s.added[0].id,'');}
  $('labAuthor').checked=false;
  $('labSource').textContent='Готовая расстановка · '+s.title;
@@ -3521,8 +3533,9 @@ async function addReadyLayout(id,isCurrent=()=>true,cycle=false,additive=false){
  if(variant){
   readyVariantSelections.set(id,s.selection);acceptedPocketPlan=pocketPlanKey(s.preset.power);
   rememberGeneratedLayout(id,s);
-  showReadyShortcut(id,additive,new Map(Object.entries(added)));
  }
+ if(id==='scatter')lastScatterCount=s.added.length;
+ showReadyShortcut(id,additive,new Map(Object.entries(added)));
  shelf();draw();saveFree();
  $('labStatus').textContent=s.title+(!additive?' · новая расстановка, шаров: ':replace.size?' · предыдущих шаров упражнения заменено: '+replace.size+' · подготовлено: ':' · добавлено шаров: ')+s.added.length+
   (s.alternate?' · использована свободная позиция':'')+(id.startsWith('french-')?' · сброс кия: выкл.':'')+

@@ -1858,3 +1858,11 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
 }
 #labPanel.labTouchPower .labPowerTouchTitle{display:inline}
 #labPanel.labTouchPower .labPowerKeyHint{display:none}
+
+#labPanel .labReadySplit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:stretch}
+#labPanel .labReadySplit>button{margin:0;min-width:0;min-height:31px}
+#labPanel .labReadySplit>#labReadyNextVariant{width:100%;overflow-wrap:anywhere}
+#labPanel .labReadySplit>#labReadyAll{
+ width:auto;display:inline-grid;place-items:center;padding:2px 6px;border-color:#84b52c;background:#c9ee76;color:#16300e;
+}
+#labPanel .labReadySplit>#labReadyAll:is(:hover,[aria-expanded=true]){border-color:#466810;background:#ddf59d;color:#16300e}
