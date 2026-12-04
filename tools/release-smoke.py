@@ -29,6 +29,7 @@ from replay_timeline_smoke import check_replay_timeline
 from mixed_replay_smoke import check_mixed_replay
 from training_retry_cut_smoke import check_training_retry_cut
 from charge_recovery_smoke import check_charge_recovery
+from quiet_mixed_strike_smoke import check_quiet_mixed_strike
 from zone_quick_delete_smoke import check_zone_quick_delete
 from appearance_rows_smoke import check_appearance_rows
 from stop_endpoint_smoke import check_stop_endpoint
@@ -1319,6 +1320,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_training_retry_cut(browser, f"http://127.0.0.1:{server.server_port}/")
     check_system_theme(browser, f"http://127.0.0.1:{server.server_port}/")
     check_charge_recovery(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_quiet_mixed_strike(browser, f"http://127.0.0.1:{server.server_port}/")
     check_zone_quick_delete(browser, f"http://127.0.0.1:{server.server_port}/")
     check_appearance_rows(browser, f"http://127.0.0.1:{server.server_port}/")
     check_stop_endpoint(browser, f"http://127.0.0.1:{server.server_port}/")
