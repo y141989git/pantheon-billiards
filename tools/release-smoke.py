@@ -1113,7 +1113,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         if entry:
             glow=page.locator(f'#labTable [data-pocket-shape="TM"] [data-pocket-preview="{entry}"]')
             expect(glow).to_have_attribute("fill",color,timeout=10000)
-            expect(glow).to_have_attribute("opacity",".66")
+            expect(glow).to_have_attribute("data-near-pocket-preview","")
+            expect(glow).to_have_attribute("opacity",".88")
         else:
             page.locator("#labPredict").click()
             expect(page.locator("#labStatus")).to_contain_text("без забитых шаров",timeout=10000)
