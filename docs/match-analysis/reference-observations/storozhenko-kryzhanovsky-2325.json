@@ -1,0 +1,191 @@
+{
+  "match_number": 3,
+  "match": "Стороженко — Крыжановский",
+  "source_sha256": "103e759559d1158f845be1e5cac264d921602a7e7ed6c2ead45f61b53bd8bdce",
+  "window_ms": [
+    1405100,
+    1405700
+  ],
+  "source_clock": "Native decoded local WEBM video PTS, in ms. Continuous fixed overhead in the measured interval. Background timer cadence was not independently established. Rate relative to game time is unknown.",
+  "observed": "A compact white ball rolls left in the upper half after its motion is already underway. No impact is resolved within the fit window.",
+  "ball_role": null,
+  "calibration": {
+    "image_px": [
+      1920,
+      1080
+    ],
+    "nose_px": {
+      "left": 302,
+      "right": 1620,
+      "top": 212,
+      "bottom": 866
+    },
+    "nominal_playing_field_m": [
+      3.5,
+      1.75
+    ],
+    "method": "Luma minima in median profiles across each rail in frame PTS 1405200. Affine scale x=(px-302)*3.5/1318, y=(py-212)*1.75/654. This is a local approximation. Physical field size and residual perspective are unverified."
+  },
+  "columns": [
+    "pts_ms",
+    "x_px",
+    "y_px",
+    "x_m",
+    "y_m"
+  ],
+  "track": [
+    [
+      1405100,
+      708.03,
+      262.5,
+      1.07823,
+      0.13513
+    ],
+    [
+      1405133,
+      705.89,
+      262.8,
+      1.07255,
+      0.13593
+    ],
+    [
+      1405167,
+      701.69,
+      263.24,
+      1.06139,
+      0.13711
+    ],
+    [
+      1405200,
+      697.69,
+      263.44,
+      1.05077,
+      0.13765
+    ],
+    [
+      1405233,
+      695.45,
+      263.59,
+      1.04482,
+      0.13805
+    ],
+    [
+      1405267,
+      691.15,
+      264.27,
+      1.0334,
+      0.13987
+    ],
+    [
+      1405300,
+      687.21,
+      264.43,
+      1.02294,
+      0.14029
+    ],
+    [
+      1405333,
+      684.89,
+      264.67,
+      1.01678,
+      0.14094
+    ],
+    [
+      1405367,
+      680.97,
+      264.75,
+      1.00637,
+      0.14115
+    ],
+    [
+      1405400,
+      676.75,
+      265.52,
+      0.99516,
+      0.14321
+    ],
+    [
+      1405433,
+      674.9,
+      265.67,
+      0.99025,
+      0.14361
+    ],
+    [
+      1405467,
+      670.95,
+      266.34,
+      0.97976,
+      0.14541
+    ],
+    [
+      1405500,
+      667.28,
+      266.1,
+      0.97002,
+      0.14476
+    ],
+    [
+      1405533,
+      665.26,
+      266.2,
+      0.96465,
+      0.14503
+    ],
+    [
+      1405567,
+      661.4,
+      266.48,
+      0.9544,
+      0.14578
+    ],
+    [
+      1405600,
+      657.63,
+      266.48,
+      0.94439,
+      0.14578
+    ],
+    [
+      1405633,
+      655.69,
+      266.61,
+      0.93924,
+      0.14613
+    ],
+    [
+      1405667,
+      651.85,
+      266.67,
+      0.92904,
+      0.14629
+    ],
+    [
+      1405700,
+      648.18,
+      266.78,
+      0.91929,
+      0.14658
+    ]
+  ],
+  "measurement": {
+    "velocity_xy_m_per_media_s": [
+      -0.2657,
+      0.0201
+    ],
+    "speed_m_per_media_s": 0.2664,
+    "window_sensitivity": [
+      0.2664,
+      0.2667
+    ],
+    "spatial_sensitivity_m_per_media_s": [
+      0.243,
+      0.29
+    ],
+    "sensitivity_method": "Vary fit by omitting either endpoint. Allow +/-2% scale and 2 native pixels at each endpoint. This is a conditional sensitivity, excluding time-rate and unmodelled perspective uncertainty.",
+    "physical_speed_m_s": null
+  },
+  "tip_contact_point": null,
+  "residual_spin": null,
+  "tracking_method": "White connected components on the AV1 chroma grid with Y>169, |U-128|<33, |V-128|<32. Four-connected component area 41–174 cells, bounding extent from 7 to 17 cells. Center uses twice the mean coordinate plus 0.5 px. Fit x and y against decoded PTS by least squares."
+}
