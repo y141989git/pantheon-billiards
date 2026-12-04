@@ -5,7 +5,7 @@ test('bounded exploratory correction is rejected when fitted angle does not tran
  const {report:entries}=report();
  const fit=entries.filter(e=>e.role==='fit'),holdouts=entries.filter(e=>e.role==='holdout');
  assert.equal(fit.length,1);
- assert.equal(holdouts.length,5);
+ assert.equal(holdouts.length,6);
  assert.ok(fit[0].trial.vectorError<fit[0].baseline.vectorError);
  assert.ok(holdouts.filter(e=>e.trial&&e.trial.vectorError>e.baseline.vectorError).length>=2);
  assert.ok(holdouts.some(e=>e.trial&&e.trial.vectorError<e.baseline.vectorError));

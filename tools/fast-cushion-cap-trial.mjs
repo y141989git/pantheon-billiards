@@ -31,6 +31,6 @@ export function compareFastCushionCap(){
     errorDelta:absoluteError(halfRelief.speed,speed(d.after))-absoluteError(baseline.speed,speed(d.after)),
     spinEnvelope,cameraSensitivity:speed(d.incoming)>3?[0,.5].map(r=>cameraSensitivity(d,r)):null};
  });
- return {status:'partially improves fit case; independent case insufficient to enable',rows};
+ return {status:'retention gains on two moderate fast angles, no validated angle correction',rows};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log(JSON.stringify(compareFastCushionCap(),null,2));

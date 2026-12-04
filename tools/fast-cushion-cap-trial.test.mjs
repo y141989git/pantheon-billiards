@@ -26,3 +26,11 @@ test('phase-window and input uncertainty leave the fast-angle recommendation unc
  assert.deepEqual(b.cameraSensitivity[0],b.cameraSensitivity[1]);
  assert.ok(b.cameraSensitivity[0].admissible<27);
 });
+
+test('unfitted right short cushion transfers the speed gain, not the angle',()=>{
+ const {rows}=compareFastCushionCap(),r=rows.find(x=>x.id==='volodin-mironova-11554');
+ assert.ok(r.errorDelta<-.18);
+ assert.ok(Math.abs(r.halfRelief.speed-r.observed)<.08);
+ assert.ok(r.halfRelief.angleError>7&&r.halfRelief.angleError-r.baseline.angleError<.10);
+ assert.ok(r.halfRelief.postEnergy<1);
+});
