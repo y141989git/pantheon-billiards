@@ -86,7 +86,9 @@ def check_fixed_fullscreen_table(browser, url):
                 modes=screen.locator("#labPhoneModesToggle")
                 if modes.is_visible():
                     modes.tap()
-                button=screen.locator(f'button[{selector}="{value}"]:visible').first
+                    button=screen.locator(f'#labPhoneModes button[{selector}="{value}"]')
+                else:
+                    button=screen.locator(f'button[{selector}="{value}"]:visible').first
                 (button.tap if touch else button.click)()
                 expect(button).to_have_attribute("aria-pressed","true")
                 unchanged(value)
