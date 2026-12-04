@@ -121,13 +121,31 @@ export function upperBridgeGeometry(cue,angle,side,bridgeLength,balls,config){
 }
 
 export function upperBridgeTopMarkup(scale){
- return `<g data-upper-bridge-top transform="scale(${scale})" stroke="#885c4c" stroke-width="1.25" stroke-linejoin="round">
- <ellipse cx="-18" cy="3" rx="22" ry="15" fill="#17100a" opacity=".27" stroke="none"/>
- <path d="M-56 -12 Q-35 -19 -20 -10 Q-10 -9 -6 -3 L1 5 Q6 12 0 16 Q-9 22 -22 14 Q-36 11 -56 10Z" fill="#c69174"/>
- <path d="M-15 -13 Q-4 -21 8 -16 Q14 -12 9 -7 L1 -4Z M-12 3 Q-4 -4 7 0 Q16 3 12 9 Q10 12 4 11 L-8 9Z M-16 13 Q-7 8 4 13 Q11 17 7 22 Q2 24 -7 20Z" fill="#e1b395"/>
- <path d="M-42 -9Q-25 -9 -9 -4 M3 -13l4 -1 M7 4l3 2 M2 17l3 2" stroke="#f3c9a9" fill="none" stroke-width="2"/>
+ // X points along the shaft toward the ball. Keep the front pads inside
+ // the support's forward footprint; broaden the visible palm behind it.
+ return `<g data-upper-bridge-top transform="scale(${scale})" stroke="#7d5547" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+ <ellipse cx="-24" cy="13" rx="40" ry="27" fill="#231910" stroke="none" opacity=".23"/>
+ <g data-upper-fingers>
+ <path data-upper-finger="middle" d="M-37 4Q-29-9-18-15L-4-24Q4-28 12-24Q19-21 16-14Q14-8 6-7L-1-9L-16 0L-26 12Z" fill="#e5b08d"/>
+ <path data-upper-finger="ring" d="M-42 12Q-34 5-25 2L-11-3Q-1-7 6-4Q13-2 12 4Q11 10 4 12L-8 11L-22 19Z" fill="#dba686"/>
+ <path data-upper-finger="little" d="M-45 21Q-33 13-22 16L-10 19Q2 22 0 29Q-2 36-12 34L-23 30L-35 34Z" fill="#cd9678"/>
+ <path data-upper-finger="index" d="M-37-4Q-29-18-19-22L-9-26Q-1-29 5-25L15-18Q21-14 20-8Q19-2 13-2Q9-2 5-7L-2-13Q-8-13-13-8L-21 7Z" fill="#ecbd9d"/>
+ </g>
+ <path data-upper-palm="" d="M-102 20Q-86 14-75 7Q-60-5-47-7Q-38-10-29-5Q-22-2-21 4Q-19 7-22 12Q-19 16-21 20Q-19 26-25 32Q-31 40-44 40Q-55 40-67 44L-91 52Q-100 43-102 20Z" fill="#d6a081"/>
+ <path d="M-97 22Q-78 16-66 6Q-48-7-36-3Q-29-2-29 3Q-34 8-45 12Q-63 17-72 26Q-85 35-97 35Z" stroke="none" fill="#eab797"/>
+ <path data-upper-finger="thumb" d="M-61 5Q-43-13-28-15Q-13-16-7-11L2-5Q7-1 3 4Q0 7-6 5L-14 1Q-19-1-24 3Q-33 11-44 16Z" fill="#edba99"/>
+ <path data-upper-saddle="" d="M-5-2Q-2-1 0 0Q3 1 7-1" fill="none" stroke="#835c49"/>
+ <path d="M-79 31Q-68 27-58 23M-52 29Q-41 25-31 25M-27 1Q-22-4-18-5M-12-18l4-3m8 9 3 3M-6 3l6-2m-20 23 5 2" stroke="#a8765e" fill="none"/>
+ <path d="M13-13Q18-12 17-8Q16-5 12-7L10-9ZM11-22Q15-22 14-18Q12-16 8-18L7-21ZM6 1Q10 1 9 4Q8 6 4 6L2 4ZM-8 24Q-3 25-4 28Q-5 30-10 28L-11 26Z" fill="#f6cbb2" stroke="#b98269" stroke-width=".62"/>
  </g>`;
 }
 export function upperBridgeSideMarkup(){
- return '<g data-upper-bridge-side><path d="M-5 7 Q-13 9 -16 23 L-21 34 Q-25 38 -18 40 Q-12 41 -10 36 L-4 22 L2 16 Q8 21 9 28 L13 38 Q16 42 21 39 Q25 37 22 33 L16 20 Q12 11 8 6Z" fill="#e0aa88"/><path d="M-31 -5 Q-16 -9 -9 -2 Q-4 -5 1 -5 Q6 -4 6 1 Q15 3 13 9 Q11 15 3 15 L-5 14 Q-8 16 -13 11 L-17 8 L-31 6Z" fill="#d2a183"/><path d="M-13 27l-5 10 M12 30l5 8 M-8 1q7 -4 11 0" stroke="#f2c5a7" fill="none"/></g>';
+ return `<g data-upper-bridge-side stroke="#805844" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M-24 38Q-11 36 7 37Q28 35 37 39L-25 39Z" fill="#2c190d" stroke="none" opacity=".27"/>
+ <path data-upper-side-pad="far" d="M12 11Q19 13 25 24L34 33Q38 36 34 38Q30 41 25 37L17 29L6 18Z" fill="#bd8669"/>
+ <path data-upper-side-pad="middle" d="M3 8Q13 10 18 18L24 31Q28 36 24 39Q20 41 16 36L10 25L-1 16Z" fill="#d7a180"/>
+ <path data-upper-side-palm="" d="M62 18Q51 19 39 16Q29 13 21 8Q11 3 5 6L-1 10Q-8 11-13 19L-21 31Q-26 37-21 39Q-17 41-12 36L-5 26Q2 19 10 19Q23 19 36 24Q50 28 62 27Z" fill="#e3ae8d"/>
+ <path data-upper-side-saddle="" d="M29 12Q17 5 10 3Q5 1 2 0Q0-1-3 1L-9 5Q-13 8-10 11Q-7 13-3 8L0 5Q2 3 5 5L12 11" fill="#efbd9d"/>
+ <path d="M58 21Q46 22 38 18Q25 13 18 11M-17 33L-15 31M18 31l2 4m9-2 3 3M-6 14q4-3 7-4" fill="none" stroke="#f6c8a9" stroke-width="1.1"/>
+ </g>`;
 }

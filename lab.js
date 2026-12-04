@@ -1,6 +1,6 @@
 import {AUTO_PYRAMID_GOAL,AUTO_PYRAMID_DRY_LIMIT,autoPyramidBreak,autoPyramidProgress} from './auto-pyramid.js?v=1';
 import {GUIDE_MODES,guidePrefix,readGuideMode} from './guide-display.js?v=1';
-import {railBridgeGeometry,tightRailPower,upperBridgeGeometry,RAIL_TIGHT_GAP} from './rail-bridge.js?v=228';
+import {railBridgeGeometry,tightRailPower,upperBridgeGeometry,RAIL_TIGHT_GAP} from './rail-bridge.js?v=235';
 import {mountTableZoom} from './table-zoom.js?v=1';
 import {startTableModel,startFelt,startCushion} from './start-table.js?v=1';
 import {READY_VARIANTS} from './ready-variants.js?v=212-random';
@@ -20,7 +20,7 @@ import {MATCH_BREAK,matchBreakSetup,strikeExecution,matchBreakMotion,lowerRightB
 import {detectChakChak,mountChakWarning} from './chak-chak.js?v=170';
 import {mountPocketGallery} from './pocket-gallery.js?v=155';
 import {DEFAULT_POCKET_PROFILE,POCKET_PROFILE_STORAGE,getPocketProfile,normalizePocketProfile,pocketProfileParams} from './pocket-profiles.js?v=146';
-import {mountUserHotkeys} from './user-hotkeys.js?v=233';
+import {mountUserHotkeys} from './user-hotkeys.js?v=235';
 import {mountSettingsSearch,scrollToSetting} from './settings-search.js?v=190';
 import {applySettingTips} from './settings-tips.js?v=220';
 import {emptyBallSpot,randomBallSpot,clothLaunchMark} from './table-session.js?v=233';
@@ -40,7 +40,7 @@ import {MATCH_TABLE_PROFILE,MATCH_TABLE_PROFILE_50} from './match-table-profile.
 import {CUE_SKINS,cueSkinMarkup} from './cue-skins.js?v=095';
 import {stopMarker} from './stop-display.js?v=217';
 import {placeCutLabel} from './cut-label-layout.js?v=1';
-import {mountMouseStroke,powerForCueSpeed,followThrough,FOLLOW_MS} from './mouse-stroke.js?v=228';
+import {mountMouseStroke,powerForCueSpeed,followThrough,FOLLOW_MS} from './mouse-stroke.js?v=235';
 import {setTableCue,removeTableCue,tableCueActive} from './cue-left-on-table.js?v=184';
 import {cueAfterStroke,mountTableCueVisual,TABLE_CUE_LIFT_SECONDS,TABLE_CUE_TRANSFER_SECONDS} from './cue-table-visual.js?v=212';
 import {HISTORY_LIMIT,POSITION_LIMIT,recordShot,readWorkspace,saveWorkspace,validPosition,fineAimOffset,fineAngleStep,rightToLeftPower} from './workspace-state.js?v=143';
@@ -53,7 +53,7 @@ import {shotVariation,aimFrameStep} from './shot-variation.js?v=155';
 import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-drop.js?v=181';
 import {mountReferenceLab} from './lab-reference.js?v=155';
 import {mountPocketLab} from './lab-pocket.js?v=155';
-import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance} from './cue-stroke.js?v=228';
+import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance} from './cue-stroke.js?v=235';
 import {createImpactAudio} from './impact-audio.js?v=183';
 import {mountChalk} from './chalk-effects.js?v=063';
 import {createShotClock} from './shot-analysis.js?v=188';
@@ -1901,7 +1901,8 @@ function setGuideMode(next,redraw=true){
 }
 setGuideMode(guideMode,false);
 for(const select of guideSelectors)select.onchange=()=>setGuideMode(select.value);
-quietGuides.onclick=()=>setGuideMode(GUIDE_MODES[(GUIDE_MODES.indexOf(quietRoot.dataset.guideMode)+1)%GUIDE_MODES.length]);
+function cycleGuideMode(){setGuideMode(GUIDE_MODES[(GUIDE_MODES.indexOf(quietRoot.dataset.guideMode)+1)%GUIDE_MODES.length]);}
+quietGuides.onclick=cycleGuideMode;
 $('labGuides').addEventListener('change',()=>setGuideMode($('labGuides').checked?(guideMode==='off'?'full':guideMode):'off'));
 function shortGuides(){return guideMode==='short';}
 const quietPower=quietConsole.querySelector('.labPullShot'),quietSide=$('labMouseStrokePanel');
@@ -3583,6 +3584,13 @@ if(cueAimLock&&lockedArrows[e.key]){
   e.preventDefault();if(!e.repeat)startCueMove(e.key,lockedArrows[e.key],cueAimLock);return;
  }
  releaseCueAimLock();
+}
+if(userHotkeys?.matches('labGuideModeCycle',e)){
+ if(!e.repeat&&!e.isComposing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&
+  !e.target?.closest?.('.sitePrefs')&&!document.querySelector('dialog[open]')){
+  e.preventDefault();cycleGuideMode();
+ }
+ return;
 }
 if(userHotkeys?.handle(e)){e.preventDefault();return;}
 const historyStep=userHotkeys?.matches('labShotBack',e)?-1:userHotkeys?.matches('labShotForward',e)?1:0;

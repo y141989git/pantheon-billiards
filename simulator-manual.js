@@ -237,7 +237,8 @@ const sections = [
       <div><dt>Вернуть позицию</dt><dd>${key('labReset','P / З')}</dd></div>
       <div><dt>Добавить / убрать шар</dt><dd>${key('labAddBall','N / Т')} / ${key('labRemove','B / И')}</dd></div>
       <div><dt>Slow Mo / полный экран</dt><dd>${key('labReplay','S / Ы')} / ${key('labFullscreen','F / А')}</dd></div>
-      <div><dt>Направляющие</dt><dd>${key('labContactGuides','G / П')}</dd></div>
+      <div><dt>Режим стрелок: короткие, полные, выкл.</dt><dd>${key('labGuideModeCycle','L / Д')}</dd></div>
+      <div><dt>Направляющие после касания</dt><dd>${key('labContactGuides','G / П')}</dd></div>
       <div><dt>Поднять кий со стола</dt><dd>${key('labLiftCue','Левый Command (⌘)')} отдельно, если настройка включена</dd></div>
       <div><dt>Выбрать другой шар / сохранить резку</dt><dd>Клик по шару / ${key('labCueAimLock','Z / Я')} с перемещением битка</dd></div>
       <div><dt>Предыдущий / следующий удар</dt><dd>${key('labShotBack','[')} / ${key('labShotForward',']')}</dd></div>

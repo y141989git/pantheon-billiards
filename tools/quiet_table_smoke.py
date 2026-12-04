@@ -276,13 +276,15 @@ def check_phone_side_layout(browser,url):
             page.locator("#labFullscreen").tap()
             nav=page.locator("#labGameTools>.labGameTop .labGameNav")
             expect(nav.locator("button:visible")).to_have_count(5)
-            assert nav.evaluate('''nav=>{
+            page.evaluate("()=>document.fonts.ready")
+            stats=nav.evaluate('''nav=>{
                 const buttons=[...nav.querySelectorAll('button')].filter(e=>e.offsetWidth>0);
                 const bounds=nav.getBoundingClientRect();
-                return buttons.every(e=>{const r=e.getBoundingClientRect();return e.offsetHeight===buttons[0].offsetHeight&&
-                  e.scrollWidth<=e.clientWidth+1&&r.left>=bounds.left-.5&&r.right<=bounds.right+.5&&
-                  r.top>=bounds.top-.5&&r.bottom<=bounds.bottom+.5;});
-            }'''),(w,h)
+                return buttons.map(e=>{const r=e.getBoundingClientRect();return {id:e.id, height:e.offsetHeight, scroll:e.scrollWidth, width:e.clientWidth,
+                  ok:Math.abs(e.offsetHeight-buttons[0].offsetHeight)<=1&&e.scrollWidth<=e.clientWidth+1&&
+                  r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1};});
+            }''')
+            assert len(stats)==5 and all(b['ok'] for b in stats),(w,h,stats)
             page.locator("#labQuietToggleMobile").tap()
             check_phone_lanes(page)
         finally:

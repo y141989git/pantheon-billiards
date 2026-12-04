@@ -68,6 +68,9 @@ def check_table_zoom(browser,url):
         try:
             page.goto(url)
             page.locator("#coachToggle").tap()
+            expect(page.locator("body")).to_have_class(re.compile(r"\blabImmersive\b"))
+            expect(page.locator("#labPanel")).to_have_class(re.compile(r"\blabLandscape\b"))
+            page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
             board=page.locator("#labTable")
             expect(board).to_be_visible()
             native=board.get_attribute("viewBox")

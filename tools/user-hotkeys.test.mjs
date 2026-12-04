@@ -75,3 +75,9 @@ test('alternate strike and repeat share conflict detection without stealing save
   labStrike:'Space',labStrikeAlt:'Enter',labRepeatShot:'',labSpeedMode:'KeyR',
  });
 });
+
+test('L cycles guide modes by default without stealing an existing custom L',()=>{
+ assert.equal(defaultHotkeys.labGuideModeCycle,'KeyL');
+ const ids=['labGuideModeCycle','labFullscreen'];
+ assert.deepEqual(loadHotkeyChoices({labFullscreen:'KeyL'},ids),{labFullscreen:'KeyL',labGuideModeCycle:''});
+});

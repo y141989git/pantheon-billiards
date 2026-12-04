@@ -22,6 +22,7 @@ const commands=Object.freeze({
  labLiftCue:{key:'MetaLeft',title:'Поднять кий со стола'},
  labShotBack:{key:'BracketLeft',title:'Предыдущий удар'},
  labShotForward:{key:'BracketRight',title:'Следующий удар'},
+ labGuideModeCycle:{key:'KeyL',title:'Режим стрелок: выключены, короткие, полные'},
 });
 const presetId=i=>'labPreset'+(i+1);
 const presetDefaults=Object.fromEntries(Array.from({length:5},(_,i)=>[presetId(i),'Digit'+(i+1)]));
@@ -65,7 +66,7 @@ export function formatHotkey(code){
 export function loadHotkeyChoices(raw,ids){
  const result={},used=new Set(),options=raw&&typeof raw==='object'?raw:{};
  // Keep stored assignments ahead of defaults introduced by an update.
- const newDefault=id=>['labStrikeAlt','labRepeatShot'].includes(id)&&!Object.hasOwn(options,id);
+ const newDefault=id=>['labStrikeAlt','labRepeatShot','labGuideModeCycle'].includes(id)&&!Object.hasOwn(options,id);
  for(const id of [...ids.filter(id=>!newDefault(id)),...ids.filter(newDefault)]){
   const value=Object.hasOwn(options,id)?options[id]:(defaultHotkeys[id]??'');
   const code=allowedAssignment(id,value)&&!used.has(value)?value:'';
@@ -108,7 +109,7 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
   labStrike:['labStrike'],
   labReplay:['labQuietReplay','labReplay','labMissReplay','labLiveReplay'],
   labReset:['labReset'],labRemove:['labRemove'],labShotBack:['labShotBack','labQuietBack'],labShotForward:['labShotForward','labQuietForward'],
-  labLiftCue:['labLiftCue'],
+  labLiftCue:['labLiftCue'],labGuideModeCycle:['labQuietGuides','labGuideMode','labGuideAppearanceMode'],
   labFullscreen:commands.labFullscreen.targets,
  };
  const setShortcuts=(el,code,extra='')=>{

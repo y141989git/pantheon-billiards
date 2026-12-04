@@ -69,8 +69,13 @@ test('upper bridge starts beyond one or two blockers or refuses an unsafe pose',
  }
  assert.equal(upperBridgeGeometry(cue,0,0,.40,[cue,a,away],config).blocked,true);
  assert.equal(upperBridgeGeometry(cue,0,0,.25,[cue,{...a,y:.98}],config),null);
- assert.match(upperBridgeTopMarkup(.195),/data-upper-bridge-top/);
- assert.match(upperBridgeSideMarkup(),/data-upper-bridge-side/);
+ const top=upperBridgeTopMarkup(.195),side=upperBridgeSideMarkup();
+ assert.match(top,/data-upper-bridge-top/);
+ assert.match(top,/data-upper-palm/);
+ assert.equal([...top.matchAll(/data-upper-finger=/g)].length,5);
+ assert.match(side,/data-upper-bridge-side/);
+ assert.match(side,/data-upper-side-palm/);
+ assert.match(side,/data-upper-side-saddle/);
 });
 
 import {chargeDistance,chargeTravel,preparedStrokePlan,preparedStrokeAt} from '../cue-stroke.js';
