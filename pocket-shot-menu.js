@@ -9,7 +9,7 @@ const labels = {
 };
 
 export function mountPocketShotMenu(parent, apply) {
-  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=155', import.meta.url), {type: 'module'}));
+  const client = createPhysicsClient(() => new Worker(new URL('./pocket-plan-worker.js?v=166', import.meta.url), {type: 'module'}));
   const dialog = document.createElement('dialog');
   dialog.id = 'labPocketPlans';
   dialog.setAttribute('aria-labelledby', 'labPlanTitle');
@@ -26,7 +26,7 @@ export function mountPocketShotMenu(parent, apply) {
     async open(name,args) {
       if (dialog.open) return;
       client.cancel();
-      dialog.querySelector('strong').textContent = name + ' луза';
+      dialog.querySelector('strong').textContent = name;
       choices.replaceChildren();
       message.textContent = args ? 'Проверяю прямые варианты от ближайших шаров…' : 'На столе нужны биток и хотя бы один прицельный шар.';
       dialog.showModal();
@@ -44,8 +44,13 @@ export function mountPocketShotMenu(parent, apply) {
         const detail = document.createElement('small');
         const ball=args.ballLabels?.[plan?.targetId];
         const spin=plan?.tip?.side;
-        const spinLabel=Number.isFinite(spin)&&Math.abs(spin)>.03?(spin<0?'левый винт':'правый винт'):'без бокового';
-        detail.textContent=button.disabled?description+' · не найден':[description,ball,spinLabel,'сила '+plan.force.toLocaleString('ru-RU',{maximumFractionDigits:2})].filter(Boolean).join(' · ');
+        const v=plan?.tip?.vertical;
+        const lateral=Number.isFinite(spin)&&Math.abs(spin)>.03?(spin<0?'левый':'правый'):'';
+        const vertical=Number.isFinite(v)&&Math.abs(v)>.04?(v<0?'нижний':'верхний'):'';
+        const spinLabel=lateral?[lateral,vertical,'винт'].filter(Boolean).join(' '):
+          vertical?(v>0?'накат':'оттяжка'):'центр битка';
+        const sensitivity=Number.isFinite(plan?.toleranceHits)&&plan.toleranceHits<2?'чувствителен к резке':null;
+        detail.textContent=button.disabled?description+' · не найден':[description,ball,spinLabel,sensitivity,'сила '+plan.force.toLocaleString('ru-RU',{maximumFractionDigits:2})].filter(Boolean).join(' · ');
         button.append(detail);
         button.onclick = () => { dialog.close(); apply(args,key,label,plan); };
         buttons.set(key,button);

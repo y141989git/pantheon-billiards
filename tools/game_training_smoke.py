@@ -55,6 +55,8 @@ def check_game_training(browser, url):
         obj.dblclick()
         expect(page.locator("#labStriker")).to_have_value("one")
         expect(page.locator("#labRemove")).to_be_disabled()
+        page.keyboard.press("b")
+        expect(obj).to_be_visible()
         cue.click()
         expect(page.locator("#labTarget")).to_have_value("cue")
         page.locator(".labRealityModes [data-reality=realistic]").click()
@@ -85,6 +87,13 @@ def check_game_training(browser, url):
         table.focus()
         page.keyboard.press("n")
         expect(extra).to_be_visible()
+        expect(page.locator("#labRemove")).to_have_attribute("aria-keyshortcuts", "B")
+        page.keyboard.press("Control+b")
+        expect(extra).to_be_visible()
+        page.keyboard.press("b")
+        expect(extra).to_be_hidden()
+        expect(cue).to_be_visible()
+        expect(obj).to_be_visible()
         assert not errors, errors
     finally:
         page.close()

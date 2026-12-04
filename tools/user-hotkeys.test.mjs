@@ -10,9 +10,11 @@ test('letters follow the physical key on both Latin and Russian layouts',()=>{
  assert.equal(formatHotkey('KeyG'),'G / П');
 });
 test('settings cannot override fixed controls, duplicate bindings or digits for ready positions',()=>{
- for(const key of ['KeyF','KeyH','KeyN','KeyP','KeyS','KeyZ','Digit1','Digit5','Space','Enter'])assert.equal(allowedCode(key),false,key);
- assert.equal(allowedCode('KeyB'),true);
+ for(const key of ['KeyB','KeyF','KeyH','KeyN','KeyP','KeyS','KeyZ','Digit1','Digit5','Space','Enter'])assert.equal(allowedCode(key),false,key);
+ assert.equal(allowedCode('KeyJ'),true);
+ assert.equal(keyCodeFor({key:'и'}),'KeyB');
  const ids=['labContactGuides','labSpeedMode','labLampToggle'];
+ assert.equal(loadHotkeyChoices({labContactGuides:'KeyB'},ids).labContactGuides,'');
  assert.deepEqual(loadHotkeyChoices({},ids),{labContactGuides:'KeyG',labSpeedMode:'',labLampToggle:''});
  assert.deepEqual(loadHotkeyChoices({labContactGuides:'',labSpeedMode:'KeyG',labLampToggle:'KeyG'},ids),{labContactGuides:'',labSpeedMode:'KeyG',labLampToggle:''});
 });

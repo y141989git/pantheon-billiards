@@ -105,6 +105,13 @@ function tableRailLayers(d,free,models){
  return tableLayers(models,L+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+L+'</g>'+Q+'<g transform="translate('+(x+X)+' 0) scale(-1 1)">'+Q+'</g>',models?liverpoolRails(field,d):'');
 }
 function pocketOpeningAttrs(g){return g.openingMm;}
+function pocketNumberCenter(g){
+ // Locate the stamp in the receiver between the throat and the back wall.
+ // Project the point, not the glyph: lower/right pockets stay upright.
+ const fraction=g.middle ? .60 : .72;
+ const center=axis=>((1-fraction)*(g.tips[0][axis]+g.tips[1][axis])+fraction*(g.jawEnds[0][axis]+g.jawEnds[1][axis]))/2;
+ return [g.px+g.sx*center(0),g.py+g.sy*center(1)];
+}
 export function updateTablePocketGeometry(svg,config,prefix='lab-'){
  const rail=svg.querySelector('[data-table-pocket-cushions]');
  if(!rail||rail.dataset.tablePocketCushions==='classic')return; // an unopened replay preview has no geometry yet
@@ -118,6 +125,8 @@ export function updateTablePocketGeometry(svg,config,prefix='lab-'){
   node.dataset.openingMm=pocketOpeningAttrs(g);
   const skin=node.querySelector('[data-table-pocket-skin]');if(skin)skin.innerHTML=ref(tablePocketLayers(g,true,models));
   node.querySelector('[data-table-pocket-highlight]')?.setAttribute('d',g.highlight);
+  const number=svg.querySelector('[data-pocket-number="'+g.id+'"]');
+  if(number){const [x,y]=pocketNumberCenter(g);number.setAttribute('x',x);number.setAttribute('y',y);}
  }
  if(models)setTableModel(svg,model);
 }
@@ -154,10 +163,9 @@ const pockets=['TL','TR','BL','BR','TM','BM'].map(id=>{
  const g=pocketVisualGeometry(id,geometry);
  return '<g data-pocket-shape="'+id+'" data-opening-mm="'+pocketOpeningAttrs(g)+'" transform="'+g.transform+'"><g data-table-pocket-skin="">'+tablePocketLayers(g,free,models)+'</g></g>';
 }).join('');
-const numbers=free?'<g aria-hidden="true" pointer-events="none" fill="#fff2d7" opacity=".64" font-size="10" text-anchor="middle" dominant-baseline="central">'+Object.entries(POCKET_NUMBERS).map(([id,n])=>{
- const {px,py,sx,sy,middle}=pocketVisualGeometry(id,geometry);
- // Rail-side annotation in table coordinates (never a mirrored digit).
- return `<text data-pocket-number="${id}" x="${px-(middle?0:sx*24)}" y="${py-sy*(middle?25:16)}">${n}</text>`;
+const numbers=free?'<g aria-hidden="true" pointer-events="none" fill="#f3deb7" stroke="#13120f" stroke-width="1.15" stroke-linejoin="round" paint-order="stroke" font-size="12" font-weight="750" text-anchor="middle" dominant-baseline="central">'+Object.entries(POCKET_NUMBERS).map(([id,n])=>{
+ const [x,y]=pocketNumberCenter(pocketVisualGeometry(id,geometry));
+ return `<text data-pocket-number="${id}" x="${x}" y="${y}">${n}</text>`;
 }).join('')+'</g>':'';
 const rail='<g data-table-pocket-cushions="'+(models?'models':free?'free':'classic')+'" pointer-events="none">'+tableRailLayers(dimensions,free,models)+'</g>';
 return defs+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+(models?liverpoolDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+(models?tableDecor('standard',wear):wear)+markings

@@ -39,9 +39,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root)) as se
 
         click("#labFullscreen")
         for index, (preset,pocket) in enumerate([
-            ("middle-up", "верхняя средняя"), ("corner-left", "верхняя левая"),
-            ("middle-down", "нижняя средняя"), ("corner-right", "верхняя правая"),
-            ("middle-angle", "верхняя средняя"),
+            ("middle-up", "Луза 2 (верхняя средняя)"), ("corner-left", "Луза 1 (левая верхняя)"),
+            ("middle-down", "Луза 5 (нижняя средняя)"), ("corner-right", "Луза 3 (правая верхняя)"),
+            ("middle-angle", "Луза 2 (верхняя средняя)"),
         ]):
             click("#labReadyToggle")
             expect(page.locator(".labLeftColumn #labStraightChoices button")).to_have_count(5)

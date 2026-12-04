@@ -2,6 +2,27 @@
 from playwright.sync_api import expect
 
 
+def check_numbers_in_wells(table, skin):
+    problems = table.evaluate("""(svg, skin)=>{
+      const expected=[['TL','1'],['TM','2'],['TR','3'],['BR','4'],['BM','5'],['BL','6']];
+      const tags=[...svg.querySelectorAll('[data-pocket-number]')];
+      if(tags.length!==expected.length)return ['count'];
+      return expected.flatMap(([id,n],i)=>{
+        const tag=tags[i], well=svg.querySelector('[data-pocket-shape="'+id+'"] [data-table-decor="'+skin+'"] [data-pocket-surface]');
+        if(!well||tag.dataset.pocketNumber!==id||tag.textContent!==n)return [id+': label'];
+        const css=getComputedStyle(tag), b=tag.getBBox();
+        if(css.pointerEvents!=='none'||parseFloat(css.fontSize)<12||tag.hasAttribute('transform'))return [id+': style'];
+        const toWell=well.getScreenCTM().inverse(), fromTag=tag.getScreenCTM();
+        const inside=(x,y)=>{
+          const point=svg.createSVGPoint();point.x=x;point.y=y;
+          return well.isPointInFill(point.matrixTransform(fromTag).matrixTransform(toWell));
+        };
+        return [0.2,0.5,0.8].every(x=>[0.2,0.5,0.8].every(y=>inside(b.x+b.width*x,b.y+b.height*y)))?[]:[id+': outside well'];
+      });
+    }""", skin)
+    assert not problems, (skin, problems)
+
+
 def check_pocket_profiles(browser,url):
     page=browser.new_page(viewport={"width":1440,"height":900})
     try:
@@ -14,6 +35,7 @@ def check_pocket_profiles(browser,url):
             page.locator("#labPocketProfile").select_option(profile)
             expect(table.locator('[data-pocket-shape=TL]')).to_have_attribute("data-opening-mm",corner)
             expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm",middle)
+            check_numbers_in_wells(table, "standard")
             page.keyboard.press("Escape")
         page.reload()
         expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm","90")
@@ -21,6 +43,7 @@ def check_pocket_profiles(browser,url):
         model=page.locator("#labTableModel")
         model.select_option("liverpool-iii")
         expect(table.locator('[data-pocket-shape=TM]')).to_have_attribute("data-opening-mm","90")
+        check_numbers_in_wells(table, "liverpool-iii")
         assert table.evaluate("""svg=>{
           const p=svg.querySelector('[data-pocket-shape=TM]'), band=p.querySelector('[data-table-pocket-highlight]').getBBox();
           return band.height<3 && band.width < +p.dataset.openingMm*684/3500;
@@ -47,7 +70,7 @@ def check_pocket_profiles(browser,url):
             page.keyboard.press("Space")
             expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
             report=page.locator("#labPocketReport").text_content()
-            assert ("Белый 1 → верхняя левая" in report)==(profile=="normal"),(profile,report)
+            assert ("Белый 1 → Луза 1 (левая верхняя)" in report)==(profile=="normal"),(profile,report)
         # Fullscreen mirror operates on the same option and updates the canvas.
         page.locator("#labFullscreen").click()
         page.locator("#labSidebarAppearance summary").click()

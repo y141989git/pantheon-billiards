@@ -24,11 +24,11 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   if(!nearest.length)return plans;
   let target=selected??nearest[0],to=layout[target.id];
 
-  function verify(angle, power, point, kind) {
-    const world = makeWorld(active, config);
+  function verify(angle, power, point, kind, pairOnly=false) {
+    const world = makeWorld(pairOnly?[cue,target]:active, config);
     strike(world, strikerId, angle, power, point.vertical, point.side);
     const wanted = kind === 'object' ? target.id : strikerId;
-    let contact = false, cursor = 0;
+    let contact = false, cursor = 0, jaws = 0;
     // A slow direct pot can spend most of four seconds reaching a distant
     // object ball, then still needs time to reach and clear the jaws.
     const maxSeconds = kind === 'object' ? 6.5 : 4;
@@ -38,8 +38,9 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
       for (; cursor < world.events.length; cursor++) {
         const e = world.events[cursor];
         if (!e.ids.includes(strikerId) && !e.ids.includes(wanted)) continue;
+        if (e.kind === 'jaw' && e.ids.includes(wanted)) jaws++;
         if (e.kind === 'pocket' && e.ids.includes(wanted))
-          return contact && e.pocket === pocketId ? {aim: angle, force: power, tip: {...point}, targetId:target.id} : null;
+          return contact && e.pocket === pocketId ? {aim: angle, force: power, tip: {...point}, targetId:target.id, ...(kind==='object'?{}:{jaws})} : null;
         if (e.kind === 'rail' && (!contact || e.ids.includes(wanted))) return null;
         if (contact && kind === 'object' && !e.ids.includes(wanted)) continue;
         if (e.kind === 'ball') {
@@ -60,10 +61,13 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     const hit = firstAimContact(layout,strikerId,angle,config.radius);
     if (hit?.id !== target.id) return null;
     const heading = compensateCueHeading(cue,angle,hit.distance,power,point.vertical,point.side,config);
+    // A direct in-off with no second contact can be rejected quickly using
+    // the pair alone. A two-ball success still needs the entire layout.
+    if(kind!=='object'&&active.length>2&&!verify(heading,power,point,kind,true))return null;
     return verify(heading,power,point,kind);
   }
 
-  const clampPower=n=>Math.max(.15,Math.min(MAX_POWER,n));
+  const clampPower=n=>Math.round(Math.max(.15,Math.min(MAX_POWER,n))*100)/100;
   const directTargets=selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
   const directOffsets=[0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
   // Prefer keeping the current power and tip, even if another nearby ball is
@@ -103,19 +107,63 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
       return candidate(offset,power,point,kind);
     }
     const currentPoint={side:tip.side,vertical:tip.vertical};
+    const oneTip = (config.cueTipDiameter ?? .0125) / config.radius;
+    const oneAbove = {side:0,vertical:Math.min(.53,oneTip)};
+    // Use real combined tip offsets. Left follow/draw are distinct from a
+    // horizontal-only spin and are clamped to the same legal strike radius.
+    const tipPoint=(side,vertical)=>{
+      const [x,y]=tipOffset(side,vertical);return {side:x,vertical:y};
+    };
+    const followLeft=[tipPoint(-.35,oneAbove.vertical),tipPoint(-.48,.24),tipPoint(-.23,.47)];
+    const drawLeft=[tipPoint(-.35,-oneAbove.vertical),tipPoint(-.34,-.42),tipPoint(-.41,-.49),tipPoint(-.21,-.57)];
+    const toward=Math.atan2(pocket.y-target.y,pocket.x-target.x);
+    const incoming=Math.atan2(target.y-cue.y,target.x-cue.x);
+    const backRoute=Math.cos(toward-incoming)<-.10;
+    const spread=[.003,-.003];
+    function checkTolerance(plan,kind){
+      const d=Math.hypot(target.x-cue.x,target.y-cue.y);
+      const good=spread.filter(delta=>verify(plan.aim+2*config.radius/d*delta,
+        plan.force,plan.tip,kind)).length;
+      return {...plan,toleranceHits:good};
+    }
+    function angledSearch(kind,points,powers,offsets,matchSign){
+      let promising=null,checked=0;
+      for(const dir of [matchSign,-matchSign])for(const point of points)
+        for(const power of powers)for(const off of offsets){
+          // A verified shot is kept even if its usable window is small.
+          const plan=check(dir*off,power,point,kind);
+          if(!plan)continue;
+          const trial=checkTolerance(plan,kind);checked++;
+          if(!promising||trial.toleranceHits>promising.toleranceHits||
+             (trial.toleranceHits===promising.toleranceHits&&trial.jaws<promising.jaws))promising=trial;
+          if((trial.toleranceHits===2&&!trial.jaws)||checked===4)return promising;
+        }
+      return promising;
+    }
     const noSide={side:0,vertical:tip.vertical};
     const centerPoint={side:0,vertical:0};
     for(const [kind,offsets] of [['inOffThick',[.5,.4,.58,.3,.2,.1,0]],
       ['inOffThin',[.84,.92,.76,.97,.80,.88,.99]]]){
       if(plans[kind])continue;
-      if(center!==null&&force>0)plans[kind]=verify(aim,force,tip,kind);
+      const shortPowers=backRoute?[3.35,3.15,force,clampPower(force*.85),2.4]:[clampPower(force*.65),clampPower(force*.85),force,2.4,3.15];
+      const oldAim=center!==null&&force>0?verify(aim,force,tip,kind):null;
+      if(oldAim&&Math.abs(tip.side)>.03){plans[kind]=checkTolerance(oldAim,kind);continue;}
+      if(kind==='inOffThin'&&!backRoute)
+        plans[kind]=angledSearch(kind,followLeft,shortPowers,[.84,.89,.93,.79,.96,.985],sign);
+      if(kind==='inOffThick'){
+        plans[kind]=angledSearch(kind,backRoute?drawLeft:[oneAbove],shortPowers,
+          backRoute?[.28,.31,.25,.34,.22,.40,.48,.16,.08,.56]:[.428,.415,.44,.47,.51,.55,.39,.33,.28],sign);
+      }
+      if(kind==='inOffThin'&&backRoute)
+        plans[kind]=angledSearch(kind,drawLeft,shortPowers,[.77,.82,.87,.92,.97],sign);
+      if(oldAim&&!plans[kind])plans[kind]=checkTolerance(oldAim,kind);
       if(plans[kind])continue;
       const aimOffsets=center===null?[]:[center,center+.008,center-.008,center+.016,center-.016,center+.027,center-.027];
       const narrow=kind==='inOffThick'?[.428,.415,.44,.47]:[.86,.90,.94];
       existing: for(const point of [currentPoint,noSide,centerPoint]){
         for(const power of speeds)for(const off of [...aimOffsets,...narrow.map(x=>sign*x)]){
           plans[kind]=check(off,power,point,kind);
-          if(plans[kind])break existing;
+          if(plans[kind]){plans[kind]=checkTolerance(plans[kind],kind);break existing;}
         }
       }
       if(plans[kind])continue;
@@ -125,7 +173,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
       search: for(const [power,point] of settings){
         for(const dir of [sign,-sign])for(const offset of offsets){
           plans[kind]=check(dir*offset,power,point,kind);
-          if(plans[kind])break search;
+          if(plans[kind]){plans[kind]=checkTolerance(plans[kind],kind);break search;}
         }
       }
     }
@@ -139,13 +187,21 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     const cross=(target.x-cue.x)*(pocket.y-target.y)-(target.y-cue.y)*(pocket.x-target.x);
     const sign=Math.sign(cross)||1;
     const offsets=[g?.offset,...(key==='inOffThick'?[.428,.415,.44,.47,.5]:[.86,.90,.94]).map(x=>x*sign)].filter(Number.isFinite);
-    const points=Math.abs(first.tip.side)>.03?[{side:0,vertical:tip.vertical},{side:0,vertical:0}]:
-      [-.50,.50].map(side=>({side,vertical:tip.vertical}));
+    const oneTip=Math.min(.53,(config.cueTipDiameter??.0125)/config.radius);
+    const points=[...(Math.abs(first.tip.side)>.03?[{side:0,vertical:tip.vertical},{side:0,vertical:0}]:[]),{side:0,vertical:oneTip},{side:-.35,vertical:oneTip},
+      {side:-.34,vertical:-.42},{side:.35,vertical:oneTip},
+      {side:0,vertical:tip.vertical},{side:-.5,vertical:tip.vertical},{side:.5,vertical:tip.vertical}]
+      .filter(q=>Math.abs(q.side-first.tip.side)>.05||Math.abs(q.vertical-first.tip.vertical)>.05);
     const powers=[force,first.force,clampPower(force*.8),clampPower(force*.65)];
     alternate: for(const point of points)for(const power of powers)for(const off of offsets){
       for(const delta of [0,.008,-.008,.016,-.016]){
         const trial=candidate(off+delta,power,point,key);
-        if(trial){plans.inOffAlternate=trial;break alternate;}
+        if(trial){
+          const d=Math.hypot(target.x-cue.x,target.y-cue.y);
+          plans.inOffAlternate={...trial,toleranceHits:[-.003,.003].filter(delta=>
+            verify(trial.aim+2*config.radius/d*delta,trial.force,trial.tip,key)).length};
+          break alternate;
+        }
       }
     }
   }

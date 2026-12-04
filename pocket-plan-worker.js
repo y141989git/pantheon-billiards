@@ -1,4 +1,4 @@
-import {planPocketShots} from './pocket-shot-planner.js?v=155';
+import {planPocketShots} from './pocket-shot-planner.js?v=166';
 
 self.onmessage = async ({data: {id, args}}) => {
   try {
