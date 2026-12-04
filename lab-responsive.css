@@ -991,7 +991,31 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
  filter:drop-shadow(0 0 2.2px #9bec70);
 }
 
-#labSandboxElastic[aria-pressed=true]{background:#216752;color:#fff;border-color:#488f70}
+body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>#labSandboxOptions:not([hidden]){
+ position:sticky;top:0;z-index:2;background:var(--surface-f4faff,#f4faff);
+}
+#labSandboxLaunch,#labSandboxTools:not([hidden]){
+ display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+}
+#labSandboxLaunch{flex-wrap:nowrap}
+#labSandboxLaunch button{
+ white-space:nowrap;min-height:28px;padding:3px 8px;line-height:1.15;
+}
+#labSandboxLaunch button[aria-pressed=true]{
+ background:#216752;color:#fff;border-color:#488f70;font-weight:700;
+}
+#labSandboxLaunch button:focus-visible{outline:2px solid #438c75;outline-offset:1px}
+#labPanel.labLandscape .labGameBottom #labSandboxLaunch button{
+ font-size:clamp(11px,1.4vw,14px);
+}
+#labPanel.labLandscape #labSandboxTools button{min-height:27px}
+#labPanel.labLandscape #labSandboxTools label{display:flex;align-items:center;gap:4px}
+body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) .labGameBottom>#labSandboxOptions{
+ grid-area:1/1/2/-1!important;
+}
+body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) .labGameBottom>#labMobileSetupNav:not([hidden]){
+ grid-area:2/1/3/-1!important;
+}
 #labTable [data-sandbox-elastic] path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #labTable [data-elastic-part=fork]{stroke:#2c1d16;stroke-width:3.1;filter:drop-shadow(0 1px 1px #fff3)}
 #labTable [data-elastic-part=band]{stroke:#fbc876;stroke-width:2.1;filter:drop-shadow(0 1px 1px #171613)}
@@ -1035,7 +1059,7 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
   grid-area:3/1/4/-1!important;height:var(--lab-setup-height);
  }
  body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) .labGameBottom>#labMobileSetupNav:not([hidden]){
-  grid-area:1/1/2/-1!important;
+  grid-area:2/1/3/-1!important;
  }
  body.labImmersive #labPanel.labLandscape #labMobileSetupNav #labReadyToggle{
   min-height:var(--lab-setup-height)!important;height:var(--lab-setup-height);
@@ -1054,3 +1078,27 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
  color:#fff5e0;background:linear-gradient(180deg,#784827,#55311e);border-color:#e8c389;
 }
 #labPanel #labRailReplay[data-replay-outcome=miss]:hover{background:#865535}
+
+
+#labPanel .labFavoriteShotControls{display:inline-flex;flex:none;gap:4px;align-items:center}
+#labPanel #labSaveFavoriteShot{min-width:106px;min-height:26px!important;padding:3px 8px!important;color:var(--text);font-weight:680;white-space:nowrap}
+#labPanel #labOpenFavoriteShots{min-width:28px;min-height:26px!important;padding:2px 6px!important;color:var(--text);line-height:1}
+#labPanel #labOpenFavoriteShots:not([data-count="0"]){color:#725008;background:#f8e6ab;border-color:#c49b4d}
+#labPanel #labFavoriteShotsDialog{
+ width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
+ box-sizing:border-box;padding:12px;border:1px solid var(--line,#9ab9bf);border-radius:11px;
+ color:var(--text,#193e51);background:var(--surface-f4faff,#f4faff);
+}
+#labPanel #labFavoriteShotsDialog::backdrop{background:#10223066}
+#labPanel #labFavoriteShotsDialog .labFavoriteShotsHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#labPanel #labFavoriteShotsDialog h2{margin:0;font-size:1.04em}
+#labPanel #labFavoriteShotsDialog .labFavoriteShotsHead button{min-width:30px;font-size:18px}
+#labPanel #labFavoriteShotsDialog p{margin:6px 0;font-size:.88em}
+#labPanel #labFavoriteShotsDialog [data-favorite-list]{display:grid;gap:6px}
+#labPanel .labFavoriteShotCard{display:grid;gap:4px;padding:8px;border:1px solid var(--line,#9ab9bf);border-radius:8px}
+#labPanel .labFavoriteShotCard small{font-size:.76em}
+#labPanel .labFavoriteShotCard>div{display:flex;gap:5px;margin-top:3px}
+#labPanel .labFavoriteShotCard button{min-height:30px}
+#labPanel.labLandscape #labLandscapeDock .labFavoriteShotControls button{min-height:32px!important}
+#labPanel.labLandscape #labMobileSetupNav>.labFavoriteShotControls{margin-inline-start:5px}
+#labPanel.labLandscape #labMobileSetupNav>.labFavoriteShotControls button{min-height:27px!important}

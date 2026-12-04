@@ -1,0 +1,127 @@
+import {MAX_POWER} from './physics-russian.js?v=155';
+import {readWorkspace,saveWorkspace,validPosition} from './workspace-state.js?v=155';
+
+export const FAVORITE_SHOTS_KEY='onbill-favorite-shots-v1';
+export const FAVORITE_SHOTS_LIMIT=100;
+const snapshots=new WeakMap();
+const stable=value=>value!==null&&typeof value==='object'
+ ?Array.isArray(value)?value.map(stable):Object.fromEntries(Object.keys(value).sort().map(key=>[key,stable(value[key])]))
+ :value;
+
+export function favoriteSnapshot(entry,keys){
+ const shot=entry?.before, execution=shot?.execution;
+ if(!validPosition(shot,keys)||!Object.hasOwn(shot.layout,shot.striker)||shot.cancelled||!execution||
+    ![execution.angle,execution.power,execution.vertical,execution.side].every(Number.isFinite)||
+    execution.power<0||execution.power>MAX_POWER||(!execution.handThrow&&execution.power===0))return null;
+ const h=execution.handThrow;
+ if(h&&(![h.vx,h.vy,h.curve,h.spin].every(Number.isFinite)||
+    Math.hypot(h.vx,h.vy)+Math.abs(h.spin)<=0))return null;
+ return shot;
+}
+
+export function favoriteSignature(shot){
+ if(!snapshots.has(shot)){
+  const {angle,power,vertical,side,params,handThrow,recordedSpeed,matchBreak,trainingBreak}=shot.execution;
+  snapshots.set(shot,JSON.stringify(stable({
+   layout:shot.layout,orientations:shot.orientations,striker:shot.striker,target:shot.target,
+   nominal:[shot.heading,shot.power,shot.vertical,shot.side],equipment:shot.ballSet,params:shot.params,
+   actual:{angle,power,vertical,side,params,handThrow,recordedSpeed,matchBreak,trainingBreak}
+  })));
+ }
+ return snapshots.get(shot);
+}
+
+export function mountLabFavoriteShots(anchor,{parent,keys,storage,replay,notify,allowedSave,allowedOpen}){
+ const wrap=document.createElement('span');
+ wrap.id='labFavoriteShotControls';wrap.className='labFavoriteShotControls';
+ wrap.innerHTML='<button id="labSaveFavoriteShot" type="button">В избранное</button><button id="labOpenFavoriteShots" type="button" aria-label="Открыть избранные удары" title="Открыть избранные удары" aria-haspopup="dialog" aria-controls="labFavoriteShotsDialog">★</button>';
+ anchor.after(wrap);
+ const save=wrap.firstElementChild,star=wrap.lastElementChild;
+ const dialog=document.createElement('dialog');
+ dialog.id='labFavoriteShotsDialog';dialog.className='labFavoriteShotsDialog';
+ dialog.setAttribute('aria-labelledby','labFavoriteShotsTitle');
+ dialog.innerHTML='<div class="labFavoriteShotsHead"><h2 id="labFavoriteShotsTitle">Избранные удары</h2><button type="button" aria-label="Закрыть избранные удары" autofocus>×</button></div><p>Сохранены только в этом браузере. Slow Mo не меняет текущую расстановку.</p><p data-favorite-feedback role="status" hidden></p><div data-favorite-list></div>';
+ parent.append(dialog);
+ const list=dialog.querySelector('[data-favorite-list]'), feedback=dialog.querySelector('[data-favorite-feedback]');
+ const close=dialog.querySelector('[aria-label="Закрыть избранные удары"]');
+ close.onclick=()=>dialog.close();
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ dialog.addEventListener('keyup',e=>e.stopPropagation());
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+ let last=null,saveBlocked=true,openBlocked=false,confirm=null;
+ let entries=readWorkspace(storage,FAVORITE_SHOTS_KEY).filter(entry=>typeof entry?.id==='string'&&
+   Number.isFinite(entry.savedAt)&&favoriteSnapshot({before:entry.shot},keys)).slice(0,FAVORITE_SHOTS_LIMIT);
+ const describe=id=>id==='cue'?'Биток':keys.includes(id)?'Шар '+keys.indexOf(id):'';
+ const button=(name,action)=>{
+  const el=document.createElement('button');el.type='button';el.textContent=name;el.onclick=action;return el;
+ };
+ const getDuplicate=()=>last&&entries.some(e=>favoriteSignature(e.shot)===favoriteSignature(last));
+ function sync(){
+  const duplicate=getDuplicate();
+  save.disabled=saveBlocked||!last||!!duplicate;
+  save.textContent=duplicate?'В избранном':'В избранное';
+  save.title=saveBlocked?'Дождитесь контакта наклейки с битком':duplicate?'Этот удар уже в избранном':
+   last?'Сохранить последний выполненный удар':'Сначала выполните удар';
+  star.disabled=openBlocked;
+  star.dataset.count=String(entries.length);
+ }
+ function say(message){feedback.hidden=!message;feedback.textContent=message;}
+ function render(focusId=null,focusOp=null){
+  list.replaceChildren();
+  if(!entries.length){
+   const text=document.createElement('p');text.textContent='Пока ничего нет. Выполните удар и нажмите «В избранное».';
+   list.append(text);if(focusId)close.focus();return;
+  }
+  for(const entry of entries){
+   const {shot}=entry,card=document.createElement('article'),title=document.createElement('strong');
+   const time=document.createElement('small'),info=document.createElement('small'),actions=document.createElement('div');
+   card.className='labFavoriteShotCard';card.dataset.favoriteId=entry.id;
+   const arrow=shot.target&&shot.target!==shot.striker?' → '+describe(shot.target):'';
+   title.textContent=describe(shot.striker)+arrow;
+   time.textContent=new Date(entry.savedAt).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+   const hand=shot.execution.handThrow;
+   info.textContent=hand?'Бросок рукой · '+Math.hypot(hand.vx,hand.vy).toLocaleString('ru-RU',{maximumFractionDigits:2})+' м/с':
+    'Сила '+shot.execution.power.toLocaleString('ru-RU',{maximumFractionDigits:2})+
+    ' · '+(shot.reality==='realistic'?'Реалистичный':'Идеальный');
+   let focusButton;
+   if(confirm===entry.id){
+    focusButton=button('Да, удалить',()=>{
+     const next=entries.filter(item=>item.id!==entry.id);
+     if(!saveWorkspace(storage,FAVORITE_SHOTS_KEY,next)){say('Не удалось удалить удар.');return;}
+     entries=next;confirm=null;sync();say('Удар удалён из избранного.');render();
+     list.querySelector('button')?.focus();if(!entries.length)close.focus();
+    });
+    actions.append(focusButton,button('Отмена',()=>{confirm=null;say('');render(entry.id,'remove');}));
+    say('Удалить этот удар из избранного?');
+   }else{
+    const play=button('▶ Slow Mo',()=>{
+     if(openBlocked||!allowedOpen())return;
+     dialog.close();replay(structuredClone(shot));
+    });
+    focusButton=button('Удалить',()=>{confirm=entry.id;render(entry.id,'confirm');});
+    actions.append(play,focusButton);
+   }
+   card.append(title,time,info,actions);list.append(card);
+   if(entry.id===focusId&&(['remove','confirm'].includes(focusOp)))focusButton.focus();
+  }
+ }
+ star.onclick=()=>{
+  if(openBlocked||!allowedOpen()||dialog.open)return;
+  confirm=null;say('');render();dialog.showModal();
+ };
+ save.onclick=()=>{
+  if(!last||saveBlocked||!allowedSave()||getDuplicate())return;
+  if(entries.length>=FAVORITE_SHOTS_LIMIT){notify('Избранное заполнено. Удалите один из ударов.');return;}
+  const entry={id:globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random(),savedAt:Date.now(),shot:structuredClone(last)};
+  const next=[entry,...entries];
+  if(!saveWorkspace(storage,FAVORITE_SHOTS_KEY,next)){notify('Не удалось сохранить удар в этом браузере.');return;}
+  entries=next;sync();notify('Удар сохранён в избранном.');
+ };
+ sync();
+ return {
+  controls:wrap,
+  update(entry,blockSave,blockOpen){
+   last=favoriteSnapshot(entry,keys);saveBlocked=!!blockSave;openBlocked=!!blockOpen;sync();
+  }
+ };
+}

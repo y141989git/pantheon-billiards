@@ -45,6 +45,7 @@ import {createBallSurfaceRenderer} from './lab-render.js?v=155';
 import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=175';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints,nearPocketPreviewMisses,previewMissReason} from './pocket-entry.js?v=179';
+import {mountLabFavoriteShots} from './lab-favorite-shots.js?v=180';
 import {liverpoolModel,liverpoolCloth,setTableModel} from './liverpool-table.js?v=146';
 import {frenchSpinPosition} from './french-spin.js?v=155';
 import {STRAIGHT_SETUPS,straightSetup} from './straight-setups.js?v=155';
@@ -1140,6 +1141,7 @@ const surface=createBallSurfaceRenderer({ns,ballRadius,keys});
 const tableMobile=matchMedia('(pointer:coarse) and (max-width:720px), (pointer:coarse) and (max-height:550px) and (max-width:1000px), (pointer:coarse) and (orientation:landscape) and (min-width:721px) and (min-height:551px)');
 const mobileLayout=matchMedia('(max-width:720px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1000px)');
 const shortDesktop=matchMedia('(min-width:840px) and (pointer:fine)');
+const touchTabletLandscape=matchMedia('(pointer:coarse) and (orientation:landscape) and (min-width:721px) and (min-height:551px)');
 const strikeControl=$('labStrike');
 function updatePowerCaption(){
  const touch=tableMobile.matches,caption=$('labPullCaption');
@@ -1166,6 +1168,10 @@ function syncBoardScale(){
  scaleFrame=0;
  const root=$('labPanel'),mobile=mobileLayout.matches,wrap=svg.parentElement;
  root.classList.toggle('labPhone',mobile);syncTouchPower();
+ if(root.classList.contains('labLandscape')){
+  const host=touchTabletLandscape.matches?$('labMobileSetupNav'):$('labLandscapeDock');
+  if(favorites.controls.parentElement!==host)host.append(favorites.controls);
+ }
  const fit=shortDesktop.matches&&!mobile&&!root.hidden,pinned=fit&&immersive;
  root.classList.toggle('labFitDesk',fit);
  if(pinned){
@@ -1190,6 +1196,13 @@ function syncBoardScale(){
  const diameter=(2*ballRadius*s).toFixed(1),width=(764*s).toFixed(1),key=diameter+'/'+width;if(key===lastBoardScale)return;
  lastBoardScale=key;root.style.setProperty('--lab-ball-size',diameter+'px');root.style.setProperty('--lab-board-width',width+'px');
 }
+const favorites=mountLabFavoriteShots($('labShotHistory'),{
+ parent:$('labPanel'),keys,storage:localStorage,
+ notify:text=>{$('labStatus').textContent=text;},
+ allowedSave:()=>!strikeUndo&&!strokeRun&&!spaceCharge&&!replaying&&!seriesOriginal&&!demoRunning,
+ allowedOpen:()=>!world&&!strikeUndo&&!strokeRun&&!spaceCharge&&!replaying&&!seriesOriginal&&!demoRunning,
+ replay:snap=>replayShot(snap,false,null,null,true)
+});
 const originalControlOrder=[...$('labPanel').querySelector('.labGameBottom>.labControls').children];
 const gameNav=$('labPanel').querySelector('.labGameNav'),navOrder=[...gameNav.children],quickMobile=$('labMobileQuickActions');
 const mobileActionNames={labRefresh:'Обновить страницу',labClothToggle:'Оформление стола',theme:'Светлая / тёмная тема',
@@ -1209,7 +1222,7 @@ function moveLandscapeActions(on){
  }
 }
 
-function arrangeLandscape(){const active=immersive&&tableMobile.matches,root=$('labPanel');if(root.classList.contains('labLandscape')===active)return;root.classList.toggle('labLandscape',active);moveLandscapeActions(active);const dock=$('labLandscapeDock'),toolsHome=$('labGameTools'),bottom=root.querySelector('.labGameBottom'),controls=bottom.querySelector(':scope > .labControls'),shelfWrap=root.querySelector('.labShelfWrap'),statusNodes=['labRouteSequence','labAutoAimStatus','labStatus'].map($),mobileSetup=$('labMobileSetupNav'),sandboxOptions=$('labSandboxOptions');if(active){mobileSetup.append($('labReadyMount'),$('labShotHistory'));mobileSetup.hidden=false;controls.hidden=true;controls.style.setProperty('display','none','important');dockPopup($('labCutPanel'));toolsHome.prepend(root.querySelector('.labGameTop'));dock.prepend(root.querySelector('.labAimToolbar'));const archive=$('labReadyArchiveMobile');archive.append($('labPhotoPosition'),$('labPositionArchive'));archive.hidden=false;dock.append($('labSeriesReplay'));for(const b of [...controls.children])dock.append(b);dock.append(sandboxOptions,shelfWrap,...statusNodes);}else{const body=root.querySelector('.labGameBody');root.insertBefore(toolsHome.querySelector('.labGameTop'),body);root.insertBefore(dock.querySelector('.labAimToolbar'),body);controls.hidden=false;controls.style.removeProperty('display');for(const b of originalControlOrder)controls.append(b);mobileSetup.hidden=true;$('labShotHistory').append($('labSeriesReplay'));$('labReadyArchiveMobile').hidden=true;closePopup('labReadyPositions');bottom.prepend(sandboxOptions);bottom.append(shelfWrap,...statusNodes);}}function scheduleBoardScale(){if(!scaleFrame)scaleFrame=requestAnimationFrame(()=>{arrangeLandscape();syncBoardScale();positionRailReplay(liveReplay);positionRailReplay(railReplay);positionRailReplay(railNotice);});}if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(scheduleBoardScale);ro.observe(svg);ro.observe($('labMouseStrokePanel'));ro.observe($('labPanel').querySelector('.labPullShot'));ro.observe($('labPanel').querySelector('.labAimToolbar'));}window.addEventListener('resize',scheduleBoardScale,{passive:true});mobileLayout.addEventListener?.('change',scheduleBoardScale);tableMobile.addEventListener?.('change',scheduleBoardScale);scheduleBoardScale();
+function arrangeLandscape(){const active=immersive&&tableMobile.matches,root=$('labPanel');if(root.classList.contains('labLandscape')===active)return;root.classList.toggle('labLandscape',active);moveLandscapeActions(active);const dock=$('labLandscapeDock'),toolsHome=$('labGameTools'),bottom=root.querySelector('.labGameBottom'),controls=bottom.querySelector(':scope > .labControls'),shelfWrap=root.querySelector('.labShelfWrap'),statusNodes=['labRouteSequence','labAutoAimStatus','labStatus'].map($),mobileSetup=$('labMobileSetupNav'),sandboxOptions=$('labSandboxOptions'),sandboxTools=$('labSandboxTools');if(active){mobileSetup.append($('labReadyMount'),$('labShotHistory'));mobileSetup.hidden=false;controls.hidden=true;controls.style.setProperty('display','none','important');dockPopup($('labCutPanel'));toolsHome.prepend(root.querySelector('.labGameTop'));dock.prepend(root.querySelector('.labAimToolbar'));const archive=$('labReadyArchiveMobile');archive.append($('labPhotoPosition'),$('labPositionArchive'));archive.hidden=false;dock.append($('labSeriesReplay'));for(const b of [...controls.children])dock.append(b);dock.append(sandboxTools,shelfWrap,...statusNodes);}else{const body=root.querySelector('.labGameBody');root.insertBefore(toolsHome.querySelector('.labGameTop'),body);root.insertBefore(dock.querySelector('.labAimToolbar'),body);controls.hidden=false;controls.style.removeProperty('display');for(const b of originalControlOrder)controls.append(b);mobileSetup.hidden=true;$('labShotHistory').append($('labSeriesReplay'));$('labReadyArchiveMobile').hidden=true;closePopup('labReadyPositions');bottom.prepend(sandboxOptions);sandboxOptions.append(sandboxTools);bottom.append(shelfWrap,...statusNodes);}}function scheduleBoardScale(){if(!scaleFrame)scaleFrame=requestAnimationFrame(()=>{arrangeLandscape();syncBoardScale();positionRailReplay(liveReplay);positionRailReplay(railReplay);positionRailReplay(railNotice);});}if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(scheduleBoardScale);ro.observe(svg);ro.observe($('labMouseStrokePanel'));ro.observe($('labPanel').querySelector('.labPullShot'));ro.observe($('labPanel').querySelector('.labAimToolbar'));}window.addEventListener('resize',scheduleBoardScale,{passive:true});mobileLayout.addEventListener?.('change',scheduleBoardScale);tableMobile.addEventListener?.('change',scheduleBoardScale);scheduleBoardScale();
 function shelf(){const root=$('labShelf');root.replaceChildren();const racks=[0,1].map(i=>{const rack=document.createElement('div');rack.className='labWoodRack';rack.setAttribute('aria-label','Полка '+(i+1));root.append(rack);return rack;});for(const k of keys){const b=document.createElement('button');b.type='button';b.className='shelfSlot';b.disabled=!canPlaceBalls()||!!layout[k];b.setAttribute('aria-label',label(k));b.setAttribute('aria-pressed',String(selected===k));const x=document.createElement('span');x.className='shelfBall'+(k==='cue'?' cueBall':'');x.textContent=k==='cue'?'Б':keys.indexOf(k);b.append(x);b.onclick=()=>{if(!canPlaceBalls()||strokeRun||world?.running||spaceCharge)return;markMode='';markSelected=-1;markStart=null;selected=k;renderMarks();shelf();};b.onpointerdown=e=>{if(!b.disabled&&!world?.running&&!spaceCharge){document.getSelection()?.removeAllRanges();shelfDrag={k,id:e.pointerId,x:e.clientX,y:e.clientY};}};racks[Math.floor(keys.indexOf(k)/8)].append(b);}}
 // One solver-derived route, no geometric duplicate arrows or stale power previews.
 // Interactive aim uses geometric guides and a single asynchronous physical exit, never full predict().
@@ -1286,6 +1299,11 @@ if(!activeShot){if(geo)cut=geo.offset;$('labTarget').value=geo?.id??'';}$('labCu
  (busy?!(lastShot||strikeUndo):!lastShot&&!Object.keys(initial).length);updateReplayControls();updateWorkspaceControls(busy);if(deskMenu.open)syncDeskMenuActions();$('labPredict').disabled=busy||!available().length;$('labCenter').disabled=busy;for(const id of Object.values(fields))$(id).disabled=busy||(id===fields.roll&&matchProfile.checked);matchProfile.disabled=busy;for(const id of ['labStriker','labTarget','labAngle','labPower'])$(id).disabled=busy;syncSessionButtons(busy);for(const id of ['labMarkArrow','labMarkZone','labMarkSelect','labMarkColor'])$(id).disabled=busy;$('labMarkDelete').disabled=busy||markSelected<0;saveFree();}
 function workspaceSnapshot(){return {...masterContext(),ballSet,layout:structuredClone(layout),initial:structuredClone(initial),orientations:structuredClone(orientations),marks:structuredClone(marks),trainingMarks:structuredClone(trainingMarks),striker:$('labStriker').value,target:$('labTarget').value,heading,side,vertical,cut,power:Number($('labPower').value),params:structuredClone(config()),reality:$('labReality').value,goalPocket,goalTarget,goalKind};}
 function updateWorkspaceControls(busy=false){for(const b of straightButtons)b.disabled=busy||demoRunning;const n=shotHistory.length,viewing=historyCursor<n,counter=$('labShotCounter'),current=viewing?historyCursor+1:n;
+ // The launch has occurred as soon as the real world and its actual
+ // execution exist, even if the balls haven't come to rest yet.
+ const liveFavorite=world&&!strokeRun&&!replaying&&!seriesOriginal&&!demoRunning&&lastShot?.execution?{before:lastShot}:null;
+ favorites.update(liveFavorite??shotHistory.at(-1),!!strikeUndo||!!strokeRun||!!spaceCharge||replaying||!!seriesOriginal||demoRunning,
+  busy||!!world||!!strikeUndo||demoRunning||!!seriesOriginal);
  const count=current+' / '+n;
  if(counter.textContent!==count)counter.textContent=count;
  const hint=!n?'Завершённых ударов пока нет':viewing?'Исходная позиция удара '+current+' из '+n:'После последнего удара · сохранено '+n+' из '+HISTORY_LIMIT;
@@ -1384,7 +1402,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])svg.addEven
 window.addEventListener('blur',()=>stopTableStroke());
 tableStrokeMode.onchange=()=>{stopTableStroke();try{localStorage.setItem('onbill-table-stroke-mode-v1',tableStrokeMode.value);}catch(_){}};
 tableStrokeToggle.onchange=()=>{if(!tableStrokeToggle.checked)stopTableStroke();tableStrokeMode.disabled=!tableStrokeToggle.checked;try{localStorage.setItem('onbill-table-stroke-v1',tableStrokeToggle.checked?'on':'off');}catch(_){}};
-const sandboxPlace=$('labSandboxPlace'),sandboxElastic=$('labSandboxElastic');
+const sandboxPlace=$('labSandboxPlace'),sandboxHand=$('labSandboxHand'),sandboxElastic=$('labSandboxElastic');
 let elasticEnabled=false;
 const elasticOverlay=markEl('g',{'data-sandbox-elastic':'','aria-hidden':'true','pointer-events':'none',display:'none'});
 const elasticFork=markEl('path',{'data-elastic-part':'fork'});
@@ -1392,15 +1410,17 @@ const elasticBand=markEl('path',{'data-elastic-part':'band'});
 const elasticAim=markEl('path',{'data-elastic-part':'aim'});
 const elasticGhost=markEl('circle',{'data-elastic-part':'ghost'});
 elasticOverlay.append(elasticAim,elasticFork,elasticBand,elasticGhost);svg.append(elasticOverlay);
-function setSandboxElastic(enabled){
+function setSandboxElastic(enabled,{activate=false}={}){
  cancelSandboxDrag();elasticEnabled=enabled;
+ sandboxHand.setAttribute('aria-pressed',String(!enabled));
  sandboxElastic.setAttribute('aria-pressed',String(enabled));
- if(enabled)sandboxPlace.checked=false;
- $('labStatus').textContent=enabled?'Резинка · потяните шар назад и отпустите.':
-   'Песочница · коротким движением бросьте шар или закрутите его кругом.';
+ if(enabled||activate)sandboxPlace.checked=false;
+ $('labStatus').textContent=sandboxPlace.checked?'Только расстановка · перетащите шар на новое место.':
+   enabled?'Резинка · потяните шар назад и отпустите.':'Бросок рукой · бросьте шар коротким движением или закрутите его кругом.';
 }
-sandboxElastic.onclick=()=>setSandboxElastic(!elasticEnabled);
-sandboxPlace.onchange=()=>{if(sandboxPlace.checked&&elasticEnabled){setSandboxElastic(false);$('labStatus').textContent='Только расстановка · перетащите шар на новое место.';}};
+sandboxHand.onclick=()=>setSandboxElastic(false,{activate:true});
+sandboxElastic.onclick=()=>setSandboxElastic(true);
+sandboxPlace.onchange=()=>setSandboxElastic(false);
 function paintSandboxElastic(g,p){
  const [x,y]=g.origin,dx=p.x-g.pick.x,dy=p.y-g.pick.y,d=Math.hypot(dx,dy);
  g.pull=[dx,dy];
@@ -1673,8 +1693,8 @@ const realityButtons=[...document.querySelectorAll('[data-reality]')];
 const sessionButtons=[...$('labPanel').querySelectorAll('[data-session-type]')];
 function syncSessionButtons(busy){
  const training=canPlaceBalls(),panel=$('labPanel'),sandbox=sessionType==='sandbox';
- $('labSandboxOptions').hidden=!sandbox;
- $('labSandboxScatter').disabled=sandboxElastic.disabled=sandboxPlace.disabled=busy||!!sandboxDrag;
+ $('labSandboxOptions').hidden=$('labSandboxTools').hidden=!sandbox;
+ $('labSandboxScatter').disabled=sandboxHand.disabled=sandboxElastic.disabled=sandboxPlace.disabled=busy||!!sandboxDrag;
  if(panel.dataset.sessionType!==sessionType){
   panel.dataset.sessionType=sessionType;
   svg.setAttribute('aria-label',sessionType==='sandbox'?'Песочница: потяните шар, чтобы бросить; круговой жест задаёт вращение.':'Бильярдный стол. Стрелки поворачивают кий, прицел и удар настраиваются отдельно.');
@@ -2048,7 +2068,7 @@ function tickReplaySetup(now,manual){
  }
  raf=clock.paused?0:requestAnimationFrame(tick);
 }
-function replayShot(override=null,series=false,withReview=null,scored=null){
+function replayShot(override=null,series=false,withReview=null,scored=null,favorite=false){
  if(replaying){endReplay();return;}
  const snap=override??lastShot;
  if(strokeRun||spaceCharge||demoRunning||!snap||snap.cancelled||!snap.layout[snap.striker])return;
@@ -2090,7 +2110,7 @@ function replayShot(override=null,series=false,withReview=null,scored=null){
  const resolution=series||snap!==lastShot?null:selectedResolution??replayPocketResolution(lastResult,reviewShot,withReview??review);
  replayView={snap,start,sightAngle,execution,pre,resolution,restEnabled:!!snap.restEnabled,guide,tip,
   cueFinish:presentation.cueFinish,beforeTip,
-  message:series?'Повтор серии · осталось '+seriesQueue.length:'Slow Mo · повтор последнего удара'};
+  message:series?'Повтор серии · осталось '+seriesQueue.length:favorite?'Slow Mo · избранный удар':'Slow Mo · повтор последнего удара'};
  // The zero-velocity world supplies the recorded balls while locking live play.
  // No call to step() or strike() is made until the cue reaches contact.
  world.running=true;replaying=true;svg.dataset.replayPhase='setup';
@@ -2111,7 +2131,7 @@ function replayShot(override=null,series=false,withReview=null,scored=null){
  mouseStroke.setAutoTravel(pre.gap/1000);
  trace=Object.fromEntries(Object.entries(snap.layout).map(([k,p])=>[k,[p]]));
  traceAt=0;clock.reset();clock.setRate(rate);
- $('labStatus').textContent=series?replayView.message:'Slow Mo · исходная расстановка';
+ $('labStatus').textContent=series?replayView.message:favorite?'Slow Mo · избранный удар · исходная расстановка':'Slow Mo · исходная расстановка';
  draw();raf=requestAnimationFrame(tick);
 }
 $('labReplay').onclick=()=>replayShot();$('labReplayRate').onchange=()=>{if(replaying)clock.setRate(Number($('labReplayRate').value));};
