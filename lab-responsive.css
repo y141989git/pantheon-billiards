@@ -997,3 +997,9 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 #labTable [data-elastic-part=band]{stroke:#fbc876;stroke-width:2.1;filter:drop-shadow(0 1px 1px #171613)}
 #labTable [data-elastic-part=aim]{stroke:#fff4ce;stroke-width:1.55;stroke-dasharray:3 2}
 #labTable [data-elastic-part=ghost]{fill:#f4cd8a;fill-opacity:.52;stroke:#fff2ce;stroke-width:1}
+
+.onbillAccount{width:min(480px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:var(--panel,#fff);color:var(--text,#17364d);border:1px solid var(--line,#c9dbe5);border-radius:12px;padding:12px}
+.onbillAccount [hidden]{display:none!important}
+.onbillAccount form{display:flex;align-items:end;gap:7px;flex-wrap:wrap}
+.onbillAccount label{display:grid;grid-template-rows:auto auto;flex:1;min-width:175px}
+.onbillAccount input{min-width:0;width:100%}

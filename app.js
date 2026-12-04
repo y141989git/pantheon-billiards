@@ -2,6 +2,7 @@ import {mountTheme} from './theme.js?v=136';
 mountTheme();
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
+import {mountOnBillAccount} from './onbill-account.js';
 import {mountLabMusic} from './lab-music.js?v=174';
 import {mountLab} from './lab.js?v=176';
 import {mountPool} from './pool.js?v=127';
@@ -183,6 +184,7 @@ for(const t of tags){const label=document.createElement('label'),c=document.crea
 // Coach tools: all edits share the exercise JSON and the same SVG coordinates.
 const HISTORY_KEY='pantheon-coach-history-v1';let coachHistory=[];try{const v=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(Array.isArray(v))coachHistory=v.filter(x=>x?.exercise&&Number.isFinite(x.savedAt)).slice(0,40);}catch(_){}
 const lab=mountLab();
+mountOnBillAccount($("labAccount"),{canReload:()=>lab.canApplyPreferences()});
 let labManual;
 $('labInstruction').onclick=async()=>{
  if(!labManual){
