@@ -666,7 +666,7 @@ body.labImmersive #labPanel:not([hidden])>#labFullscreenVersion,#labPanel:fullsc
   grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;min-height:0!important;overflow:hidden!important;
  }
  body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labLeftColumn{
-  height:100%!important;min-height:0!important;grid-template-rows:var(--lab-pinned-board-height,50dvh) minmax(0,1fr)!important;gap:2px!important;overflow:hidden!important;
+  height:100%!important;min-height:0!important;grid-template-rows:min(var(--lab-pinned-board-height,50dvh),max(0px,calc(100% - clamp(126px,18.5dvh,164px)))) minmax(0,1fr)!important;gap:2px!important;overflow:hidden!important;
  }
  body.labImmersive #labPanel.labFitDesk.labOrganizerActive :is(.labBoardWrap,#labTable){
   height:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;

@@ -88,5 +88,11 @@ def check_fixed_fullscreen_table(browser, url):
                 stroke.locator("#labStrokeDetailsClose").click()
                 expect(stroke).to_be_hidden()
                 unchanged("lower popups")
+                # Native fullscreen resize with the main header visible must
+                # not push the power or the side view below the viewport.
+                page.set_viewport_size({"width":1500,"height":620})
+                screen.locator("#labRevealHeader").click()
+                expect(screen.locator(".labGameTop")).to_be_visible()
+                essentials_fit("wide/short with header")
         finally:
             page.close()
