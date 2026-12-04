@@ -3354,7 +3354,7 @@ function keyForStroke(e){
  if(e.key==='Enter'&&e.target!==strikeControl&&e.target?.closest?.('button,a[href],summary,[role="button"],input'))return false;
  // A shot key must not interfere with typing or menu controls.
  const textEntry='textarea,select,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=password],input[type=tel],[contenteditable]:not([contenteditable=false])';
- return !e.target?.closest?.(textEntry+', .labSearchControl, #labTrainingPairs, #labTrainingTray, [data-lab-music], #labRailReplay, #labThemePicker');
+ return !e.target?.closest?.(textEntry+', .sitePrefs, #coachToggle, .labSearchControl, #labTrainingPairs, #labTrainingTray, [data-lab-music], #labRailReplay, #labThemePicker');
 }
 document.addEventListener('keydown',e=>{
  if(e.code!=='MetaLeft'&&cueLiftTap)cueLiftTap=false;

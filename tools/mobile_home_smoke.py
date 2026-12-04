@@ -47,7 +47,7 @@ def check_mobile_home(browser,url):
             page.keyboard.press("Escape")
             expect(menu).to_be_hidden()
             expect(settings).to_be_focused()
-            table.tap() if width_is_phone else table.press("Enter")
+            table.tap() if width_is_phone else table.press("Space")
             if width!=320:
                 expect(table).to_have_attribute("aria-busy","true",timeout=350)
                 assert table.locator(".homeStruckBall").evaluate("e=>getComputedStyle(e).animationName")=="homeDeflect"
