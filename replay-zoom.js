@@ -137,34 +137,103 @@ export function replayZoomCamera(){
  };
 }
 
-// Each pane follows the same replay clock. The collision pane uses the
-// actual first relevant impact; the pocket pane has its own fixed crop.
+// A prior completed run or a saved shot stores only this small scene marker.
+export const CONTACT_LEAD=.25, CONTACT_FREEZE_MS=720;
+export function firstReplayImpact(events,striker,radius=.0335,start=0){
+ for(let i=start;i<(events?.length??0);i++){
+  const e=events[i];
+  if(e.kind!=='ball'||!Number.isFinite(e.time)||!finitePoint(pos(e)))continue;
+  const ids=e.ids??[];
+  if(striker&&ids.length&&!ids.includes(striker))continue;
+  const target=ids.find(id=>id!==striker),a=e.centers?.[striker],b=e.centers?.[target],v=e.before?.[striker];
+  const speed=v&&Math.hypot(v.vx,v.vy);
+  const fraction=finitePoint(a)&&finitePoint(b)&&speed>.01&&radius>0?
+   Math.max(0,1-Math.abs(v.vx*(b[1]-a[1])-v.vy*(b[0]-a[0]))/(speed*2*radius)):null;
+  const centers=Object.fromEntries(ids.filter(id=>finitePoint(e.centers?.[id])).map(id=>[id,[...e.centers[id]]]));
+  return {kind:'contact',center:pos(e),points:Object.values(centers),centers,time:e.time,
+   percent:fraction===null?null:Math.round(fraction*100)};
+ }
+ return null;
+}
+
+// Each pane follows the same replay clock. Look ahead only in known actual
+// events from this shot (never use the aim guide as a collision measurement).
 export function replayZoomCameras(){
- let activeWorld=null,impact=null,cursor=0;
+ let activeWorld=null,impact=null,planned=null,cursor=0;
  const pocketCamera=replayZoomCamera();
  const empty={contact:null,pocket:null};
  return (world,review=null,hasDrop=()=>false,options={})=>{
   if(activeWorld!==world||cursor>(world?.events.length??0)){
-   activeWorld=world;impact=null;cursor=0;pocketCamera(null);
+   activeWorld=world;impact=null;planned=null;cursor=0;pocketCamera(null);
+   if(world)planned=options.firstContact??firstReplayImpact(options.events,options.shot?.striker,world.c?.radius);
   }
   if(!world)return empty;
   const shot=options.shot;
-  for(;!impact&&cursor<world.events.length;cursor++){
-   const e=world.events[cursor];
-   if(e.kind!=='ball'||!Number.isFinite(e.time)||!finitePoint(pos(e)))continue;
-   if(shot?.striker&&e.ids?.length&&!e.ids.includes(shot.striker))continue;
-   impact={kind:'contact',center:pos(e),points:(e.ids??[]).map(id=>e.centers?.[id]).filter(finitePoint),time:e.time};
+  if(!impact&&cursor<world.events.length){
+   impact=firstReplayImpact(world.events,shot?.striker,world.c?.radius,cursor);
+   cursor=world.events.length;
   }
+  const time=world.time;
+  const approaching=!impact&&planned&&time<planned.time&&time>=Math.max(0,planned.time-CONTACT_LEAD);
   const called=shot?.intent?.pocket?shot.intent:shot?.goalPocket?{pocket:shot.goalPocket,ball:shot.goalKind==='self'?shot.striker:shot.goalTarget}:null;
   const required=options.required??(called?.ball?{id:called.ball,pocket:called.pocket}:null);
   const p=pocketCamera(world,review,hasDrop,{...options,required});
   return {
-   contact:impact&&world.time>=impact.time&&world.time-impact.time<=.48?impact:null,
+   contact:approaching?{...planned,kind:'contact-approach'}:
+    impact&&time>=impact.time&&time-impact.time<=.48?impact:null,
    pocket:p&&p.kind!=='contact'&&p.kind!=='miss'&&(!required||p.pocket===required.pocket&&p.id===required.id)?{...p,points:[]}:null,
   };
  };
 }
 
+// Work in the board's unrotated CSS-pixel coordinates. Keep the two panes in
+// disjoint lanes; prefer nearby central slots that don't lie over play.
+export function positionReplayLenses(width,height,panes,obstacles=[],previous={}){
+ const margin=6,mid=width/2,gap=5;
+ const cueOverlap=(a,b,x,y,w,h,r)=>{
+  let low=0,high=1;
+  for(const [u,v,min,max] of [[a.x,b.x,x-r,x+w+r],[a.y,b.y,y-r,y+h+r]]){
+   const d=v-u;
+   if(Math.abs(d)<1e-8){if(u<min||u>max)return false;continue;}
+   const l=(min-u)/d,h=(max-u)/d;
+   low=Math.max(low,Math.min(l,h));high=Math.min(high,Math.max(l,h));
+   if(high<low)return false;
+  }
+  return true;
+ };
+ const obstacleCost=(x,y,w,h)=>obstacles.reduce((sum,o)=>{
+  if(o.a&&o.b)return sum+(cueOverlap(o.a,o.b,x,y,w,h,o.r)?o.weight??1:0);
+  const dx=Math.max(x-o.x,0,o.x-x-w),dy=Math.max(y-o.y,0,o.y-y-h);
+  const overlap=Math.max(0,1-Math.hypot(dx,dy)/o.r);
+  return sum+overlap*(o.weight??1);
+ },0);
+ const result={};
+ for(const [role,pane] of Object.entries(panes)){
+  if(!pane.width||!pane.height)continue;
+  const w=pane.width,h=pane.height;
+  const sides=panes.contact&&panes.pocket?(role==='contact'?[0]:[1]):[0,1];
+  const maxY=Math.max(margin,height-h-margin);
+  let best=null,score=Infinity,old=previous[role];
+  for(const side of sides){
+   const minX=side?mid+gap:margin,maxX=Math.max(minX,(side?width-margin:mid-gap)-w);
+   const prefer=role==='contact'?0:1;
+   const xs=[.5,.06,.94].map(t=>minX+(maxX-minX)*t),ys=new Set([.48,.24,.72,0,1].map(t=>margin+(maxY-margin)*t));
+   for(const o of obstacles){
+    const ymin=o.a&&o.b?Math.min(o.a.y,o.b.y):o.y,ymax=o.a&&o.b?Math.max(o.a.y,o.b.y):o.y;
+    for(const edge of [ymin-o.r-h-2,ymax+o.r+2])if(edge>=margin&&edge<=maxY)ys.add(edge);
+   }
+   if(old&&old.x>=minX-.1&&old.x<=maxX+.1&&old.y>=margin-.1&&old.y<=maxY+.1){xs.push(old.x);ys.add(old.y);}
+   for(const x of xs)for(const y of ys){
+    const ux=Math.abs((y+h/2)/height-.49);
+    const keep=old&&Math.abs(old.x-x)<.5&&Math.abs(old.y-y)<.5?.22:0;
+    const value=obstacleCost(x,y,w,h)*10+ux+(side===prefer?0:.24)-keep;
+    if(value<score){score=value;best={x,y};}
+   }
+  }
+  if(best)result[role]=best;
+ }
+ return result;
+}
 
 // Pick a decisive event from the *completed live* shot, never turn the first
 // rebound into a verdict. In particular, a later pot wins over its earlier jaw.

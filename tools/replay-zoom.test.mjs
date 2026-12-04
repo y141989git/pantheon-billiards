@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached} from '../replay-zoom.js';
+import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,positionReplayLenses,CONTACT_LEAD} from '../replay-zoom.js';
 import {makeWorld,step,strike,MODEL} from '../physics-russian.js';
 
 test('Slow Mo magnifier is on by default and remembers explicit off',()=>{
@@ -101,20 +101,25 @@ test('the dual views hand off a real shot without changing its event timeline',(
  const source=started(balls,-Math.PI/2,1.4);
  while(source.running)step(source);
  const world=started(balls,-Math.PI/2,1.4),camera=replayZoomCameras();
- const seen={contact:false,both:false,pocket:false};
+ const seen={approach:false,contact:false,both:false,pocket:false};
  const hit=source.events.find(e=>e.kind==='ball'),pot=source.events.find(e=>e.kind==='pocket');
  while(world.running){
   step(world);
   const {contact,pocket}=camera(world,null,undefined,{events:source.events,shot});
-  if(contact){
+  if(contact?.kind==='contact-approach'){
+   seen.approach=true;
+   assert.ok(world.time<hit.time&&world.time>=Math.max(0,hit.time-CONTACT_LEAD));
+  }
+  if(contact?.kind==='contact'){
    seen.contact=true;
    assert.ok(world.time>=hit.time);
    assert.deepEqual(contact.points,hit.ids.map(id=>hit.centers[id]));
+   assert.ok(Number.isInteger(contact.percent));
   }
   if(contact&&pocket){seen.both=true;assert.notDeepEqual(contact.center,pocket.center);}
   if(pocket?.kind==='pocket'){seen.pocket=true;assert.ok(world.time>=pot.time);}
  }
- assert.deepEqual(seen,{contact:true,both:true,pocket:true});
+ assert.deepEqual(seen,{approach:true,contact:true,both:true,pocket:true});
  assert.deepEqual(world.events,source.events);
 });
 
@@ -185,4 +190,31 @@ test('automatic replay end does not stop at a remote rail, tangential pass or un
  const d=replayPocketResolution(world(near),called);
  assert.equal(d.kind,'miss');
  assert.equal(replayResolutionReached(d,[near]),true);
+});
+
+test('the first relevant impact saves actual centres and measured overlap',()=>{
+ const r=.034;
+ const hit={kind:'ball',time:.25,ids:['cue','one'],x:1.75,y:1,
+  centers:{cue:[1.75,1.02],one:[1.75,.952]},before:{cue:{vx:0,vy:-2}}};
+ assert.deepEqual(firstReplayImpact([{...hit,time:.10,ids:['two','three']},hit],'cue',r),
+  {kind:'contact',time:.25,center:[1.75,1],centers:hit.centers,points:[[1.75,1.02],[1.75,.952]],percent:100});
+ const saved=firstReplayImpact([hit],'cue',r);
+ const world={time:.050,running:true,c:{radius:r},events:[],balls:[],pockets:[]};
+ const camera=replayZoomCameras();
+ assert.equal(camera(world,null,undefined,{shot,firstContact:saved}).contact.kind,'contact-approach');
+ assert.equal(replayZoomCameras()(world,null,undefined,{shot}).contact,null);
+});
+
+test('two camera panes keep separate lanes and prioritize leaving balls and cue clear',()=>{
+ const width=760,height=400,panes={contact:{width:260,height:175},pocket:{width:260,height:175}};
+ const obstacles=[{x:170,y:212,r:22},{x:210,y:308,r:15},{x:565,y:90,r:25}];
+ const cue={a:{x:415,y:311},b:{x:630,y:320},r:7,weight:1.55};
+ const choose=positionReplayLenses(width,height,panes,[...obstacles,cue]),{contact,pocket}=choose;
+ assert.ok(contact.x+panes.contact.width<pocket.x);
+ for(const [role,p] of Object.entries(choose)){
+  const {width:w,height:h}=panes[role];
+  for(const ball of obstacles)assert.ok(Math.hypot(Math.max(p.x-ball.x,0,ball.x-p.x-w),Math.max(p.y-ball.y,0,ball.y-p.y-h))>=ball.r);
+ }
+ assert.ok(pocket.y+panes.pocket.height<cue.a.y-cue.r);
+ assert.deepEqual(positionReplayLenses(width,height,panes,[...obstacles,cue],choose),choose);
 });

@@ -26,6 +26,7 @@ def check_table_cue_left(browser,url):
             page.keyboard.press("Space")
             art=table.locator("[data-table-cue]")
             lift_button=page.locator("#labLiftCue")
+            fault=page.locator("#labCueFaultTag")
             expect(lift_button).to_be_visible(timeout=5000)
             if lift:
                 page.evaluate("""()=>{
@@ -45,9 +46,17 @@ def check_table_cue_left(browser,url):
                 expect(art).to_have_attribute("display","none",timeout=3500)
                 expect(page.locator("#labNext")).to_be_enabled(timeout=13000)
                 expect(page.locator("#labStatus")).not_to_contain_text("Штраф")
+                expect(fault).to_be_hidden()
             else:
                 expect(art).to_have_attribute("data-cue-state","held",timeout=6000)
                 expect(page.locator("#labStatus")).to_contain_text("Штраф",timeout=8000)
+                expect(fault).to_be_visible()
+                expect(fault).to_have_text("Штрафчик")
+                expect(fault).to_have_attribute("data-rail-pocket",__import__("re").compile(r"^[TB][LR]$"))
+                pocket=fault.get_attribute("data-rail-pocket")
+                edge=table.evaluate("""(svg,id)=>{let v=svg.viewBox.baseVal;return new DOMPoint(v.width/2,id[0]==='T'?53:395).matrixTransform(svg.getScreenCTM()).y}""",pocket)
+                rect=fault.bounding_box()
+                assert (rect["y"]+rect["height"]<=edge+1) if pocket[0]=="T" else (rect["y"]>=edge-1), (rect,edge,pocket)
                 expect(page.locator("#labNext")).to_be_enabled(timeout=13000)
                 expect(lift_button).to_be_visible()
                 lift_button.click()

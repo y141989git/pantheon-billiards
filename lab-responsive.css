@@ -843,10 +843,16 @@ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>.labContro
 #labPanel #labPocketGallery .labPocketGalleryPiece svg{
  width:min(100%,66px);justify-self:center;
 }
-/* When both views are useful, place them on opposite sides without growing
-   the table layout. Single lenses keep the usual position away from the play. */
-#labPanel .labBoardWrap:has(#labMissLens:not([hidden])):has(#labContactLens:not([hidden])) #labContactLens{left:7px;right:auto}
-#labPanel .labBoardWrap:has(#labMissLens:not([hidden])):has(#labContactLens:not([hidden])) #labMissLens{left:auto;right:7px}
+/* Slow Mo has only two floating windows. Calculated lane positions are
+   in the table's local coordinates, also in rotated phone fullscreen. */
+#labPanel .labBoardWrap>.labMissLens{
+ left:var(--replay-lens-x,7px);top:var(--replay-lens-y,7px);right:auto;
+}
+#labPanel .labBoardWrap>.labMissLens[data-frozen=true] figcaption{background:#16352b;color:#f5fff3}
+#labPanel .labBoardWrap>.labMissLens figcaption{right:25px;width:max-content;max-width:calc(100% - 34px);line-height:1.15}
+#labPanel[data-replay-lenses] :is(#labMissReview,#labRailNotice,#labRailReplay,#labLiveReplay,#labCutPanel.labFloating){
+ display:none!important
+}
 
 /* Fullscreen mode switches stay beside the menu, without another header row. */
 #labFocusBar .labFocusModes{display:flex;align-items:center;gap:3px}
@@ -931,6 +937,10 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailNotice:not([h
  box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;
  border:1px solid #deb780;border-radius:20px;background:#1f382c;color:#fff4d9;
  font-size:clamp(9px,1vw,12px);font-weight:750;line-height:1;text-align:center;white-space:nowrap;
+}
+#labPanel #labCueFaultTag[data-rail-pocket]:not([hidden]){
+ z-index:17;background:#763a28;color:#fff4e5;border-color:#ffc493;
+ letter-spacing:.02em;pointer-events:none
 }
 #labPanel .labRailNotice[data-notice-kind=auto]::before{
  content:"";width:.54em;height:.54em;border-radius:50%;background:#ffe5a0;

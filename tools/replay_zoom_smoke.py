@@ -69,7 +69,8 @@ def check_replay_zoom(browser, url, output):
         expect(lens).to_be_hidden()
         contact = page.locator("#labContactLens")
         expect(contact).to_be_visible(timeout=5000)
-        expect(contact.locator("figcaption")).to_contain_text("Касание шаров")
+        expect(contact.locator("figcaption")).to_contain_text("Подход к соударению")
+        assert contact.evaluate("el => Number(el.dataset.replayTime) < Number(el.dataset.contactTime)")
         cue_dots=page.evaluate("""()=>{
           const read=g=>[...(g?.querySelectorAll('[data-cue-rotor]')??[])].map(n=>
             n.style.display==='none'?null:[n.getAttribute('cx'),n.getAttribute('cy'),n.getAttribute('transform')]);
@@ -78,9 +79,23 @@ def check_replay_zoom(browser, url, output):
           return {count:zoom.length,matching:JSON.stringify(zoom)===JSON.stringify(live)};
         }""")
         assert cue_dots == {"count":6,"matching":True},cue_dots
-        expect(lens).to_be_hidden()
-        expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
-        expect(lens.locator("figcaption")).to_contain_text("Подход к лузе")
+        expect(contact).to_have_attribute("data-frozen","true",timeout=4500)
+        expect(contact.locator("figcaption")).to_contain_text("Резка 100% · Стоп-кадр")
+        frozen=contact.evaluate("""el=>({
+            time:Number(el.dataset.frameTime),
+            start:Number(el.dataset.replayTime),
+            poses:[...el.querySelectorAll('[data-ball]')].map(b=>b.getAttribute('transform'))
+        })""")
+        page.wait_for_function(
+            """t=>{const el=document.querySelector('#labContactLens');return el.dataset.frozen==='true'&&
+                Number(el.dataset.replayTime)>t+.05}""",arg=frozen["start"],timeout=2200)
+        assert contact.evaluate("""(el,f)=>Number(el.dataset.frameTime)===f.time&&JSON.stringify(f.poses)===
+            JSON.stringify([...el.querySelectorAll('[data-ball]')].map(b=>b.getAttribute('transform')))""",frozen)
+        expect(page.locator("#labMissReview")).to_be_hidden()
+        expect(page.locator("#labRailReplay")).to_be_hidden()
+        page.wait_for_function(
+            "window.shownPocketFrames.some(([kind,text])=>kind==='approach'&&text.includes('Подход к лузе'))",
+            timeout=8500)
         # A finished replay hides its transient pocket lens. Assert an actual
         # visible frame with the right caption, not the stale data-focus left on it.
         page.wait_for_function("""window.shownPocketFrames.some(([kind,text])=>
@@ -152,9 +167,17 @@ def check_replay_zoom(browser, url, output):
                     const mouth=lens.querySelector('[data-pocket-shape=TM]');
                     const balls=['cue','one'].map(k=>el.querySelector('#review-contact-'+k).transform.baseVal.getItem(0).matrix);
                     const a=contact.getBoundingClientRect(),b=lens.getBoundingClientRect();
+                    const shown=[...document.querySelectorAll('.labBoardWrap .labMissLens:not([hidden])')];
+                    const unrelated=['labMissReview','labLiveReplay','labRailReplay','labRailNotice']
+                       .some(id=>document.getElementById(id).getClientRects().length);
+                    const board=document.querySelector('#labTable');
+                    const clear=[...board.querySelectorAll('[data-ball]')].filter(n=>n.getClientRects().length).every(n=>{
+                        const r=n.getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
+                        return [a,b].every(box=>x<box.left||x>box.right||y<box.top||y>box.bottom);
+                    });
                     window.nearLensFrame={mouth:!!mouth,both:balls.every(ball=>ball.e>=vb.x&&ball.e<=vb.x+vb.width&&ball.f>=vb.y&&ball.f<=vb.y+vb.height),
                         synced:!contact.hidden&&contact.dataset.replayTime===lens.dataset.replayTime,
-                        fits:a.left>=0&&a.right<=b.left&&b.right<=innerWidth};
+                        fits:a.left>=0&&a.right<=b.left&&b.right<=innerWidth,two:shown.length===2&&!unrelated,clear};
                 }
             });
             [contact,lens].forEach(pane=>observe.observe(pane,{attributeFilter:['data-focus','hidden','data-replay-time']}));
@@ -164,7 +187,7 @@ def check_replay_zoom(browser, url, output):
         lens = page.locator("#labMissLens")
         page.wait_for_function("window.replayLensScenes.includes('jaw')", timeout=14000)
         frame=page.evaluate("window.nearLensFrame")
-        assert frame and frame["mouth"] and frame["both"] and frame["synced"] and frame["fits"], (frame,page.evaluate("window.replayLensScenes"))
+        assert frame and frame["mouth"] and frame["both"] and frame["synced"] and frame["fits"] and frame["two"] and frame["clear"], (frame,page.evaluate("window.replayLensScenes"))
         page.screenshot(path=output / "replay-near-pocket-lens.png")
         expect(lens).to_have_attribute("data-focus", "pocket", timeout=5000)
         expect(lens.locator("figcaption")).to_contain_text("Вход в лузу")
