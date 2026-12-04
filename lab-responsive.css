@@ -1289,3 +1289,37 @@ body.labImmersive #labPanel.labLandscape.labPhone:not([hidden]) .labGameBody{
  dominant-baseline:middle;text-anchor:middle;font:700 10.5px system-ui,sans-serif;
 }
 [data-training-series-tags] [data-training-role=target]{fill:#c4fbed}
+
+/* Windowed desktop: one simulator toolbar beneath site navigation. Keep the
+   actual controls in that row in tab order; fullscreen and touch keep theirs. */
+#labPanel .labWindowModeShort{display:none}
+@media(min-width:840px) and (pointer:fine){
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk>.labGameTop{display:none!important}
+ #labPanel.labWindowDesk>.labAimToolbar{
+  min-height:0!important;flex-wrap:nowrap!important;gap:4px;padding:3px 5px!important
+ }
+ #labPanel.labWindowDesk>.labAimToolbar>div:first-child{flex:1 1 4ch;overflow:hidden}
+ #labPanel.labWindowDesk>.labAimToolbar #labAimStatus{overflow:hidden;text-overflow:ellipsis}
+ #labPanel.labWindowDesk>.labAimToolbar>div:first-child>small{display:none}
+ #labPanel.labWindowDesk :is(.labAimToolbar>.labRealityModes,.labAimToolbar>.labSessionModes,.labAimToolbar>.labGameNav){
+  flex:0 0 auto;flex-wrap:nowrap;gap:3px;white-space:nowrap
+ }
+ #labPanel.labWindowDesk :is(.labAimToolbar>button,.labRealityModes>button,.labToolbarSession>button,.labGameNav>button){
+  flex:none;min-height:26px!important;padding:2px 6px!important;font-size:clamp(10px,1vw,12px)!important;
+  line-height:1.15!important;white-space:nowrap
+ }
+ #labPanel.labWindowDesk .labWindowModeShort{display:inline}
+ #labPanel.labWindowDesk .labWindowModeLong{display:none}
+ #labPanel.labWindowDesk .labGameNav>[data-lab-music] .labSoundTriggerLabel{display:none}
+ #labPanel.labWindowDesk .labGameNav>:is(#labLibrary,#labEditor,#labEngine,#labHistory,[data-theme-toggle],#labMenuToggle){display:none!important}
+ #labPanel.labWindowDesk #labSettingsToggle{display:inline-block}
+ #labPanel.labWindowDesk .labMobileMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}
+ #labPanel.labWindowDesk .labGameBottom>.labPullShot{order:0}
+ #labPanel.labWindowDesk .labGameBottom>.labMouseStrokePanel{order:1}
+ #labPanel.labWindowDesk .labGameBottom>.labMouseStrokePanel #labMouseStroke{height:clamp(52px,8.5dvh,76px)!important}
+}
+@media(min-width:840px) and (max-width:920px) and (pointer:fine){
+ #labPanel.labWindowDesk :is(.labAimToolbar>button,.labRealityModes>button,.labToolbarSession>button,.labGameNav>button){
+  padding-inline:4px!important
+ }
+}

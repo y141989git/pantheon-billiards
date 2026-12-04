@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {POCKET_ASSIST_SPAN,easePocketHeading,guidedPocketHeading,relevantPocketPots} from '../pocket-aim-assist.js';
+
+test('pocket detent progresses continuously, slows near the centre, and makes no snap outside it',()=>{
+ const span=POCKET_ASSIST_SPAN;
+ let old=-Infinity;
+ for(let i=-25;i<=25;i++){
+  const input=i*span/20,output=easePocketHeading(input,0);
+  assert.ok(output>old);old=output;
+  if(Math.abs(input)>=span||input===0)assert.ok(Math.abs(output-input)<1e-12);
+  else assert.ok(Math.abs(output)<Math.abs(input));
+ }
+ const center=Math.PI-.001;
+ const wrapped=easePocketHeading(-Math.PI+.001,center);
+ const delta=Math.atan2(Math.sin(wrapped-center),Math.cos(wrapped-center));
+ assert.ok(delta>0&&delta<.002,'wrap across ±π still eases around same center');
+});
+
+test('one verified anchor per pocket per gesture, with ordinary aim after leaving and after invalidating the setup',()=>{
+ const g={},p={key:'setup',heading:0,pocket:'TM'};
+ assert.equal(guidedPocketHeading(0,g,null,'setup'),0);
+ assert.equal(guidedPocketHeading(0,g,p,'setup'),0);
+ const moved=guidedPocketHeading(.006,g,{...p,heading:.004},'setup');
+ assert.equal(moved,easePocketHeading(.006,0));
+ assert.ok(Math.abs(guidedPocketHeading(.025,g,p,'setup')-.025)<1e-12);
+ assert.ok(Math.abs(guidedPocketHeading(.004,g,p,'other')-.004)<1e-12);
+ const second={...p,heading:.22,pocket:'TR'};
+ assert.equal(guidedPocketHeading(.22,g,second,'setup'),.22);
+ assert.equal(g.anchor.pocket,'TR');
+});
+
+test('only the cue and measured first object are tinted; secondary pot and guessed target cannot attract aim',()=>{
+ const pots=[{id:'three',pocket:'BL'},{id:'one',pocket:'BM'},{id:'cue',pocket:'TM'}];
+ assert.deepEqual([...relevantPocketPots(pots,'cue','one').keys()],['one','cue']);
+ assert.deepEqual([...relevantPocketPots(pots,'cue',null).keys()],['cue']);
+ assert.equal(relevantPocketPots(undefined,'cue','one').size,0);
+});

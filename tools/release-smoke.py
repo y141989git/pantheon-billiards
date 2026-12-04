@@ -20,6 +20,7 @@ from pocket_profiles_smoke import check_pocket_profiles
 from pocket_label_modes_smoke import check_pocket_label_modes
 from near_pocket_replay_smoke import check_near_pocket_replay
 from aim_preview_smoke import check_aim_preview
+from pocket_aim_assist_smoke import check_pocket_aim_assist
 from lab_favorite_shots_smoke import check_lab_favorite_shots
 from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
@@ -44,6 +45,7 @@ from game_training_smoke import check_game_training
 from training_pairs_smoke import check_training_pairs
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
+from window_desk_smoke import check_window_desk
 from fullscreen_release_travel_smoke import check_fullscreen_release_travel
 from phone_modes_smoke import check_phone_modes
 from ball_auto_aim_smoke import check_ball_auto_aim
@@ -82,12 +84,10 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                         height:b('.siteHeader').height,over:document.documentElement.scrollWidth>innerWidth};
             }""")
             assert max(header["rows"])-min(header["rows"])<=3 and header["height"]<54 and not header["over"], header
-            simulator=page.evaluate("""() => {
-                const r=s=>document.querySelector(s).getBoundingClientRect();
-                return {meta:r('.labGameMeta').top,body:r('.labGameMeta small').top,
-                        version:r('#labRelease').top,height:r('.labGameBrand').height,visible:r('.labGameMeta small').height};
-            }""")
-            assert simulator["visible"] and abs(simulator["version"]-simulator["body"])<5 and simulator["height"]<40, simulator
+            expect(page.locator("#labPanel")).to_have_class(re.compile(r"\blabWindowDesk\b"))
+            expect(page.locator(".labGameTop")).to_be_hidden()
+            expect(page.locator(".labAimToolbar > .labGameNav")).to_be_visible()
+            assert page.locator("#labRelease").text_content().removeprefix('v')==page.locator(".headerVersion").text_content()
             left=page.locator("#siteSidebarToggle")
             expect(left).to_have_attribute("aria-expanded","true")
             initial_x=page.locator("main").bounding_box()["x"]
@@ -230,7 +230,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             if page.locator(desktop).is_visible():
                 page.locator(desktop).click()
             else:
-                page.locator("#labMenuToggle").click()
+                page.locator("#labSettingsToggle:visible, #labMenuToggle:visible").click()
                 page.locator(compact).click()
 
         navigate("#labLibrary", "#labMenuLibrary")
@@ -1217,6 +1217,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_training_pairs(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_window_desk(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fullscreen_release_travel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_phone_modes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
@@ -1247,6 +1248,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_fine_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_near_pocket_replay(browser, f"http://127.0.0.1:{server.server_port}/")
     check_aim_preview(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_pocket_aim_assist(browser, f"http://127.0.0.1:{server.server_port}/")
     check_lab_favorite_shots(browser, f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()

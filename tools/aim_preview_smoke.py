@@ -45,6 +45,7 @@ def check_aim_preview(browser,url):
           return target || document.querySelector('#labRouteSequence').textContent.includes('Луза TM');
         }""",timeout=12000)
         expect(info).not_to_have_attribute("data-preview-reason","jaw")
+        expect(page.locator('#labTable [data-aim-assist-ball="cue"]')).to_have_attribute("data-aim-assist-pocket","TM",timeout=12000)
         assert page.locator("#labCut").evaluate("""el=>{
           el.value=-.47;el.dispatchEvent(new Event('input',{bubbles:true}));
           return !document.querySelector('#labRouteSequence').hasAttribute('data-preview-reason');
