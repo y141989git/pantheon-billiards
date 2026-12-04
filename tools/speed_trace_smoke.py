@@ -10,6 +10,7 @@ def check_speed_trace(browser, url):
         page.goto(url+"#lab")
         expect(page.locator("#labPanel")).to_be_visible()
         page.locator("#labReadyToggle").click()
+        page.locator('[data-ready-action="advanced"]').click()
         page.locator("#labStrongDraw45").click()
         page.locator("#labAnalysisToggle").evaluate("el=>el.click()")
         page.locator("#labStrike").click()

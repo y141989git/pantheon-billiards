@@ -122,6 +122,7 @@ def check_fixed_fullscreen_table(browser, url):
             essentials_fit("training")
             if tablet:
                 screen.locator("#labReadyToggle").tap()
+                screen.locator('[data-ready-action="advanced"]').tap()
                 drawer=screen.locator("#labReadyPositions")
                 expect(drawer).to_be_visible()
                 drawer.locator("#labReadyClose").tap()
@@ -135,6 +136,7 @@ def check_fixed_fullscreen_table(browser, url):
             if not touch:
                 ready=screen.locator("#labReadyToggle")
                 ready.click()
+                screen.locator('[data-ready-action="advanced"]').click()
                 drawer=screen.locator("#labReadyPositions")
                 expect(drawer).to_be_visible()
                 # A non-clipped part above the viewport of the lower console can receive pointer clicks.

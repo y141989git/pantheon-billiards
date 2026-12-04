@@ -44,6 +44,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root)) as se
             ("middle-angle", "Луза 2 (верхняя средняя)"),
         ]):
             click("#labReadyToggle")
+            click('[data-ready-action="advanced"]')
             expect(page.locator(".labLeftColumn #labStraightChoices button")).to_have_count(5)
             if not index:
                 page.screenshot(path=artifacts / f"straight-ready-{width}x{height}.png")

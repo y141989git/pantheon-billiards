@@ -48,7 +48,7 @@ def check_dark_contrast(browser, url):
 
             total = _surface(page, ".siteHeader", 4) + _surface(page, "#labPanel", 15)
             for button, panel in (
-                ("#labReadyToggle", "#labReadyPositions"),
+                ("#labReadyToggle", "#labReadyCatalog"),
                 ("#labMenuToggle", "#labExtras"),
                 ("#labClothToggle", "#labClothMenu"),
                 ("#labQuickKeys", "#labHotkeys"),

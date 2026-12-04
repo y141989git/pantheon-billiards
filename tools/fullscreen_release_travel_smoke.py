@@ -19,6 +19,7 @@ def check_fullscreen_release_travel(browser, url):
         assert close["x"] > 1250
         page.locator("#labFocusBar [data-reality=exact]").click()
         page.locator("#labReadyToggle").click()
+        page.locator('[data-ready-action="advanced"]').click()
         page.locator("#labStrongDraw45").click()
         page.locator("#labPower").evaluate("el => { el.value = '2.37'; el.dispatchEvent(new Event('input')); }")
         expect(page.locator("#labPullValue")).to_have_text("2,37 · 53%")

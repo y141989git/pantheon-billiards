@@ -9,6 +9,7 @@ def check_stop_shot_101(browser, url):
     try:
         page.goto(url + "#lab")
         page.locator("#labReadyToggle").click()
+        page.locator('[data-ready-action="advanced"]').click()
         page.locator("#labStopShot101").click()
         expect(page.locator("#labPower")).to_have_value("3.05")
         expect(page.locator("#labTarget")).to_have_value("ball6")

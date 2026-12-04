@@ -72,6 +72,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=ROOT)) as se
             assert all(geoms[x] for x in ("order","align","all","inside")) and geoms["width"]>105,(width,height,geoms)
             assert all(24<=x<=27 for x in geoms["arrows"]),geoms
             position.tap()
+            page.locator('[data-ready-action="advanced"]').tap()
             drawer=page.locator("#labReadyPositions")
             expect(drawer).to_be_visible()
             pop=drawer.bounding_box()

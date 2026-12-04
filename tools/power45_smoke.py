@@ -11,6 +11,7 @@ def check_power45(browser, url):
         page.goto(url+"#lab")
         expect(page.locator("#labPanel")).to_be_visible()
         page.locator("#labReadyToggle").click()
+        page.locator('[data-ready-action="advanced"]').click()
         page.locator("#labStrongDraw45").click()
         power = page.locator("#labPower")
         pull = page.locator("#labPull")

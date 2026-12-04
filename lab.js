@@ -1,7 +1,8 @@
+import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=1';
 import {createTrainingTray,mountTrainingTray,trayPairAvailable} from './training-tray.js?v=1';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=196';
+import {releases} from './history.js?v=197';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=186';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -851,7 +852,18 @@ $('labPanel').querySelector('.labGameBottom').addEventListener('scroll',updateDe
 $('labSettingsToggle').onclick=()=>togglePopup('labExtras');$('labExtrasClose').onclick=()=>closePopup('labExtras');
 $('labStrokeMenuButton').onclick=()=>togglePopup('labStrokeDetails');
 $('labStrokeDetailsClose').onclick=()=>{closePopup('labStrokeDetails');$('labStrokeMenuButton').focus({preventScroll:true});};
-$('labReadyToggle').onclick=()=>togglePopup('labReadyPositions');
+const readyCatalog=mountReadyCards($('labPanel'),$('labReadyToggle'),{
+ beforeOpen(){closeSettingsPopups();$('labAnchorClose').click();$('labExercisePicker').hidden=true;compactTools(false);},
+ config,style:()=>({cue:masterPaint('cue')==='burgundy'?'#992234':'#f5cd5b'}),
+ advanced:()=>togglePopup('labReadyPositions'),
+ advancedOpen:()=>!$('labReadyPositions').hidden,
+ hasSeries:()=>sessionType==='training'&&!!$('labTrainingTrayOpen'),
+ series:()=>{const summary=$('labTrainingTrayOpen');if(!summary)return;summary.parentElement.open=true;summary.scrollIntoView({block:'nearest'});summary.focus({preventScroll:true});},
+ exercises:()=>$('labExercises').click(),
+ focus:()=>svg.focus({preventScroll:true}),
+ insert:addReadyLayout
+});
+$('labReadyToggle').onclick=()=>readyCatalog.open();
 const straightButtons=Object.entries(STRAIGHT_SETUPS).map(([id,def])=>{
  const b=document.createElement('button');b.type='button';b.dataset.straightSetup=id;
  b.textContent=def.title;const where=document.createElement('small');where.textContent=def.where;b.append(where);
@@ -2910,6 +2922,39 @@ async function newPractice(kind){
  }catch(e){if(token===calcEpoch)$('labStatus').textContent=e.message;return;}
  if(!position.preset){$('labStatus').textContent='Не удалось подобрать прямой удар с этой точкой на битке. Попробуйте ещё раз.';return;}
  lastPracticeSignature=position.signature;loadPracticePosition(position,kind);
+}
+// Unlike the exact archive setups, catalog cards add a new drill to the
+// existing cloth. Resolve every position and ID before changing any UI state.
+function addReadyLayout(id){
+ if(!canPlaceBalls())return 'Добавление шаров доступно в тренировке и песочнице.';
+ if(world||strokeRun||strikeUndo||spaceCharge||replaying||demoRunning||seriesOriginal||tableStroke||mouseStroke.active())
+  return 'Дождитесь окончания удара и попробуйте снова.';
+ const s=planReadyInsertion(id,config(),inputLayout(),keys);
+ if(s.error==='shelf')return 'На полке не хватает свободных шаров. Уберите несколько шаров и попробуйте снова.';
+ if(s.error)return 'Расстановка не помещается: шары перекрывают позиции или линию удара. Текущий стол не изменён.';
+ historyCursor=shotHistory.length;replaceShotIndex=null;
+ stop();mode='free';source=null;sourceLayout=null;lastShot=lastResult=null;
+ goalPocket=s.pocket??null;goalTarget=null;goalKind=s.kind??'object';$('labPocketKind').value=goalKind;
+ pocketMode=fineOpen=false;selected=chosenBall=null;world=null;trace={};
+ layout={...layout,...Object.fromEntries(s.added.map(b=>[b.id,coords(b)]))};initial=structuredClone(layout);
+ if(s.preset){
+  const [shooter,target]=s.added;
+  goalTarget=target.id;chosenBall=target.id;
+  ({heading,side,vertical}=s.preset);
+  $('labCueElevation').value=0;$('labPower').value=s.preset.power;
+  // This is the existing French preset: the calibrated in-off is extremely
+  // sensitive to shaft deflection with the ball barely touching the cushion.
+  if(id.startsWith('french-'))$('labSquirt').value=0;
+  selects(shooter.id,target.id);cut=aimGeometry()?.offset??0;
+  $('labAngle').value=heading*180/Math.PI;$('labCut').value=cut;
+ }else if(!layout[$('labStriker').value]){selects(s.added[0].id,'');}
+ $('labAuthor').checked=false;
+ $('labSource').textContent='Готовая расстановка · '+s.title;
+ storageReady=true;freeState=null;resetPrediction();shelf();draw();saveFree();
+ $('labStatus').textContent=s.title+' · добавлено шаров: '+s.added.length+
+  (s.alternate?' · использована свободная позиция':'')+(id.startsWith('french-')?' · сброс кия: выкл.':'')+
+  (s.preset?'. Прицел выставлен, удар не выполнен.':'.');
+ return null;
 }
 function loadPracticePosition(position,kind,straight=false){
  const {preset,balls,target='one'}=position;

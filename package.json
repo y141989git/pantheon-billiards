@@ -1,10 +1,10 @@
 {
   "name": "pantheon-billiards",
-  "version": "0.196.0",
+  "version": "0.197.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test.js tools/straight-setups.test.mjs tools/equipment-physics.test.mjs tools/cue-equipment.test.mjs tools/cue-warmup.test.mjs tools/physics-benchmark.test.mjs tools/sidebar-layout.test.mjs tools/rail-telemetry.test.mjs tools/replay-zoom.test.mjs tools/settings-search.test.mjs tools/replay-preshot.test.mjs tools/user-hotkeys.test.mjs tools/pocket-profiles.test.mjs tools/pocket-gallery.test.mjs tools/masters-catalog.test.mjs tools/spin-effect.test.mjs tools/chak-chak.test.mjs tools/pocket-hanging.test.mjs tools/pocket-autofind.test.mjs tools/break-2615.test.mjs tools/personal-impact-bank.test.mjs tools/sandbox-throw.test.mjs tools/overhead-catalog.test.mjs tools/felt-palette.test.mjs tools/pocket-draw-position.test.mjs tools/ball-auto-aim.test.mjs tools/aim-preview-miss.test.mjs tools/lab-favorite-shots.test.mjs tools/lab-personal-music.test.mjs tools/cue-left-on-table.test.mjs tools/ball-animation.test.mjs tools/training-pairs.test.mjs tools/pocket-aim-assist.test.mjs tools/training-tray.test.mjs",
+    "test": "node --test test.js tools/straight-setups.test.mjs tools/equipment-physics.test.mjs tools/cue-equipment.test.mjs tools/cue-warmup.test.mjs tools/physics-benchmark.test.mjs tools/sidebar-layout.test.mjs tools/rail-telemetry.test.mjs tools/replay-zoom.test.mjs tools/settings-search.test.mjs tools/replay-preshot.test.mjs tools/user-hotkeys.test.mjs tools/pocket-profiles.test.mjs tools/pocket-gallery.test.mjs tools/masters-catalog.test.mjs tools/spin-effect.test.mjs tools/chak-chak.test.mjs tools/pocket-hanging.test.mjs tools/pocket-autofind.test.mjs tools/break-2615.test.mjs tools/personal-impact-bank.test.mjs tools/sandbox-throw.test.mjs tools/overhead-catalog.test.mjs tools/felt-palette.test.mjs tools/pocket-draw-position.test.mjs tools/ball-auto-aim.test.mjs tools/aim-preview-miss.test.mjs tools/lab-favorite-shots.test.mjs tools/lab-personal-music.test.mjs tools/cue-left-on-table.test.mjs tools/ball-animation.test.mjs tools/training-pairs.test.mjs tools/pocket-aim-assist.test.mjs tools/training-tray.test.mjs tools/ready-setups.test.mjs",
     "start": "python3 -m http.server 8080",
     "compare-equipment": "node tools/compare-ball-sets.mjs --check-deterministic",
     "accuracy": "node tools/physics-benchmark.mjs --strict --out physics-accuracy"

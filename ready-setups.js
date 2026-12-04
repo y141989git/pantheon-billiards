@@ -1,0 +1,154 @@
+import {cutAim,firstAimContact,pocketGeometry} from './physics-russian.js?v=184';
+import {straightSetup} from './straight-setups.js?v=155';
+import {frenchSpinPosition} from './french-spin.js?v=155';
+
+// Authored positions, not match measurements. Physical metres, from the cloth corner.
+const point=(x,y)=>({x,y});
+const pair=(p,q,heading,power,vertical=0,side=0,pocket=null,kind='object')=>
+ ({balls:[point(...p),point(...q)],preset:{heading,power,vertical,side},pocket,kind});
+const stops=[
+ [[1.75,.86],[1.75,.38],-Math.PI/2,1.9,-.19,0,'TM'],
+ [[1.75,.47],[1.75,1.25],Math.PI/2,2.4,-.22,0,'BM']
+];
+const halves=[
+ [[1.58635305,.49657268],[1.81406877,.30141653],-.5,1.5,'TM'],
+ [[1.61709064,1.28047847],[1.81359223,1.45102350],.5,1.3,'BM']
+];
+function half(c,id){
+ const [p,q,cut,power,pocket]=halves[id];
+ const heading=cutAim(p,q,c.radius,cut).angle;
+ return pair(p,q,heading,power,.37,0,pocket,'self');
+}
+function straight(c,id){
+ const s=straightSetup(id,c);
+ return {...s,kind:'object'};
+}
+function french(c,corner){
+ const s=frenchSpinPosition(c.ballSet,corner);
+ return {balls:s.layout,preset:{heading:s.angle,power:s.power,vertical:s.vertical,side:s.side},pocket:corner,kind:'self'};
+}
+const chaotic={balls:[[.46,.65],[.97,1.32],[1.59,.31],[2.18,1.08],[2.78,.44],[3.06,1.43]].map(([x,y])=>point(x,y))};
+const card=(id,title,copy,make,variant=null)=>({id,title,copy,make,variant});
+export const readyCards=Object.freeze([
+ card('exercises','Упражнения','Открыть библиотеку и выбрать упражнение',c=>straight(c,'middle-up')),
+ card('any-self','Любой свой','Одна из учебных пар для свояка',c=>half(c,0),'self'),
+ card('any-object','Любой чужой','Один из прямых ударов в лузу',c=>straight(c,'corner-left'),'object'),
+ card('scatter','Хаотичная позиция','Шесть шаров вразброс, без готового удара',()=>chaotic,'scatter'),
+ card('straight-middle','Прямой в середину','В лоб, без бокового винта',c=>straight(c,'middle-up')),
+ card('straight-corner','Прямой в угол','В лоб, цель — верхний левый угол',c=>straight(c,'corner-left')),
+ card('half-top','Свояк в полшара','Верхняя средняя, лёгкий накат',c=>half(c,0)),
+ card('half-bottom','Свояк в полшара · зеркально','Нижняя средняя, лёгкий накат',c=>half(c,1)),
+ card('stop-top','Клапштос · ближний','Короткий прямой удар в верхнюю среднюю',()=>pair(...stops[0])),
+ card('stop-bottom','Клапштос · дальний','Длиннее и сильнее, в нижнюю среднюю',()=>pair(...stops[1])),
+ card('french-left','Француз · левый борт','Два шара по короткому борту · накат с винтом · сброс кия выкл.',c=>french(c,'BL')),
+ card('french-right','Француз · правый борт','Зеркальный вариант · сброс кия выкл.',c=>french(c,'BR'))
+]);
+
+function mirror(s,c,fx,fy){
+ if(!fx&&!fy)return s;
+ const {width:w,height:h}=c;
+ const pocket=s.pocket?.split('').map(v=>({T:fy?'B':'T',B:fy?'T':'B',L:fx?'R':'L',R:fx?'L':'R',M:'M'}[v])).join('');
+ const a=s.preset?.heading;
+ return {...s,pocket,balls:s.balls.map(b=>point(fx?w-b.x:b.x,fy?h-b.y:b.y)),
+  preset:s.preset?{...s.preset,heading:Math.atan2((fy?-1:1)*Math.sin(a),(fx?-1:1)*Math.cos(a)),side:fx!==fy?-s.preset.side:s.preset.side}:null};
+}
+const segmentDistance=(b,p,q)=>{
+ const dx=q.x-p.x,dy=q.y-p.y;
+ const t=Math.max(0,Math.min(1,((b.x-p.x)*dx+(b.y-p.y)*dy)/(dx*dx+dy*dy||1)));
+ return Math.hypot(p.x+dx*t-b.x,p.y+dy*t-b.y);
+};
+const shuffle=(source,random)=>{
+ const list=source.slice();
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ return list;
+};
+export function planReadyInsertion(id,c,balls,keys,random=Math.random){
+ const def=readyCards.find(x=>x.id===id);
+ if(!def||id==='exercises')return {error:'unknown'};
+ const first=def.make(c);
+ const present=new Set(balls.map(b=>b.id));
+ const unused=keys.filter(k=>!present.has(k));
+ if(unused.length<first.balls.length)return {error:'shelf'};
+ const pockets=pocketGeometry(c),diameter=c.radius*2+.001;
+ const other=def.variant==='self'?[half(c,1)]:def.variant==='object'?['middle-up','middle-down','corner-right'].map(k=>straight(c,k)):[];
+ let choices=[first,...other].flatMap(s=>[[false,false],[true,false],[false,true],[true,true]].map(([x,y])=>mirror(s,c,x,y)));
+ if(def.variant==='scatter')choices=choices.flatMap(s=>[[0,0],[.19,0],[-.19,0],[0,.18],[0,-.18]].map(([dx,dy])=>({...s,balls:s.balls.map(b=>point(b.x+dx,b.y+dy))})));
+ if(def.variant==='self'||def.variant==='object')choices=shuffle(choices,random);
+ for(const s of choices){
+  if(!s.balls.every((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=c.radius&&p.x<=c.width-c.radius&&p.y>=c.radius&&p.y<=c.height-c.radius
+   &&pockets.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>q.m+c.radius)
+   &&balls.concat(s.balls.slice(0,i)).every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=diameter)))continue;
+  const added=s.balls.map((b,i)=>({...b,id:unused[i]}));
+  if(s.preset){
+   const all=Object.fromEntries([...balls,...added].map(b=>[b.id,[b.x,b.y]]));
+   const a=firstAimContact(all,added[0].id,s.preset.heading,c.radius);
+   if(a?.id!==added[1].id)continue;
+   const target=pockets.find(p=>p.id===s.pocket);
+   const from=s.kind==='self'?point(...a.ghost):added[1];
+   // Guard the intended lane against existing balls. Actual pot/roll still
+   // depend on current equipment, execution mode and subsequent collisions.
+   if(target&&balls.some(b=>segmentDistance(b,from,target)<diameter))continue;
+  }
+  return {...s,added,alternate:s!==first,title:def.title};
+ }
+ return {error:'space'};
+}
+
+const NS='http://www.w3.org/2000/svg';
+function art(tag,attributes){
+ const n=document.createElementNS(NS,tag);
+ for(const [k,v] of Object.entries(attributes))n.setAttribute(k,v);
+ return n;
+}
+export function readyPreview(scene,c,style={}){
+ const {width:w,height:h,radius:r}=c;
+ const svg=art('svg',{viewBox:`${-.12} ${-.12} ${w+.24} ${h+.24}`,'aria-hidden':'true',focusable:'false'});
+ svg.append(art('rect',{x:-.12,y:-.12,width:w+.24,height:h+.24,rx:.1,fill:'#51352c',stroke:'#9b784d','stroke-width':.025}),
+  art('rect',{x:0,y:0,width:w,height:h,fill:style.felt??'#278463'}));
+ for(const p of pocketGeometry(c))svg.append(art('circle',{cx:p.x,cy:p.y,r:p.m,fill:p.id===scene.pocket?'#dcefa3':'#0c1915'}));
+ for(const [i,p] of scene.balls.entries())svg.append(art('circle',{cx:p.x,cy:p.y,r,fill:i?'#fffdf2':style.cue??'#f5cd5b',stroke:'#18251b','stroke-width':.007}));
+ if(scene.preset){
+  const [b]=scene.balls,a=scene.preset.heading,p=distance=>point(b.x-distance*Math.cos(a),b.y-distance*Math.sin(a));
+  const x=p(r+.018),y=p(r+.40);
+  svg.append(art('line',{x1:x.x,y1:x.y,x2:y.x,y2:y.y,stroke:'#e8be80','stroke-width':.026,'stroke-linecap':'round'}));
+ }
+ return svg;
+}
+
+export function mountReadyCards(root,trigger,actions){
+ const dialog=document.createElement('dialog');dialog.id='labReadyCatalog';dialog.setAttribute('aria-labelledby','labReadyCatalogTitle');
+ dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Добавляют шары, не убирая текущие. Схемы показаны в масштабе.</p></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
+ root.append(dialog);
+ trigger.setAttribute('aria-haspopup','dialog');
+ trigger.setAttribute('aria-controls',dialog.id+' labReadyPositions');
+ const grid=dialog.querySelector('.labReadyGrid'),status=dialog.querySelector('[role=status]'),series=dialog.querySelector('[data-ready-action=series]');
+ function close(){if(dialog.open)dialog.close();}
+ function open(){
+  if(dialog.open)return;
+  actions.beforeOpen();
+  const c=actions.config(),style=actions.style?.();
+  series.hidden=!actions.hasSeries?.();
+  status.hidden=true;status.textContent='';
+  grid.replaceChildren(...readyCards.map(d=>{
+   const button=document.createElement('button');button.type='button';button.dataset.readyCard=d.id;
+   const title=document.createElement('strong'),copy=document.createElement('small');title.textContent=d.title;copy.textContent=d.copy;
+   button.append(readyPreview(d.make(c),c,style),title,copy);return button;
+  }));
+  trigger.setAttribute('aria-expanded','true');dialog.showModal();
+ }
+ dialog.querySelector('.labReadyCatalogClose').onclick=close;
+ dialog.addEventListener('close',()=>{if(!actions.advancedOpen?.())trigger.setAttribute('aria-expanded','false');});
+ dialog.addEventListener('click',e=>{
+  if(e.target===dialog){close();return;}
+  const action=e.target.closest('button')?.dataset;
+  if(!action)return;
+  if(action.readyAction){close();actions[action.readyAction]?.();return;}
+  if(action.readyCard==='exercises'){close();actions.exercises();return;}
+  if(!action.readyCard)return;
+  const error=actions.insert(action.readyCard);
+  if(!error){close();actions.focus();return;}
+  status.textContent=error;status.hidden=false;status.scrollIntoView({block:'nearest'});
+ });
+ dialog.addEventListener('keydown',e=>e.stopPropagation());
+ return {open,close};
+}

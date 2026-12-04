@@ -21,6 +21,7 @@ from pocket_label_modes_smoke import check_pocket_label_modes
 from near_pocket_replay_smoke import check_near_pocket_replay
 from aim_preview_smoke import check_aim_preview
 from pocket_aim_assist_smoke import check_pocket_aim_assist
+from ready_catalog_smoke import check_ready_catalog
 from lab_favorite_shots_smoke import check_lab_favorite_shots
 from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
@@ -410,6 +411,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.screenshot(path=output / f"{width}-table-landscape.png")
             expect(page.locator(".labLeftColumn #labReadyToggle")).to_be_visible()
             page.locator("#labReadyToggle").tap()
+            page.locator('[data-ready-action="advanced"]').tap()
             expect(page.locator(".labLeftColumn #labReadyPositions")).to_be_visible()
             expect(page.locator("#labReadyArchiveMobile #labPositionArchive")).to_be_visible()
             page.locator("#labReadyClose").tap()
@@ -636,6 +638,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.screenshot(path=output / f"{width}-side-view.png")
             for mode,potted,tip_mm in [("#labRandomObject","one","0.0"),("#labRandomSelf","cue","12.5")]:
                 page.locator("#labReadyToggle").click()
+                page.locator('[data-ready-action="advanced"]').click()
                 expect(page.locator(".labGameBottom #labReadyPositions")).to_be_visible()
                 page.locator(mode).click()
                 expect(page.locator("#labReadyPositions")).to_be_hidden()
@@ -1035,6 +1038,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("fill", "url(#lab-burgundy)")
         if width >= 1024:
             page.locator("#labReadyToggle").click()
+            page.locator('[data-ready-action="advanced"]').click()
             page.locator("#labPyramid").click()
             expect(page.locator("#lab-ball6 [data-surface] line")).to_have_count(2)
             expect(page.locator("#lab-ball9 [data-surface] line")).to_have_count(2)
@@ -1088,6 +1092,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(page.locator("#lab-cue circle[stroke]")).to_have_attribute("r",re.compile(r"^6[.]644"))
     expect(page.locator("#lab-cue")).to_have_attribute("transform",original_center)
     page.locator("#labReadyToggle").click()
+    page.locator('[data-ready-action="advanced"]').click()
     page.locator("#labPyramid").click()
     page.locator("#labSettingsToggle").click()
     switch.select_option("super-pro-67")
@@ -1152,6 +1157,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     expect(page.locator("#labPhotoPosition")).to_contain_text("Сделать фото расстановки")
     expect(page.locator("#labPositionArchive")).to_contain_text("Архив фото расстановок")
     page.locator("#labReadyToggle").click()
+    page.locator('[data-ready-action="advanced"]').click()
     expect(page.locator(".labLeftColumn #labReadyPositions")).to_be_visible()
     page.locator("#labFrenchDrill summary").click()
     page.locator("#labFrenchFollow").click()
@@ -1251,6 +1257,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_near_pocket_replay(browser, f"http://127.0.0.1:{server.server_port}/")
     check_aim_preview(browser, f"http://127.0.0.1:{server.server_port}/")
     check_pocket_aim_assist(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_ready_catalog(browser, f"http://127.0.0.1:{server.server_port}/")
     check_lab_favorite_shots(browser, f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()
