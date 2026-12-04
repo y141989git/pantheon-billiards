@@ -1,4 +1,4 @@
-import {releases} from './history.js?v=189';
+import {releases} from './history.js?v=190';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=186';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -10,7 +10,7 @@ import {detectChakChak,mountChakWarning} from './chak-chak.js?v=170';
 import {mountPocketGallery} from './pocket-gallery.js?v=155';
 import {DEFAULT_POCKET_PROFILE,POCKET_PROFILE_STORAGE,getPocketProfile,normalizePocketProfile,pocketProfileParams} from './pocket-profiles.js?v=146';
 import {mountUserHotkeys} from './user-hotkeys.js?v=184';
-import {mountSettingsSearch,scrollToSetting} from './settings-search.js?v=139';
+import {mountSettingsSearch,scrollToSetting} from './settings-search.js?v=190';
 import {applySettingTips} from './settings-tips.js?v=188';
 import {emptyBallSpot,clothLaunchMark} from './table-session.js?v=127';
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw} from './table-stroke.js?v=126';
@@ -737,7 +737,7 @@ function positionDeskControlPopup(id){
  popup.style.setProperty('--lab-popup-top',clamp(above?trigger.top-height-6:trigger.bottom+6,8,Math.max(8,innerHeight-height-8))+'px');
 }
 function updateDeskControlPopups(){for(const id of ['labReadyPositions','labStrokeDetails'])positionDeskControlPopup(id);}
-function togglePopup(id){const open=$(id).hidden;closeSettingsPopups();if(open){$('labAnchorClose').click();$('labExercisePicker').hidden=true;compactTools(false);$(id).hidden=false;for(const key of popupTriggers[id])$(key).setAttribute('aria-expanded','true');if(id==='labReadyPositions'||id==='labStrokeDetails')positionDeskControlPopup(id);}}
+function togglePopup(id){const open=$(id).hidden;closeSettingsPopups();if(open){$('labAnchorClose').click();$('labExercisePicker').hidden=true;compactTools(false);$(id).hidden=false;if(id==='labExtras'&&matchMedia('(any-pointer:fine)').matches)focusSettings($(id));for(const key of popupTriggers[id])$(key).setAttribute('aria-expanded','true');if(id==='labReadyPositions'||id==='labStrokeDetails')positionDeskControlPopup(id);}}
 $('labPanel').querySelector('.labGameBottom').addEventListener('scroll',updateDeskControlPopups,{passive:true});
 $('labSettingsToggle').onclick=()=>togglePopup('labExtras');$('labExtrasClose').onclick=()=>closePopup('labExtras');
 $('labStrokeMenuButton').onclick=()=>togglePopup('labStrokeDetails');
@@ -900,6 +900,7 @@ deskMenuOpen.onclick=()=>{
  $('labFocusVersion').textContent='Версия '+$('labRelease').textContent.replace(/^v/,'');
  syncDeskMenuActions();
  deskMenu.showModal();
+ focusSettings(deskMenu);
 };
 $('labFocusMenuClose').onclick=closeDeskMenu;
 $('labFocusExit').onclick=()=>exitImmersive();
@@ -911,7 +912,7 @@ deskMenu.addEventListener('click',e=>{
  target?.click();
 });
 document.addEventListener('keydown',e=>{if(!deskMenu.open)return;if(e.target.closest?.('.labSearchControl')&&e.key!=='Escape')return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();closeDeskMenu();}},true);
-mountSettingsSearch([$('labExtras'),deskMenu],(target,host)=>{
+const focusSettings=mountSettingsSearch([$('labExtras'),deskMenu],(target,host)=>{
  if(host===deskMenu)closeDeskMenu();
  const box=target.closest('#labExtras,#labClothMenu,#labStrokeDetails');
  if(box){
@@ -2110,11 +2111,11 @@ function spaceForStroke(e){
  if(document.querySelector('dialog[open]'))return false;
  // Space inside text entry must remain a character, not launch a shot.
  const textEntry='textarea,select,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=password],input[type=tel],[contenteditable]:not([contenteditable=false])';
- return !e.target?.closest?.(textEntry+', [data-lab-music], #labRailReplay');
+ return !e.target?.closest?.(textEntry+', .labSearchControl, [data-lab-music], #labRailReplay');
 }
 document.addEventListener('keydown',e=>{
  if(e.code!=='MetaLeft'&&cueLiftTap)cueLiftTap=false;
- if(e.repeat||e.isComposing||!canLiftTableCue()||document.querySelector('dialog[open]'))return;
+ if(e.repeat||e.isComposing||e.target?.closest?.('.labSearchControl')||!canLiftTableCue()||document.querySelector('dialog[open]'))return;
  if(e.code==='MetaLeft'&&userHotkeys?.matches('labLiftCue',e)&&!e.altKey&&!e.ctrlKey&&!e.shiftKey){
   cueLiftTap=true;return; // preserve Command+letter, including copy
  }

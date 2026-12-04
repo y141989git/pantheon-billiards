@@ -1247,3 +1247,8 @@ body.labImmersive #labPanel.labLandscape.labPhone:not([hidden]) .labGameBody{
  margin-inline:0!important;padding-inline:0!important;box-sizing:border-box;min-inline-size:0;
 }
 #labPanel.labLandscape.labPhone #labGameTools{overflow-anchor:none}
+
+/* Search keeps navigation and in-place checkbox actions separate. */
+#labPanel .labSearchControl .labSearchSwitch{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px;align-items:stretch}
+#labPanel .labSearchControl button.labSearchQuick{justify-content:center;min-width:3.6em;font-weight:700;color:var(--text);background:var(--surface-fff,#fff)}
+#labPanel .labSearchControl button.labSearchQuick[aria-pressed=true]:not(:disabled){background:#156653;border-color:#65c1a3;color:#fff}

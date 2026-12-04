@@ -18,7 +18,7 @@ const SOURCES=[
  ['#labAnalysis','Лаборатория удара'],['#labPocketLab','Лаборатория луз'],['#labRisk','Риск удара'],
  ['.labAimToolbar [data-reality]','Режим игры']
 ];
-const aliases={labReplayZoom:'замедленный повтор приближение увеличение камера касание',labMatchProfile:'видео матч физика коэффициенты',labRoll:'раскатка пробег остановка',labRail:'отскок резина отражение',labCueElevation:'поднять наклон массэ',labSquirt:'сброс боковой винт'};
+const aliases={labCueOnCloth:'оставить кий сукно поднять левый command команд тренировка игра',labReplayZoom:'замедленный повтор приближение увеличение камера касание',labMatchProfile:'видео матч физика коэффициенты',labRoll:'раскатка пробег остановка',labRail:'отскок резина отражение',labCueElevation:'поднять наклон массэ',labSquirt:'сброс боковой винт'};
 const isSetting='label,input:not([type=hidden]),select,summary,button';
 const ignored='.labMobileMenu, .labExtrasHead, #labMobileQuickActions, .labSearchControl, .labLegacyTip';
 const tidy=value=>String(value??'').replace(/\s+/g,' ').trim();
@@ -64,17 +64,23 @@ function catalog(){
 }
 
 export function mountSettingsSearch(hosts,reveal){
+ const fields=new Map();
  for(const host of hosts){
   const scope=document.createElement('section'),label=document.createElement('label'),input=document.createElement('input');
   const status=document.createElement('small'),results=document.createElement('ul');
   scope.className='labSearchControl';label.textContent='Поиск по настройкам';
   input.type='search';input.placeholder='Например: скоростной режим, сукно';
   input.autocomplete='off';input.spellcheck=false;label.append(input);
+  fields.set(host,input);
+  if(host.tagName==='DIALOG')input.autofocus=true;
   status.setAttribute('role','status');status.hidden=results.hidden=true;
   results.setAttribute('aria-label','Найденные настройки');
   scope.append(label,status,results);host.firstElementChild.after(scope);
+  const availability=new MutationObserver(records=>records.forEach(({target})=>quickStates.get(target)?.()));
+  const quickStates=new Map();
   const clear=()=>{input.value='';render();};
   function render(){
+   availability.disconnect();quickStates.clear();
    if(!input.value.trim()){status.hidden=results.hidden=true;results.replaceChildren();return;}
    const hits=findSettings(catalog(),input.value);
    status.hidden=false;results.hidden=!hits.length;
@@ -84,14 +90,32 @@ export function mountSettingsSearch(hosts,reveal){
     button.type='button';button.title='Перейти к настройке · Нет отдельной горячей клавиши';
     strong.textContent=match.title;small.textContent=match.section;button.append(strong,small);li.append(button);
     button.addEventListener('click',()=>{reveal(match.target,host);clear();});
+    const control=match.target;
+    if(control.matches('input[type=checkbox]')){
+     const quick=document.createElement('button');
+     quick.type='button';quick.className='labSearchQuick';
+     quick.setAttribute('aria-label','Переключить: '+match.title);
+     const sync=()=>{
+      quick.disabled=control.matches(':disabled');
+      quick.setAttribute('aria-pressed',String(control.checked));
+      quick.textContent=control.checked?'Вкл':'Выкл';
+      quick.title=quick.disabled?'Недоступно сейчас':control.checked?'Выключить':'Включить';
+     };
+     quick.onclick=()=>{if(!control.matches(':disabled'))control.click();sync();};
+     sync();li.className='labSearchSwitch';li.append(quick);
+     quickStates.set(control,sync);availability.observe(control,{attributes:true,attributeFilter:['disabled']});
+    }
     return li;
    }));
   }
   input.addEventListener('input',render);
+  scope.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&results.firstElementChild){e.preventDefault();results.querySelector('button').click();}});
   new MutationObserver(()=>{if(host.hidden||host.tagName==='DIALOG'&&!host.open)clear();})
    .observe(host,{attributes:true,attributeFilter:['hidden','open']});
+  host.addEventListener('focusin',()=>{for(const sync of quickStates.values())sync();});
  }
+ return host=>fields.get(host)?.focus({preventScroll:true});
 }
 
 export function scrollToSetting(target){
