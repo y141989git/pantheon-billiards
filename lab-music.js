@@ -1,3 +1,5 @@
+import {createPersonalMusicBank,isPersonalTrack,personalMusicAccept} from './lab-personal-music.js';
+
 const tracks = Object.freeze([
   {id:'bar', title:'Бильярд в баре', file:'after-the-break-lofi.mp3'},
   {id:'beach', title:'Бильярд на пляже', file:'billiards-beach-lofi.mp3'},
@@ -11,8 +13,9 @@ const effects = Object.freeze([
   ['pocket','Луза: обычное падение']
 ]);
 const storageKey = 'onbill-lab-audio-v1';
+const personalTrackKey = 'onbill-lab-personal-track-v1';
 const asset = file => new URL('./assets/'+file,import.meta.url).href;
-const applauseFile = 'pocket-applause.mp3';
+const applauseFile = 'pocket-snaps.mp3';
 const playLabels = {
   paused: ['▶︎','Включить музыку','Включить'],
   loading: ['…','Отменить загрузку музыки','Отменить'],
@@ -30,7 +33,12 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     if(saved && Number.isFinite(saved.volume))settings.volume=Math.round(Math.max(0,Math.min(100,saved.volume)));
     if(saved?.applause===true)settings.applause=true;
   }catch(_){}
-  let music, applause, state='paused', request=0, opener=null, localEffects=true;
+  let personalTrack=null;
+  try{const id=win.localStorage.getItem(personalTrackKey);if(isPersonalTrack(id))personalTrack=id;}catch(_){}
+  let music, musicObjectUrl, applause, state='paused', request=0, opener=null, localEffects=true;
+  let personalTracks=[], bankBusy=false, bankLoaded=false, personalSelectionEdited=false;
+  let indexedDb=null;try{indexedDb=win.indexedDB;}catch(_){}
+  const bank=createPersonalMusicBank(indexedDb);
   const dialog=doc.createElement('dialog');
   dialog.id='labSoundPanel';
   dialog.className='labSoundPanel';
@@ -45,23 +53,33 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
         <h3 id="labSoundPlayerTitle">Музыка</h3>
         <div class="labSoundPlayRow">
           <button type="button" id="labMusicPlay" aria-label="Включить музыку"><span aria-hidden="true">▶︎</span><span>Включить</span></button>
-          <label for="labMusicTrack">Трек<select id="labMusicTrack">${tracks.map(track=>`<option value="${track.id}">${track.title}</option>`).join('')}</select></label>
+          <label for="labMusicTrack">Трек<select id="labMusicTrack"><optgroup label="OnBill">${tracks.map(track=>`<option value="${track.id}">${track.title}</option>`).join('')}</optgroup><optgroup id="labPersonalTrackChoices" label="Моя музыка" hidden></optgroup></select></label>
         </div>
         <label class="labSoundVolume" for="labMusicVolume">
           <span>Громкость музыки</span><output id="labMusicVolumeValue" for="labMusicVolume"></output>
           <input type="range" id="labMusicVolume" min="0" max="100" step="1">
         </label>
         <p id="labSoundPlaybackStatus" class="labSoundPlaybackStatus" role="status" hidden></p>
+        <p class="labSoundHint labMusicQueueHint">Встроенные треки идут по кругу. Свой выбранный трек повторяется.</p>
+        <details class="labPersonalMusic">
+          <summary>Моя музыка</summary>
+          <p id="labPersonalMusicHelp" class="labSoundHint">Копии файлов хранятся только в этом браузере. На сервер не отправляются. Очистка данных сайта удалит эти копии. До 20 треков, 30 МБ на файл, 120 МБ всего.</p>
+          <label for="labPersonalMusicFiles">Добавить музыкальные файлы</label>
+          <input id="labPersonalMusicFiles" type="file" accept="${personalMusicAccept}" multiple aria-describedby="labPersonalMusicHelp">
+          <p id="labPersonalMusicStatus" role="status" aria-live="polite"></p>
+          <ul id="labPersonalMusicList" aria-label="Мои файлы"></ul>
+        </details>
       </section>
       <section class="labSoundEffects" aria-labelledby="labSoundEffectsTitle">
         <h3 id="labSoundEffectsTitle">Звуки стола</h3>
         <div class="labSoundOptions">
           <label for="labSoundEffectsEnabled"><input type="checkbox" id="labSoundEffectsEnabled"> Эффекты игры</label>
-          <label for="labSoundApplause"><input type="checkbox" id="labSoundApplause" aria-describedby="labSoundApplauseHelp"> Аплодисменты при удачном ударе</label>
+          <label for="labSoundApplause"><input type="checkbox" id="labSoundApplause" aria-describedby="labSoundApplauseHelp"> Щелчки пальцами после забития</label>
         </div>
-        <p id="labSoundApplauseHelp" class="labSoundHint">Для аплодисментов должны быть включены эффекты игры.</p>
+        <p id="labSoundApplauseHelp" class="labSoundHint">Для щелчков после забития должны быть включены эффекты игры.</p>
         <div class="labSoundPreviews" aria-label="Прослушать эффекты">
           ${effects.map(([id,text])=>`<button type="button" data-lab-sound-preview="${id}" aria-label="Прослушать: ${text}" title="Прослушать: ${text}"><span aria-hidden="true">▶︎</span> ${text}</button>`).join('')}
+          <button type="button" id="labSoundSnapPreview" aria-label="Прослушать щелчки пальцами"><span aria-hidden="true">▶︎</span> Щелчки пальцами</button>
         </div>
       </section>
       <div class="labSoundExtras" hidden></div>
@@ -70,6 +88,10 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
   const closeButton=dialog.querySelector('.labSoundClose');
   const player=dialog.querySelector('#labMusicPlay');
   const trackSelect=dialog.querySelector('#labMusicTrack');
+  const personalChoices=dialog.querySelector('#labPersonalTrackChoices');
+  const personalFiles=dialog.querySelector('#labPersonalMusicFiles');
+  const personalStatus=dialog.querySelector('#labPersonalMusicStatus');
+  const personalList=dialog.querySelector('#labPersonalMusicList');
   const volume=dialog.querySelector('#labMusicVolume');
   const volumeValue=dialog.querySelector('#labMusicVolumeValue');
   const status=dialog.querySelector('#labSoundPlaybackStatus');
@@ -118,30 +140,124 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     applause.remove();
     applause=null;
   }
+  function destroyMusic(){
+    const audio=music;music=null;
+    if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio.remove();}
+    if(musicObjectUrl)win.URL.revokeObjectURL(musicObjectUrl);
+    musicObjectUrl=null;
+  }
+  function selectedTrack(){
+    return personalTracks.find(track=>track.id===personalTrack)??tracks.find(track=>track.id===settings.track)??tracks[0];
+  }
+  function selectTrack(id,resume=state==='playing'||state==='loading'){
+    if(isPersonalTrack(id)){
+      if(!personalTracks.some(track=>track.id===id))return;
+      personalTrack=id;
+    }else{
+      if(!tracks.some(track=>track.id===id))return;
+      personalTrack=null;settings.track=id;
+    }
+    personalSelectionEdited=true;
+    try{if(personalTrack)win.localStorage.setItem(personalTrackKey,personalTrack);else win.localStorage.removeItem(personalTrackKey);}catch(_){}
+    trackSelect.value=id;player.disabled=false;
+    saveSettings();
+    if(resume)play();
+    else {++request;destroyMusic();render('paused');}
+  }
+  function personalNotice(message){personalStatus.textContent=message;}
+  function emptyMessage(){return personalTracks.length?'Треков в этом браузере: '+personalTracks.length+'.':'Своих треков пока нет.';}
+  function drawPersonal(){
+    const opt=track=>{const el=doc.createElement('option');el.value=track.id;el.textContent=track.title;return el;};
+    personalChoices.replaceChildren(...personalTracks.map(opt));
+    personalChoices.hidden=!personalTracks.length;
+    trackSelect.value=selectedTrack().id;
+    const listed=personalTracks.map(track=>{
+      const row=doc.createElement('li'), name=doc.createElement('span'), remove=doc.createElement('button');
+      name.textContent=track.title;name.title=track.title;
+      remove.type='button';remove.textContent='Удалить';remove.disabled=bankBusy;
+      remove.setAttribute('aria-label','Удалить трек: '+track.title);
+      remove.title='Убрать копию из OnBill, не удаляя оригинал';
+      remove.addEventListener('click',()=>removePersonal(track));
+      row.append(name,remove);
+      return row;
+    });
+    personalList.replaceChildren(...listed);
+    personalFiles.disabled=bankBusy||!bankLoaded;
+    player.disabled=!bankLoaded&&isPersonalTrack(personalTrack)&&!personalSelectionEdited;
+  }
+  async function loadPersonal(){
+    try{
+      const latest=await bank.list();
+      if(personalSelectionEdited)personalTrack=personalTracks.find(track=>track.id===personalTrack)?.id??null;
+      personalTracks=latest;bankLoaded=true;
+      if(personalTrack&&!personalTracks.some(track=>track.id===personalTrack)){
+        personalTrack=null;try{win.localStorage.removeItem(personalTrackKey);}catch(_){}
+      }
+      drawPersonal();personalNotice(emptyMessage());
+    }catch(_){
+      personalSelectionEdited=true;personalTrack=null;drawPersonal();
+      personalNotice('Браузер не разрешил хранить свои треки. Встроенная музыка работает.');
+    }
+  }
+  async function removePersonal(track){
+    if(bankBusy)return;
+    bankBusy=true;drawPersonal();
+    try{
+      await bank.remove(track.id);
+      personalTracks=personalTracks.filter(t=>t.id!==track.id);
+      if(personalTrack===track.id)selectTrack(settings.track,false);
+      personalNotice('Копия удалена. Исходный файл не изменён.');
+    }catch(_){personalNotice('Не удалось удалить копию.');}
+    finally{bankBusy=false;drawPersonal();}
+  }
+  async function importPersonal(){
+    if(bankBusy)return;
+    const files=[...personalFiles.files];personalFiles.value='';
+    if(!files.length)return;
+    bankBusy=true;drawPersonal();personalNotice('Сохраняю файлы в этом браузере…');
+    try{
+      const {added,errors}=await bank.add(files);
+      personalTracks=await bank.list();
+      const parts=[added.length?'Добавлено: '+added.length+'.':''];
+      if(errors.duplicate)parts.push('Уже были в списке: '+errors.duplicate+'.');
+      if(errors.format)parts.push('Неподдерживаемый формат: '+errors.format+'.');
+      if(errors.size)parts.push('Больше 30 МБ: '+errors.size+'.');
+      if(errors.limit)parts.push('Не поместились в лимит: '+errors.limit+'.');
+      personalNotice(parts.filter(Boolean).join(' ')||emptyMessage());
+    }catch(_){personalNotice('Не удалось сохранить файлы. Проверьте свободное место и доступ к хранилищу браузера.');}
+    finally{bankBusy=false;drawPersonal();}
+  }
   function makeMusic(track){
     const audio=doc.createElement('audio');
     audio.dataset.labSoundtrack='';
-    audio.loop=true;
+    audio.loop=isPersonalTrack(track.id);
+    audio.dataset.musicTrackId=track.id;
     audio.preload='none';
     audio.hidden=true;
     audio.volume=settings.volume/100;
-    audio.src=asset(track.file);
+    if(track.audio)musicObjectUrl=win.URL.createObjectURL(track.audio);
+    audio.src=musicObjectUrl??(asset(track.file)+'?v=181');
     audio.addEventListener('error',()=>{
       if(audio===music && (state==='playing'||state==='loading'))failed(request);
     });
     audio.addEventListener('pause',()=>{
-      if(audio===music && audio.paused && state==='playing')pause();
+      if(audio===music && audio.paused && !audio.ended && state==='playing')pause();
+    });
+    audio.addEventListener('ended',()=>{
+      if(audio!==music||state!=='playing'||panel.hidden||isPersonalTrack(track.id))return;
+      const i=tracks.findIndex(item=>item.id===track.id);
+      selectTrack(tracks[(i+1)%tracks.length].id,true);
     });
     panel.append(audio);
     return audio;
   }
   function play(){
     if(panel.hidden)return;
-    const track=tracks.find(item=>item.id===settings.track)??tracks[0];
+    const track=selectedTrack();
+    if(player.disabled)return;
     const current=++request;
-    if(!music || music.src!==asset(track.file) || music.error){
-      music?.pause();
-      music?.remove();
+    if(!music||music.dataset.musicTrackId!==track.id||music.error){
+      destroyMusic();
       music=makeMusic(track);
     }
     const audio=music;
@@ -152,9 +268,9 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
       },()=>failed(current));
     }catch(_){failed(current);}
   }
-  function applaud(){
-    if(panel.hidden || !settings.applause || (getEffects ? !getEffects() : !localEffects))return false;
-    if(applause && !applause.paused && !applause.ended)return false;
+  function applaud(preview=false){
+    if(panel.hidden||(!preview&&(!settings.applause||(getEffects?!getEffects():!localEffects))))return false;
+    if(!preview&&applause&&!applause.paused&&!applause.ended)return false;
     stopApplause();
     const audio=doc.createElement('audio');
     audio.hidden=true;
@@ -209,20 +325,8 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
   // activation keys to document-level gameplay handlers.
   for(const keyEvent of ['keydown','keyup'])dialog.addEventListener(keyEvent,event=>event.stopPropagation());
   player.addEventListener('click',()=>state==='playing'||state==='loading'?pause(true):play());
-  trackSelect.addEventListener('change',()=>{
-    if(!tracks.some(track=>track.id===trackSelect.value))return;
-    const resume=state==='playing'||state==='loading';
-    settings.track=trackSelect.value;
-    saveSettings();
-    if(resume)play();
-    else {
-      ++request;
-      music?.pause();
-      music?.remove();
-      music=null;
-      render('paused');
-    }
-  });
+  trackSelect.addEventListener('change',()=>selectTrack(trackSelect.value));
+  personalFiles.addEventListener('change',importPersonal);
   volume.addEventListener('input',()=>{
     settings.volume=volume.valueAsNumber;
     syncVolume();
@@ -233,6 +337,7 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     else localEffects=effectsToggle.checked;
     syncOptions();
   });
+  dialog.querySelector('#labSoundSnapPreview').addEventListener('click',()=>applaud(true));
   applauseToggle.addEventListener('change',()=>{
     settings.applause=applauseToggle.checked;
     if(!settings.applause)stopApplause();
@@ -250,10 +355,11 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     stopApplause();
   }
   new win.MutationObserver(()=>{if(panel.hidden)leave();}).observe(panel,{attributes:true,attributeFilter:['hidden']});
-  win.addEventListener('pagehide',leave);
+  win.addEventListener('pagehide',()=>{leave();destroyMusic();});
   syncVolume();
   syncOptions();
   render('paused');
   appendExtras(extras);
+  drawPersonal();personalNotice('Проверяю локальное хранилище…');void loadPersonal();
   return {applaud,close,open,appendExtras};
 }

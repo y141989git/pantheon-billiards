@@ -212,3 +212,21 @@
 .labSoundExtras a { color: var(--lab-sound-accent); }
 
 #labPanel #labSound:not([data-mobile-label]){display:none!important}
+
+.labSoundPanel .labMusicQueueHint{margin:.35rem 0 0}
+.labSoundPanel .labPersonalMusic{
+  margin-top:.5rem;padding-top:.45rem;border-block-start:1px solid var(--lab-sound-line);
+}
+.labSoundPanel .labPersonalMusic summary{cursor:pointer;font-weight:700}
+.labSoundPanel .labPersonalMusic>label{display:block;font-weight:650;margin-block:.38rem .25rem}
+.labSoundPanel .labPersonalMusic :is(input[type=file],ul){inline-size:100%;min-inline-size:0;box-sizing:border-box}
+.labSoundPanel .labPersonalMusic input[type=file]{font:inherit;color:var(--lab-sound-text)}
+.labSoundPanel #labPersonalMusicStatus{margin:.38rem 0;font-size:.81em}
+.labSoundPanel #labPersonalMusicList:not(:empty){display:grid;gap:4px;padding:0;margin:.35rem 0 0;list-style:none}
+.labSoundPanel #labPersonalMusicList:empty{display:none}
+.labSoundPanel #labPersonalMusicList>li{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;padding:.2rem .3rem;
+ border:1px solid var(--lab-sound-line);border-radius:7px;min-inline-size:0;
+}
+.labSoundPanel #labPersonalMusicList>li span{overflow-wrap:anywhere;min-inline-size:0}
+.labSoundPanel #labPersonalMusicList>li button{flex:none;padding:.2rem .45rem}

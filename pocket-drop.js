@@ -35,6 +35,11 @@ export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034,visualGeo
  const timeScale=clamp(1/Math.max(.1,rate),1,5),from=coords(event),d=(event.x-p.x)*p.nx+(event.y-p.y)*p.ny,t=(event.x-p.x)*p.tx+(event.y-p.y)*p.ty;
  const iron=!!event.iron,back=Math.max(.012,p.depth-radius),depth=clamp(d,.012,back);
  const speed=Number.isFinite(event.entrySpeed)?Math.max(0,event.entrySpeed):0;
+ // Use the surface velocities at capture, before the physical world zeros
+ // them. q stays untouched in the solver; only the falling mesh rotates.
+ const v=event.before?.[event.ids?.[0]],safe=n=>Number.isFinite(n)?n:0;
+ const spin={vector:[-safe(v?.ry)/radius,safe(v?.rx)/radius,safe(v?.wz??event.entrySpin)/radius],timeScale};
+
  const lateral=clamp(t*.65,-.007,.007);
  if(iron){
   // The physical engine already crossed the throat and captured at its rear plane.
@@ -46,7 +51,7 @@ export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034,visualGeo
   const recoil=clamp(.004+speed*.0015,.005,.009)*units;
   const settle=offset(wall,[p.nx,p.ny],-recoil);
   const hold=42*timeScale,fall=145*timeScale;
-  return {start:now,duration:travel+hold+fall,travel,hold,fall,from,wall,settle,pocket:p.id,iron};
+  return {start:now,duration:travel+hold+fall,travel,hold,fall,from,wall,settle,pocket:p.id,iron,spin};
  }
  // A disk with its center .265 radii over the lip has about 2/3 of
  // its area beyond the opening. This is purely visual: only a physics
@@ -58,7 +63,7 @@ export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034,visualGeo
  const settledDepth=Math.max(sinkAt,Math.min(back,Math.max(depth+.012,radius*.92)));
  const settle=towardBowl(settledDepth,lateral);
  const fall=(210+35/(1+speed*3))*timeScale;
- return {start:now,duration:travel+fall,travel,hold:0,fall,from,wall,settle,pocket:p.id,iron};
+ return {start:now,duration:travel+fall,travel,hold:0,fall,from,wall,settle,pocket:p.id,iron,spin};
 }
 
 export function pocketDropFrame(d,now){
@@ -73,4 +78,18 @@ export function pocketDropFrame(d,now){
  }
  const u=clamp((elapsed-d.travel-d.hold)/d.fall,0,1),z=u*u*(3-2*u),ease=1-(1-u)**2;
  return {point:mix(d.wall,d.settle,d.iron?.38+.62*ease:ease),scale:1-.86*z,shade:d.iron?.045+.765*z:.78*z,opacity:1-z,clip:false,phase:'sink'};
+}
+
+// Closed form makes both cameras sample the same orientation even when frames
+// are skipped. The short damped tail is presentation, not new contact physics.
+export function pocketDropOrientation(d,now,q){
+ const v=d?.spin?.vector,len=v?Math.hypot(...v):0;
+ if(!q||!Number.isFinite(len)||len<1e-8)return q;
+ const seconds=Math.max(0,Math.min(now-d.start,d.duration))/d.spin.timeScale/1000;
+ if(!seconds)return q;
+ const before=d.iron?d.travel/d.spin.timeScale/1000:0;
+ const approach=Math.min(seconds,before),after=Math.max(0,seconds-before),tau=d.iron?.047:.079;
+ const motion=approach+tau*(-Math.expm1(-after/tau));
+ const half=.5*Math.min(len,60)*motion,t=Math.sin(half)/len,c=Math.cos(half),[a,b,z]=v.map(x=>x*t),[w,x,y,k]=q;
+ return [c*w-a*x-b*y-z*k,c*x+a*w+b*k-z*y,c*y+b*w+z*x-a*k,c*k+z*w+a*y-b*x];
 }

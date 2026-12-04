@@ -30,7 +30,7 @@ def check_lab_sound_panel(browser, url):
         panel = page.get_by_role("dialog", name="Звуки")
         expect(panel).to_be_visible()
         expect(opener).to_have_attribute("aria-expanded", "true")
-        track = panel.get_by_label("Трек")
+        track = panel.locator("#labMusicTrack")
         expect(track.locator("option")).to_have_text(["Бильярд в баре", "Бильярд на пляже", "Бильярд на соревнованиях"])
         assert not music_requests
 
@@ -63,7 +63,7 @@ def check_lab_sound_panel(browser, url):
         expect(panel.locator("#labSoundPlaybackStatus")).to_contain_text("Бильярд на соревнованиях", timeout=9000)
 
         effect = panel.get_by_role("checkbox", name="Эффекты игры")
-        applause = panel.get_by_role("checkbox", name="Аплодисменты при удачном ударе")
+        applause = panel.get_by_role("checkbox", name="Щелчки пальцами после забития")
         expect(effect).to_be_checked()
         expect(applause).not_to_be_checked()
         effect.uncheck()

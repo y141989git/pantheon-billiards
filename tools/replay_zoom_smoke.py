@@ -42,13 +42,16 @@ def check_replay_zoom(browser, url, output):
         page.evaluate("""() => {
             const lens=document.querySelector('#labMissLens');
             window.shownPocketFrames=[];
-            window.sinkFrames=[];
+            window.sinkFrames=[];window.spinMarks=[];
             new MutationObserver(() => {
                 if(lens.hidden || lens.dataset.focus!=='pocket')return;
                 const zoom=lens.querySelector('[data-ball="one"][data-pocket-fall="sink"]');
                 const main=document.querySelector('#lab-one[data-pocket-fall="sink"]');
                 if(!zoom||!main)return;
                 const scale=g=>g.transform.baseVal.getItem(1).matrix.a;
+                const marks=g=>[...g.querySelectorAll('[data-surface] > g')]
+                    .filter(n=>n.style.display!=='none').map(n=>n.getAttribute('transform')).join('|');
+                if(marks(zoom))window.spinMarks.push([marks(zoom),marks(main)]);
                 window.sinkFrames.push([scale(zoom),Number(zoom.getAttribute('opacity')),
                     zoom.hasAttribute('clip-path')||main.hasAttribute('clip-path'),
                     Math.abs(scale(zoom)-scale(main))]);
@@ -78,6 +81,8 @@ def check_replay_zoom(browser, url, output):
         frames=page.evaluate("window.sinkFrames")
         assert len({round(f[0],3) for f in frames})>=4, frames
         assert all(not clipped and delta<1e-5 for _,_,clipped,delta in frames), frames
+        page.wait_for_function("new Set(window.spinMarks.map(x=>x[0])).size>=3", timeout=2500)
+        assert page.evaluate("window.spinMarks.every(([zoom,main])=>zoom===main)")
 
         # A pocket-only shot can end immediately after the visible ball falls.
         # Check dismissal on another replay while the approach window is still open.

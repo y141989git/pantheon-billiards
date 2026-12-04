@@ -248,7 +248,7 @@ test('071: iron sound is separate and finite',()=>{assert.equal(impactProfile('i
 import {recordedBallImpact,BALL_SAMPLE_RATE} from './ball-impact-sample.js';
 test('073 recorded ball sample: short impulse, finite and immediate, resampling',()=>{assert.equal(BALL_SAMPLE_RATE,44100);for(const sr of [44100,48000,96000]){const b=recordedBallImpact(sr,2);assert.ok(b.length/sr>.06&&b.length/sr<.07);assert.ok(b.every(x=>Number.isFinite(x)&&Math.abs(x)<=.841));assert.ok(b.slice(0,Math.ceil(sr*.003)).some(x=>Math.abs(x)>.7));assert.ok(Math.abs(b.at(-1))<.002);}});
 
-import {makePocketDrop,pocketDropFrame} from './pocket-drop.js';
+import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-drop.js';
 import {pocketVisualGeometry} from './table.js';
 test('074 pockets: six finite bowl paths and original scaled mouth dimensions',()=>{for(const id of ['TL','TR','BL','BR','TM','BM']){const g=pocketVisualGeometry(id);assert.ok(g.cavity.startsWith('M ')&&g.cavity.endsWith('Z')&&!g.cavity.includes('NaN'));assert.ok([g.px,g.py,g.sx,g.sy].every(Number.isFinite));}const s=tableMarkup(['cue','one'],{free:true});assert.equal((s.match(/data-pocket-surface=/g)||[]).length,6);assert.ok(s.includes('pocketInnerWall'));});
 test('074 drop: initial full ball, slow motion and monotonic sink',()=>{const p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075},e={x:1.75,y:-.012,entrySpeed:.6,iron:false},coords=q=>[q.x*195.4,q.y*195.4],d=makePocketDrop(e,p,coords,1,100),slow=makePocketDrop(e,p,coords,.25,100);assert.equal(pocketDropFrame(d,100).scale,1);assert.equal(slow.duration,d.duration*4);const f=pocketDropFrame(d,100+d.duration*.85);assert.ok(!f.clip&&f.scale<1&&f.shade>0);assert.equal(pocketDropFrame(d,100+d.duration),null);const iron=makePocketDrop({...e,y:-.041,iron:true},p,coords,1,100);assert.deepEqual(iron.wall,iron.from);assert.equal(pocketDropFrame(iron,100).scale,1);});
@@ -268,6 +268,23 @@ test('quiet fall starts near two-thirds of the disk, keeps its whole silhouette 
    f.scale<frames[i-1].scale&&f.opacity<frames[i-1].opacity&&f.shade>frames[i-1].shade)));
  assert.ok(frames.at(-1).scale<.20&&frames.at(-1).opacity<.05);
  assert.equal(pocketDropFrame(d,101+d.duration),null);
+});
+
+test('falling sphere keeps pre-capture spin, damps it, and has equal angles in both time scales',()=>{
+ const r=.034,p={id:'TM',x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,depth:.075};
+ const e={ids:['one'],x:1.75,y:-.012,entrySpeed:.5,before:{one:{wz:.9,rx:0,ry:0}}};
+ const coords=q=>[q.x,q.y],q=Object.freeze([1,0,0,0]);
+ const d=makePocketDrop(e,p,coords,1,100,r),slow=makePocketDrop(e,p,coords,.25,100,r);
+ const a=pocketDropOrientation(d,145,q),b=pocketDropOrientation(d,190,q),c=pocketDropOrientation(d,235,q);
+ const angle=a=>2*Math.atan2(a[3],a[0]);
+ assert.deepEqual(pocketDropOrientation(d,100,q),q);
+ assert.deepEqual(a,pocketDropOrientation(slow,280,q));
+ assert.ok(angle(a)>0&&angle(b)>angle(a)&&angle(c)>angle(b)&&angle(c)-angle(b)<angle(b)-angle(a));
+ assert.ok(Math.abs(Math.hypot(...c)-1)<1e-9);
+ const opposite=makePocketDrop({...e,before:{one:{wz:-.9,rx:0,ry:0}}},p,coords,1,100,r);
+ assert.ok(angle(pocketDropOrientation(opposite,145,q))<0);
+ const noSpin=makePocketDrop({...e,before:{one:{wz:0,rx:0,ry:0}}},p,coords,1,100,r);
+ assert.equal(pocketDropOrientation(noSpin,145,q),q);
 });
 
 import {solveSelectedPocket} from './pocket-solver.js';

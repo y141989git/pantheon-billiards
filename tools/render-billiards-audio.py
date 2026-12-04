@@ -1,4 +1,4 @@
-"""Generate two original bossa/jazz lo-fi loops and a synthetic applause cue."""
+"""Synthesis voices for original OnBill audio; generate the applause cue."""
 import argparse
 import json
 import re
@@ -82,86 +82,6 @@ def drum(name, rng):
     return a*filtered_noise(rng,len(t),2500,8300)
 
 
-# Upper chord voicings, bass notes and a separately composed melody in each bar.
-BEACH_CHORDS = [(52,56,59,66),(54,57,61,64),(51,56,59,66),(51,57,61,66),
-                (52,56,59,66),(54,57,61,68),(54,59,64,69),(51,57,61,66)]
-BEACH_BASS = [(40,47,44,49),(42,49,45,50),(44,51,47,45),(47,42,45,39),
-              (40,47,44,40),(42,49,52,54),(47,54,52,45),(47,42,45,39)]
-BEACH_LEAD = [
-    [(0.51,71,.34),(1.54,76,.32),(2.29,78,.39),(3.04,80,.64)],
-    [(0.49,76,.72),(1.77,73,.52),(2.78,76,.38),(3.46,78,.29)],
-    [(0,75,.45),(0.76,71,.47),(2.03,68,.66),(3.15,71,.48)],
-    [(0.22,73,.61),(1.56,69,.36),(2.76,66,.5)],
-    [(0.51,71,.32),(1.54,76,.31),(2.29,78,.36),(3.04,83,.57)],
-    [(0.50,80,.55),(1.48,78,.46),(2.25,76,.39),(3.11,73,.53)],
-    [(0.25,76,.67),(1.59,78,.54),(2.77,74,.51)],
-    [(0.21,73,.52),(1.42,71,.40),(2.48,69,.39),(3.34,66,.45)],
-]
-TOURNAMENT_CHORDS = [(53,57,60,64),(55,58,62,65),(55,58,62,69),(55,58,61,65),
-                     (53,57,60,64),(52,55,59,62),(53,58,62,69),(55,58,61,65)]
-TOURNAMENT_BASS = [(38,45,41,43),(43,50,46,48),(46,53,50,52),(45,52,49,37),
-                   (38,45,41,39),(36,43,47,45),(46,53,50,48),(45,52,43,37)]
-TOURNAMENT_LEAD = [
-    [(0,69,.40),(0.61,72,.25),(1.28,74,.39),(2.18,77,.53),(3.51,76,.31)],
-    [(0.33,74,.47),(1.25,70,.36),(2.55,67,.53),(3.54,69,.29)],
-    [(0,70,.60),(1.11,74,.38),(2.42,77,.62),(3.58,79,.28)],
-    [(0,77,.56),(1.53,73,.31),(2.03,70,.50),(3.56,69,.31)],
-    [(0,69,.42),(0.62,72,.27),(1.27,74,.37),(2.18,81,.50),(3.51,77,.32)],
-    [(0.32,76,.55),(1.16,74,.36),(2.42,71,.43),(3.57,67,.28)],
-    [(0,70,.45),(0.57,72,.26),(1.27,74,.44),(2.53,69,.53)],
-    [(0.04,70,.61),(1.19,73,.38),(2.53,77,.36),(3.31,73,.38)],
-]
-
-
-def compose(beach):
-    bpm = 84 if beach else 94
-    beat = 60 / bpm
-    rng = np.random.default_rng(108607 if beach else 272504)
-    mix = np.zeros((round(32*beat*SR),2))
-    chords, notes, lead = ((BEACH_CHORDS, BEACH_BASS, BEACH_LEAD) if beach else
-                          (TOURNAMENT_CHORDS, TOURNAMENT_BASS, TOURNAMENT_LEAD))
-    for bar, chord in enumerate(chords):
-        t = bar*4
-        def put(when, s, gain, pan=0):
-            mix_voice(mix, (t+when)*beat, s, gain, pan)
-        stabs = ([(.02,1.05,.17),(1.77,.44,.106),(2.58,.85,.13)] if beach else
-                 [(.025,.68,.175),(1.47,.48,.12),(2.68,.78,.15)])
-        for when, hold, gain in stabs:
-            for j, n in enumerate(chord):
-                put(when+j*(.014 if beach else .004), key(n,hold,'guitar' if beach else 'rhodes',rng),
-                    gain*(1-.09*j), [-.46,-.28,-.05,.20][j])
-        for j, (when, hold, gain) in enumerate(
-            [(0,.64,.27),(1.63,.32,.165),(2.28,.51,.22),(3.60,.23,.13)] if beach else
-            [(0,.58,.31),(1.02,.43,.20),(2.03,.49,.25),(3.53,.27,.15)]):
-            put(when,bass(notes[bar][j],hold,not beach,rng),gain)
-        kicks = [(0,.23),(2.45,.18)] if beach else [(0,.29),(2.02,.22),(2.72,.10)]
-        if bar in (3,7):
-            kicks.append((3.58,.092))
-        for when, gain in kicks:
-            put(when,drum('kick',rng),gain)
-        for when in [1.035,3.019]:
-            put(when,drum('rim' if beach else 'brush',rng),.13 if beach else .157,.16)
-        for j,when in enumerate([0,.52,1,1.55,2,2.52,3,3.55]):
-            put(when+rng.uniform(-.026,.028),
-                drum('shaker' if beach else 'hat',rng),
-                [.022,.072,.028,.052][j%4] if beach else [.039,.067,.028,.044][j%4],
-                -.29 if beach else -.22)
-        if beach and bar in (0,2,4,6):
-            put(3.32,drum('rim',rng),.075,-.25)
-        for when,n,hold in lead[bar]:
-            kind = 'vibes' if beach else ('guitar' if when > 3.2 else 'rhodes')
-            sound = key(n,hold,kind,rng)
-            put(when,sound,.18 if beach else .158,.34)
-            put(when+(.43 if beach else .35),sound,.03,-.39)
-    # A circular room tail is mixed into the prior/next bar using wrapping delays.
-    mix += .077*np.roll(mix[:,::-1],round(.073*SR),axis=0)
-    mix += .037*np.roll(mix,round(.142*SR),axis=0)
-    mix += .018*np.roll(mix[:,::-1],round(.219*SR),axis=0)
-    hiss = rng.normal(0,.0013,mix.shape)
-    mix += .65*hiss+.35*np.roll(hiss,1,axis=0)
-    return np.tanh(mix*1.12)
-
-
 def applause():
     rng = np.random.default_rng(201087)
     duration = 2.76
@@ -235,8 +155,6 @@ def main():
     parser.add_argument('--out',type=Path,default=Path(__file__).resolve().parents[1]/'assets')
     dest = parser.parse_args().out
     dest.mkdir(parents=True,exist_ok=True)
-    encode(compose(True),'billiards-beach-lofi.mp3','Бильярд на пляже',-17.5,-2.8,dest)
-    encode(compose(False),'billiards-tournament-lofi.mp3','Бильярд на соревнованиях',-17.5,-2.8,dest)
     encode(applause(),'pocket-applause.mp3','Аплодисменты',-22.0,-7.0,dest)
 
 
