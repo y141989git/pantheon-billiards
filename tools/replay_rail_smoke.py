@@ -42,7 +42,7 @@ def check_replay_rail(browser, url):
             expect(rail).to_be_visible(timeout=11000)
             expect(live).to_be_hidden()
             expect(rail).to_have_attribute("data-rail-pocket", pocket)
-            expect(rail).to_have_accessible_name("Повторить в Slow Mo")
+            expect(rail).to_have_accessible_name("Slow Mo")
             expect(page.locator("#labMissReview")).to_be_hidden()
             fit = rail.evaluate("""(button,pocket) => {
                 const board=document.querySelector('#labTable'),matrix=board.getScreenCTM();

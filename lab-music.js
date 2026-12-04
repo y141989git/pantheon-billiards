@@ -288,11 +288,29 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
       return true;
     }catch(_){clean();return false;}
   }
+  const visible=node=>node?.isConnected&&node.getClientRects().length&&node.getBoundingClientRect().width>0;
+  function positionSoundPanel(){
+    const anchor=visible(opener)?opener:buttons.find(visible);
+    if(!anchor)return;
+    const rect=anchor.getBoundingClientRect(),rail=panel.querySelector('#labGameTools')?.getBoundingClientRect();
+    const vw=win.innerWidth,vh=win.innerHeight,gap=vw<600?14:8;
+    const width=Math.min(vw-gap*2,rail?.width>=190&&rail.width<=470?Math.max(284,Math.min(402,rail.width)):350);
+    const right=rail?.right>=vw*.65&&rail?.width<=470?Math.max(rect.right,Math.min(vw-gap,rail.right)):rect.right;
+    const left=Math.max(gap,Math.min(vw-width-gap,right-width));
+    const below=vh-rect.bottom-gap*2,above=rect.top-gap*2;
+    const flip=below<160&&above>below;
+    const usable=Math.max(1,Math.min(640,flip?above:below));
+    const top=usable<112?gap:flip?Math.max(gap,rect.top-gap-usable):Math.max(gap,rect.bottom+gap);
+    const height=usable<112?vh-gap*2:usable;
+    for(const [name,value] of Object.entries({left,top,width,height}))
+     dialog.style.setProperty('--lab-sound-'+name,value+'px');
+  }
   function open(source){
     if(panel.hidden || dialog.open)return;
-    opener=source?.focus ? source : doc.activeElement;
-    syncOptions();
-    dialog.showModal();
+    const candidate=source?.focus?source:doc.activeElement;
+    opener=visible(candidate)&&candidate!==doc.body?candidate:buttons.find(visible);
+    syncOptions();positionSoundPanel();
+    dialog.showModal();win.requestAnimationFrame(positionSoundPanel);
     for(const button of buttons)button.setAttribute('aria-expanded','true');
     closeButton.focus({preventScroll:true});
   }
@@ -316,6 +334,18 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     button.addEventListener('click',()=>open(button));
   }
   closeButton.addEventListener('click',close);
+  dialog.addEventListener('click',event=>{
+    if(event.target!==dialog)return;
+    const r=dialog.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){
+      event.preventDefault();event.stopPropagation();close();
+    }
+  });
+  const reposition=()=>{if(dialog.open)positionSoundPanel();};
+  win.addEventListener('resize',reposition,{passive:true});
+  win.visualViewport?.addEventListener('resize',reposition,{passive:true});
+  doc.addEventListener('fullscreenchange',reposition);
+
   dialog.addEventListener('close',()=>{
     for(const button of buttons)button.setAttribute('aria-expanded','false');
     if(!panel.hidden&&opener?.isConnected&&opener.getClientRects().length)opener.focus({preventScroll:true});

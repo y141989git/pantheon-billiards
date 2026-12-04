@@ -30,6 +30,15 @@ def check_lab_sound_panel(browser, url):
         panel = page.get_by_role("dialog", name="Звуки")
         expect(panel).to_be_visible()
         expect(opener).to_have_attribute("aria-expanded", "true")
+        page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        frame=page.evaluate("""()=>{
+         const a=[...document.querySelectorAll('[data-lab-music]')].find(x=>x.getClientRects().length).getBoundingClientRect();
+         const b=document.querySelector('#labSoundPanel').getBoundingClientRect();
+         return {width:innerWidth,height:innerHeight,x:b.left,right:b.right,top:b.top,bottom:b.bottom,anchorBottom:a.bottom};
+        }""")
+        assert frame['x']>=7 and frame['right']<=frame['width'] and frame['bottom']<=frame['height'], frame
+        if width>1000:assert frame['x']>width*.55, frame
+        if frame['height']-frame['anchorBottom']>189:assert frame['top']>=frame['anchorBottom'], frame
         track = panel.locator("#labMusicTrack")
         expect(track.locator("option")).to_have_text(["Бильярд в баре", "Бильярд на пляже", "Бильярд на соревнованиях"])
         assert not music_requests
@@ -76,7 +85,14 @@ def check_lab_sound_panel(browser, url):
         # A toggle alone never plays applause.
         assert not page.locator("audio[data-lab-applause]").count()
 
-        getattr(panel.get_by_role("button",name="Закрыть звуки"), operator)()
+        before=page.locator("#labStatus").text_content()
+        if touch:page.touchscreen.tap(3, height//2)
+        else:page.mouse.click(3,height//2)
+        expect(panel).to_be_hidden()
+        assert page.locator("#labStatus").text_content()==before
+        getattr(opener,operator)()
+        expect(panel).to_be_visible()
+        page.keyboard.press("Escape")
         expect(panel).to_be_hidden()
         expect(opener).to_have_attribute("aria-expanded", "false")
         assert page.locator("audio[data-lab-soundtrack]").evaluate("e => !e.paused")

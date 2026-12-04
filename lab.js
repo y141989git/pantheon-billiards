@@ -150,7 +150,7 @@ liveReplay.id='labLiveReplay';
 liveReplay.type='button';
 liveReplay.className='labLiveReplay';
 liveReplay.hidden=true;
-liveReplay.textContent='◴ Повторить Slow Mo';
+liveReplay.textContent='◴ Slow Mo';
 liveReplay.title='Досчитать движение шаров и сразу повторить этот удар · S / Ы';
 liveReplay.setAttribute('aria-keyshortcuts','S');
 const boardWrap=svg.closest('.labBoardWrap');
@@ -159,11 +159,11 @@ railReplay.id='labRailReplay';
 railReplay.type='button';
 railReplay.className='labRailReplay';
 railReplay.hidden=true;
-railReplay.textContent='Повторить в Slow Mo';
+railReplay.textContent='Slow Mo';
 const flukeBadge=document.createElement('span');
 flukeBadge.className='labRailFlukeBadge';flukeBadge.hidden=true;
 flukeBadge.textContent='Дурачок';railReplay.prepend(flukeBadge);
-railReplay.setAttribute('aria-label','Повторить в Slow Mo');
+railReplay.setAttribute('aria-label','Slow Mo');
 railReplay.dataset.inlineTip='';
 const railNotice=document.createElement('span');
 railNotice.id='labRailNotice';railNotice.className='labRailNotice';railNotice.hidden=true;
@@ -265,7 +265,7 @@ function showReview(info,pots=[],flukes=[],pot=null){
  railReplay.dataset.fluke=String(fluke);
  railReplay.dataset.replayOutcome=near?'miss':'pot';
  flukeBadge.hidden=!fluke;
- railReplay.setAttribute('aria-label',(fluke?'Дурачок. ':'')+'Повторить в Slow Mo'+(near?' · разбор промаха':''));
+ railReplay.setAttribute('aria-label',(fluke?'Дурачок. ':'')+'Slow Mo'+(near?' · разбор промаха':''));
  railReplay.hidden=!incident||replaying;
  placeRailReplay(railReplay,incident);
  if(incident)syncRailShortcut();
@@ -924,9 +924,9 @@ function applaudPot(w){
  if(!soundEnabled||replaying||demoRunning||!w||applaudedWorlds.has(w))return;
  applaudedWorlds.add(w);soundPanel?.applaud();
 }
-function openSoundPanel(){
+function openSoundPanel(e){
  if($('labExtras')&&!$('labExtras').hidden)closePopup('labExtras');
- soundPanel?.open();
+ soundPanel?.open(e?.currentTarget);
 }
 $('labSound').onclick=openSoundPanel;
 for(const btn of document.querySelectorAll('[data-sound-open]'))btn.onclick=openSoundPanel;
@@ -1884,7 +1884,7 @@ function updateReplayControls(){
  liveReplay.hidden=!world||replaying||unavailable;
  if(replaying||unavailable)railReplay.hidden=true;
  liveReplay.disabled=pending;
- const label=pending?'◴ Готовлю Slow Mo…':liveReplay.dataset.railPocket?'Повторить в Slow Mo':'◴ Повторить Slow Mo';
+ const label=pending?'◴ Готовлю Slow Mo…':liveReplay.dataset.railPocket?'Slow Mo':'◴ Slow Mo';
  if(liveReplay.textContent!==label)liveReplay.textContent=label;
  if(!liveReplay.hidden&&liveReplay.dataset.railPocket&&!liveReplay.style.getPropertyValue('--replay-rail-left'))positionRailReplay(liveReplay);
 }
@@ -1967,7 +1967,15 @@ function replayPocketDone(now){
   svg.dataset.replayResolution=incident.kind;
  }
  const drop=dropFrames.get(incident.id);
- return now-view.resolutionSince>=650&&(!drop||now-drop.start>=drop.duration);
+ if(incident.kind==='pocket'){
+  if(drop&&now<drop.start+drop.duration)return false;
+  if(view.dropFinishedAt===undefined){
+   view.dropFinishedAt=now;
+   svg.dataset.replayPotPhase='fallen';
+  }
+  return now-view.dropFinishedAt>=1000;
+ }
+ return now-view.resolutionSince>=650;
 }
 function playPendingIron(now){
  for(const drop of dropFrames.values()){
@@ -1991,6 +1999,9 @@ for(;soundCursor<world.events.length;soundCursor++){
   if(p&&!dropFrames.has(ev.ids[0])){
    drop=makePocketDrop(ev,p,coords,clock.rate,now,world.c.radius,pocketVisualGeometry(p.id,world.c));
    dropFrames.set(ev.ids[0],drop);
+  }
+  if(replayView?.autoPocket&&!replayView.resolution&&p){
+   replayView.resolution={kind:'pocket',pocket:p.id,id:ev.ids[0],time:ev.time,center:[p.x,p.y],points:[]};
   }
   applaudPot(world);
   if(!replaying&&!demoRunning&&mode!=='reference'&&!lastShot?.execution?.handThrow&&livePot?.kind!=='pocket'){
@@ -2028,10 +2039,13 @@ function endReplay(completed=false){if(!replaying)return;const reviewed=lensRevi
 function paintReplayCue(){
  const view=replayView,pose=mouseStroke.pose(world?.time??0),pre=view.pre;
  if(view.execution?.handThrow){get('stick').style.display='none';cueHands.paint(null,0,world.c.radius*S,0,0,false);replayAim.style.display='none';return;}
- const visible=!!pre||!!pose?.following;
+ if(pose?.following)view.cueHoldTravel=pose.follow??0;
+ // Keep the cue at the end of its follow-through; don't move it with,
+ // or hide it behind, the rolling balls. Hide only after a captured ball sinks.
+ const visible=!!pre||view.dropFinishedAt===undefined;
  get('stick').style.display=visible?'':'none';
  cueHands.paint(view.start,pre?view.sightAngle:view.execution.angle,world.c.radius*S,(pre?view.beforeTip:view.tip).side,pre?pre.gap*scale:0,
-  visible,!view.restEnabled,pre?0:(pose?.follow??0)*S,pre?0:pose?.flex);
+  visible,!view.restEnabled,pre?0:(view.cueHoldTravel??0)*S,pre?0:pose?.flex);
  // Show the stationary guidance only in the setup, not over shot playback.
  replayAim.style.display=pre&&view.guide&&$('labGuides').checked?'':'none';
  if(view.restEnabled||pre)drawManualRest(view.start,view.sightAngle,visible,view.restEnabled);
@@ -2041,6 +2055,7 @@ function clearReplayView(){
  replayView=null;
  delete svg.dataset.replayPhase;
  delete svg.dataset.replayResolution;
+ delete svg.dataset.replayPotPhase;
  replayAim.style.display='none';
  autoRest.style.display='none';
  showBridgeStyle();
@@ -2085,7 +2100,7 @@ function replayShot(override=null,series=false,withReview=null,scored=null,favor
   const h=execution.handThrow;launchFromHand(world,snap.striker,h.vx,h.vy,h.curve,h.spin);
   if(!world.running){world=null;return;}
   const rate=series?1:Number($('labReplayRate').value);
-  replayView={snap,pre:null,resolution:null,start:snap.layout[snap.striker],execution};
+  replayView={snap,pre:null,resolution:null,autoPocket:!series,start:snap.layout[snap.striker],execution};
   replaying=true;svg.dataset.replayPhase='flight';
   trace=Object.fromEntries(Object.entries(snap.layout).map(([k,p])=>[k,[p]]));traceAt=0;
   clock.reset();clock.setRate(rate);draw();
@@ -2108,7 +2123,7 @@ function replayShot(override=null,series=false,withReview=null,scored=null,favor
  const selectedResolution=captured?{kind:'pocket',pocket:scored.pocket,id:scored.ids[0],time:scored.time,center:[captured.x,captured.y],points:[]}:null;
  const reviewShot=withReview?.kind?{...snap,intent:{ball:withReview.id,pocket:withReview.pocket},goalPocket:null}:snap;
  const resolution=series||snap!==lastShot?null:selectedResolution??replayPocketResolution(lastResult,reviewShot,withReview??review);
- replayView={snap,start,sightAngle,execution,pre,resolution,restEnabled:!!snap.restEnabled,guide,tip,
+ replayView={snap,start,sightAngle,execution,pre,resolution,autoPocket:!series,restEnabled:!!snap.restEnabled,guide,tip,
   cueFinish:presentation.cueFinish,beforeTip,
   message:series?'Повтор серии · осталось '+seriesQueue.length:favorite?'Slow Mo · избранный удар':'Slow Mo · повтор последнего удара'};
  // The zero-velocity world supplies the recorded balls while locking live play.

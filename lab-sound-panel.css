@@ -17,11 +17,11 @@
   --lab-sound-accent: var(--accent, #147dbd);
   box-sizing: border-box;
   position: fixed;
-  inset: 0;
-  inline-size: min(460px, calc(100vw - 20px));
+  inset: var(--lab-sound-top, 8px) auto auto var(--lab-sound-left, 8px);
+  inline-size: var(--lab-sound-width, min(350px, calc(100vw - 16px)));
   max-inline-size: none;
-  max-block-size: min(640px, calc(100dvh - 16px));
-  margin: auto;
+  max-block-size: var(--lab-sound-height, min(640px, calc(100dvh - 16px)));
+  margin: 0;
   border: 1px solid var(--lab-sound-line);
   border-radius: 14px;
   padding: 0;
@@ -33,7 +33,7 @@
 }
 #labPanel .labSoundPanel[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 #labPanel .labSoundPanel:not([open]) { display: none; }
-.labSoundPanel::backdrop { background: #10243599; }
+.labSoundPanel::backdrop { background: #10243532; }
 .labSoundPanel :is(button,input,select):focus-visible {
   outline: 2px solid var(--lab-sound-accent);
   outline-offset: 3px;
