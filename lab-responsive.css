@@ -2214,3 +2214,40 @@ body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) #labGam
     starts at the top edge. Its first row must remain tappable. */
  top:40px!important;
 }
+
+/* Direct touch controls belong to the two narrow phone lanes only. */
+#labPhoneAimKeys,#labPhoneTipOpen,#labPhoneTipPopup,#labPhoneTipPopup[hidden]{display:none!important}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietGuides{top:14%}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietHistory{top:30%}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietBottom{
+ top:auto;bottom:calc(var(--lab-safe-bottom,0px) + var(--quiet-phone-controls) + 14px)!important;right:auto;
+ left:calc(var(--lab-safe-left,0px) + 5px);
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labPhoneAimKeys{
+ position:absolute;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;
+ right:calc(var(--lab-safe-right,0px) + 3px);
+ bottom:calc(var(--lab-safe-bottom,0px) + var(--quiet-phone-controls) + 14px);
+ width:calc(var(--quiet-phone-controls) - 6px);
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labPhoneAimKeys button{
+ min-width:0!important;width:100%;min-height:42px;height:42px;padding:0!important;
+ font-size:23px;line-height:1;touch-action:none;user-select:none;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labPhoneAimKeys button.is-held{
+ border-color:#8ebbb0!important;background:#284c46!important;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labPhoneTipOpen{
+ display:grid!important;place-items:center;position:absolute;
+ left:calc(var(--lab-safe-left,0px) + 3px);bottom:calc(var(--lab-safe-bottom,0px) + 6px);
+ width:calc(var(--quiet-phone-controls) - 6px);height:auto;aspect-ratio:1;
+ min-width:0!important;min-height:0!important;padding:4px!important;border-radius:50%;
+ touch-action:none;user-select:none;
+}
+#labPhoneTipOpen svg{display:block;width:100%;height:100%;pointer-events:none}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labPhoneTipPopup:not([hidden]){
+ display:block!important;position:absolute;pointer-events:auto;touch-action:none;user-select:none;
+ left:calc(var(--quiet-phone-left) + 7px);bottom:calc(var(--lab-safe-bottom,0px) + 8px);
+ height:clamp(116px,54%,208px);aspect-ratio:1;
+ padding:5px;background:#10231ae8;border:1px solid #77998d;border-radius:50%;box-shadow:0 7px 24px #0008;
+}
+#labPhoneTipSurface{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}

@@ -2,6 +2,58 @@
 import re
 from playwright.sync_api import expect
 
+def check_phone_aim_keys(page):
+    cdp=page.context.new_cdp_session(page)
+    def coords(selector,x=.5,y=.5):
+        r=page.locator(selector).bounding_box()
+        return {"x":r["x"]+r["width"]*x,"y":r["y"]+r["height"]*y}
+    def touch(kind,p=None):
+        cdp.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":[p] if p else []})
+    def heading():
+        return float(page.locator("#labAngle").input_value())
+    def delta(old,new):
+        return (new-old+180)%360-180
+    initial=heading()
+    for name,direction in [("labPhoneAimRight",1),("labPhoneAimLeft",-1)]:
+        base=heading()
+        touch("touchStart",coords("#"+name))
+        expect(page.locator("#"+name)).to_have_class(re.compile("is-held"))
+        first=heading()
+        page.wait_for_timeout(320)
+        assert delta(first,heading())*direction>.15
+        touch("touchEnd")
+        expect(page.locator("#"+name)).not_to_have_class(re.compile("is-held"))
+        saved=heading()
+        assert delta(base,saved)*direction>.15
+        page.wait_for_timeout(140)
+        assert abs(delta(saved,heading()))<.05
+    page.locator("#labAngle").evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));}",str(initial))
+    opener=page.locator("#labPhoneTipOpen")
+    popup=page.locator("#labPhoneTipPopup")
+    digital=page.locator("#labTipLargeDot")
+    opener.tap()
+    expect(popup).to_be_visible()
+    def spot(x,y):
+        return page.locator("#labPhoneTipSurface").evaluate("""(e,[x,y])=>{
+          const p=new DOMPoint(x,y).matrixTransform(e.getScreenCTM());return {x:p.x,y:p.y};
+        }""",[x,y])
+    touch("touchStart",spot(50,50))
+    touch("touchMove",spot(66,38))
+    touch("touchEnd")
+    expect(popup).to_be_hidden()
+    assert float(digital.get_attribute("cx"))>62
+    assert float(digital.get_attribute("cy"))<42
+    # One continuous gesture from thumbnail into the enlarged ball.
+    touch("touchStart",coords("#labPhoneTipOpen"))
+    expect(popup).to_be_visible()
+    touch("touchMove",spot(37,62))
+    touch("touchEnd")
+    expect(popup).to_be_hidden()
+    assert float(digital.get_attribute("cx"))<42
+    assert float(digital.get_attribute("cy"))>56
+    page.locator("#labCenter").evaluate("el=>el.click()")
+
+
 def check_quiet_table(browser, url):
     for w,h,touch in [(1440,900,False),(390,844,True),(844,390,True)]:
         page=browser.new_page(viewport={"width":w,"height":h},is_mobile=touch,has_touch=touch)
@@ -41,7 +93,7 @@ def check_quiet_table(browser, url):
                   const axis=rotated?'y':'x',cross=rotated?'x':'y',long=Math.max(innerHeight,innerWidth),short=Math.min(innerWidth,innerHeight);
                   const lo=Math.min(a[axis],b[axis]),hi=Math.max(a[axis],b[axis]);
                   const shortLo=Math.min(a[cross],b[cross]),shortHi=Math.max(a[cross],b[cross]);
-                  const buttons=['labQuietMenu','labQuietClose','labQuietGuides','labQuietBack','labQuietForward','labQuietReplay','labQuietRight','labQuietBottom','labStrike'];
+                  const buttons=['labQuietMenu','labQuietClose','labQuietGuides','labQuietBack','labQuietForward','labQuietReplay','labQuietRight','labQuietBottom','labStrike','labPhoneAimLeft','labPhoneAimRight','labPhoneTipOpen'];
                   if(lo<-.5||hi>long+.5||shortLo<-.5||shortHi>short+.5||shortHi-shortLo<short*.94)return false;
                   return buttons.every(id=>{
                     const el=document.getElementById(id),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
@@ -49,6 +101,7 @@ def check_quiet_table(browser, url):
                        && (rotated?y<=lo||y>=hi:x<=lo||x>=hi);
                   });
                 }"""),(w,h,actual)
+                check_phone_aim_keys(page)
             if not touch:
                 dock=console.bounding_box()
                 assert actual["y"]+actual["height"]<dock["y"],(actual,dock)

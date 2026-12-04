@@ -1825,7 +1825,7 @@ svg.parentElement.addEventListener('transitionend',e=>{if(e.target===svg.parentE
 const quietShotHome=document.createComment('quiet-shot-home');
 strikeControl.before(quietShotHome);
 quietConsole.id='labQuietConsole';
-let quietTable=false,quietIdle=0,quietTipPointer=null;
+let quietTable=false,quietIdle=0,quietTipPointer=null,phoneAimPress=null,phoneTipDrag=null;
 const compactQuiet=matchMedia('(min-width:650px) and (min-height:520px)');
 quietConsole.insertAdjacentHTML('beforeend',`<section id="labQuietCut" class="labQuietMini" aria-label="Резка">
  <output id="labQuietCutValue">—</output>
@@ -1928,7 +1928,7 @@ function setQuietDrawer(which,on){
   quietRoot.classList.toggle('labQuietRight',on);
   button.setAttribute('aria-expanded',String(on));
   button.setAttribute('aria-label',(on?'Скрыть':'Показать')+' правую панель');
-  button.textContent=on?'›':'‹';
+  button.textContent=quietRoot.classList.contains('labPhone')?(on?'×':'⋯'):(on?'›':'‹');
   if(!on)dockPopup($('labCutPanel'));
   area.inert=quietTable&&!on&&replayDock.hidden;
   if(!on&&replayDock.hidden&&area.contains(document.activeElement))button.focus({preventScroll:true});
@@ -1975,6 +1975,7 @@ function syncQuietPins(){
 function setQuietTable(on){
  if(on&&(!immersive||spaceCharge?.source==='pointer'))return;
  if(quietTable===on)return;
+ if(!on){closePhoneTip();endPhoneAimPress();}
  clearCueTransfer();
  if(spaceCharge)cancelCharge(true);
  closeSettingsPopups();closeDeskMenu();revealDeskHeader(false);
@@ -2001,7 +2002,27 @@ $('labQuietClose').onclick=()=>exitImmersive();
 $('labQuietBack').onclick=()=>$('labShotBack').click();
 $('labQuietForward').onclick=()=>$('labShotForward').click();
 $('labQuietReplay').onclick=()=>(replaying||lastShot?.execution?.handThrow||!review||reviewBox.hidden?$('labReplay'):$('labMissReplay')).click();
-for(const which of ['Right','Bottom'])$('labQuiet'+which).onclick=()=>{setQuietDrawer(which,!quietRoot.classList.contains('labQuiet'+which));scheduleQuietIdle();};
+for(const which of ['Right','Bottom']){
+ const button=$('labQuiet'+which),toggle=()=>{setQuietDrawer(which,!quietRoot.classList.contains('labQuiet'+which));scheduleQuietIdle();};
+ let touch=null,handled=null;
+ // A browser can suppress the compatibility click following a captured
+ // drag on the tip selector. Use a genuine stationary touch-up directly.
+ button.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'&&quietTable&&quietRoot.classList.contains('labPhone'))touch={id:e.pointerId,x:e.clientX,y:e.clientY};
+ });
+ button.addEventListener('pointerup',e=>{
+  if(touch?.id!==e.pointerId)return;
+  const start=touch;touch=null;
+  if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>10||!button.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+  handled={id:e.pointerId,time:performance.now()};toggle();
+ });
+ button.addEventListener('pointercancel',e=>{if(touch?.id===e.pointerId)touch=null;});
+ button.onclick=e=>{
+  if(handled&&e.detail&&performance.now()-handled.time<700&&
+     (e.pointerType==='touch'||e.pointerId===handled.id||!e.pointerType))return;
+  toggle();
+ };
+}
 for(const key of Object.keys(quietParts))$('labQuietPin'+key).onclick=()=>{
  quietPinned[key]=!quietPinned[key];syncQuietPins();
  try{localStorage.setItem('onbill-quiet-pins-v1',JSON.stringify(quietPinned));}catch(_){}
@@ -2046,7 +2067,7 @@ let scaleFrame=0,lastBoardScale='';
 function syncBoardScale(){
  scaleFrame=0;
  const root=$('labPanel'),mobile=mobileLayout.matches,wrap=svg.parentElement;
- root.classList.toggle('labPhone',mobile);syncTouchPower();$('labQuietToggleMobile').hidden=!immersive||(!tableMobile.matches&&shortDesktop.matches&&!mobile);syncQuietStrike();
+ root.classList.toggle('labPhone',mobile);if(!mobile){closePhoneTip();endPhoneAimPress();}syncTouchPower();$('labQuietToggleMobile').hidden=!immersive||(!tableMobile.matches&&shortDesktop.matches&&!mobile);syncQuietStrike();
  if(root.classList.contains('labLandscape')){
   const host=touchTabletLandscape.matches?$('labMobileSetupNav'):$('labLandscapeDock');
   if(favorites.controls.parentElement!==host)host.append(favorites.controls);
@@ -2532,6 +2553,7 @@ if(quietTable){
  tipPad.setAttribute('aria-valuetext',Math.round(tip.side*100)+'% вбок, '+Math.round(tip.vertical*100)+'% по вертикали');
  $('labQuietTipPaint').setAttribute('fill',({yellow:'#efc64e',white:'#fffdf4',burgundy:'#8c3a53'})[masterPaint($('labStriker').value)]);
  tipDot.setAttribute('cx',50+44*tip.side);tipDot.setAttribute('cy',50-44*tip.vertical);
+ syncPhoneQuickAim(busy||!p||sessionType==='sandbox',tip);
 }$('labAimStatus').textContent=readAvailable?(phase?phase+' · ':'')+(readTarget?label(readTarget)+' · ':'')+cutDescription(readCut):activeShot?'Фактическое касание ещё не измерено':curved&&!busy&&p&&!curvedReport?'Расчёт дуги…':'Свободный прицел · нет контакта';$('labPocketMode').disabled=!aimAssisted()||busy||available().length<2||config().cueElevation>0;$('labReality').disabled=busy;syncRealityButtons(busy);$('labRefresh').disabled=busy||demoRunning;$('labQuickGuides').setAttribute('aria-pressed',String($('labContactGuides').checked));$('labQuickGuides').title=($('labContactGuides').checked?'Скрыть':'Показать')+' направляющие после контактов · '+(userHotkeys?.hint('labContactGuides')||'Нет отдельной горячей клавиши');$('labRiskRun').disabled=busy||riskClient.busy;for(const k of ['labRiskExecution','labRiskTable','labRiskSamples','labRiskKind'])$(k).disabled=busy;syncTipLengthButtons(busy);pocketProfileSelect.disabled=busy||demoRunning||mode==='reference';pocketGallery.sync();$('labCueElevation').disabled=busy;$('labSquirt').disabled=busy;const elevated=Number($('labCueElevation').value)>0;const elevationRow=$('labCueElevationRow'),elevationHelp=$('labCueElevationHelp');elevationRow.classList.toggle('isRaised',elevated);$('labCueElevationValue').textContent=$('labCueElevation').value+'°';const elevationTip=elevated?'Кий поднят. Массэ требует бокового винта. Подскок в текущей 2D-модели не рассчитывается.':'0° — обычный горизонтальный удар. Поднимайте кий, если мешает борт; сочетание с боковым винтом даёт массэ.';if(elevationHelp.textContent!==elevationTip)elevationHelp.textContent=elevationTip;$('labPocketMode').setAttribute('aria-pressed',String(pocketMode));const near=!busy&&!world?nearbyPocket():null;for(const [id,n] of pocketNodes){n.style.pointerEvents=busy?'none':'all';n.setAttribute('stroke','transparent');n.setAttribute('fill','transparent');const shape=svg.querySelector('[data-pocket-shape="'+id+'"]');shape?.classList.toggle('pocketCandidate',near===id&&!goalPocket);shape?.classList.toggle('pocketChosen',goalPocket===id);shape?.classList.toggle('pocketAvailable',pocketMode);}$('labCut').value=clamp(readCut??0,-.99,.99);$('labCutValue').textContent=readAvailable?(phase?phase+' · ':'')+(Math.abs(readCut)<.00001?'':readCut<0?'Л · ':'П · ')+cutPercent+'%':'—';$('labCutValue').dataset.cutSource=activeShot?(hasMeasured?'actual':'planned'):'aim';$('labCutValue').disabled=busy||!geo;$('labCutGhost').style.visibility=readAvailable?'visible':'hidden';$('labCutArrow').style.visibility=readAvailable?'visible':'hidden';$('labCutValue').title=readAvailable?(phase?phase+' · ':'')+cutDescription(readCut)+(activeShot?'':' — открыть точный прицел'):'';$('labFineAim').textContent=readAvailable?'◎ '+cutPercent+'%':'◎ Точный прицел';$('labCutGhost').setAttribute('cx',110+64*(readCut??0));const cutCueColor=masterPaint($('labStriker').value);$('labCutGhost').setAttribute('fill','url(#labCut'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy'}[cutCueColor])+')');$('labCutGhost').setAttribute('stroke',ballEdge[cutCueColor]);$('labCutArrow').setAttribute('d',cutGuidePath(110+64*(readCut??0)));$('labCut').disabled=busy;for(const b of document.querySelectorAll('[data-cut]'))b.disabled=busy;updateCutPresets(geo,busy||!!strikeUndo||demoRunning);ghost.style.display=targetPath.style.display='none';for(const el of [handle,ghostText])el.style.display=geo&&!world&&$('labGuides').checked?'':'none';for(const el of [aimHit,cueHit])el.style.display=p&&!world?'':'none';if(geo&&!world){const [x,y]=geo.ghost;ghost.setAttribute('cx',x);ghost.setAttribute('cy',y);handle.setAttribute('cx',x);handle.setAttribute('cy',y);handle.setAttribute('fill',$('labStriker').value==='cue'?'#efc64e':'#f3f5f4');ghostText.textContent=cutPercent+'%';const dx=(target[0]-x)/(2*ballRadius),dy=(target[1]-y)/(2*ballRadius),end=objectGuideEnd([(target[0]-field.x)/S,(target[1]-field.y)/S],[dx,dy],livePocketParams()).point;for(const [k,v] of Object.entries({x1:target[0],y1:target[1],x2:field.x+end[0]*S,y2:field.y+end[1]*S}))targetPath.setAttribute(k,v);}try{drawExit(geo,curvedReport);drawRoute(geo,addPath,curvedReport);}catch(e){console.error('Guide rendering',e);$('labExitReport').textContent='Ошибка направляющей; кий и удар доступны.';}positionCut(geo);if(!replayView)drawManualRest(p,a,!world);aim.style.display=p&&!world&&$('labGuides').checked?'':'none';if(p&&!world){aim.setAttribute('x1',p[0]);aim.setAttribute('y1',p[1]);aim.setAttribute('x2',p[0]+Math.cos(a)*850);aim.setAttribute('y2',p[1]+Math.sin(a)*850);const edge=objectGuideEnd([(p[0]-field.x)/S,(p[1]-field.y)/S],[Math.cos(a),Math.sin(a)],livePocketParams()).point;aim.setAttribute('x2',field.x+edge[0]*S);aim.setAttribute('y2',field.y+edge[1]*S);aim.setAttribute('stroke-opacity',curved||previewNoContact?'.25':'1');handle.setAttribute('opacity',previewNoContact?'.40':'1');ghostText.setAttribute('opacity',previewNoContact?'.55':'1');if(previewNoContact)$('labAimStatus').textContent=label(geo.id)+' · '+cutDescription(cut)+' · биток не доходит';if(geo&&!curved){aim.setAttribute('x2',geo.ghost[0]);aim.setAttribute('y2',geo.ghost[1]);}if(shortGuides()){const seg=guidePrefix([p,[Number(aim.getAttribute('x2')),Number(aim.getAttribute('y2'))]],4*2*ballRadius);if(seg.length>1){aim.setAttribute('x2',seg[1][0]);aim.setAttribute('y2',seg[1][1]);}}const ux=Math.cos(a),uy=Math.sin(a),rear=1550*scale;for(const [el,ends] of [[aimHit,[p[0]+ux*(ballRadius+9),p[1]+uy*(ballRadius+9),Number(aim.getAttribute('x2')),Number(aim.getAttribute('y2'))]],[cueHit,[p[0]-ux*(ballRadius+9)-uy*tip.side*ballRadius,p[1]-uy*(ballRadius+9)+ux*tip.side*ballRadius,p[0]-ux*rear-uy*tip.side*ballRadius,p[1]-uy*rear+ux*tip.side*ballRadius]]])for(const [i,k] of ['x1','y1','x2','y2'].entries())el.setAttribute(k,ends[i]);} $('labAngleValue').textContent=(heading*180/Math.PI).toFixed(1)+'°';$('labPowerValue').textContent=String(Number($('labPower').value)).replace('.',',');const force=Number($('labPower').value),pct=force/MAX_POWER*100;$('labPullFill').style.width=pct+'%';$('labPullKnob').style.left=(100-pct)+'%';$('labPullValue').textContent=scaleForce.format(force)+' · '+Math.round(pct)+'%';$('labPowerReference').textContent='Ориентир битка: '+distanceMeter.format(referenceDistance(force,equipment))+' м';drawShotTravel();$('labPull').classList.toggle('charging',!!spaceCharge);updatePowerCaption();$('labPull').setAttribute('aria-valuenow',String(force));$('labPull').setAttribute('aria-valuetext',scaleForce.format(force)+' из '+scaleForce.format(railMax)+' · '+Math.round(pct)+'%');$('labPull').setAttribute('aria-disabled',String(busy||!available().length));Array.from($('labPowerTrack').children).forEach((n,i)=>{const v=clamp((Number($('labPower').value)-i*.5)*200,0,100);n.style.background='linear-gradient(to left,#147dbd '+v+'%,var(--power-track,#dce7ef) '+v+'%)';});$('labSpinValue').textContent=[railLimited?'У борта':'',tip.vertical>.05?'Накат':tip.vertical<-.05?'Оттяжка':'',tip.side>.05?'Правый винт':tip.side<-.05?'Левый винт':''].filter(Boolean).join(' · ')||'Центр';const rpm=spinMetrics(launchSpeed(force),tip.side,tip.vertical,equipment);$('labSpinRPM').textContent='Боковое: '+Math.round(Math.abs(rpm.sideRPM))+' об/мин · продольное: '+Math.round(Math.abs(rpm.verticalRPM))+' об/мин';const metrics=world??prediction?.world??lastResult;const bounce=metrics?.events.filter(e=>e.kind==='rail'&&Number.isFinite(e.inAngle)).at(-1);$('labBounceReport').textContent=bounce?'Отражение: '+bounce.inAngle.toFixed(1)+'° → '+bounce.outAngle.toFixed(1)+'° · '+(bounce.spin>.15?'накат':bounce.spin<-.15?'оттяжка':'скольжение')+({running:' · попутный винт',reverse:' · встречный винт',gearing:' · согласованное вращение'}[bounce.english]??''):'';$('labPocketReport').textContent=metrics?metrics.events.filter(e=>e.kind==='pocket').map(e=>label(e.ids[0])+' → '+pocketLabel(e.pocket)+(e.iron?' · под железо':'')).join(' · ')||'Попаданий в лузы пока нет.':'';$('labContacts').textContent=metrics?.contacts??0;$('labRails').textContent=metrics?.rails??0;$('labPotted').textContent=metrics?.potted.length??0;const b=metrics?.balls.find(b=>b.id===$('labStriker').value);$('labDistance').textContent=b?'Путь ударного шара: '+b.distance.toFixed(2)+' м · '+(b.distance/referenceDistance(1,equipment)).toFixed(2)+' прохода между бортами':'';const strikeButton=$('labStrike');strikeButton.disabled=(busy&&spaceCharge?.source!=='pointer')||!available().length;strikeButton.dataset.ballColor=masterPaint($('labStriker').value);$('labPyramid').disabled=$('labExercises').disabled=$('labRandomObject').disabled=$('labRandomSelf').disabled=busy||demoRunning;$('labFreeMode').hidden=mode==='free';$('labExerciseReplay').hidden=$('labExerciseCard').hidden=!source;$('labExerciseReplay').disabled=$('labFreeMode').disabled=busy;$('labNext').disabled=busy||!lastResult;$('labRemove').disabled=!canPlaceBalls()||busy||!removableBall();$('labReset').disabled=!!spaceCharge||replaying||!!seriesOriginal||
  (busy?!(lastShot||strikeUndo):!lastShot&&!Object.keys(initial).length);updateReplayControls();updateWorkspaceControls(busy);trainingPairsUI.render();trainingTrayUI.render();positionTableCutLabel(target);if(deskMenu.open)syncDeskMenuActions();$('labPredict').disabled=busy||!available().length;$('labCenter').disabled=busy;for(const id of Object.values(fields))$(id).disabled=busy||(id===fields.roll&&matchProfile.checked);matchProfile.disabled=busy;for(const id of ['labStriker','labTarget','labAngle','labPower'])$(id).disabled=busy;syncSessionButtons(busy);for(const id of ['labMarkArrow','labMarkZone','labMarkSelect','labMarkColor'])$(id).disabled=busy;$('labMarkDelete').disabled=busy||markSelected<0;saveFree();}
 function workspaceSnapshot(){return {...masterContext(),...(mode==='training-tray'?{trayCueIds:trainingTray.cueIds()}:{}),ballSet,railPractice:isCurrentRailPracticeGoal(),layout:structuredClone(layout),initial:structuredClone(initial),orientations:structuredClone(orientations),marks:structuredClone(marks),trainingMarks:structuredClone(trainingMarks),striker:$('labStriker').value,target:$('labTarget').value,heading,side,vertical,cut,power:Number($('labPower').value),params:structuredClone(config()),reality:$('labReality').value,goalPocket,goalTarget,goalKind};}
@@ -3045,6 +3067,106 @@ for(const b of tipLengthButtons)b.onclick=()=>{
 };
 const bigTip=$('labTipLarge');bigTip.querySelector('defs').insertAdjacentHTML('beforeend',burgundyGradient('labTipBurgundy'));bigTip.setAttribute('tabindex','0');bigTip.addEventListener('keydown',e=>{const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};if(!dirs[e.key]&&e.key!=='Home')return;e.preventDefault();e.stopPropagation();if(world||spaceCharge||strokeRun)return;prepareAim();[side,vertical]=e.key==='Home'?[0,0]:keyboardTip(side,vertical,e.key,e.shiftKey);goalPocket=goalTarget=null;resetPrediction();draw();});function moveTip(e,surface=bigTip){const p=point(e,surface);prepareAim();[side,vertical]=tipOffset((p.x-50)/44,(50-p.y)/44);resetPrediction();draw();}bigTip.addEventListener('pointerdown',e=>{if(strokeRun||world?.running||spaceCharge)return;e.preventDefault();bigTip.setPointerCapture(e.pointerId);if(quietTable){quietTipPointer=e.pointerId;setQuietFocus();}moveTip(e);});bigTip.addEventListener('pointermove',e=>{if(bigTip.hasPointerCapture(e.pointerId))moveTip(e);});bigTip.addEventListener('dblclick',e=>{if(world||spaceCharge||strokeRun)return;const p=point(e,bigTip);if(Math.hypot(p.x-50,p.y-50)>9)return;e.preventDefault();$('labCenter').click();});
 const quietTipBall=$('labQuietTipBall');
+const phoneAimKeys=[$('labPhoneAimLeft'),$('labPhoneAimRight')],phoneTipOpen=$('labPhoneTipOpen');
+const phoneTipPopup=$('labPhoneTipPopup'),phoneTipSurface=$('labPhoneTipSurface');
+const phoneMini=quietTipBall.cloneNode(true);
+for(const node of [phoneMini,...phoneMini.querySelectorAll('[id]')])node.removeAttribute('id');
+for(const attr of ['role','tabindex','aria-label','aria-valuemin','aria-valuemax'])phoneMini.removeAttribute(attr);
+phoneMini.setAttribute('aria-hidden','true');
+phoneTipOpen.append(phoneMini);
+phoneTipSurface.innerHTML=phoneMini.innerHTML;
+function syncPhoneQuickAim(blocked,tip){
+ if(!quietRoot.classList.contains('labPhone'))return;
+ for(const key of phoneAimKeys)key.disabled=blocked;
+ phoneTipOpen.disabled=blocked;
+ if(blocked&&!phoneTipPopup.hidden)closePhoneTip();
+ const fill=$('labQuietTipPaint').getAttribute('fill');
+ for(const surface of [phoneMini,phoneTipSurface]){
+  const [ball,dot]=surface.querySelectorAll('circle');
+  ball.setAttribute('fill',fill);
+  dot.setAttribute('cx',50+44*tip.side);dot.setAttribute('cy',50-44*tip.vertical);
+ }
+ phoneTipSurface.setAttribute('aria-valuenow',Math.round(tip.side*100));
+ phoneTipSurface.setAttribute('aria-valuetext',Math.round(tip.side*100)+'% вбок, '+Math.round(tip.vertical*100)+'% по вертикали');
+}
+function phoneAimAllowed(){
+ return quietTable&&quietRoot.classList.contains('labPhone')&&!phoneTipOpen.disabled&&!world&&!strokeRun&&!spaceCharge&&!replaying;
+}
+function endPhoneAimPress(e){
+ const press=phoneAimPress;
+ if(!press||(e&&e.pointerId!==press.id))return;
+ phoneAimPress=null;press.button.classList.remove('is-held');
+ if(aimHeld===press.hold)stopAimHold();
+}
+for(const [i,button] of phoneAimKeys.entries()){
+ const key=i===0?'ArrowLeft':'ArrowRight';
+ button.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!phoneAimAllowed())return;
+  e.preventDefault();endPhoneAimPress();closePhoneTip();startAimHold(key,false);
+  if(!aimHeld)return;
+  phoneAimPress={id:e.pointerId,hold:aimHeld,button};button.classList.add('is-held');button.setPointerCapture(e.pointerId);
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,endPhoneAimPress);
+ button.addEventListener('click',e=>{
+  if(e.detail===0&&phoneAimAllowed()){startAimHold(key,false);stopAimHold();}
+ });
+}
+function closePhoneTip(returnFocus=false){
+ if(phoneTipPopup.hidden)return;
+ phoneTipDrag=null;phoneTipPopup.hidden=true;phoneTipOpen.setAttribute('aria-expanded','false');
+ if(returnFocus&&!phoneTipOpen.disabled)phoneTipOpen.focus({preventScroll:true});
+}
+function openPhoneTip(keyboard=false){
+ if(!phoneAimAllowed())return false;
+ endPhoneAimPress();phoneTipPopup.hidden=false;phoneTipOpen.setAttribute('aria-expanded','true');
+ if(keyboard)phoneTipSurface.focus({preventScroll:true});
+ scheduleQuietIdle();return true;
+}
+function updatePhoneTip(e){
+ const drag=phoneTipDrag;
+ if(drag?.id!==e.pointerId||!phoneAimAllowed())return;
+ const p=point(e,phoneTipSurface);
+ // A tap on the small ball opens the picker. A single drag from the
+ // small ball also works: start editing once the finger reaches the disc.
+ if(!drag.picked&&Math.hypot(p.x-50,p.y-50)>44)return;
+ drag.picked=true;moveTip(e,phoneTipSurface);
+}
+function finishPhoneTip(e){
+ if(phoneTipDrag?.id!==e.pointerId)return;
+ const picked=phoneTipDrag.picked;phoneTipDrag=null;
+ if(picked||e.type==='pointercancel')closePhoneTip();
+}
+phoneTipOpen.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ e.preventDefault();
+ if(!phoneTipPopup.hidden){closePhoneTip();return;}
+ if(!openPhoneTip())return;
+ phoneTipDrag={id:e.pointerId,picked:false};phoneTipOpen.setPointerCapture(e.pointerId);
+});
+phoneTipOpen.addEventListener('click',e=>{
+ if(e.detail!==0)return;
+ if(phoneTipPopup.hidden)openPhoneTip(true);else closePhoneTip(true);
+});
+phoneTipSurface.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!phoneAimAllowed())return;
+ e.preventDefault();phoneTipDrag={id:e.pointerId,picked:true};phoneTipSurface.setPointerCapture(e.pointerId);updatePhoneTip(e);
+});
+for(const control of [phoneTipOpen,phoneTipSurface]){
+ control.addEventListener('pointermove',updatePhoneTip);
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(type,finishPhoneTip);
+}
+phoneTipSurface.addEventListener('keydown',e=>{
+ if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();closePhoneTip(true);return;}
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)||!phoneAimAllowed())return;
+ e.preventDefault();e.stopPropagation();prepareAim();
+ [side,vertical]=e.key==='Home'?[0,0]:keyboardTip(side,vertical,e.key,e.shiftKey);resetPrediction();draw();
+});
+document.addEventListener('pointerdown',e=>{
+ if(!phoneTipPopup.hidden&&!e.target.closest?.('#labPhoneTipPopup,#labPhoneTipOpen'))closePhoneTip();
+},true);
+window.addEventListener('blur',()=>{endPhoneAimPress();closePhoneTip();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){endPhoneAimPress();closePhoneTip();}});
+
 quietCutGraphic.querySelector('defs').insertAdjacentHTML('beforeend',burgundyGradient('labQuietCutBurgundy'));
 function moveQuietCut(e){if(quietCutGraphic.getAttribute('aria-disabled')==='true')return;setCut((point(e,quietCutGraphic).x-110)/64,true);}
 quietCutGraphic.addEventListener('pointerdown',e=>{
