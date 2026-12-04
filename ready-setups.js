@@ -1,3 +1,4 @@
+import {READY_VARIANTS,readyVariantPreview} from './ready-variants.js?v=1';
 import {cutAim,firstAimContact,pocketGeometry} from './physics-russian.js?v=184';
 import {straightSetup} from './straight-setups.js?v=155';
 import {frenchSpinPosition} from './french-spin.js?v=155';
@@ -31,8 +32,7 @@ const chaotic={balls:[[.46,.65],[.97,1.32],[1.59,.31],[2.18,1.08],[2.78,.44],[3.
 const card=(id,title,copy,make,variant=null)=>({id,title,copy,make,variant});
 export const readyCards=Object.freeze([
  card('exercises','Упражнения','Открыть библиотеку и выбрать упражнение',c=>straight(c,'middle-up')),
- card('any-self','Любой свой','Одна из учебных пар для свояка',c=>half(c,0),'self'),
- card('any-object','Любой чужой','Один из прямых ударов в лузу',c=>straight(c,'corner-left'),'object'),
+ ...Object.entries(READY_VARIANTS).map(([id,d])=>card(id,d.title,d.hint,c=>readyVariantPreview(id,c),'checked')),
  card('scatter','Хаотичная позиция','Шесть шаров вразброс, без готового удара',()=>chaotic,'scatter'),
  card('straight-middle','Прямой в середину','В лоб, без бокового винта',c=>straight(c,'middle-up')),
  card('straight-corner','Прямой в угол','В лоб, цель — верхний левый угол',c=>straight(c,'corner-left')),
@@ -57,23 +57,17 @@ const segmentDistance=(b,p,q)=>{
  const t=Math.max(0,Math.min(1,((b.x-p.x)*dx+(b.y-p.y)*dy)/(dx*dx+dy*dy||1)));
  return Math.hypot(p.x+dx*t-b.x,p.y+dy*t-b.y);
 };
-const shuffle=(source,random)=>{
- const list=source.slice();
- for(let i=list.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
- return list;
-};
-export function planReadyInsertion(id,c,balls,keys,random=Math.random){
+export function planReadyInsertion(id,c,balls,keys){
  const def=readyCards.find(x=>x.id===id);
- if(!def||id==='exercises')return {error:'unknown'};
+ if(!def||id==='exercises'||def.variant==='checked')return {error:'unknown'};
  const first=def.make(c);
  const present=new Set(balls.map(b=>b.id));
  const unused=keys.filter(k=>!present.has(k));
  if(unused.length<first.balls.length)return {error:'shelf'};
  const pockets=pocketGeometry(c),diameter=c.radius*2+.001;
- const other=def.variant==='self'?[half(c,1)]:def.variant==='object'?['middle-up','middle-down','corner-right'].map(k=>straight(c,k)):[];
- let choices=[first,...other].flatMap(s=>[[false,false],[true,false],[false,true],[true,true]].map(([x,y])=>mirror(s,c,x,y)));
+ let choices=[[false,false],[true,false],[false,true],[true,true]].map(([x,y])=>mirror(first,c,x,y));
  if(def.variant==='scatter')choices=choices.flatMap(s=>[[0,0],[.19,0],[-.19,0],[0,.18],[0,-.18]].map(([dx,dy])=>({...s,balls:s.balls.map(b=>point(b.x+dx,b.y+dy))})));
- if(def.variant==='self'||def.variant==='object')choices=shuffle(choices,random);
+
  for(const s of choices){
   if(!s.balls.every((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=c.radius&&p.x<=c.width-c.radius&&p.y>=c.radius&&p.y<=c.height-c.radius
    &&pockets.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>q.m+c.radius)
@@ -117,20 +111,21 @@ export function readyPreview(scene,c,style={}){
 
 export function mountReadyCards(root,trigger,actions){
  const dialog=document.createElement('dialog');dialog.id='labReadyCatalog';dialog.setAttribute('aria-labelledby','labReadyCatalogTitle');
- dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Добавляют шары, не убирая текущие. Схемы показаны в масштабе.</p></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
+ dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Добавляют шары, не убирая текущие. Схемы в масштабе; у подбираемых ударов показан пример.</p></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
  root.append(dialog);
  trigger.setAttribute('aria-haspopup','dialog');
  trigger.setAttribute('aria-controls',dialog.id+' labReadyPositions');
  const grid=dialog.querySelector('.labReadyGrid'),status=dialog.querySelector('[role=status]'),series=dialog.querySelector('[data-ready-action=series]');
- function close(){if(dialog.open)dialog.close();}
+ let opening=0,pending=false;
+ function close(){if(dialog.open){opening++;dialog.close();}}
  function open(){
   if(dialog.open)return;
-  actions.beforeOpen();
+  opening++;pending=false;grid.removeAttribute('aria-busy');actions.beforeOpen();
   const c=actions.config(),style=actions.style?.();
   series.hidden=!actions.hasSeries?.();
   status.hidden=true;status.textContent='';
   grid.replaceChildren(...readyCards.map(d=>{
-   const button=document.createElement('button');button.type='button';button.dataset.readyCard=d.id;
+   const button=document.createElement('button');button.type='button';button.dataset.readyCard=d.id;button.title=d.copy+(d.variant==='checked'?' · Повторное нажатие предлагает другую проверенную позицию.':'');
    const title=document.createElement('strong'),copy=document.createElement('small');title.textContent=d.title;copy.textContent=d.copy;
    button.append(readyPreview(d.make(c),c,style),title,copy);return button;
   }));
@@ -138,14 +133,24 @@ export function mountReadyCards(root,trigger,actions){
  }
  dialog.querySelector('.labReadyCatalogClose').onclick=close;
  dialog.addEventListener('close',()=>{if(!actions.advancedOpen?.())trigger.setAttribute('aria-expanded','false');});
- dialog.addEventListener('click',e=>{
+ dialog.addEventListener('click',async e=>{
   if(e.target===dialog){close();return;}
   const action=e.target.closest('button')?.dataset;
   if(!action)return;
   if(action.readyAction){close();actions[action.readyAction]?.();return;}
   if(action.readyCard==='exercises'){close();actions.exercises();return;}
-  if(!action.readyCard)return;
-  const error=actions.insert(action.readyCard);
+  if(!action.readyCard||pending)return;
+  const token=opening,current=()=>dialog.open&&opening===token;
+  let error;
+  if(Object.hasOwn(READY_VARIANTS,action.readyCard)){
+   pending=true;grid.setAttribute('aria-busy','true');
+   status.textContent='Подбираю проверенный удар…';status.hidden=false;
+   status.scrollIntoView({block:'nearest'});
+  }
+  try{error=await actions.insert(action.readyCard,current);}
+  catch(_){error='Не удалось проверить расстановку. Попробуйте ещё раз.';}
+  if(!current())return;
+  pending=false;grid.removeAttribute('aria-busy');
   if(!error){close();actions.focus();return;}
   status.textContent=error;status.hidden=false;status.scrollIntoView({block:'nearest'});
  });

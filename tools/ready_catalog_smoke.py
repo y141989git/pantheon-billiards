@@ -13,8 +13,8 @@ def check_ready_catalog(browser, url):
         dialog = page.locator("#labReadyCatalog")
         ready.click()
         expect(dialog).to_be_visible()
-        expect(dialog.locator("[data-ready-card]")).to_have_count(12)
-        expect(dialog.locator("[data-ready-card] svg")).to_have_count(12)
+        expect(dialog.locator("[data-ready-card]")).to_have_count(17)
+        expect(dialog.locator("[data-ready-card] svg")).to_have_count(17)
         expect(ready).to_have_css("background-color", "rgb(221, 245, 157)")
         assert dialog.bounding_box()["width"] >= 850
         page.keyboard.press("Escape")
@@ -58,6 +58,27 @@ def check_ready_catalog(browser, url):
         dialog.locator('[data-ready-card="french-left"]').click()
         expect(dialog.locator(".labReadyCatalogStatus")).to_contain_text("доступно в тренировке")
         assert page.evaluate(free) == stored
+        dialog.locator(".labReadyCatalogClose").click()
+        page.locator('button[data-session-type="training"]:visible').first.click()
+        page.locator("#labClear").click()
+        ready.click()
+        abricol=dialog.locator('[data-ready-card="any-abricol"]')
+        expect(abricol).to_have_attribute("title",__import__("re").compile(r"сначала касается борта"))
+        abricol.click()
+        expect(dialog).to_be_hidden(timeout=12000)
+        first=page.evaluate(free)
+        expect(page.locator("#labStatus")).to_contain_text("подтверждено в идеальном режиме")
+        ready.click()
+        abricol.click()
+        expect(dialog).to_be_hidden(timeout=12000)
+        second=page.evaluate(free)
+        assert len(second["layout"])==4 and all(second["layout"][k]==v for k,v in first["layout"].items()),(first,second)
+        assert abs(second["angle"]-first["angle"])>.02 or abs(second["power"]-first["power"])>.02
+        page.locator("#labTable").focus()
+        page.keyboard.press("Space")
+        expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
+        assert second["striker"] not in page.evaluate(free)["layout"],second
+        expect(page.locator("#labPocketReport")).to_contain_text("→ Луза")
         assert not errors, errors
     finally:
         page.close()

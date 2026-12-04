@@ -1,6 +1,10 @@
+import {existsSync,readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readyCards,planReadyInsertion} from '../ready-setups.js';
+import {READY_VARIANTS,planReadyVariant,variantScene,verifyReadyVariant} from '../ready-variants.js';
+import {variantSeeds} from '../ready-variant-seeds.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
 import {firstAimContact,makeWorld,MODEL,run,strike} from '../physics-russian.js';
 import {keys} from '../exercises.js';
@@ -9,7 +13,7 @@ const defaults=ballSet=>({...MODEL,...equipmentPhysics({ballSet}),railCueAssist:
 test('ready cards keep table geometry and distinct IDs for 67/68 mm',()=>{
  for(const ballSet of ['super-pro-67','premier-68']){
   const c=defaults(ballSet);
-  for(const d of readyCards.slice(1)){
+  for(const d of readyCards.slice(1).filter(d=>d.variant!=='checked')){
    const current=Object.freeze([{id:'cue',x:.8,y:.9},{id:'one',x:2.7,y:1.55}].map(Object.freeze));
    const added=planReadyInsertion(d.id,c,current,keys,()=>.999).added;
    assert.ok(added,d.id);assert.equal(new Set([...current,...added].map(b=>b.id)).size,2+added.length);
@@ -36,7 +40,7 @@ test('occupied preset chooses a geometric reflection; no legal alternatives or i
 test('authored pair recipes pot the intended ball in both equipment sets; half-ball and stop-shot preserve distinct behaviours',()=>{
  for(const ballSet of ['super-pro-67','premier-68']){
   const c=defaults(ballSet);
-  for(const d of readyCards.filter(x=>!['exercises','scatter'].includes(x.id))){
+  for(const d of readyCards.filter(x=>x.variant!=='checked'&&!['exercises','scatter'].includes(x.id))){
    const s=planReadyInsertion(d.id,c,[],keys,()=>.999);
    const p=s.preset;
    const hit=firstAimContact(Object.fromEntries(s.added.map(b=>[b.id,[b.x,b.y]])),'cue',p.heading,c.radius);
@@ -51,5 +55,48 @@ test('authored pair recipes pot the intended ball in both equipment sets; half-b
     assert.ok(Math.hypot(w.balls[0].x-x,w.balls[0].y-y)<.005,d.id);
    }
   }
+ }
+});
+
+test('every rotating recipe is proven with both ball sets under the standard cue setting',()=>{
+ for(const ballSet of ['super-pro-67','premier-68']){
+  const c={...defaults(ballSet),squirtDegrees:1.8};
+  for(const id of Object.keys(READY_VARIANTS)){
+   assert.ok(variantSeeds[id].length>=3,id);
+   for(const [index,seed] of variantSeeds[id].entries()){
+    assert.ok(verifyReadyVariant(id,variantScene(id,seed,c),c),ballSet+' '+id+' recipe '+index);
+   }
+   const first=planReadyVariant(id,c,[],keys);
+   const second=planReadyVariant(id,c,[],keys,first.selection);
+   assert.ok(first.added&&second.added,id);
+   assert.notEqual(first.selection.index,second.selection.index,id);
+   assert.notDeepEqual(first.added,second.added,id);
+  }
+ }
+});
+test('a verified variant allocates from the shelf and never hits old balls en route to its classified pot',()=>{
+ const c={...defaults('super-pro-67'),squirtDegrees:1.8};
+ for(const id of Object.keys(READY_VARIANTS)){
+  const first=planReadyVariant(id,c,[],keys),start=first.added[0];
+  const old=Object.freeze([{id:'cue',x:start.x,y:start.y},{id:'one',x:.42,y:1.30}].map(Object.freeze));
+  const result=planReadyVariant(id,c,old,keys,first.selection);
+  assert.ok(result.added,id);
+  assert.deepEqual(result.added.map(b=>b.id),['two','ball3']);
+  assert.ok(verifyReadyVariant(id,result,c,[...old,...result.added],'two','ball3'),id);
+ }
+ const all=keys.slice(0,-1).map((id,i)=>({id,x:.12+.14*i,y:.32}));
+ assert.deepEqual(planReadyVariant('any-object',c,all,keys),{error:'shelf'});
+});
+
+test('service worker parses and includes the versioned rotating catalog and its worker',()=>{
+ const script=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+ const listened=[];
+ const files=vm.runInNewContext(script+'\n;FILES',{self:{addEventListener:name=>listened.push(name)}});
+ for(const name of ['install','activate','fetch'])assert.ok(listened.includes(name));
+ assert.equal(new Set(files).size,files.length);
+ for(const name of ['ready-variants.js','ready-variant-seeds.js','practice-worker.js','ready-setups.js']){
+  const asset=files.find(x=>x.startsWith('./'+name+'?v='));
+  assert.ok(asset,name);
+  assert.ok(existsSync(new URL('../'+asset.split('?')[0],import.meta.url)),name);
  }
 });

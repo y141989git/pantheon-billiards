@@ -1,8 +1,9 @@
-import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=1';
+import {READY_VARIANTS} from './ready-variants.js?v=1';
+import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=200';
 import {createTrainingTray,mountTrainingTray,trayPairAvailable} from './training-tray.js?v=1';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=199';
+import {releases} from './history.js?v=200';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=186';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -547,7 +548,7 @@ for(const control of cueFinishControls)control.onchange=()=>{
 };
 
 function masterContext(){return mode==='masters'?{workspaceMode:'masters',masterColors:structuredClone(masterColors),masterSource:$('labSource').textContent}:{};}
-const REFRESH='pantheon-lab-reload-v1';let aimHeld=null,aimRaf=0,aimFrameAt=0,aimDrawAt=0,activeKeyboardMode='aim';let strokeRun=null,strikeUndo=null,replaying=false,replayView=null,replayRateBefore=1,replayTrace=null,replayStatus='';const clock=createShotClock(MODEL.dt);const SHOTS_KEY='pantheon-shots-v1',ARCHIVE_KEY='pantheon-positions-v1';let shotHistory=readWorkspace(localStorage,SHOTS_KEY).filter(e=>validPosition(e?.before,keys)&&validPosition(e?.after,keys)).slice(-HISTORY_LIMIT),historyCursor=shotHistory.length,replaceShotIndex=null,seriesQueue=[],seriesTimer=0,seriesOriginal=null;const calculations=createPhysicsClient(),riskClient=createPhysicsClient(),quickAimClient=createPhysicsClient(()=>new Worker(new URL('./fast-aim-worker.js?v=159',import.meta.url),{type:'module'})),practiceClient=createPhysicsClient(()=>new Worker(new URL('./practice-worker.js?v=155',import.meta.url),{type:'module'}));let calcEpoch=0,riskEpoch=0;function invalidateRisk(){riskEpoch++;riskClient.cancel();$('labRiskRun').disabled=false;$('labRiskResult').textContent='Оценка не рассчитана для текущих параметров.';}function cancelCalculation(){calcEpoch++;calculations.cancel();practiceClient.cancel();quickAimClient.cancel();invalidateRisk();cancelStroke();}const FREE='pantheon-free-table-v1',CAL='pantheon-physics-calibration-v1';
+const REFRESH='pantheon-lab-reload-v1';let aimHeld=null,aimRaf=0,aimFrameAt=0,aimDrawAt=0,activeKeyboardMode='aim';let strokeRun=null,strikeUndo=null,replaying=false,replayView=null,replayRateBefore=1,replayTrace=null,replayStatus='';const clock=createShotClock(MODEL.dt);const SHOTS_KEY='pantheon-shots-v1',ARCHIVE_KEY='pantheon-positions-v1';let shotHistory=readWorkspace(localStorage,SHOTS_KEY).filter(e=>validPosition(e?.before,keys)&&validPosition(e?.after,keys)).slice(-HISTORY_LIMIT),historyCursor=shotHistory.length,replaceShotIndex=null,seriesQueue=[],seriesTimer=0,seriesOriginal=null;const calculations=createPhysicsClient(),riskClient=createPhysicsClient(),quickAimClient=createPhysicsClient(()=>new Worker(new URL('./fast-aim-worker.js?v=159',import.meta.url),{type:'module'})),practiceClient=createPhysicsClient(()=>new Worker(new URL('./practice-worker.js?v=200',import.meta.url),{type:'module'}));let calcEpoch=0,riskEpoch=0;function invalidateRisk(){riskEpoch++;riskClient.cancel();$('labRiskRun').disabled=false;$('labRiskResult').textContent='Оценка не рассчитана для текущих параметров.';}function cancelCalculation(){calcEpoch++;calculations.cancel();practiceClient.cancel();quickAimClient.cancel();invalidateRisk();cancelStroke();}const FREE='pantheon-free-table-v1',CAL='pantheon-physics-calibration-v1';
 const fields={roll:'labRoll',slide:'labSlide',railRestitution:'labRail'};
 const matchProfile=$('labMatchProfile'),clothRoll=$('labClothRoll');
 const clothRollPresets=new Set(['0.023','0.018','0.013']);
@@ -2958,13 +2959,24 @@ async function newPractice(kind){
 }
 // Unlike the exact archive setups, catalog cards add a new drill to the
 // existing cloth. Resolve every position and ID before changing any UI state.
-function addReadyLayout(id){
+const readyVariantSelections=new Map();
+async function addReadyLayout(id,isCurrent=()=>true){
  if(!canPlaceBalls())return 'Добавление шаров доступно в тренировке и песочнице.';
  if(world||strokeRun||strikeUndo||spaceCharge||replaying||demoRunning||seriesOriginal||tableStroke||mouseStroke.active())
   return 'Дождитесь окончания удара и попробуйте снова.';
- const s=planReadyInsertion(id,config(),inputLayout(),keys);
+ const variant=Object.hasOwn(READY_VARIANTS,id),c=config(),balls=inputLayout();
+ let s;
+ if(variant){
+  const cfg=JSON.stringify(c),positions=JSON.stringify(balls),session=sessionType;
+  const result=await practiceClient.request('ready-variant',[id,c,balls,keys,readyVariantSelections.get(id)]);
+  if(!isCurrent())return null;
+  if(result.cancelled||world||JSON.stringify(inputLayout())!==positions||JSON.stringify(config())!==cfg||sessionType!==session)
+   return 'Стол изменился во время проверки. Выберите расстановку ещё раз.';
+  s=result.value;
+ }else s=planReadyInsertion(id,c,balls,keys);
  if(s.error==='shelf')return 'На полке не хватает свободных шаров. Уберите несколько шаров и попробуйте снова.';
- if(s.error)return 'Расстановка не помещается: шары перекрывают позиции или линию удара. Текущий стол не изменён.';
+ if(s.error==='unverified')return 'Движок не подтвердил ни одного нового варианта с текущей расстановкой и настройками. Стол не изменён.';
+ if(s.error)return 'Расстановка не помещается: шары перекрывают позиции. Текущий стол не изменён.';
  historyCursor=shotHistory.length;replaceShotIndex=null;
  stop();mode='free';source=null;sourceLayout=null;lastShot=lastResult=null;
  goalPocket=s.pocket??null;goalTarget=null;goalKind=s.kind??'object';$('labPocketKind').value=goalKind;
@@ -2983,10 +2995,12 @@ function addReadyLayout(id){
  }else if(!layout[$('labStriker').value]){selects(s.added[0].id,'');}
  $('labAuthor').checked=false;
  $('labSource').textContent='Готовая расстановка · '+s.title;
- storageReady=true;freeState=null;resetPrediction();shelf();draw();saveFree();
+ storageReady=true;freeState=null;resetPrediction();
+ if(variant){readyVariantSelections.set(id,s.selection);acceptedPocketPlan=pocketPlanKey(s.preset.power);}
+ shelf();draw();saveFree();
  $('labStatus').textContent=s.title+' · добавлено шаров: '+s.added.length+
   (s.alternate?' · использована свободная позиция':'')+(id.startsWith('french-')?' · сброс кия: выкл.':'')+
-  (s.preset?'. Прицел выставлен, удар не выполнен.':'.');
+  (variant?' · подтверждено в идеальном режиме':'')+(s.preset?'. Прицел выставлен, удар не выполнен.':'.');
  return null;
 }
 function loadPracticePosition(position,kind,straight=false){
