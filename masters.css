@@ -144,3 +144,22 @@
 .masters .overhead-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin-bottom:.6rem}
 .masters .overhead-dialog-head h2{margin:0;font-size:1.03rem}
 .masters .overhead-photo-dialog>img{display:block;width:100%;max-height:78dvh;object-fit:contain}
+
+/* Commentary is sourced context; the benchmark stays a separate card. */
+.masters .masters-broadcast{
+ margin:.65rem 0 .75rem;padding:.65rem .78rem;
+ border:1px solid var(--masters-edge);border-inline-start:.22rem solid var(--masters-accent);
+ border-radius:.58rem;background:color-mix(in srgb,var(--masters-accent) 9%,transparent);
+}
+.masters-broadcast-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:.22rem .65rem}
+.masters .masters-broadcast h3{margin:0;font-size:.95rem}
+.masters-commentary-time{display:inline-block;width:fit-content;font-size:.75rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.35;border:1px solid var(--masters-edge);border-radius:.32rem;padding:.11rem .32rem}
+.masters-broadcast-summary,.masters .masters-coaching-list p{margin:.32rem 0 0;font-size:.875rem;line-height:1.42}
+.masters-broadcast-note,.masters-coaching-note{margin:.38rem 0 0;font-size:.79rem;line-height:1.4}
+.masters-coaching{margin:0 0 1rem}
+.masters .masters-coaching h2{margin:0;font-size:clamp(1.02rem,2vw,1.3rem)}
+.masters-coaching-source{margin:.3rem 0 .62rem;font-size:.86rem}
+.masters-coaching-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;list-style:none;padding:0;margin:0}
+.masters-coaching-list li{padding:.49rem .58rem;border:1px solid var(--masters-edge);border-radius:.55rem;min-width:0}
+.masters .masters-coaching-list h3{margin:.27rem 0 0;font-size:.92rem}
+@media(max-width:620px){.masters-coaching-list{grid-template-columns:minmax(0,1fr)}}

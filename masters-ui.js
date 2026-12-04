@@ -1,6 +1,7 @@
 import {readBallSet,ballRadiusPx,normalizeBallSet,ballSetProfile,DEFAULT_BALL_SET} from './equipment-profiles.js?v=133';
 import {setPocketLabels,tableMarkup,field,scale} from './table.js?v=175';
 import {buildOverheadCatalog,mountOverheadCatalog} from './overhead-views.js?v=198';
+import {matchCommentary,trainingCommentary} from './masters-commentary.js?v=1';
 const NS='http://www.w3.org/2000/svg';
 const CATALOG={
  masters:{title:'Удары мастеров',hash:'#masters',intro:'Подборка забитых ударов из реальных матчей. Смотрите то, что удалось измерить по видео, и сравнивайте с расчётом движка.'},
@@ -23,6 +24,7 @@ const time=t=>{
  const s=String(whole%60).padStart(2,'0');
  return min<60?min+':'+s:Math.floor(min/60)+':'+String(min%60).padStart(2,'0')+':'+s;
 };
+const timeRange=({start,end})=>time(start).padStart(5,'0')+'–'+time(end).padStart(5,'0');
 function svg(tag,attributes){
  const e=document.createElementNS(NS,tag);
  Object.entries(attributes).forEach(([key,value])=>e.setAttribute(key,value));
@@ -103,10 +105,18 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
  <section class="masters-overhead" aria-label="Каталог верхних ракурсов" hidden></section>
  <p class="masters-overhead-back" hidden><a href="#master-overhead">← Все верхние ракурсы</a></p>
  <p class="masters-method" hidden><a href="https://github.com/y141989git/pantheon-billiards/tree/main/docs/match-analysis/accuracy" target="_blank" rel="noopener noreferrer">Методика и полный набор проверки ↗</a></p>
+ <section class="masters-card masters-coaching" aria-labelledby="masters-coaching-title" hidden>
+ <h2 id="masters-coaching-title">Учебные видео · объяснения тренера</h2>
+ <p class="masters-coaching-source"></p>
+ <ol class="masters-coaching-list"></ol>
+ <p class="masters-coaching-note">Пересказ упражнений. «Борта» — ориентиры силы от тренера, а не замеры скорости в м/с.</p></section>
  <p class="masters-empty" hidden>В этом разделе пока нет эпизодов.</p>
  <div class="masters-layout"><div class="masters-picker"><h2 class="masters-list-heading">Эпизоды</h2><label><span class="masters-select-label">Выберите эпизод</span><select class="masters-select" aria-label="Выберите эпизод"></select></label><div class="masters-options" role="group" aria-label="Эпизоды матча"></div></div>
  <div class="masters-main"><article class="masters-card masters-stage"><div class="masters-shothead"><div><div class="masters-chapter"></div><h2 class="masters-title"></h2></div><div class="masters-scope"></div></div>
  <p class="masters-benchmark" hidden></p><p class="masters-evidence"></p>
+ <aside class="masters-broadcast" aria-labelledby="masters-broadcast-title" hidden>
+ <div class="masters-broadcast-head"><h3 id="masters-broadcast-title">Комментарий трансляции</h3><span class="masters-broadcast-time masters-commentary-time"></span></div>
+ <p class="masters-broadcast-summary"></p><p class="masters-broadcast-note">Короткий пересказ. Это контекст из трансляции, а не замер скорости, винта или результата.</p></aside>
  <div class="masters-modes" role="group" aria-label="Режим повтора"><button type="button" class="masters-mode-match" aria-pressed="true">По матчу</button><button type="button" class="masters-mode-model" aria-pressed="false">А если бы?</button><label class="masters-compare" hidden><input type="checkbox" class="masters-reference"> Показать след матча</label></div>
  <p class="masters-mode-note"></p>
  <svg class="masters-board" viewBox="12 13 764 422" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Траектории шаров на столе, измеренные и рассчитанные"></svg>
@@ -117,6 +127,16 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
  <article class="masters-card masters-tactics" hidden><h3 class="masters-analysis-heading">Тактический разбор</h3><div class="masters-analysis"></div></article>
  <div class="masters-info"><article class="masters-card"><h3>Измерение и модель</h3><div class="masters-speed-checks"></div><dl class="masters-metrics"></dl><p class="masters-outcomes" role="status"></p></article><article class="masters-card masters-spin-card" hidden><h3>Точка на битке</h3><div class="masters-spin"><svg viewBox="0 0 100 100" width="94" height="94" role="img" aria-label="Выбранная точка на битке"><circle cx="50" cy="50" r="43" fill="#e8b754" stroke="#805b1d" stroke-width="2"/><path d="M14 50H86M50 14V86" stroke="#92651d" stroke-dasharray="3 4"/><circle class="masters-dot" cx="50" cy="50" r="5" fill="#b52832" stroke="#fff" stroke-width="2"/></svg><label>Гипотеза винта<select class="masters-spin-select"></select></label></div><p class="masters-spinnote"></p></article></div></div></div>`;
  const $=name=>root.querySelector('.masters-'+name);
+ const coaching=$('coaching');
+ $('coaching-source').textContent=trainingCommentary.source;
+ $('coaching-list').replaceChildren(...trainingCommentary.clips.map(clip=>{
+  const card=document.createElement('li');
+  card.dataset.coachingClip=clip.id;
+  const stamp=document.createElement('span');stamp.className='masters-commentary-time';stamp.textContent=timeRange(clip);
+  const title=document.createElement('h3');title.textContent=clip.title;
+  const description=document.createElement('p');description.textContent=clip.summary;
+  card.append(stamp,title,description);return card;
+ }));
  const board=$('board'), slide=$('range'),select=$('select'),options=$('options'),play=$('play'),spin=$('spin-select'),clock=$('clock');
  const source=$('source'),bySection=Object.keys(CATALOG).map(key=>[key,$('catalog-'+key)]);
  const defaultMatch=match??'Володин — Миронова';
@@ -376,6 +396,10 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
   $('title').textContent=shot.title;
   $('scope').textContent=shot.scope??(shot.sampleKind==='launch'?'Запуск с измеренной скорости':'Измеренный отрезок');
   $('evidence').textContent=shot.evidence??'';
+  const note=section==='masters'&&Object.hasOwn(matchCommentary,shot.id)?matchCommentary[shot.id]:null;
+  $('broadcast').hidden=!note;
+  $('broadcast-time').textContent=note?timeRange(note):'';
+  $('broadcast-summary').textContent=note?.summary??'';
   $('spinnote').textContent=(shot.spinHint??'')+(shot.sampleKind==='segment'
    ?' На схеме условное эквивалентное вращение в начале отрезка, а не положение наклейки кия в исходном ударе.'
    :' Точка на схеме задаёт гипотезу для модели, а не подтверждённую точку удара мастера.');
@@ -388,7 +412,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
    stop();section=next;shot=null;index=-1;
    $('heading').textContent=config.title;
    $('intro-text').textContent=config.intro;
-   $('method').hidden=next!=='reference';
+   $('method').hidden=coaching.hidden=next!=='reference';
    $('list-heading').textContent=next==='reference'?'Замеры':'Эпизоды';
    $('analysis-heading').textContent=next==='reference'?'Что показывает замер':'Тактический разбор';
    bySection.forEach(([key,link])=>{if(key===next)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});

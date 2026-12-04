@@ -78,6 +78,7 @@ from stop_shot_101_smoke import check_stop_shot_101
 from cue_clock_smoke import check_cue_clock
 from sandbox_throw_smoke import check_sandbox_throw
 from overhead_catalog_smoke import check_overhead_catalog
+from masters_commentary_smoke import check_masters_commentary
 from lab_sound_panel_smoke import check_lab_sound_panel
 from lab_personal_music_smoke import check_lab_personal_music
 from personal_sound_smoke import check_personal_sound
@@ -1281,6 +1282,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_cue_clock(browser, f"http://127.0.0.1:{server.server_port}/")
     check_sandbox_throw(browser, f"http://127.0.0.1:{server.server_port}/")
     check_overhead_catalog(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_masters_commentary(browser, f"http://127.0.0.1:{server.server_port}/")
     check_lab_sound_panel(browser, f"http://127.0.0.1:{server.server_port}/")
     check_lab_personal_music(browser, f"http://127.0.0.1:{server.server_port}/")
     check_dark_contrast(browser, f"http://127.0.0.1:{server.server_port}/")
