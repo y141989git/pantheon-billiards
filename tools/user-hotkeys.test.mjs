@@ -22,7 +22,7 @@ test('physical letters, punctuation and digits are stable across Latin and Russi
 
 test('one-key commands and presets can be edited; arrows and modifiers remain structural',()=>{
  for(const key of ['KeyF','KeyN','KeyP','KeyS','KeyZ','KeyJ','Digit1','Digit5','Space','BracketLeft','BracketRight'])assert.equal(allowedCode(key),true,key);
- for(const key of ['Enter','Tab','Escape','ArrowLeft','ControlLeft','ShiftRight','AltLeft','Tab','F1','Ctrl+KeyP','xKeyP','undefined',null,7])assert.equal(allowedCode(key),false,key);
+ for(const key of ['Tab','Escape','ArrowLeft','ControlLeft','ShiftRight','AltLeft','Tab','F1','Ctrl+KeyP','xKeyP','undefined',null,7])assert.equal(allowedCode(key),false,key);
 });
 
 test('migration fills missing core defaults but retains custom settings and explicit removals',()=>{
@@ -60,4 +60,18 @@ test('only cue lifting can use the physical left Command key',()=>{
  assert.equal(loadHotkeyChoices({labLiftCue:'KeyU'},ids).labLiftCue,'KeyU');
  assert.equal(loadHotkeyChoices({labLiftCue:'Space'},ids).labLiftCue,'');
  assert.equal(loadHotkeyChoices({labLiftCue:''},ids).labLiftCue,'');
+});
+
+test('alternate strike and repeat share conflict detection without stealing saved R',()=>{
+ const ids=['labStrike','labStrikeAlt','labRepeatShot','labSpeedMode'];
+ assert.equal(keyCodeFor({key:'Enter'}),'Enter');
+ assert.equal(keyCodeFor({code:'NumpadEnter',key:'Enter'}),'Enter');
+ assert.equal(keyCodeFor({code:'KeyR',key:'к'}),'KeyR');
+ assert.equal(formatHotkey('Enter'),'Enter');
+ assert.deepEqual(loadHotkeyChoices(null,ids),{
+  labStrike:'Space',labStrikeAlt:'Enter',labRepeatShot:'KeyR',labSpeedMode:'',
+ });
+ assert.deepEqual(loadHotkeyChoices({labSpeedMode:'KeyR'},ids),{
+  labStrike:'Space',labStrikeAlt:'Enter',labRepeatShot:'',labSpeedMode:'KeyR',
+ });
 });

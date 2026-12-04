@@ -45,7 +45,7 @@ def check_user_hotkeys(browser,url):
         expect(strike).to_have_value("Space")
         expect(page.locator("#labCustomKeysStatus")).to_contain_text("уже назначена")
         strike.select_option("KeyK")
-        expect(page.locator("#labStrike")).to_have_attribute("aria-keyshortcuts","K")
+        expect(page.locator("#labStrike")).to_have_attribute("aria-keyshortcuts","K Enter")
         page.locator("#labHotkeysClose").click()
         board.focus()
         page.keyboard.press("g")
@@ -77,5 +77,69 @@ def check_user_hotkeys(browser,url):
         expect(guides).to_have_value("KeyG")
         expect(speed).to_have_value("")
         expect(strike).to_have_value("Space")
+    finally:
+        page.close()
+
+def check_strike_and_repeat_keys(browser, url):
+    page = browser.new_page(viewport={"width":1440,"height":900}, service_workers="block")
+    try:
+        page.add_init_script("localStorage.setItem('onbill-speed-mode-v1','on')")
+        page.goto(url + "#lab")
+        board, status, force = [page.locator("#"+i) for i in ("labTable","labStatus","labPower")]
+        strike = page.locator("#labStrike")
+        expect(board).to_be_visible()
+        expect(strike).to_have_attribute("aria-keyshortcuts","Space Enter")
+        board.focus()
+        page.keyboard.press("r")
+        expect(status).to_have_text("Сначала выполните удар.")
+
+        force.evaluate("e=>{e.value=0.61;e.dispatchEvent(new Event('input'))}")
+        page.keyboard.press("Enter")
+        expect(status).to_contain_text("Начальная скорость",timeout=6000)
+        page.keyboard.press("Enter")
+        ledger = "JSON.parse(localStorage.getItem('pantheon-shots-v1'))"
+        page.wait_for_function(ledger+"?.length===1")
+        before = page.evaluate(ledger)[-1]["before"]
+        assert before["power"] == 0.61
+
+        force.evaluate("e=>{e.value=0.32;e.dispatchEvent(new Event('input'))}")
+        page.keyboard.press("r")
+        expect(status).to_contain_text("Повтор последнего удара",timeout=6000)
+        expect(force).to_have_value("0.61")
+        page.keyboard.press("Space")
+        page.wait_for_function("(old)=>"+ledger+"?.[0]?.before.historyId!==old", arg=before["historyId"])
+        shots = page.evaluate(ledger)
+        assert len(shots)==1
+        for key in ("layout","power","heading","side","vertical","striker"):
+            assert shots[0]["before"][key]==before[key], key
+
+        # A second pressed shot key must not release the active stroke.
+        page.keyboard.down("Enter")
+        page.keyboard.press("Space")
+        expect(status).to_contain_text("удержание")
+        page.wait_for_timeout(410)
+        page.keyboard.up("Enter")
+        expect(status).to_contain_text("Начальная скорость",timeout=6000)
+        page.keyboard.press("p")
+        expect(status).to_contain_text("R — повтор")
+
+        # Menus keep native Enter; never run a stroke from an open modal.
+        page.locator("#labInstruction").click()
+        dialog=page.locator("#labSimulatorManual")
+        expect(dialog).to_be_visible()
+        old=status.text_content()
+        page.keyboard.press("r")
+        expect(status).to_have_text(old)
+        close=dialog.get_by_role("button",name="Закрыть инструкцию")
+        close.focus()
+        page.keyboard.press("Enter")
+        expect(dialog).to_be_hidden()
+        expect(status).to_have_text(old)
+        page.locator("#labQuickKeys").click()
+        page.locator("#labCustomKeys summary").click()
+        repeat=page.locator('[data-custom-key-for="labRepeatShot"]')
+        repeat.select_option("Enter")
+        expect(repeat).to_have_value("KeyR")
+        expect(page.locator("#labCustomKeysStatus")).to_contain_text("Удар (вторая клавиша)")
     finally:
         page.close()

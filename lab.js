@@ -4,7 +4,7 @@ import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=202';
 import {createTrainingTray,mountTrainingTray,trayPairAvailable} from './training-tray.js?v=2';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=206';
+import {releases} from './history.js?v=207';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -15,7 +15,7 @@ import {MATCH_BREAK,matchBreakSetup,strikeExecution,matchBreakMotion,lowerRightB
 import {detectChakChak,mountChakWarning} from './chak-chak.js?v=170';
 import {mountPocketGallery} from './pocket-gallery.js?v=155';
 import {DEFAULT_POCKET_PROFILE,POCKET_PROFILE_STORAGE,getPocketProfile,normalizePocketProfile,pocketProfileParams} from './pocket-profiles.js?v=146';
-import {mountUserHotkeys} from './user-hotkeys.js?v=184';
+import {mountUserHotkeys} from './user-hotkeys.js?v=207';
 import {mountSettingsSearch,scrollToSetting} from './settings-search.js?v=190';
 import {applySettingTips} from './settings-tips.js?v=188';
 import {emptyBallSpot,clothLaunchMark} from './table-session.js?v=127';
@@ -874,7 +874,21 @@ function markCorners(m){if(m.kind!=='zone')return [m.a,m.b];const {x,y,w,h}=mark
 let marksRenderKey='';function renderMarks(){const key=JSON.stringify([marks,markMode,markSelected,markStart,restEnabled]);if(key===marksRenderKey)return;marksRenderKey=key;annotationLayer.replaceChildren();annotationHandles.replaceChildren();const active=markMode==='select';for(const [i,m] of marks.entries()){const col=m.color==='white'?'#ffffff':'#ffdd5e';if(m.kind==='zone'){const {x,y,w,h}=markRect(m);annotationLayer.append(markEl('rect',{x,y,width:w,height:h,fill:col,'fill-opacity':.22,stroke:col,'stroke-width':1.4,'stroke-dasharray':'5 3','pointer-events':'none'}));if(active)annotationHandles.append(markEl('rect',{x,y,width:w,height:h,fill:'transparent',stroke:i===markSelected?col:'transparent','stroke-width':2,'data-mark':i,'pointer-events':'all'})); }else if(m.kind==='rest'){const [x1,y1]=m.a,[x2,y2]=m.b,ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI,g=markEl('g',{transform:'translate('+x2+' '+y2+') rotate('+ang+')','pointer-events':'none'});annotationLayer.append(markEl('line',{x1:x1+1.6,y1:y1+2,x2:x2+1.6,y2:y2+2,stroke:'#101612','stroke-width':3.7,'stroke-opacity':.26,'stroke-linecap':'round'}),markEl('line',{x1,y1,x2,y2,stroke:'#5b351f','stroke-width':3.3,'stroke-linecap':'round'}),markEl('line',{x1,y1,x2,y2,stroke:'#b78953','stroke-width':2.1,'stroke-linecap':'round'}),markEl('line',{x1,y1,x2,y2,stroke:'#f6d69d','stroke-width':.55,'stroke-linecap':'round'}));g.append(markEl('path',{d:'M-5 -6L5 6 M-5 6L5 -6',stroke:'#674d2c','stroke-width':3.8,'stroke-linecap':'round'}),markEl('path',{d:'M-5 -6L5 6 M-5 6L5 -6',stroke:'#d6bb79','stroke-width':2.2,'stroke-linecap':'round'}),markEl('circle',{r:1.9,fill:'#f7e0ac',stroke:'#7f5a31','stroke-width':.6}));annotationLayer.append(g);if(active)annotationHandles.append(markEl('line',{x1,y1,x2,y2,stroke:i===markSelected?'#ffe9a050':'transparent','stroke-width':16,'data-mark':i,'pointer-events':'stroke'}),markEl('circle',{cx:x2,cy:y2,r:10,fill:'transparent','data-mark':i,'pointer-events':'all'}));}else{const [x1,y1]=m.a,[x2,y2]=m.b,ang=Math.atan2(y2-y1,x2-x1);annotationLayer.append(markEl('line',{x1,y1,x2,y2,stroke:col,'stroke-width':2,'pointer-events':'none'}),markEl('path',{d:'M'+x2+' '+y2+'L'+(x2-10*Math.cos(ang-.5))+' '+(y2-10*Math.sin(ang-.5))+'M'+x2+' '+y2+'L'+(x2-10*Math.cos(ang+.5))+' '+(y2-10*Math.sin(ang+.5)),stroke:col,fill:'none','stroke-width':2,'pointer-events':'none'}));if(active)annotationHandles.append(markEl('line',{x1,y1,x2,y2,stroke:'transparent','stroke-width':16,'data-mark':i,'pointer-events':'stroke'}));}if(active&&i===markSelected)markCorners(m).forEach(([cx,cy],j)=>annotationHandles.append(markEl('circle',{cx,cy,r:7,fill:'#fff',stroke:'#147dbd','stroke-width':2,'data-mark':i,'data-corner':j})));}if(markStart)annotationHandles.append(markEl('circle',{cx:markStart[0],cy:markStart[1],r:5,fill:'#ffdd5e','pointer-events':'none'}));for(const [id,mode] of [['labMarkArrow','arrow'],['labMarkZone','zone'],['labMarkSelect','select']])$(id).setAttribute('aria-pressed',String(markMode===mode));}
 function setMarkMode(m){clearBallMarquee();clearRuler();markMode=markMode===m?'':m;markStart=null;markDrag=null;if(markMode!=='select')markSelected=-1;selected=null;shelf();draw();$('labStatus').textContent=markMode==='arrow'?'Стрелка: нажмите начало и конец или протяните мышью.':markMode==='zone'?'Зона: протяните прямоугольник или нажмите два угла.':markMode==='rest'?'Машинка: протяните от рукоятки к крестообразной головке.':markMode==='select'?'Выделите объект. Перемещайте, тяните за маркеры или нажмите Delete.':'Свободное прицеливание.';}
 for(const [id,m] of [['labMarkArrow','arrow'],['labMarkZone','zone'],['labMarkSelect','select']])$(id).onclick=()=>setMarkMode(m);
-function deleteMark(){if(world||spaceCharge||markSelected<0||!marks[markSelected])return false;marks.splice(markSelected,1);markSelected=-1;markDrag=markStart=null;draw();$('labStatus').textContent='Объект удалён.';return true;}$('labMarkDelete').onclick=deleteMark;document.addEventListener('keydown',e=>{if($('labPanel').hidden||!['Enter','Delete','Backspace'].includes(e.key)||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])'))return;if(e.key==='Enter'){if(e.target?.closest?.('[data-lab-music]'))return;if(lastShot){e.preventDefault();const snap=lastShot;if(!snap.cancelled&&snapshotBallSet(snap)!==ballSet){replayShot(snap);return;}replaceShotIndex=shotHistory.findIndex(e=>e.before.historyId===snap.historyId);if(replaceShotIndex<0)replaceShotIndex=snap.cancelled?snap.historyReplace??null:null;if(restore(true)===false)return;svg.focus({preventScroll:true});executeStrike(snap.held??0,true,snap.execution??null);}return;}if(deleteMark())e.preventDefault();});
+function deleteMark(){if(world||spaceCharge||markSelected<0||!marks[markSelected])return false;marks.splice(markSelected,1);markSelected=-1;markDrag=markStart=null;draw();$('labStatus').textContent='Объект удалён.';return true;}$('labMarkDelete').onclick=deleteMark;
+document.addEventListener('keydown',e=>{if($('labPanel').hidden||e.defaultPrevented||!['Delete','Backspace'].includes(e.key)||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])'))return;if(deleteMark())e.preventDefault();});
+function repeatLastShot(){
+ if(spaceCharge||strokeRun||replaying||demoRunning||seriesOriginal)return;
+ if(!lastShot){$('labStatus').textContent='Сначала выполните удар.';return;}
+ const snap=lastShot;if(!snap.cancelled&&snapshotBallSet(snap)!==ballSet){replayShot(snap);return;}replaceShotIndex=shotHistory.findIndex(e=>e.before.historyId===snap.historyId);if(replaceShotIndex<0)replaceShotIndex=snap.cancelled?snap.historyReplace??null:null;if(restore(true)===false)return;svg.focus({preventScroll:true});executeStrike(snap.held??0,true,snap.execution??null);
+}
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('labPanel').hidden||
+ document.querySelector('dialog[open],[role="dialog"]:not([hidden])')||
+ e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[data-lab-music],#labHotkeys,#labExtras'))return;
+ if(userHotkeys?.matches('labRepeatShot',e)){consume(e);repeatLastShot();}
+});
+const repeatHint=()=>{const key=userHotkeys?.hint('labRepeatShot')?.split(' / ')[0];return key?' '+key+' — повтор.':'';};
+
 $('labMarkColor').onchange=()=>{if(markSelected>=0&&marks[markSelected]){marks[markSelected].color=$('labMarkColor').value;draw();}};
 function consume(e){e.preventDefault();e.stopImmediatePropagation();}
 svg.addEventListener('pointerdown',e=>{if(!markMode||world?.running||spaceCharge||selected)return;consume(e);svg.focus({preventScroll:true});const p=markPoint(e);if(markMode==='select'){const el=e.target.closest('[data-mark]');markSelected=el?Number(el.dataset.mark):-1;if(markSelected>=0){const m=marks[markSelected];$('labMarkColor').value=m.color;markDrag={id:e.pointerId,p,original:JSON.parse(JSON.stringify(m)),corner:el.hasAttribute('data-corner')?Number(el.dataset.corner):-1};svg.setPointerCapture(e.pointerId);}draw();return;}markDrag={id:e.pointerId,p,creation:true,hadStart:!!markStart};if(!markStart)markStart=p;svg.setPointerCapture(e.pointerId);draw();},true);
@@ -1191,7 +1205,7 @@ for(const b of document.querySelectorAll('[data-hotkey]'))b.onclick=()=>{
    assigned?.startsWith('Digit')?assigned.slice(5):assigned==='BracketLeft'?'[':assigned==='BracketRight'?']':b.dataset.hotkey;
  const shiftKey=b.dataset.shift==='true',altKey=b.dataset.alt==='true',metaKey=b.dataset.meta==='true';
  closeSettingsPopups();svg.focus({preventScroll:true});
- if(bound==='labStrike'||key==='Space'){$('labStrike').click();return;}
+ if(bound==='labStrike'||bound==='labStrikeAlt'||key==='Space'){$('labStrike').click();return;}
  if(key==='Escape'){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));return;}
  const code=assigned??(key.length===1?'Key'+key.toUpperCase():key),options={key,code,shiftKey,altKey,metaKey,bubbles:true,cancelable:true};
  svg.dispatchEvent(new KeyboardEvent('keydown',options));svg.dispatchEvent(new KeyboardEvent('keyup',options));
@@ -1571,7 +1585,7 @@ for(const which of ['Right','Bottom'])$('labQuiet'+which).onclick=()=>setQuietDr
 function updatePowerCaption(){
  const touch=tableMobile.matches,caption=$('labPullCaption');
  const bound=userHotkeys?.hint('labStrike')??'Пробел';
- const short=bound.split(' / ')[0];
+ const short=[bound,userHotkeys?.hint('labStrikeAlt')??'Enter'].filter(Boolean).map(key=>key.split(' / ')[0]).join(' / ');
  const next=touch?(spaceCharge?'Отпустите для удара':'Держите кнопку «Удар»'):
    (spaceCharge?'ОТПУСТИ — УДАР':short?'ВЫБЕРИ СИЛУ · '+short.toUpperCase()+' — УДАР':'ВЫБЕРИ СИЛУ · НАЖМИ «УДАР»');
  if(caption.textContent!==next)caption.textContent=next;
@@ -1582,12 +1596,13 @@ function updatePowerCaption(){
 function syncTouchPower(){
  const root=$('labPanel'),touch=tableMobile.matches;
  root.classList.toggle('labTouchPower',touch);
- const hint=userHotkeys?.hint('labStrike')??'Пробел';
- const code=userHotkeys?.code('labStrike')??'Space';
+ const hint=[userHotkeys?.hint('labStrike')??'Пробел',userHotkeys?.hint('labStrikeAlt')??'Enter'].filter(Boolean).join(' или ');
+ const shortcut=[userHotkeys?.code('labStrike')??'Space',userHotkeys?.code('labStrikeAlt')??'Enter'].filter(Boolean).map(code=>code.replace(/^Key|^Digit/,'')).join(' ');
+ strikeControl.dataset.customShortcut=hint;
  strikeControl.title=touch?'Касание — удар с текущей силой. Держите кнопку «Удар», чтобы набрать силу.':
    'Короткое нажатие — удар с выставленной силой; удержание — набрать силу.'+(hint?' · '+hint:'');
- if(touch||!code)strikeControl.removeAttribute('aria-keyshortcuts');
- else strikeControl.setAttribute('aria-keyshortcuts',code.replace(/^Key|^Digit/,''));
+ if(touch||!shortcut)strikeControl.removeAttribute('aria-keyshortcuts');
+ else strikeControl.setAttribute('aria-keyshortcuts',shortcut);
 
  updatePowerCaption();
 }
@@ -1992,7 +2007,7 @@ function restoreWorkspace(s){
  const nextInitial=different?fitPositionBallSet(s.initial??s.layout,field,ballSet):structuredClone(s.initial??s.layout);
  if(!nextLayout||!nextInitial){$('labStatus').textContent='Расстановка не помещается с выбранным комплектом. Выберите комплект, с которым позиция была сохранена.';return false;}
  stop();mode=s.workspaceMode==='masters'?'masters':'free';source=null;masterColors=mode==='masters'?safeColors(s.masterColors):{};if(mode==='masters')$('labSource').textContent=s.masterSource||'Удары мастеров';world=null;layout=nextLayout;initial=nextInitial;orientations=structuredClone(s.orientations??{});marks=validMarks(s.marks);trainingMarks=validTrainingMarks(s.trainingMarks);lastResult=null;lastShot=null;trace={};selected=chosenBall=null;fineOpen=pocketMode=false;heading=normalizeHeading(s.heading);[side,vertical]=tipOffset(s.side??0,s.vertical??0);cut=Number(s.cut)||0;selects(s.striker,s.target);$('labPower').value=clamp(s.power,0,MAX_POWER);$('labAngle').value=heading*180/Math.PI;if(s.params){restoreCalibration(s.params);for(const [k,id] of [['cueElevation','labCueElevation'],['squirtDegrees','labSquirt'],['rubberCompression','labRubberCompression']])if(Number.isFinite(s.params[k]))$(id).value=s.params[k];}$('labReality').value=s.reality==='realistic'?'realistic':'exact';goalPocket=s.goalPocket??null;goalTarget=s.goalTarget??null;goalKind=s.goalKind??'object';$('labPocketKind').value=goalKind;storageReady=true;if(mode==='free')freeState=null;resetPrediction();shelf();draw();saveFree();return true;}
-function navigateShots(delta){if(world||strokeRun||spaceCharge||replaying||seriesOriginal||!shotHistory.length)return;const n=shotHistory.length,next=Math.max(0,Math.min(n,historyCursor+delta));if(next===historyCursor)return;const entry=shotHistory[Math.min(next,n-1)],snap=next===n?entry.after:entry.before;if(!restoreWorkspace(snap))return;historyCursor=next;replaceShotIndex=next<n?next:null;lastShot=structuredClone(entry.before);updateWorkspaceControls();$('labStatus').textContent=next===n?'Позиция после последнего удара.':'Удар '+(next+1)+' из '+n+' · исходная позиция. Enter — повтор.';}
+function navigateShots(delta){if(world||strokeRun||spaceCharge||replaying||seriesOriginal||!shotHistory.length)return;const n=shotHistory.length,next=Math.max(0,Math.min(n,historyCursor+delta));if(next===historyCursor)return;const entry=shotHistory[Math.min(next,n-1)],snap=next===n?entry.after:entry.before;if(!restoreWorkspace(snap))return;historyCursor=next;replaceShotIndex=next<n?next:null;lastShot=structuredClone(entry.before);updateWorkspaceControls();$('labStatus').textContent=next===n?'Позиция после последнего удара.':'Удар '+(next+1)+' из '+n+' · исходная позиция.'+repeatHint();}
 $('labShotBack').onclick=()=>navigateShots(-1);$('labShotForward').onclick=()=>navigateShots(1);
 $('labSeriesReplay').onclick=()=>{if(seriesOriginal){clearTimeout(seriesTimer);seriesQueue=[];if(replaying)endReplay();else{lastShot=seriesOriginal.lastShot;lastResult=seriesOriginal.lastResult;seriesOriginal=null;draw();}return;}if(world||strokeRun||spaceCharge||replaying||!shotHistory.length)return;seriesOriginal={lastShot,lastResult};seriesQueue=shotHistory.map(e=>structuredClone(e.before));replayShot(seriesQueue.shift(),true);};
 let positions=readWorkspace(localStorage,ARCHIVE_KEY).filter(e=>validPosition(e?.position,keys)).slice(0,POSITION_LIMIT),capturingPhoto=false;
@@ -2019,7 +2034,7 @@ function restorePrevious(){
  lastShot=snap;
  saveFree();
  svg.focus({preventScroll:true});
- $('labStatus').textContent=interrupted?'Удар отменён. Положение и настройки до замаха восстановлены. Enter — повтор.':'Положение и настройки перед последним ударом восстановлены. Enter — повтор.';
+ $('labStatus').textContent=(interrupted?'Удар отменён. Положение и настройки до замаха восстановлены.':'Положение и настройки перед последним ударом восстановлены.')+repeatHint();
 }
 
 function modify(k,p,anchored=false){if(!canPlaceBalls())return false;clearBallMarquee();if(historyCursor===shotHistory.length)replaceShotIndex=null;dropFrames.clear();goalPocket=null;lastResult=null;lastShot=null;delete orientations[k];const xy=anchored?[p.x,p.y]:[clamp(p.x,field.x+ballRadius,field.x+field.w-ballRadius),clamp(p.y,field.y+ballRadius,field.y+field.h-ballRadius)];if(Object.entries(layout).some(([id,q])=>id!==k&&Math.hypot(q[0]-xy[0],q[1]-xy[1])<2*ballRadius))return false;layout[k]=xy;initial=JSON.parse(JSON.stringify(layout));world=null;trace={};resetPrediction();return true;}
@@ -2559,10 +2574,13 @@ function releaseCharge(){
  if(force>0)executeStrike(held);
  else{draw();$('labStatus').textContent='Сила 0: удара нет.';}
 }
-function spaceForStroke(e){
- if(!userHotkeys?.matches('labStrike',e)||sessionType==='sandbox'||$('labPanel').hidden||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return false;
- if(document.querySelector('dialog[open]'))return false;
- // Space inside text entry must remain a character, not launch a shot.
+const strikeKey=e=>e.code||(e.key==='Enter'?'Enter':e.key);
+function keyForStroke(e){
+ if(!(userHotkeys?.matches('labStrike',e)||userHotkeys?.matches('labStrikeAlt',e))||sessionType==='sandbox'||$('labPanel').hidden||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return false;
+ if(document.querySelector('dialog[open],[role="dialog"]:not([hidden])'))return false;
+ // Enter keeps its native activation on navigation, menus and other controls.
+ if(e.key==='Enter'&&e.target!==strikeControl&&e.target?.closest?.('button,a[href],summary,[role="button"],input'))return false;
+ // A shot key must not interfere with typing or menu controls.
  const textEntry='textarea,select,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=password],input[type=tel],[contenteditable]:not([contenteditable=false])';
  return !e.target?.closest?.(textEntry+', .labSearchControl, #labTrainingPairs, #labTrainingTray, [data-lab-music], #labRailReplay');
 }
@@ -2586,16 +2604,17 @@ window.addEventListener('blur',()=>{cueLiftTap=false;});
 document.addEventListener('keydown',e=>{
  updateChargeShift(e);
  updatePowerHoldShift(e);
- if(!spaceForStroke(e))return;
+ if(!keyForStroke(e))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(world&&(speedMode.checked&&world.running||trainingTray.active()&&!replaying)){if(!e.repeat&&!spaceDown)fastSkipShot();return;}
  if(e.repeat||spaceDown||!startCharge('keyboard'))return;
+ spaceCharge.key=strikeKey(e);
  svg.focus({preventScroll:true});
 },true);
 document.addEventListener('keyup',e=>{
  updateChargeShift(e);
  updatePowerHoldShift(e);
- if(!userHotkeys?.matches('labStrike',e)||spaceCharge?.source!=='keyboard')return;
+ if(spaceCharge?.source!=='keyboard'||spaceCharge.key!==strikeKey(e))return;
  e.preventDefault();e.stopImmediatePropagation();releaseCharge();
 },true);
 document.addEventListener('keydown',e=>{

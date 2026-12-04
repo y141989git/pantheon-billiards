@@ -9,13 +9,18 @@ test('table markup includes all balls and zone',()=>{const s=tableMarkup(['cue',
 test('table skins preserve all six standard mouth outlines',()=>{
   const svg=tableMarkup(['cue','one'],{free:true,models:true});
   const paths=[...svg.matchAll(/data-pocket-surface="1" d="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(paths.length,18);
-  for(let i=0;i<paths.length;i+=3){assert.equal(paths[i],paths[i+1]);assert.equal(paths[i],paths[i+2]);}
+  const skins=['standard','liverpool','match-tv','start'];
+  assert.equal(paths.length,6*skins.length);
+  for(let i=0;i<paths.length;i+=skins.length){
+    for(let j=1;j<skins.length;j++)assert.equal(paths[i+j],paths[i],skins[j]);
+  }
   assert.equal((svg.match(/data-pocket-shape=/g)||[]).length,6);
   assert.ok(svg.includes('id="liverpool-felt"'));
   assert.ok(svg.includes('data-table-decor="match-tv" display="none"'));
   assert.ok(svg.includes('id="match-tv-oak"'));
   assert.equal((svg.match(/data-match-tv-cushion=/g)||[]).length,6);
+  assert.ok(svg.includes('data-table-decor="start-classic" display="none"'));
+  assert.equal((svg.match(/data-felt-wear-pocket=/g)||[]).length,6);
   assert.ok(!tableMarkup(['cue'],{free:true}).includes('liverpool-felt'));
 });
 import {impactCenter,collision,quadratic,shotAt} from './motion.js';

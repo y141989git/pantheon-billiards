@@ -9,6 +9,8 @@ const structuralHints=Object.freeze({
 });
 const commands=Object.freeze({
  labStrike:{key:'Space',title:'Удар'},
+ labStrikeAlt:{key:'Enter',title:'Удар (вторая клавиша)'},
+ labRepeatShot:{key:'KeyR',title:'Повторить последний удар'},
  labReset:{key:'KeyP',title:'Вернуть позицию'},
  labReplay:{key:'KeyS',title:'Замедленный повтор'},
  labRemove:{key:'KeyB',title:'Убрать шар'},
@@ -29,6 +31,7 @@ export const defaultHotkeys=Object.freeze({
 });
 const namedKeys=Object.freeze({
  Space:{label:'Пробел',aria:'Space',symbol:'␣'},
+ Enter:{label:'Enter',aria:'Enter',symbol:'↵'},
  MetaLeft:{label:'Левый Command (⌘)',aria:'Meta',symbol:'⌘'},
  BracketLeft:{label:'[',aria:'[',symbol:'['},
  BracketRight:{label:']',aria:']',symbol:']'},
@@ -40,6 +43,7 @@ export function keyCodeFor(e,action=''){
  // handler match Meta, including synthetic events without a physical code.
  if(e.code==='MetaLeft')return action==='labLiftCue'?'MetaLeft':'';
  if(allowedCode(e.code))return e.code;
+ if(e.code==='NumpadEnter'||e.key==='Enter')return 'Enter';
  if(/^Numpad[0-9]$/.test(e.code??'')&&/^[0-9]$/.test(e.key??''))return 'Digit'+e.key;
  const key=String(e.key??'').toUpperCase();
  if(key===' '||key==='SPACEBAR'||key==='SPACE')return 'Space';
@@ -60,7 +64,9 @@ export function formatHotkey(code){
 }
 export function loadHotkeyChoices(raw,ids){
  const result={},used=new Set(),options=raw&&typeof raw==='object'?raw:{};
- for(const id of ids){
+ // Keep stored assignments ahead of defaults introduced by an update.
+ const newDefault=id=>['labStrikeAlt','labRepeatShot'].includes(id)&&!Object.hasOwn(options,id);
+ for(const id of [...ids.filter(id=>!newDefault(id)),...ids.filter(newDefault)]){
   const value=Object.hasOwn(options,id)?options[id]:(defaultHotkeys[id]??'');
   const code=allowedAssignment(id,value)&&!used.has(value)?value:'';
   result[id]=code;if(code)used.add(code);
@@ -94,7 +100,7 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
  const ids=ordered.map(({id})=>id);
  let raw;try{raw=JSON.parse(localStorage.getItem(STORAGE));}catch(_){}
  let codes=loadHotkeyChoices(raw,ids),byKey=new Map();
- const shortcuts=['', 'Space','BracketLeft','BracketRight',...[...latin].sort().map(x=>'Key'+x),...[...'0123456789'].map(x=>'Digit'+x)];
+ const shortcuts=['', 'Space','Enter','BracketLeft','BracketRight',...[...latin].sort().map(x=>'Key'+x),...[...'0123456789'].map(x=>'Digit'+x)];
  const warning=value=>{status.textContent=value;};
  const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(codes));}catch(_){}};
  const getHint=id=>Object.hasOwn(structuralHints,id)?structuralHints[id]:Object.hasOwn(codes,id)?formatHotkey(codes[id]):undefined;
