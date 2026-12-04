@@ -1,0 +1,14 @@
+{
+  "source": "07 [НЕ НАЧАТО] Федерация Билья - ＂BETBOOM＂Лига чемпионов 2026 4 этап Володин Никита  (RUS) - Стороженко Дмитрий (RUS) Св.пирамида.webm",
+  "fps": 30,
+  "imagePx": [960,540],
+  "fieldOriginPx": [158,106],
+  "fieldSpanPx": [644,323],
+  "tableM": [3.5,1.75],
+  "contactPts": [1459.233,1459.300],
+  "nearContact": [1459.267,796.03,164.34],
+  "before": [[1458.600,665.73,180.92],[1458.900,728.52,173.18],[1459.200,790.27,165.86]],
+  "after": [[1459.400,776.02,162.53],[1459.700,743.13,158.51],[1460.000,711.63,154.46]],
+  "timing": "continuous overhead by file PTS; no live graphic at the contact frame; not a strict real-time holdout",
+  "spin": null
+}
