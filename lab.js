@@ -886,7 +886,7 @@ function repeatLastShot(){
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('labPanel').hidden||
  document.querySelector('dialog[open],[role="dialog"]:not([hidden])')||
- e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[data-lab-music],#labHotkeys,#labExtras'))return;
+ e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false]),[data-lab-music],#labHotkeys,#labExtras,#labThemePicker'))return;
  if(userHotkeys?.matches('labRepeatShot',e)){consume(e);repeatLastShot();}
 });
 const repeatHint=()=>{const key=userHotkeys?.hint('labRepeatShot')?.split(' / ')[0];return key?' '+key+' — повтор.':'';};
@@ -2663,7 +2663,7 @@ function keyForStroke(e){
  if(e.key==='Enter'&&e.target!==strikeControl&&e.target?.closest?.('button,a[href],summary,[role="button"],input'))return false;
  // A shot key must not interfere with typing or menu controls.
  const textEntry='textarea,select,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=password],input[type=tel],[contenteditable]:not([contenteditable=false])';
- return !e.target?.closest?.(textEntry+', .labSearchControl, #labTrainingPairs, #labTrainingTray, [data-lab-music], #labRailReplay');
+ return !e.target?.closest?.(textEntry+', .labSearchControl, #labTrainingPairs, #labTrainingTray, [data-lab-music], #labRailReplay, #labThemePicker');
 }
 document.addEventListener('keydown',e=>{
  if(e.code!=='MetaLeft'&&cueLiftTap)cueLiftTap=false;

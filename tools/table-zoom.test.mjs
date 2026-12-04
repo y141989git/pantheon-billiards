@@ -23,6 +23,7 @@ test('fine artwork does not change any ball radius or pocket path',()=>{
  const shapes=s=>[...s.matchAll(/data-pocket-surface="1" d="([^"]+)"|<circle r="([^"]+)" fill="url\(#(?:white|yellow)\)"/g)].map(m=>m.slice(1));
  assert.equal(shapes(base).length,26);
  assert.deepEqual(shapes(zoom),shapes(base));
+ assert.equal((zoom.match(/<circle[^>]* stroke=/g)||[]).length,(base.match(/<circle[^>]* stroke=/g)||[]).length);
  assert.equal((zoom.match(/data-closeup-cloth/g)||[]).length,1);
  assert.equal((zoom.match(/data-table-closeup=/g)||[]).length,10);
  assert.ok(!base.includes('closeup-yarn'));

@@ -14,7 +14,7 @@ export const closeupDefs=()=>`<defs><pattern id="closeup-yarn" width="${W}" heig
 export const closeupCloth=({x,y,w,h})=>`<rect data-table-closeup="" data-closeup-cloth="" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#closeup-yarn)" opacity=".74" pointer-events="none" aria-hidden="true"/>`;
 export const closeupPocket=g=>`<g data-table-closeup="" pointer-events="none" aria-hidden="true"><path d="${g.rim}" fill="none" stroke="#e9ddbd" stroke-opacity=".38" stroke-width=".34" stroke-linecap="round"/><path d="${g.edge}" fill="none" stroke="#11140d" stroke-opacity=".38" stroke-width=".28"/></g>`;
 export const closeupBall=r=>`<g data-table-closeup="" transform="scale(${r})" pointer-events="none" aria-hidden="true">
- <circle r=".94" fill="none" stroke="url(#closeup-ball-sheen)" stroke-width=".029" opacity=".70"/>
+ <path d="M.94 0 A.94 .94 0 1 1 -.94 0 A.94 .94 0 1 1 .94 0Z" fill="none" stroke="url(#closeup-ball-sheen)" stroke-width=".029" opacity=".70"/>
  <path d="M-.69 -.49 Q-.61 -.65 -.45 -.73 M-.34 -.77 -.24 -.81" fill="none" stroke="#fff" stroke-width=".034" stroke-linecap="round" opacity=".63"/>
  <path d="M-.14 .85 Q.36 .92 .65 .59" fill="none" stroke="#d7f0dc" stroke-width=".037" opacity=".39"/>
  </g>`;
