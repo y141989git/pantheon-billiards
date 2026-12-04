@@ -1,4 +1,4 @@
-import {feltWearDefs,feltWearMarkup} from './felt-wear.js?v=1';
+import {feltWearDefs,feltWearMarkup} from './felt-wear.js?v=222';
 import {closeupDefs,closeupCloth,closeupCushions,closeupPocket,closeupBall} from './table-closeup.js?v=1';
 import {startTableModel,startTableDefs,startTableBase,startTablePocket,startRailTheme,pocketWearMarkup} from './start-table.js?v=1';
 import {matchTvModel,matchTvDefs,matchTvBase,matchTvPocket,matchTvRailTheme} from './match-tv-table.js?v=186';

@@ -8,7 +8,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=3';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=221';
+import {releases} from './history.js?v=222';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -60,8 +60,8 @@ import {mountShotAnalysis} from './lab-analysis.js?v=155';
 import {mountInOffTheory} from './lab-theory.js?v=072';
 import {classifyInOff} from './in-off-theory.js?v=059';
 import {createBallSurfaceRenderer} from './lab-render.js?v=218-tray';
-import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=214-appearance';
-import {applyFeltWear,feltWearStyle} from './felt-wear.js?v=1';
+import {tableMarkup,field,scale,pocketVisualGeometry,updateTablePocketGeometry,setTableFieldMarkings,POCKET_NUMBERS,setPocketLabels} from './table.js?v=222';
+import {applyFeltWear,feltWearStyle} from './felt-wear.js?v=222';
 import {ballRadiusPx,ballSetProfile,readBallSet,saveBallSet,normalizeBallSet,equipmentPhysics,snapshotBallSet,fitPositionBallSet} from './equipment-profiles.js?v=133';
 import {pocketEntryPredictions,entryTints,nearPocketPreviewMisses,previewMissReason} from './pocket-entry.js?v=179';
 import {mountLabFavoriteShots,favoriteSnapshot} from './lab-favorite-shots.js?v=211';
@@ -2567,14 +2567,14 @@ function canBoxBalls(){
   !demoRunning&&!seriesOriginal&&!tableStroke&&!rulerOn&&!markMode&&!pocketMode&&!selected&&!cueAimLock&&!mouseStroke.active();
 }
 svg.addEventListener('pointerdown',e=>{
- if(quietTable&&tableStroke&&!e.isPrimary){stopTableStroke();return;}
+ if(quietTable&&tableStroke&&!e.isPrimary){consume(e);stopTableStroke();return;}
  if(quietTable&&e.isPrimary&&e.button===0&&!e.altKey&&!selected&&!cueAimLock&&!strokeRun&&!spaceCharge&&!ballMarquee){
   const pos=point(e),striker=layout[$('labStriker').value];
   if(striker&&!Object.values(layout).some(q=>Math.hypot(pos.x-q[0],pos.y-q[1])<=ballRadius+2)){
    const h=angle(),c=livePocketParams();
    const tip=accessibleTip({x:(striker[0]-field.x)/S,y:(striker[1]-field.y)/S},h,side,vertical,c);
    const p=cuePose(striker,h,ballRadius,tip.side);
-   const scaleOnScreen=Math.abs(svg.getScreenCTM()?.a)||1;
+   const matrix=svg.getScreenCTM(),scaleOnScreen=matrix?Math.hypot(matrix.a,matrix.b)||1:1;
    const tolerance=Math.max(.10,Math.min(.18,21/(S*scaleOnScreen)));
    if(nearTableCue([p[0]/S,p[1]/S],[pos.x/S,pos.y/S],h,cueSpec().lengthMm/1000,tolerance)&&startTablePointer(e,pos,true)){
     consume(e);cancelBallTaps();clearBallMarquee();stopCueMove();stopPowerHold();stopAimHold();

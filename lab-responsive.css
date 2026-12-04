@@ -1933,8 +1933,10 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
  background-image:radial-gradient(ellipse at 38% 55%,#ebdfaf99,transparent 71%);
 }
 #labPanel #labClothMenu .labAppearanceWearPreview[data-wear=burned] i{
- background-image:repeating-linear-gradient(165deg,#fff1bc6e 0 1px,transparent 1px 4px),
-  radial-gradient(ellipse at 38% 55%,#ebdfafb8,transparent 76%);
+ background-image:radial-gradient(circle at 20% 28%,#fff5cee6 0 .7px,transparent 1.4px),
+  radial-gradient(circle at 77% 74%,#fff5cec9 0 .8px,transparent 1.5px),
+  radial-gradient(circle at 54% 37%,#fff5cee6 0 .65px,transparent 1.2px),
+  linear-gradient(34deg,transparent 22%,#fff1bc64 28%,transparent 34%,transparent 78%,#fff8d682 83%,transparent 89%);
 }
 #labPanel #labClothMenu .labAppearanceDetails>summary{
  margin:4px 0;padding:5px 0;cursor:pointer;font-size:.84em;font-weight:700;color:var(--look-text);
