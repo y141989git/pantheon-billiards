@@ -2151,3 +2151,66 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labBoardWrap 
 #labPanel #labReplayDock .labReplayContactOptions .labReplayKeepContact{
  flex:0 1 auto;min-width:0;margin:0;cursor:pointer;
 }
+
+/* On phone screens, the small buttons flank the quiet table rather than
+   reserving strips above and below it. The SVG keeps its native aspect. */
+body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]){
+ --quiet-phone-controls:clamp(48px,8%,62px);
+ --quiet-phone-left:calc(var(--quiet-phone-controls) + var(--lab-safe-left,0px));
+ --quiet-phone-right:calc(var(--quiet-phone-controls) + var(--lab-safe-right,0px));
+}
+body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) .labGameBody{
+ inset:var(--lab-safe-top,0px) 0 var(--lab-safe-bottom,0px)!important;
+}
+body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) .labLeftColumn .labBoardWrap{
+ inset:0 auto auto var(--quiet-phone-left)!important;
+ width:calc(100% - var(--quiet-phone-left) - var(--quiet-phone-right))!important;height:100%!important;
+}
+body.labImmersive #labPanel.labQuiet.labLandscape.labPhone[data-replay-lenses]:not([hidden]) .labLeftColumn .labBoardWrap{
+ width:calc(100% - var(--quiet-phone-left) - var(--lab-quiet-right) - 8px)!important;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions .labQuietTop{
+ top:calc(var(--lab-safe-top,0px) + 5px);right:calc(var(--lab-safe-right,0px) + 4px);
+ width:calc(var(--quiet-phone-controls) - 8px);gap:3px;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions .labQuietTop :is(#labQuietMenu,#labQuietClose){
+ flex:1 1 0;width:auto;min-width:0!important;height:30px;font-size:15px;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietGuides,
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietHistory{
+ left:calc(var(--lab-safe-left,0px) + 4px);right:auto;bottom:auto;
+ width:calc(var(--quiet-phone-controls) - 8px);box-sizing:border-box;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietGuides{
+ top:20%;height:auto;min-height:36px!important;padding:3px!important;
+ font-size:10px;line-height:1.12;white-space:normal;overflow-wrap:normal;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietHistory{
+ top:39%;flex-direction:column;align-items:stretch;gap:3px;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietHistory button{
+ min-height:31px!important;min-width:0;width:100%;padding:3px!important;
+ white-space:normal;font-size:10px;line-height:1.12;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions :is(#labQuietRight,#labQuietBottom){
+ width:calc(var(--quiet-phone-controls) - 10px);max-width:44px;min-height:35px;
+ right:calc(var(--lab-safe-right,0px) + 5px);left:auto;bottom:auto!important;transform:none;
+ padding:3px!important;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietRight{top:35%}
+#labPanel.labQuiet.labLandscape.labPhone.labQuietRight #labQuietActions #labQuietRight{
+ right:calc(var(--lab-quiet-right) + 4px);
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietBottom{top:57%}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietStrike{
+ right:var(--lab-safe-right,0px);bottom:calc(var(--lab-safe-bottom,0px) + 6px);
+ width:var(--quiet-phone-controls);display:grid;justify-items:center;box-sizing:border-box;
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietStrike #labStrike{
+ width:calc(100% - 4px)!important;height:auto!important;font-size:clamp(10px,1.4vmin,13px)!important;
+}
+body.labImmersive #labPanel.labQuiet.labLandscape.labPhone:not([hidden]) #labGameTools{
+ /* The live drawer starts below the corner controls even though the cloth
+    starts at the top edge. Its first row must remain tappable. */
+ top:40px!important;
+}

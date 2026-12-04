@@ -30,8 +30,25 @@ def check_quiet_table(browser, url):
             expect(tool).to_be_hidden()
             page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
             board=panel.locator("#labTable")
+            board.evaluate("el=>Promise.allSettled(el.parentElement.getAnimations().map(a=>a.finished))")
             actual=board.bounding_box()
             assert actual["width"]>w*.7 and actual["height"]>h*.55,(w,h,actual)
+            if touch:
+                assert board.evaluate("""svg=>{
+                  const root=document.querySelector('#labPanel'),rotated=getComputedStyle(root).getPropertyValue('--lab-rotated').trim()==='1';
+                  const v=svg.viewBox.baseVal,m=svg.getScreenCTM();
+                  const a=new DOMPoint(v.x,v.y).matrixTransform(m),b=new DOMPoint(v.x+v.width,v.y+v.height).matrixTransform(m);
+                  const axis=rotated?'y':'x',cross=rotated?'x':'y',long=Math.max(innerHeight,innerWidth),short=Math.min(innerWidth,innerHeight);
+                  const lo=Math.min(a[axis],b[axis]),hi=Math.max(a[axis],b[axis]);
+                  const shortLo=Math.min(a[cross],b[cross]),shortHi=Math.max(a[cross],b[cross]);
+                  const buttons=['labQuietMenu','labQuietClose','labQuietGuides','labQuietBack','labQuietForward','labQuietReplay','labQuietRight','labQuietBottom','labStrike'];
+                  if(lo<-.5||hi>long+.5||shortLo<-.5||shortHi>short+.5||shortHi-shortLo<short*.94)return false;
+                  return buttons.every(id=>{
+                    const el=document.getElementById(id),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+                    return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight
+                       && (rotated?y<=lo||y>=hi:x<=lo||x>=hi);
+                  });
+                }"""),(w,h,actual)
             if not touch:
                 dock=console.bounding_box()
                 assert actual["y"]+actual["height"]<dock["y"],(actual,dock)
