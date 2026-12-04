@@ -1,40 +1,73 @@
 import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {MAX_POWER,MATCH_FAST_POWER_PROFILE,makeWorld,strike,step,speedForPower} from '../physics-russian.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
 import {DEFAULT_POCKET_PROFILE,pocketProfileParams} from '../pocket-profiles.js';
-const d=JSON.parse(readFileSync(process.argv[2],'utf8'));
+import {fitLinear,fitSamePhase} from './contact-phase-fit.mjs';
 const base={...equipmentPhysics(),...pocketProfileParams(DEFAULT_POCKET_PROFILE)};
 const exp={...base,powerProfile:MATCH_FAST_POWER_PROFILE};
 const norm=a=>Math.hypot(...a);
 const deg=a=>a*180/Math.PI;
-const observ=d.early;
-function fit(a){
- if(a.length<2)return null;
- const t=a.reduce((s,p)=>s+p[0],0)/a.length;
- const det=a.reduce((s,p)=>s+(p[0]-t)**2,0);
- const [x,y]=[1,2].map(j=>a.reduce((s,p)=>s+p[j]*(p[0]-t),0)/det);
- return {speed:norm([x,y]),direction:deg(Math.atan2(y,x))};
-}
-function pAt(speed,profile){
- let lo=0,hi=MAX_POWER;for(let i=0;i<36;i++){const m=(lo+hi)/2;if(speedForPower(m,1,profile)<speed)lo=m;else hi=m;}
- return (lo+hi)/2;
-}
-const early=fit(observ),heading=early.direction*Math.PI/180;
-function simulate(params,power){
- const world=makeWorld(d.layout,params),launch=strike(world,'cue',heading,power);
- let hit,rows=[];while(world.running&&world.time<(d.limit??6)){
-   step(world);hit??=world.events.find(e=>e.kind==='ball'&&e.ids.includes('cue'));
-   if(hit)rows.push([world.time-hit.time,Object.fromEntries(world.balls.map(b=>[b.id,b.potted?null:[b.x,b.y]]))]);
- }
- const windows=Object.fromEntries(Object.entries(d.windows??{}).map(([k,{id,points}])=>{
-  const sampled=points.map(([t])=>{const p=rows.find(([s])=>s+1e-10>=t)?.[1]?.[id];return p?[t,...p]:null;});
-  return [k,sampled.every(Boolean)?fit(sampled):null];
+const speed=(row,id)=>row?.[id]?norm([row[id].vx,row[id].vy]):null;
+const phases=['contact','firstRail','launch'];
+const outcomeKinds=['ball','rail','jaw','pocket'];
+
+export function compareHoldout(d,{sensitivityDeg=[]}={}){
+ const early=fitLinear(d.early);
+ if(!early)throw new Error('need at least two increasing pre-contact timestamps in seconds');
+ const heading=early.direction*Math.PI/180;
+ const meta=d.meta??{}, windows=d.windows??{};
+ const midpoint=span=>Array.isArray(span)&&span.length===2&&span.every(Number.isFinite)?(span[0]+span[1])/2:null;
+ const railS=midpoint(meta.firstRailS), contactS=meta.pinAfterContactAnchorS;
+ const legacyRailOffset=railS!==null&&Number.isFinite(contactS)?railS-contactS:null;
+ const inputs=Object.fromEntries(Object.entries(windows).map(([k,w])=>{
+  const phase=w.phase??(k==='cueAfterRail'?'firstRail':'contact');
+  if(!phases.includes(phase))throw new Error(`unrecognised phase for ${k}`);
+  const observed=fitLinear(w.points);
+  if(!observed)throw new Error(`invalid timestamped points for ${k}`);
+  const offsetFix=k==='cueAfterRail'&&!w.phase?legacyRailOffset:0;
+  if(offsetFix===null)throw new Error(`missing observed first rail anchor for ${k}`);
+  return [k,{...w,phase,observed,offsets:w.points.map(p=>p[0]-offsetFix)}];
  }));
- const speed=(row,id)=>row?.[id]?norm([row[id].vx,row[id].vy]):null;
- const events=world.events.filter(e=>['rail','jaw','pocket'].includes(e.kind)).slice(0,12).map(e=>[e.kind,e.ids[0],e.pocket]);
- const rail=world.events.find(e=>e.kind==='rail'&&e.ids.includes('cue'));
- const headingAfter=rail?.after?.cue?deg(Math.atan2(rail.after.cue.vy,rail.after.cue.vx)):null;
- const railCue=rail?{timeAfterBall:rail.time-hit.time,speedBefore:rail.speedBefore,speedAfter:rail.speedAfter,out:headingAfter}:null;
- return {power,launch,railCue,hitTime:hit?.time,hitBall:hit?.ids?.find(i=>i!=='cue'),pre:speed(hit?.before,'cue'),postCue:speed(hit?.after,'cue'),windows,events,potted:world.potted};
+ const pAt=target=>{
+  let lo=0,hi=MAX_POWER;for(let i=0;i<36;i++){const m=(lo+hi)/2;if(speedForPower(m,1,exp)<target)lo=m;else hi=m;}
+  return (lo+hi)/2;
+ };
+ function simulate(params,power,angleOffsetDeg=0){
+  const world=makeWorld(d.layout,params),launch=strike(world,'cue',heading+angleOffsetDeg*Math.PI/180,power);
+  const traces=Object.fromEntries(world.balls.map(b=>[b.id,[[world.time,b.x,b.y]]]));
+  while(world.running&&world.time<(d.limit??6)){
+   step(world);
+   for(const b of world.balls)if(!b.potted)traces[b.id].push([world.time,b.x,b.y]);
+  }
+  const hit=world.events.find(e=>e.kind==='ball'&&e.ids.includes('cue'));
+  const rail=hit&&world.events.find(e=>e.kind==='rail'&&e.ids.includes('cue')&&e.time>hit.time);
+  const sameRail=(normal)=>!normal||rail&&rail.nx*normal[0]+rail.ny*normal[1]>.99;
+  const priorExtraContact=hit&&rail&&world.events.some(e=>e.time>hit.time&&e.time<rail.time&&e.ids.includes('cue')&&outcomeKinds.includes(e.kind));
+  const comparisons=Object.fromEntries(Object.entries(inputs).map(([k,{id,phase,offsets,normal,requireDirect=false}])=>{
+   const start=phase==='launch'?0:(phase==='firstRail'?rail?.time:hit?.time);
+   if(phase==='firstRail'&&!rail?.ids?.includes(id))return [k,{fit:null,reason:'phase-not-reached'}];
+   if(phase==='firstRail'&&!sameRail(normal))return [k,{fit:null,reason:'different-cushion'}];
+   if(phase==='firstRail'&&requireDirect&&priorExtraContact)return [k,{fit:null,reason:'changed-event-order'}];
+   const end=world.events.find(e=>e.time>start+1e-10&&outcomeKinds.includes(e.kind)&&e.ids.includes(id))?.time??Infinity;
+   return [k,fitSamePhase(traces[id]??[],offsets,start,end)];
+  }));
+  const events=world.events.filter(e=>['rail','jaw','pocket'].includes(e.kind)).slice(0,12).map(e=>[e.kind,e.ids[0],e.pocket]);
+  const out=rail?.after?.cue?deg(Math.atan2(rail.after.cue.vy,rail.after.cue.vx)):null;
+  const railCue=rail?{timeAfterBall:rail.time-hit.time,speedBefore:rail.speedBefore,speedAfter:rail.speedAfter,out}:null;
+  return {power,launch,railCue,hitTime:hit?.time,hitBall:hit?.ids?.find(i=>i!=='cue'),pre:speed(hit?.before,'cue'),
+    postCue:speed(hit?.after,'cue'),windows:comparisons,events,potted:world.potted};
+ }
+ return {early,earlyUse:'measured pre-contact average, used as an initial speed proxy, not a direct launch measurement',
+  observed:Object.fromEntries(Object.entries(inputs).map(([k,{observed,phase}])=>[k,{...observed,phase}])),
+  baseline:simulate(base,MAX_POWER),experimental:simulate(exp,pAt(early.speed)),
+  ...(sensitivityDeg.length?{aimSensitivity:sensitivityDeg.map(offsetDeg=>({
+   offsetDeg,...simulate(exp,pAt(early.speed),offsetDeg)
+  }))}:{})};
 }
-console.log(JSON.stringify({early,observed:Object.fromEntries(Object.entries(d.windows??{}).map(([k,{points}])=>[k,fit(points)])),baseline:simulate(base,MAX_POWER),experimental:simulate(exp,pAt(early.speed,exp))},null,2));
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const d=JSON.parse(readFileSync(process.argv[2],'utf8'));
+ const sensitivityDeg=process.argv.slice(3).map(Number);
+ if(sensitivityDeg.some(x=>!Number.isFinite(x)))throw new Error('provide finite aim offsets in degrees');
+ console.log(JSON.stringify(compareHoldout(d,{sensitivityDeg}),null,2));
+}
