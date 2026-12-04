@@ -25,7 +25,7 @@ export function favoriteSignature(shot){
  if(snapshots.get(shot)?.cueKey!==cueKey){
   const {angle,power,vertical,side,params,handThrow,recordedSpeed,matchBreak,trainingBreak}=shot.execution;
   snapshots.set(shot,{cueKey, signature:JSON.stringify(stable({
-   layout:shot.layout,mixedBalls:shot.mixedBalls,orientations:shot.orientations,striker:shot.striker,target:shot.target,
+   layout:shot.layout,orientations:shot.orientations,striker:shot.striker,target:shot.target,
    nominal:[shot.heading,shot.power,shot.vertical,shot.side],equipment:shot.ballSet,params:shot.params,
    actual:{angle,power,vertical,side,params,handThrow,recordedSpeed,matchBreak,trainingBreak}
   }))});

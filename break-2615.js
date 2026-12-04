@@ -1,4 +1,4 @@
-import {makeWorld,step,strike,strikeAtSpeed,triangleTemplate} from './physics-russian.js?v=236';
+import {makeWorld,step,strike,strikeAtSpeed,triangleTemplate} from './physics-russian.js?v=155';
 
 // Volodin–Mironova, local file #01: overhead before 26:17.4.
 // Coordinates normalized onto OnBill's playable field, not the outer frame.

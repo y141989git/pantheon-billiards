@@ -37,11 +37,18 @@ def check_auto_pyramid(browser,url):
         pause.click()
         for shot in (2,3,4):
             expect(phase).to_contain_text(f"Удар {shot} ·",timeout=11000)
-            expect(skip).to_be_visible(timeout=7000)
+            expect(skip).to_be_enabled(timeout=7000)
+            if shot==4:
+                pause.click()
             skip.click()
-        expect(score).not_to_have_text("0 / 15",timeout=6000)
-        assert page.locator("#labStriker option").count()==16-int(score.inner_text().split('/')[0])
+        expect(phase).to_have_text("Пауза после удара 4.",timeout=10000)
+        n_potted,n_remaining=page.evaluate("""() => [
+            parseInt(document.querySelector('#labAutoPyramidScore').textContent,10),
+            document.querySelectorAll('#labStriker option').length
+        ]""")
+        assert n_potted>0 and n_remaining==16-n_potted,(n_potted,n_remaining)
         choose.select_option("realistic")
+        pause.click()
         expect(phase).to_contain_text("Удар 5 ·",timeout=11000)
         expect(skip).to_be_visible(timeout=7000)
         expect(page.locator("#labStatus")).to_contain_text("Начальная скорость",timeout=5000)
