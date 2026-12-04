@@ -202,3 +202,13 @@
 
 #labInstruction{font-weight:750;border-color:#789d90}
 #labInstruction:hover,#labInstruction:focus-visible{border-color:var(--accent,#267059)}
+
+/* Preserve the board's height at short laptop sizes: opening the manual
+   should not cost an extra line in the existing under-table action row. */
+@media (min-width:840px) and (max-width:1180px) and (pointer:fine){
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labControls :is(#labPhotoPosition,#labPositionArchive){
+  font-size:0!important;white-space:nowrap
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labControls #labPhotoPosition::after{content:"▣ Фото";font-size:10px;line-height:1.18}
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive .labGameBottom>.labControls #labPositionArchive::after{content:"▤ Архив";font-size:10px;line-height:1.18}
+}
