@@ -997,3 +997,55 @@ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]
 #labTable [data-elastic-part=band]{stroke:#fbc876;stroke-width:2.1;filter:drop-shadow(0 1px 1px #171613)}
 #labTable [data-elastic-part=aim]{stroke:#fff4ce;stroke-width:1.55;stroke-dasharray:3 2}
 #labTable [data-elastic-part=ghost]{fill:#f4cd8a;fill-opacity:.52;stroke:#fff2ce;stroke-width:1}
+
+/* Landscape tablet: the two lanes are sized around the actual board frame.
+   The board takes the full left lane with no letterbox before the right tools,
+   and its aspect ratio (not the current mode's tool contents) sets the row. */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:721px) and (min-height:551px){
+ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBody{
+  --lab-right-min:clamp(205px,23%,300px);
+  --lab-power-height:34px;
+  --lab-side-height:clamp(40px,6.6dvh,60px);
+  --lab-setup-height:29px;
+  --lab-tablet-console:calc(var(--lab-power-height) + var(--lab-side-height) + var(--lab-setup-height) + 10px);
+  grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;overflow:hidden!important;
+ }
+ @supports (width:1cqh){
+  body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBody{
+   grid-template-columns:min(calc(100% - var(--lab-right-min) - 4px),calc((100cqh - var(--lab-tablet-console)) * 1.81042654)) minmax(0,1fr)!important;
+  }
+ }
+ body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn{
+  grid-template-rows:auto minmax(0,1fr)!important;min-height:0;
+ }
+ body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labBoardWrap{
+  height:auto!important;aspect-ratio:764/422!important;
+ }
+ body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labGameBottom{
+  --lab-side-panel-height:calc(var(--lab-side-height) + 2px);
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:var(--lab-power-height) var(--lab-side-panel-height) var(--lab-setup-height)!important;
+  align-content:start!important;
+  height:auto!important;min-height:0;
+ }
+ body.labImmersive #labPanel.labLandscape:not([hidden]) .labLeftColumn .labPullShot{
+  grid-area:1/1/2/-1!important;
+ }
+ body.labImmersive #labPanel.labLandscape:not([hidden]) .labGameBottom>#labMobileSetupNav:not([hidden]){
+  grid-area:3/1/4/-1!important;height:var(--lab-setup-height);
+ }
+ body.labImmersive #labPanel.labLandscape[data-session-type=sandbox]:not([hidden]) .labGameBottom>#labMobileSetupNav:not([hidden]){
+  grid-area:1/1/2/-1!important;
+ }
+ body.labImmersive #labPanel.labLandscape #labMobileSetupNav #labReadyToggle{
+  min-height:var(--lab-setup-height)!important;height:var(--lab-setup-height);
+ }
+ #labPanel.labLandscape #labLandscapeDock .labAimToolbar>.labToolbarSession{
+  order:-2;flex:0 0 100%;min-width:0;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+  padding-inline-start:0;border-inline-start:0;
+ }
+ #labPanel.labLandscape #labLandscapeDock .labAimToolbar>.labToolbarSession button{
+  min-width:0;padding-inline:3px;
+ }
+}

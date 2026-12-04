@@ -1143,7 +1143,7 @@ for(const button of cutPresetButtons)button.addEventListener('click',()=>{
 });
 
 const surface=createBallSurfaceRenderer({ns,ballRadius,keys});
-const tableMobile=matchMedia('(pointer:coarse) and (max-width:720px), (pointer:coarse) and (max-height:550px) and (max-width:1000px)');
+const tableMobile=matchMedia('(pointer:coarse) and (max-width:720px), (pointer:coarse) and (max-height:550px) and (max-width:1000px), (pointer:coarse) and (orientation:landscape) and (min-width:721px) and (min-height:551px)');
 const mobileLayout=matchMedia('(max-width:720px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1000px)');
 const shortDesktop=matchMedia('(min-width:840px) and (pointer:fine)');
 const strikeControl=$('labStrike');

@@ -11,10 +11,13 @@ SNAPSHOT = """() => {
 
 
 def check_fixed_fullscreen_table(browser, url):
-    for width, height, touch in ((1366, 768, False), (1024, 640, False),
-                                 (844, 390, True), (390, 844, True)):
+    for width, height, touch, mobile in ((1366, 768, False, False), (1024, 640, False, False),
+                                        (844, 390, True, True), (390, 844, True, True),
+                                        (1280, 800, True, True), (1024, 768, True, True),
+                                        (1024, 768, True, False), (1366, 600, True, True)):
+        tablet=touch and width>=721 and height>=551
         page=browser.new_page(viewport={"width":width,"height":height}, has_touch=touch,
-                              is_mobile=touch)
+                              is_mobile=mobile)
         try:
             page.goto(url)
             screen=page.locator("#labPanel")
@@ -46,6 +49,22 @@ def check_fixed_fullscreen_table(browser, url):
 
             lower=screen.locator(".labGameBottom")
             essentials_fit("initial")
+            if tablet:
+                fit=page.evaluate("""()=>{
+                  const b=s=>document.querySelector(s).getBoundingClientRect();
+                  const left=b('.labLeftColumn'), right=b('#labGameTools'), table=b('#labTable');
+                  const frame=b('#labTable [data-rail-furniture]>rect'), power=b('.labPullShot');
+                  const side=b('#labMouseStrokePanel'), hit=b('#labStrike'), pull=b('#labPull');
+                  const setup=b('#labMobileSetupNav');
+                  return {fill:frame.width/left.width, sidebarGap:right.left-frame.right,
+                          controlGap:power.top-frame.bottom, leftGap:table.left-left.left,
+                          aligned:Math.abs(power.left-frame.left)<8&&Math.abs(hit.right-frame.right)<8,
+                          order:pull.top===hit.top&&power.bottom<=side.top&&side.bottom<=setup.top
+                                &&setup.bottom<=innerHeight+1};
+                }""")
+                assert fit["fill"] > .98 and 0 <= fit["sidebarGap"] < 11, (width,height,fit)
+                assert 0 <= fit["controlGap"] < 14 and abs(fit["leftGap"]) < 1, (width,height,fit)
+                assert fit["aligned"] and fit["order"], (width,height,fit)
             assert lower.evaluate("""el=>{
                 const top=e=>e.offsetTop;
                 const force=el.querySelector('.labPullShot'), side=el.querySelector('#labMouseStrokePanel');
@@ -74,6 +93,18 @@ def check_fixed_fullscreen_table(browser, url):
             screen.locator('button[data-session-type="training"]:visible').first.click()
             unchanged("training")
             essentials_fit("training")
+            if tablet:
+                screen.locator("#labReadyToggle").tap()
+                drawer=screen.locator("#labReadyPositions")
+                expect(drawer).to_be_visible()
+                drawer.locator("#labReadyClose").tap()
+                expect(drawer).to_be_hidden()
+                screen.locator("#labStrokeMenuButton").tap()
+                stroke=screen.locator("#labStrokeDetails")
+                expect(stroke).to_be_visible()
+                stroke.locator("#labStrokeDetailsClose").tap()
+                expect(stroke).to_be_hidden()
+                unchanged("tablet popups")
             if not touch:
                 ready=screen.locator("#labReadyToggle")
                 ready.click()
