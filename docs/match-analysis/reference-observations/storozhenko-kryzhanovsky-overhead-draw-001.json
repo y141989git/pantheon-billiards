@@ -1,0 +1,531 @@
+{
+  "schema": 1,
+  "id": "sk-overhead-draw-0808",
+  "source": {
+    "local_match_index": 3,
+    "participants": "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u043d\u043a\u043e \u0414\u043c\u0438\u0442\u0440\u0438\u0439 \u2014 \u041a\u0440\u044b\u0436\u0430\u043d\u043e\u0432\u0441\u043a\u0438\u0439 \u0421\u0435\u0440\u0433\u0435\u0439",
+    "view": "live overhead",
+    "native_frame_px": [
+      1920,
+      1080
+    ],
+    "pts_units": "seconds"
+  },
+  "observation": {
+    "cue_start_center_px": [
+      1002.4,
+      433.1
+    ],
+    "object_start_center_px": [
+      994.2,
+      494.3
+    ],
+    "cue_delivery_bracket_s": [
+      808.033,
+      808.067
+    ],
+    "ball_contact_bracket_s": [
+      808.067,
+      808.1
+    ],
+    "post_contact_motion": "The cue ball slows almost to rest, then returns toward the player's end. The object ball continues toward the lower middle pocket and disappears near its mouth after PTS 808.633; jaw involvement is not resolved.",
+    "cue_initial_side_spin_rad_s": null,
+    "cue_initial_longitudinal_spin_rad_s": null,
+    "cue_observed_behavior": "draw",
+    "measured_tip_offset_mm": null,
+    "tip_offset_basis": "Top view confirms cue identity, but the contact height is not observed. Draw is inferred from measured reversal after ball contact, not from a visible mark or tip offset. No intermediate ball or cushion contact is visible before the reversal.",
+    "replay_not_matched": {
+      "pts_s": 815.75,
+      "reason": "The subsequent static number 11 close-up shows a different bridge/rest and rail geometry; do not assign that ball number or tip orientation to this live shot."
+    }
+  },
+  "calibration": {
+    "assumed_table_m": [
+      3.5,
+      1.75
+    ],
+    "cloth_corner_proxies_px": [
+      [
+        280,
+        195
+      ],
+      [
+        1642,
+        190
+      ],
+      [
+        1645,
+        887
+      ],
+      [
+        280,
+        887
+      ]
+    ],
+    "transform": "Projective mapping of four image corner proxies onto a 3.5 \u00d7 1.75 m rectangle; +x right, +y down.",
+    "uncertainty": "Central 95% range across perturbations of corner clicks \u00b14 px, ball centers \u00b12 px and dropped endpoint variants. Not a full statistical confidence interval; cloth boundary and real table dimensions are approximate."
+  },
+  "track_columns": [
+    "pts_s",
+    "x_px",
+    "y_px"
+  ],
+  "tracks": {
+    "cue": [
+      [
+        808.1,
+        996.7,
+        469.2
+      ],
+      [
+        808.133,
+        995.5,
+        469.8
+      ],
+      [
+        808.167,
+        993.2,
+        468.9
+      ],
+      [
+        808.2,
+        992.7,
+        467.1
+      ],
+      [
+        808.233,
+        991.6,
+        465.8
+      ],
+      [
+        808.267,
+        990.3,
+        462.1
+      ],
+      [
+        808.3,
+        989.8,
+        457.9
+      ],
+      [
+        808.333,
+        989.7,
+        455.8
+      ],
+      [
+        808.367,
+        989,
+        451.2
+      ],
+      [
+        808.4,
+        989,
+        446.9
+      ],
+      [
+        808.433,
+        988.9,
+        444.9
+      ],
+      [
+        808.467,
+        987.9,
+        440.7
+      ],
+      [
+        808.5,
+        986.9,
+        436.7
+      ],
+      [
+        808.533,
+        986.4,
+        434.2
+      ],
+      [
+        808.567,
+        986,
+        430.3
+      ],
+      [
+        808.6,
+        985.4,
+        426.4
+      ],
+      [
+        808.633,
+        985.1,
+        424.2
+      ],
+      [
+        808.667,
+        984.7,
+        420.3
+      ],
+      [
+        808.7,
+        984.3,
+        416
+      ],
+      [
+        808.733,
+        984.2,
+        414.1
+      ],
+      [
+        808.767,
+        983.1,
+        410.1
+      ],
+      [
+        808.8,
+        982.3,
+        406.2
+      ],
+      [
+        808.833,
+        982.2,
+        404.2
+      ],
+      [
+        808.867,
+        981.2,
+        400.2
+      ],
+      [
+        808.9,
+        980.9,
+        396.7
+      ],
+      [
+        808.933,
+        980.8,
+        395
+      ],
+      [
+        808.967,
+        980.7,
+        391.1
+      ],
+      [
+        809,
+        980.4,
+        387.3
+      ],
+      [
+        809.033,
+        979.7,
+        385.7
+      ],
+      [
+        809.067,
+        978.8,
+        381.9
+      ],
+      [
+        809.1,
+        978.3,
+        378.3
+      ],
+      [
+        809.133,
+        977.9,
+        376.4
+      ],
+      [
+        809.167,
+        977.4,
+        372.8
+      ],
+      [
+        809.2,
+        977.1,
+        368.9
+      ],
+      [
+        809.233,
+        977.2,
+        367.7
+      ],
+      [
+        809.267,
+        976.7,
+        364.2
+      ],
+      [
+        809.3,
+        976.6,
+        360.8
+      ],
+      [
+        809.333,
+        976.5,
+        358.9
+      ],
+      [
+        809.367,
+        976.2,
+        355.3
+      ],
+      [
+        809.4,
+        975.2,
+        352.1
+      ],
+      [
+        809.433,
+        974.8,
+        350.7
+      ],
+      [
+        809.467,
+        973.9,
+        347.1
+      ],
+      [
+        809.5,
+        973.7,
+        343.8
+      ],
+      [
+        809.533,
+        973.3,
+        342.3
+      ],
+      [
+        809.567,
+        973,
+        339
+      ],
+      [
+        809.6,
+        972.9,
+        336.4
+      ],
+      [
+        809.633,
+        972.8,
+        334.7
+      ],
+      [
+        809.667,
+        972.5,
+        331.6
+      ],
+      [
+        809.7,
+        972.2,
+        328.4
+      ],
+      [
+        809.733,
+        971.3,
+        327
+      ],
+      [
+        809.767,
+        970.4,
+        324
+      ],
+      [
+        809.8,
+        969.8,
+        321.1
+      ],
+      [
+        809.833,
+        969.8,
+        319.7
+      ],
+      [
+        809.867,
+        969.5,
+        316.9
+      ],
+      [
+        809.9,
+        969.2,
+        314
+      ],
+      [
+        809.933,
+        968.9,
+        312.7
+      ],
+      [
+        809.967,
+        968.9,
+        309.5
+      ],
+      [
+        810,
+        968.8,
+        307
+      ],
+      [
+        810.033,
+        968.7,
+        305.1
+      ],
+      [
+        810.067,
+        968.5,
+        302.9
+      ],
+      [
+        810.1,
+        968.2,
+        300.5
+      ],
+      [
+        810.133,
+        968.2,
+        298.9
+      ],
+      [
+        810.167,
+        967.5,
+        296.6
+      ],
+      [
+        810.2,
+        966.9,
+        293.8
+      ]
+    ],
+    "object": [
+      [
+        808.1,
+        993.5,
+        496.7
+      ],
+      [
+        808.133,
+        992.7,
+        513
+      ],
+      [
+        808.167,
+        989,
+        546
+      ],
+      [
+        808.2,
+        985.7,
+        578.7
+      ],
+      [
+        808.233,
+        984.9,
+        593.9
+      ],
+      [
+        808.267,
+        981.4,
+        624.4
+      ],
+      [
+        808.3,
+        978.5,
+        654
+      ],
+      [
+        808.333,
+        977.1,
+        667.9
+      ],
+      [
+        808.367,
+        974.2,
+        695.8
+      ],
+      [
+        808.4,
+        972.5,
+        721.5
+      ],
+      [
+        808.433,
+        971.5,
+        734.5
+      ],
+      [
+        808.467,
+        968.7,
+        759.7
+      ],
+      [
+        808.5,
+        965.3,
+        785.2
+      ],
+      [
+        808.533,
+        964.9,
+        797.7
+      ],
+      [
+        808.567,
+        961.7,
+        823.2
+      ],
+      [
+        808.6,
+        960.2,
+        848.2
+      ],
+      [
+        808.633,
+        958.2,
+        861.1
+      ]
+    ]
+  },
+  "metrics": {
+    "cue_return": {
+      "window_s": [
+        808.133,
+        810.2
+      ],
+      "endpoint_displacement_m_approx": 0.45,
+      "is_full_stopping_distance": false
+    },
+    "cue_speed_after_reversal": {
+      "window_s": [
+        808.267,
+        808.8
+      ],
+      "speed_m_s": 0.26445,
+      "component_m_s": [
+        -0.03752,
+        -0.26177
+      ],
+      "sensitivity_m_s": [
+        0.25513,
+        0.27265
+      ]
+    },
+    "object_speed_towards_pocket": {
+      "window_s": [
+        808.167,
+        808.6
+      ],
+      "speed_m_s": 1.72343,
+      "component_m_s": [
+        -0.17276,
+        1.71475
+      ],
+      "sensitivity_m_s": [
+        1.68505,
+        1.74332
+      ]
+    }
+  },
+  "scope": "Independent observation for future centre-vs-draw model comparisons; not a claim about exact spin, stroke power, or falsification of any one coefficient.",
+  "pre_contact": {
+    "speed_m_s": null,
+    "hit_overlap_percent": null,
+    "qualitative_fullness": "Near-full appearance only: the shot axis and object-ball departure are broadly aligned in the overhead view.",
+    "why_unquantified": "The cue-to-object gap is only about 61 image pixels center-to-center before delivery. Cue launch and first contact are separated by about one to two native frames, with no reliable sequence of independent moving centroids before collision."
+  }
+}
