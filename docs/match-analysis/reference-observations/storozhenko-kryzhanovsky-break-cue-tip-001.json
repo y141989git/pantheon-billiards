@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "sk-rack-break-0713",
+  "source": {
+    "local_match_index": 3,
+    "participants": "Стороженко Дмитрий — Крыжановский Сергей",
+    "native_frame_px": [
+      1920,
+      1080
+    ],
+    "pts_units": "seconds",
+    "cue_ball": "yellow"
+  },
+  "cue_tip_observation": {
+    "view": "oblique side slow-motion replay",
+    "frames": [
+      {
+        "pts_s": 728.2,
+        "observation": "Visible gap between cue tip and ball."
+      },
+      {
+        "pts_s": 728.233,
+        "observation": "Cue tip at upper part of projected ball silhouette; frame is consistent with contact or immediately after it."
+      },
+      {
+        "pts_s": 728.267,
+        "observation": "Yellow ball has cleared the tip; cue in follow-through."
+      }
+    ],
+    "screen_projection": {
+      "convention": "y increases down; compare axis extended to projected centre x with the apparent ball centre",
+      "display_scale": 0.5,
+      "apparent_radius_px_approx": 19,
+      "axis_minus_centre_y_px_approx": [
+        -13,
+        -10
+      ],
+      "interpretation": "Apparent separation only. Do not use this ratio as a physical tip offset."
+    },
+    "qualitative_vertical": "upper_half_likely",
+    "confidence": "moderate (oblique view, 30 fps sampling, cue elevation and projection may affect apparent height)",
+    "qualitative_horizontal": null,
+    "offset_x_mm": null,
+    "offset_y_mm": null,
+    "side_spin_rad_s": null,
+    "longitudinal_spin_rad_s": null
+  },
+  "paired_views": {
+    "live": {
+      "view": "end-on game camera",
+      "tip_strike_bracket_s": [
+        713.067,
+        713.1
+      ],
+      "first_rack_contact_bracket_s": [
+        713.467,
+        713.5
+      ],
+      "flight_duration_bracket_s": [
+        0.367,
+        0.433
+      ]
+    },
+    "replay": {
+      "view": "oblique side replay",
+      "tip_strike_bracket_s": [
+        728.2,
+        728.233
+      ],
+      "first_rack_contact_bracket_s": [
+        729.3,
+        729.367
+      ],
+      "flight_duration_bracket_s": [
+        1.067,
+        1.167
+      ]
+    },
+    "replay_duration_over_live_approx": 2.9,
+    "replay_ratio_bracket_approx": [
+      2.46,
+      3.18
+    ],
+    "ratio_scope": "Whole cue-to-rack flight only; does not prove constant local speed of replay.",
+    "overhead": {
+      "first_checked_pts_s": 714,
+      "view": "post-contact; already dispersed rack",
+      "purpose": "Use for later positions and rebound, not initial cue speed or spin."
+    }
+  },
+  "mark_check": {
+    "window_s": [
+      728.733,
+      729.2
+    ],
+    "native_frame_count": 15,
+    "observation": "Dark feature near lower-left silhouette; it persists close to the limb, then disappears. View pans and scales; centre-relative feature alone does not distinguish all rotation components and possible reflection/shadow.",
+    "classification": "no angular measurement"
+  },
+  "notes": [
+    "Frontal camera is consistent with low apparent horizontal offset but not calibrated for side-spin direction. It does not prove centre-horizontal impact.",
+    "Most supported experimental comparison is centre versus above centre at several plausible cue elevations and unknown side components; do not initialize a particular side-spin from this footage.",
+    "Existing frozen benchmark and engine coefficients are not changed. Source frames are not distributed."
+  ]
+}
