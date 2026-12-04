@@ -4,20 +4,30 @@ import {rotateSurface} from './physics-russian.js?v=155';
 
 const ns='http://www.w3.org/2000/svg';
 export const SPIN_MIN=.045;
-export function spinProjection(ball,enabled=true){
- if(!enabled||!ball||ball.potted||![ball.rx,ball.ry,ball.wz].every(Number.isFinite)||Math.abs(ball.wz)<SPIN_MIN)return null;
- const wx=-ball.ry,wy=ball.rx,wz=ball.wz;
- const plane=Math.hypot(wx,wy);
+const MOTION_MIN=.002,TWO_PI=2*Math.PI,START_PHASE=-.78;
+// Soft visual ceiling preserves ordering without making fast shots alias into
+// a backwards-looking arrow. These are display radians, not physical turns.
+const visualRate=omega=>10*omega/(omega+22);
+export function spinProjection(ball,enabled=true,follow=0,radius=.0335){
+ if(!enabled||!ball||ball.potted||![ball.rx,ball.ry,ball.wz].every(Number.isFinite))return null;
+ const wx=-ball.ry,wy=ball.rx,wz=ball.wz,side=Math.abs(wz);
+ const plane=Math.hypot(wx,wy),rim=Math.hypot(plane,wz);
+ if((side<SPIN_MIN&&!follow)||Math.hypot(ball.vx??0,ball.vy??0,rim)<MOTION_MIN)return null;
+ const omega=rim/(radius>0?radius:.0335);
  return {
-  direction:Math.sign(wz), // screen y points down: negative is CCW
-  angle:plane>1e-8?Math.atan2(wx,-wy):0, // projected ring's major axis is perpendicular to the planar angular axis
-  squash:Math.max(.24,Math.abs(wz)/Math.hypot(plane,wz)),
-  opacity:.48+.35*Math.min(1,(Math.abs(wz)-SPIN_MIN)/.40)
+  direction:side>=SPIN_MIN?Math.sign(wz):follow, // screen y points down: negative is CCW
+  angle:plane>1e-8?Math.atan2(wx,-wy):null, // projected major axis is perpendicular to planar spin
+  squash:Math.max(.18,rim?side/rim:0),
+  opacity:.32+.24*Math.min(1,omega/32)+.28*Math.min(1,side/.4),
+  rpm:omega*60/TWO_PI,
+  rate:visualRate(omega),
+  residual:side<SPIN_MIN
  };
 }
-export function spinGlyph(projection,radius,time=0,reduced=false){
- const {direction,angle,squash}=projection;
- const r=radius*1.42,phase=reduced?-.78:-.78+direction*time*2.7;
+export function spinGlyph(projection,radius,phase=START_PHASE,reduced=false){
+ const {direction,angle=0,squash}=projection;
+ const r=radius*1.42;
+ if(reduced)phase=START_PHASE;
  const c=Math.cos(angle),s=Math.sin(angle);
  const at=a=>{const u=r*Math.cos(a),v=r*squash*Math.sin(a);return [u*c-v*s,u*s+v*c];};
  const str=p=>p.map(v=>v.toFixed(2)).join(' ');
@@ -78,23 +88,40 @@ export function mountSpinEffect(svg,keys,coords,scale){
  }
  svg.append(layer);
  const hide=n=>{if(n.shown){n.g.setAttribute('display','none');n.shown=false;}};
- let active=false;
- function paint(world,enabled,sandbox=false){
-  if(!enabled||!world?.running){
-   if(active){for(const n of nodes.values())hide(n);active=false;}
-   return;
+ let shot=null,time=null;
+ const reset=n=>{hide(n);n.spin=null;};
+ function paint(world,enabled,sandbox=false,shotKey=world){
+  if(shot!==shotKey||!world?.running||!Number.isFinite(world.time)||(time!==null&&world.time<time)){
+   for(const n of nodes.values())reset(n);
+   shot=shotKey;time=null;
   }
+  if(!world?.running||!Number.isFinite(world.time))return;
+  // A long timeline seek/frame stall should not throw an arrow across the ball.
+  const dt=time===null?0:Math.min(.12,world.time-time);
+  time=world.time;
   const remaining=new Set(nodes.keys()),radius=world.c.radius*scale,reduced=motion?.matches??false;
-  active=true;
   for(const ball of world.balls){
    const n=nodes.get(ball.id);if(!n)continue;remaining.delete(ball.id);
-   const p=spinProjection(ball,true);if(!p){hide(n);continue;}
+   const previous=n.spin;
+   const p=spinProjection(ball,true,previous?.direction,world.c.radius);
+   if(!p){reset(n);continue;}
+   // An ellipse's axes are identical after a half turn. Keep the nearest
+   // representation when the planar spin vector crosses that branch cut.
+   let a=p.angle??previous?.angle??0;
+   if(previous)a+=Math.PI*Math.round((previous.angle-a)/Math.PI);
+   p.angle=a;
+   const phase=previous?(previous.phase+dt*(previous.direction*previous.rate+p.direction*p.rate)*.5)%TWO_PI:START_PHASE;
+   n.spin={angle:a,direction:p.direction,rate:p.rate,phase};
+   if(!enabled){hide(n);continue;}
    const [x,y]=coords(ball);
    if(!n.shown){n.g.removeAttribute('display');n.shown=true;}
    n.g.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
    n.g.setAttribute('opacity',(sandbox ? p.opacity*.6+.34 : p.opacity).toFixed(2));
    n.g.setAttribute('data-spin-direction',p.direction<0?'ccw':'cw');
    n.g.setAttribute('data-spin-squash',p.squash.toFixed(3));
+   n.g.setAttribute('data-spin-rpm',p.rpm.toFixed(1));
+   n.g.setAttribute('data-spin-rate',p.rate.toFixed(3));
+   n.g.setAttribute('data-spin-state',p.residual?'roll':'side');
    if(n.sandbox!==sandbox){
     n.sandbox=sandbox;
     n.outline.setAttribute('stroke',sandbox?'#172b34':'#132b22');
@@ -116,13 +143,13 @@ export function mountSpinEffect(svg,keys,coords,scale){
      for(const [key,value] of Object.entries({cx:mark.x,cy:mark.y,r:mark.r,opacity:mark.opacity,'stroke-width':radius*.08}))node.setAttribute(key,value.toFixed(2));
     }
    }else{
-    const d=spinGlyph(p,radius,world.time,reduced);
+    const d=spinGlyph(p,radius,phase,reduced);
     n.outline.setAttribute('stroke-width',(radius*.24).toFixed(2));
     n.arrow.setAttribute('stroke-width',(radius*.125).toFixed(2));
     n.outline.setAttribute('d',d);n.arrow.setAttribute('d',d);
    }
   }
-  for(const id of remaining)hide(nodes.get(id));
+  for(const id of remaining)reset(nodes.get(id));
  }
  return {paint};
 }

@@ -24,7 +24,7 @@ def check_spin_effect(browser, url):
             assert 1 <= dots.locator("visible=true").count() <= 3
             assert 1 <= side_dots.locator("visible=true").count() <= 3
             rest=dots.evaluate_all("els=>els.map(e=>[e.style.display,e.getAttribute('cx'),e.getAttribute('cy')])")
-            p.locator("#labSpinEffect").evaluate("el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));}")
+            expect(p.locator("#labSpinEffect")).to_be_checked()
             offset = ".42" if side>0 else "-.42"
             p.locator(f'[data-spin-tip="{offset},-.42"]').first.evaluate("el=>el.click()")
             p.locator("#labPower").evaluate("el=>{el.value='2';el.dispatchEvent(new Event('input',{bubbles:true}));}")
@@ -33,11 +33,15 @@ def check_spin_effect(browser, url):
             expect(glyph).to_be_visible(timeout=10000)
             expect(glyph).to_have_attribute("data-spin-direction",direction)
             expect(glyph).to_have_attribute("data-spin-squash", re.compile(r"^0\.\d+"))
+            assert float(glyph.get_attribute("data-spin-rpm")) > 0
+            assert 0 < float(glyph.get_attribute("data-spin-rate")) < 10
             p.locator("#labSpinEffect").evaluate("el=>{el.checked=false;el.dispatchEvent(new Event('change',{bubbles:true}));}")
             expect(glyph).to_have_attribute("display","none")
             assert 1 <= dots.locator("visible=true").count() <= 3
             live=dots.evaluate_all("els=>els.map(e=>[e.style.display,e.getAttribute('cx'),e.getAttribute('cy')])")
             assert live!=rest, (live,rest)
+            p.reload()
+            expect(p.locator("#labSpinEffect")).not_to_be_checked()
 
         finally:
             p.close()

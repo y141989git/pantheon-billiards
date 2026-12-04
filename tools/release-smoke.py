@@ -28,6 +28,7 @@ from replay_timeline_smoke import check_replay_timeline
 from charge_recovery_smoke import check_charge_recovery
 from zone_quick_delete_smoke import check_zone_quick_delete
 from appearance_rows_smoke import check_appearance_rows
+from stop_endpoint_smoke import check_stop_endpoint
 from iron_drop_smoke import check_iron_drop
 from pocket_gallery_smoke import check_pocket_gallery
 from mobile_home_smoke import check_mobile_home
@@ -1295,5 +1296,6 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_charge_recovery(browser, f"http://127.0.0.1:{server.server_port}/")
     check_zone_quick_delete(browser, f"http://127.0.0.1:{server.server_port}/")
     check_appearance_rows(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_stop_endpoint(browser, f"http://127.0.0.1:{server.server_port}/")
     browser.close()
     server.shutdown()
