@@ -17,3 +17,16 @@ test('spin hypotheses keep measured launch direction and mark unobserved input',
  assert.ok(tipHypotheses[2].initial.wz<0);
  assert.throws(()=>compareHoldout(fixture,{tipHypotheses:[{vertical:.6,side:.6}]}),/\.65/);
 });
+
+test('launch-window fit uses pre-contact speed only, not residual or pocket',()=>{
+ const f=JSON.parse(readFileSync(new URL('./fixtures/match-fast-holdout-07-11941.json',import.meta.url)));
+ const unfit=compareHoldout(f);
+ const fit=compareHoldout(f,{fitLaunchWindow:true});
+ assert.equal(fit.launchFit.window,'launchEarly');
+ assert.ok(fit.launchFit.error<.02);
+ assert.ok(fit.experimental.launch>unfit.experimental.launch);
+ assert.equal(fit.baseline.launch,unfit.baseline.launch);
+ const newData=structuredClone(f);newData.windows.cueAfter.points[1][1]+=.25;
+ const alternate=compareHoldout(newData,{fitLaunchWindow:true});
+ assert.deepEqual(alternate.launchFit,fit.launchFit,'later samples never steer launch tuning');
+});

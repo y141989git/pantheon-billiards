@@ -12,7 +12,7 @@ const speed=(row,id)=>row?.[id]?norm([row[id].vx,row[id].vy]):null;
 const phases=['contact','firstRail','rail','launch'];
 const outcomeKinds=['ball','rail','jaw','pocket'];
 
-export function compareHoldout(d,{sensitivityDeg=[],tipHypotheses=[]}={}){
+export function compareHoldout(d,{sensitivityDeg=[],tipHypotheses=[],fitLaunchWindow=false}={}){
  const early=fitLinear(d.early);
  if(!early)throw new Error('need at least two increasing pre-contact timestamps in seconds');
  const heading=early.direction*Math.PI/180;
@@ -76,21 +76,45 @@ export function compareHoldout(d,{sensitivityDeg=[],tipHypotheses=[]}={}){
  }
  if(tipHypotheses.some(t=>!Number.isFinite(t.vertical)||!Number.isFinite(t.side)||Math.hypot(t.vertical,t.side)>.65))
   throw new Error('tip hypotheses must be finite normalized offsets within .65 ball radii');
+ const initPower=pAt(early.speed);
+ // Match only a designated early video window; never use downstream rebounds
+ // or pot outcomes to fit launch. Null fits across contact stay invalid.
+ const launchKey=Object.keys(inputs).find(k=>inputs[k].phase==='launch');
+ let estimate=initPower, launchFit=null;
+ if(fitLaunchWindow&&launchKey){
+  const observed=inputs[launchKey].observed.speed;
+  function measure(power){
+   const v=simulate(exp,power).windows[launchKey]?.fit?.speed;
+   return Number.isFinite(v)?v:null;
+  }
+  let best=null;
+  const sample=power=>{
+   const v=measure(power);
+   if(v!==null&&(!best||Math.abs(v-observed)<best.error))best={power,observed,simulated:v,error:Math.abs(v-observed)};
+  };
+  for(let n=0;n<=24;n++)sample(Math.max(.01,Math.min(MAX_POWER,initPower+(n-12)*.025)));
+  if(best){
+   const near=best.power;
+   for(let n=-5;n<=5;n++)sample(Math.max(.01,Math.min(MAX_POWER,near+n*.005)));
+   if(best.error<=.08){estimate=best.power;launchFit={phase:'launch',window:launchKey,...best};}
+  }
+ }
  return {early,earlyUse:'measured pre-contact average, used as an initial speed proxy, not a direct launch measurement',
   observed:Object.fromEntries(Object.entries(inputs).map(([k,{observed,phase}])=>[k,{...observed,phase}])),
-  baseline:simulate(base,MAX_POWER),experimental:simulate(exp,pAt(early.speed)),
+  baseline:simulate(base,MAX_POWER),experimental:simulate(exp,estimate),
+  ...(fitLaunchWindow?{launchFit}:{}),
   ...(sensitivityDeg.length?{aimSensitivity:sensitivityDeg.map(offsetDeg=>({
-   offsetDeg,...simulate(exp,pAt(early.speed),offsetDeg)
+   offsetDeg,...simulate(exp,estimate,offsetDeg)
   }))}:{}),
   ...(tipHypotheses.length?{tipHypotheses:tipHypotheses.map(t=>({
-   status:'hypothesis, not observed',...simulate(exp,pAt(early.speed),0,t)
+   status:'hypothesis, not observed',...simulate(exp,estimate,0,t)
   }))}:{})};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const d=JSON.parse(readFileSync(process.argv[2],'utf8'));
  const options=process.argv.slice(3);
- const sensitivityDeg=options.filter(x=>x!=='--tip-grid').map(Number);
+ const sensitivityDeg=options.filter(x=>!['--tip-grid','--fit-launch-window'].includes(x)).map(Number);
  const tipHypotheses=options.includes('--tip-grid')?[-.25,0,.25].flatMap(vertical=>[-.25,0,.25].map(side=>({vertical,side}))):[];
  if(sensitivityDeg.some(x=>!Number.isFinite(x)))throw new Error('provide finite aim offsets in degrees');
- console.log(JSON.stringify(compareHoldout(d,{sensitivityDeg,tipHypotheses}),null,2));
+ console.log(JSON.stringify(compareHoldout(d,{sensitivityDeg,tipHypotheses,fitLaunchWindow:options.includes('--fit-launch-window')}),null,2));
 }
