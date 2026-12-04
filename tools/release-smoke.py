@@ -32,6 +32,7 @@ from zlock_smoke import check_zlock
 from dark_contrast_smoke import check_dark_contrast
 from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
+from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
 from ball_auto_aim_smoke import check_ball_auto_aim
 from table_field_markings_smoke import check_table_field_markings
 from stop_shot_101_smoke import check_stop_shot_101
@@ -312,8 +313,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                     fit=page.evaluate("""() => {
                         const b=s=>document.querySelector(s).getBoundingClientRect();
                         const left=b('.labLeftColumn'), rail=b('#labTable [data-rail-furniture] > rect'), side=b('#labMouseStrokePanel'), scale=b('.labPullShot');
-                        return {use:rail.width/left.width,ordered:rail.bottom<=side.top+1 && side.bottom<=scale.top+1,
-                                full:rail.left>=left.left && rail.right<=left.right && scale.bottom<=innerHeight};
+                        return {use:rail.width/left.width,ordered:rail.bottom<=scale.top+1 && scale.bottom<=side.top+1,
+                                full:rail.left>=left.left && rail.right<=left.right && side.bottom<=innerHeight};
                     }""")
                     assert fit["ordered"] and fit["full"], (test_width,test_height,header_open,fit)
                     if test_width==1024 and not header_open:
@@ -336,8 +337,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                         board:board.clientHeight, side: side.clientHeight, pull:pull.clientHeight,
                         ordered: board.getBoundingClientRect().right <= right.getBoundingClientRect().left+1 ||
                            board.getBoundingClientRect().bottom <= right.getBoundingClientRect().top+1,
-                        separate:side.getBoundingClientRect().bottom<=pull.getBoundingClientRect().top+1 ||
-                           side.getBoundingClientRect().left>=pull.getBoundingClientRect().right-1,
+                        separate:pull.getBoundingClientRect().bottom<=side.getBoundingClientRect().top+1 ||
+                           pull.getBoundingClientRect().left>=side.getBoundingClientRect().right-1,
                         static:getComputedStyle(b('#labCutPanel')).position!=='absolute'};
             }"""
             data=page.evaluate(mobile)
@@ -1184,6 +1185,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_zlock(browser, f"http://127.0.0.1:{server.server_port}/")
     check_quick_pot(browser, f"http://127.0.0.1:{server.server_port}/")
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_field_markings(browser, f"http://127.0.0.1:{server.server_port}/")
     check_stop_shot_101(browser, f"http://127.0.0.1:{server.server_port}/")
