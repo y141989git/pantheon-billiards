@@ -117,7 +117,17 @@ export function chargedPower(ms){return Number((MAX_POWER*clamp(Math.floor(ms/(C
 // Inverse calibration of the same integrator at 0.25-unit intervals; interpolate energy.
 export const POWER_SPEEDS=Object.freeze([0,0.7394601,1.045623,1.2806746,1.4787531,1.7319407,1.9526238,2.1507215,2.3321166,2.5781524,2.8027542,3.0110749,3.2054476,3.4743648,3.7244368,3.9583502,4.1793749,4.4875945,4.7763274]);
 export const referenceDistance=(power,c=MODEL)=>clamp(power,0,MAX_POWER)*((c.width??MODEL.width)-2*(c.radius??MODEL.radius));
-export function speedForPower(p,factor=1,c=MODEL){const u=clamp(p,0,MAX_POWER)*4,i=Math.floor(u),j=Math.min(i+1,POWER_SPEEDS.length-1),t=u-i,referenceSpeed=Math.sqrt((1-t)*POWER_SPEEDS[i]**2+t*POWER_SPEEDS[j]**2)*factor;
+// Opt-in research curve: launch impulse, not a multiplier on ball motion.
+export const MATCH_FAST_POWER_PROFILE='match-fast-experimental';
+const MATCH_FAST_START=3.5;
+// 8.10 m/s for 256 g, nominal cue. See match-analysis/match-fast-power.md.
+const MATCH_FAST_IMPULSE=0.256*8.10;
+export function speedForPower(p,factor=1,c=MODEL){
+ const power=clamp(p,0,MAX_POWER),u=power*4,i=Math.floor(u),j=Math.min(i+1,POWER_SPEEDS.length-1),t=u-i;
+ const progress=c.powerProfile===MATCH_FAST_POWER_PROFILE&&['super-pro-67','premier-68'].includes(c.ballSet)?
+   Math.max(0,(power-MATCH_FAST_START)/(MAX_POWER-MATCH_FAST_START)):0;
+ const extra=progress**2*((MATCH_FAST_IMPULSE/MODEL.mass)**2-POWER_SPEEDS.at(-1)**2);
+ const referenceSpeed=Math.sqrt((1-t)*POWER_SPEEDS[i]**2+t*POWER_SPEEDS[j]**2+extra)*factor;
  // For named sets, equal nominal power means the same delivered cue impulse
  // as the calibrated legacy-scale stroke. Cue/ball transfer itself has not
  // been measured for both sets; this is an explicit comparison convention.

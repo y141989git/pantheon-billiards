@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {compareHoldout} from './holdout-compare.mjs';
+const fixture=JSON.parse(readFileSync(new URL('./fixtures/match-fast-holdout-06-2907.json',import.meta.url)));
+test('spin hypotheses keep measured launch direction and mark unobserved input',()=>{
+ const tips=[{vertical:0,side:0},{vertical:-.25,side:-.25},{vertical:.25,side:.25}];
+ const {early, experimental, tipHypotheses}=compareHoldout(fixture,{tipHypotheses:tips});
+ for(const row of tipHypotheses){
+  assert.ok(Math.abs(row.initial.heading-early.direction)<1e-9);
+  assert.equal(row.launch,experimental.launch);
+  assert.equal(row.status,'hypothesis, not observed');
+ }
+ assert.equal(tipHypotheses[0].hitTime,experimental.hitTime);
+ assert.deepEqual(tipHypotheses[0].windows,experimental.windows);
+ assert.ok(tipHypotheses[1].initial.wz>0);
+ assert.ok(tipHypotheses[2].initial.wz<0);
+ assert.throws(()=>compareHoldout(fixture,{tipHypotheses:[{vertical:.6,side:.6}]}),/\.65/);
+});
