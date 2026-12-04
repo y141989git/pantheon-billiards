@@ -37,6 +37,7 @@ def check_training_tray(browser, url):
             const saved={layout,initial:layout,heading:1.04,power:.75,mode:'free',
                striker:'cue',target:'one',side:.05,vertical:.15,reality:'exact',marks};
             localStorage.setItem('onbill-session-type-v1','training');
+            localStorage.setItem('onbill-cue-finish-v1','burgundy');
             localStorage.setItem('pantheon-shots-v1',JSON.stringify([{before:saved,after:saved,savedAt:1}]));
             localStorage.setItem('onbill-favorite-shots-v1',JSON.stringify([{id:'untouched-local-favorite'}]));
             sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify(saved));
@@ -96,16 +97,27 @@ def check_training_tray(browser, url):
             page.mouse.up()
 
         def place(i,x,y):
-            slot(i).click()
-            expect(slot(i)).to_have_attribute("aria-pressed", "true")
-            page.mouse.click(*xy(board,x,y))
+            drag(i,x,y)
             expect(slot(i)).to_have_attribute("data-state", "placed")
+
+        # Each pair is a visual column (and an accessible named control).
+        expect(tray.get_by_role("button",name="Прицельный шар 1")).to_have_text("П1")
+        for i in range(0,8,2):
+            c,t=slot(i).bounding_box(),slot(i+1).bounding_box()
+            assert abs(c["x"]-t["x"])<1 and t["y"]>c["y"],(c,t)
+        swatch=lambda i: slot(i).locator(".labTrainingTrayBall").evaluate("el=>getComputedStyle(el).backgroundImage")
+        assert "#aa526c" in swatch(0) or "170, 82, 108" in swatch(0)
+        assert swatch(0)==swatch(6)
+        assert swatch(0)!=swatch(1)
 
         drag(0,*pose[0])
         expect(slot(0)).to_have_attribute("data-state","placed")
         drag(1,*pose[0])  # occupied cloth still rejected
         expect(slot(1)).to_have_attribute("data-state","available")
-        place(1,*pose[1])
+        slot(1).click()  # A single click puts the ball down, without clicking the cloth.
+        expect(slot(1)).to_have_attribute("data-state","placed")
+        expect(page.locator("#lab-one")).to_have_attribute("data-match-color","white")
+        assert page.locator("#lab-one").get_attribute("transform")!=page.locator("#lab-cue").get_attribute("transform")
         summary.click()
         summary.click()
         expect(tray.locator("[data-state=placed]")).to_have_count(2)
@@ -115,7 +127,23 @@ def check_training_tray(browser, url):
         for i in range(8):
             drag(i,*pose[i])
             expect(slot(i)).to_have_attribute("data-state","placed")
+            if i==3 or i==5:
+                expect(start).to_be_enabled()
         expect(start).to_be_enabled()
+        cue_ids, target_ids = ("cue","two","ball4","ball6"),("one","ball3","ball5","ball7")
+        for key in cue_ids:
+            expect(page.locator("#lab-"+key)).to_have_attribute("data-match-color","burgundy")
+        for key in target_ids:
+            expect(page.locator("#lab-"+key)).to_have_attribute("data-match-color","white")
+        page.locator('input[name="labCueFinish"][value="current"]').first.evaluate(
+            "el=>{el.checked=true;el.dispatchEvent(new Event('change',{bubbles:true}));}")
+        for key in cue_ids:
+            ball=page.locator("#lab-"+key)
+            expect(ball).to_have_attribute("data-match-color","yellow")
+            expect(ball.locator("[data-cue-rotor]")).to_have_count(6)
+        for key in target_ids:
+            expect(page.locator("#lab-"+key)).to_have_attribute("data-match-color","white")
+        expect(board.locator("[data-training-tray-visual] text[data-role=target]")).to_have_text(["П1","П2","П3","П4"])
         assert board.bounding_box()==before_frame
         assert page.evaluate("localStorage.getItem('pantheon-free-table-v1')")==saved_free
         expect(page.locator("#labSpeedMode")).not_to_be_checked()
@@ -185,6 +213,21 @@ def check_training_tray(browser, url):
         expect(page.locator("#labStriker")).to_have_value("ball4")
         expect(page.locator("#labTrainingTrayProgress")).to_contain_text("Пара 3 из 4")
 
+        # Only the complete pairs enter the queue, preserving ordinal labels.
+        page.locator("#labTrainingTrayNew").click()
+        for i in (0,1,4,5,6):
+            slot(i).click()
+            expect(slot(i)).to_have_attribute("data-state","placed")
+        expect(page.locator("#labTrainingTrayProgress")).to_contain_text("пары № 1, 3")
+        expect(page.locator("#labTrainingTrayProgress")).to_contain_text("Одиночные шары не участвуют")
+        orphan=page.locator("#lab-ball4")
+        orphan_pos=orphan.get_attribute("transform")
+        start.click()
+        expect(page.locator("#labTrainingTrayCount")).to_have_text("1 / 2")
+        page.locator("#labTrainingTraySkip").click()
+        expect(board.locator("[data-training-tray-visual] text[data-role=target]")).to_have_text("П3")
+        expect(page.locator("#labTrainingTrayCount")).to_have_text("2 / 2")
+        assert orphan.get_attribute("transform")==orphan_pos
         page.locator("#labTrainingTrayReturn").click()
         expect(existing).to_be_visible()
         assert existing.get_attribute("transform")==existing_pos
@@ -202,12 +245,14 @@ def check_training_tray(browser, url):
         expect(mobile.locator("#labPanel")).to_have_class(re.compile(r"\blabLandscape\b"))
         mtray=mobile.locator("#labTrainingTray")
         open_series(mobile,touch=True)
-        mb=mobile.locator("#labTable")
         slot=mtray.get_by_role("button",name="Биток 1")
         slot.tap()
-        expect(slot).to_have_attribute("aria-pressed","true")
-        mobile.touchscreen.tap(*xy(mb,.65,.32))
         expect(slot).to_have_attribute("data-state","placed")
+        expect(mobile.locator("#lab-cue")).to_be_visible()
+        target=mtray.get_by_role("button",name="Прицельный шар 1")
+        expect(target).to_have_text("П1")
+        target.tap()
+        expect(target).to_have_attribute("data-state","placed")
         expect(mtray.locator("#labTrainingTrayStart")).to_be_disabled()
     finally:
         mobile.close()

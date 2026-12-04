@@ -1,29 +1,39 @@
-const pairCount=4,slotCount=pairCount*2;
-export const traySlotName=i=>(i%2?'Ц':'Б')+(1+Math.floor(i/2));
+const pairCount=4,slotCount=pairCount*2,minPairs=2;
+export const traySlotName=i=>(i%2?'П':'Б')+(1+Math.floor(i/2));
 export const trayPairAvailable=(pair,layout)=>!!pair&&Object.hasOwn(layout,pair.cue)&&Object.hasOwn(layout,pair.target);
+
+// Prefer four separated columns, each with a useful distance between its
+// two centres. The caller searches nearby legal spots if the ideal is taken.
+export function trainingTrayPreferredSpot(i,field){
+ return [field.x+field.w*(Math.floor(i/2)+.5)/pairCount,field.y+field.h*(i%2?.32:.68)];
+}
 
 export function createTrainingTray(){
  const ids=Array(slotCount).fill(null);
- let index=0,phase='setup',results=[];
- const current=()=>index>=pairCount?null:{cue:ids[index*2],target:ids[index*2+1]};
+ let queue=[],attempt=0,phase='setup',results=[];
+ const index=()=>queue[attempt]??pairCount;
+ const current=()=>index()>=pairCount?null:{cue:ids[index()*2],target:ids[index()*2+1]};
  const step=result=>{
   if(phase!=='running')return false;
-  results[index++]=result;
-  if(index===pairCount)phase='complete';
+  results[index()]=result;
+  if(++attempt===queue.length)phase='complete';
   return true;
  };
  const filled=(i,layout)=>ids[i]!==null&&Object.hasOwn(layout,ids[i]);
- const allPlaced=layout=>ids.every((_,i)=>filled(i,layout));
+ const completePairs=layout=>Array.from({length:pairCount},(_,i)=>i).filter(i=>filled(2*i,layout)&&filled(2*i+1,layout));
+ const canStart=layout=>phase!=='running'&&(phase==='paused'||completePairs(layout).length>=minPairs);
+ const slot=id=>typeof id==='string'?ids.indexOf(id):-1;
  return {
-  view:()=>({ids,index,phase,results,pair:current()}),
+  view:()=>({ids,index:index(),attempt,total:queue.length,phase,results,pair:current()}),
   active:()=>phase==='running'?current():null,
-  filled,allPlaced,
+  cueIds:()=>ids.filter((id,i)=>i%2===0&&id!==null),
+  slot,filled,completePairs,canStart,
   candidate(i,layout,keys){
    if(!Number.isInteger(i)||i<0||i>=slotCount||filled(i,layout))return null;
-   if(phase==='running'&&i<index*2)return null; // Only restore upcoming balls during a drill.
+   // The number painted on a slot is stable even if an earlier incomplete
+   // pair was left out. A live/paused turn can only restore queued pairs.
+   if((phase==='running'||phase==='paused')&&!queue.slice(attempt).includes(Math.floor(i/2)))return null;
    const own=ids[i];if(own&&keys.includes(own)&&!Object.hasOwn(layout,own))return own;
-   // Prefer the actual coloured cue for a cue slot, but no other physical id
-   // may be reused even if its ball is no longer on the table.
    const reserved=new Set(ids);
    return keys.find(k=>(i%2===0||k!=='cue')&&!reserved.has(k)&&!Object.hasOwn(layout,k))??null;
   },
@@ -32,8 +42,8 @@ export function createTrainingTray(){
    ids[i]=id;return true;
   },
   start(layout){
-   if(phase==='running'||phase!=='paused'&&!allPlaced(layout))return false;
-   if(phase==='complete'){index=0;results=[];}
+   if(!canStart(layout))return false;
+   if(phase!=='paused'){queue=completePairs(layout);attempt=0;results=[];}
    phase='running';return true;
   },
   pause(){if(phase!=='running')return false;phase='paused';return true;},
@@ -44,13 +54,13 @@ export function createTrainingTray(){
   },
   reset(){
    if(phase==='running')return false;
-   ids.fill(null);index=0;phase='setup';results=[];
+   ids.fill(null);queue=[];attempt=0;phase='setup';results=[];
    return true; // Reset assignments only; never remove a ball from the cloth.
   }
  };
 }
 
-export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,focus,hint,onStart,beginNew,restorePrevious}){
+export function mountTrainingTray(root,board,tray,{state,keys,valid,autoSpot,place,onPlace,aim,focus,hint,onStart,beginNew,restorePrevious}){
  const toggle=root.querySelector('summary'),grid=root.querySelector('#labTrainingTrayGrid');
  const progress=root.querySelector('#labTrainingTrayProgress'),start=root.querySelector('#labTrainingTrayStart');
  const skip=root.querySelector('#labTrainingTraySkip'),fresh=root.querySelector('#labTrainingTrayNew'),restore=root.querySelector('#labTrainingTrayReturn');
@@ -65,30 +75,35 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
   const button=document.createElement('button'),ball=document.createElement('span');
   button.type='button';button.dataset.trainingTraySlot=String(i);
   button.dataset.role=i%2?'target':'cue';
+  button.style.gridColumn=String(1+Math.floor(i/2));button.style.gridRow=String(1+i%2);
   button.setAttribute('aria-label',(i%2?'Прицельный шар ':'Биток ')+(1+Math.floor(i/2)));
   ball.className='labTrainingTrayBall';ball.setAttribute('aria-hidden','true');
   ball.textContent=traySlotName(i);button.append(ball);grid.append(button);
   return button;
  });
- let armed=-1,drag=null,ghostPoint=null,tagKey='',lastTap=null;
+ let drag=null,ghostPoint=null,tagKey='',lastTap=null;
  function note(){
-  const {ids,index,phase,results,pair}=tray.view(),s=state();
+  const {ids,index,attempt,total,phase,results,pair}=tray.view(),s=state();
   if(!s.prepared)return 'Нажмите «Новая серия», чтобы начать с пустого поля.';
   if(phase==='complete'){
    const pots=results.filter(v=>v==='potted').length,attempts=results.filter(v=>v!=='skipped').length;
-   return 'Серия завершена · ударов '+attempts+' из 4 · забито '+pots+'. '+
-    (tray.allPlaced(s.layout)?'Можно повторить.':'Верните недостающие шары для повтора.');
+   return 'Серия завершена · ударов '+attempts+' из '+total+' · забито '+pots+'. '+
+    (tray.canStart(s.layout)?'Можно начать снова с готовыми парами.':'Для повтора поставьте хотя бы две полные пары.');
   }
   if(phase==='running'||phase==='paused'){
-   const line=(phase==='paused'?'Пауза · пара ':'Пара ')+(index+1)+' из 4.';
+   const line=(phase==='paused'?'Пауза · ':'')+(index===attempt?'Пара '+(index+1)+' из '+total:'Пара '+(index+1)+' · удар '+(attempt+1)+' из '+total)+'.';
    return line+(!trayPairAvailable(pair,s.layout)?' Верните недостающий шар из лотка или пропустите пару.':
     s.cueOnCloth?' Пробел досчитывает качение. Поднимайте кий вручную.':' Пробел досчитывает качение; следующий удар запускаете вы.');
   }
-  const done=ids.filter((_,i)=>tray.filled(i,s.layout)).length;
+  const full=tray.completePairs(s.layout),done=ids.filter((_,i)=>tray.filled(i,s.layout)).length;
   const need=ids.filter(id=>!id).length,unused=keys.filter(k=>!ids.includes(k)&&!Object.hasOwn(s.layout,k)).length;
-  return 'На столе '+done+' из 8. '+(done===8?'Нажмите «Начать».':
-   need>unused?'На полке не хватает свободных шаров. Уберите лишние со стола вручную.':
-   'Перетащите шар или выберите его и щёлкните по сукну.');
+  const anyPartial=done>full.length*2;
+  return 'На столе '+done+' из 8 · полных пар: '+full.length+'. '+
+   (full.length>=minPairs?'«Начать» запустит пары № '+full.map(i=>i+1).join(', ')+'.'+
+    (anyPartial?' Одиночные шары не участвуют и остаются на сукне.':''):
+    need>unused?'На полке не хватает свободных шаров. Уберите лишние со стола вручную.':
+    'Для старта нужны две полные пары. Нажмите на шар для автопостановки или перетащите его.');
+
  }
  const canDrop=i=>{
   const s=state();return s.enabled&&s.prepared&&!s.busy&&!!tray.candidate(i,s.layout,keys);
@@ -103,7 +118,7 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
   ghost.style.display=ghostPoint?'':'none';
   if(!ghostPoint)return;
   for(const [k,v] of Object.entries({cx:ghostPoint.x,cy:ghostPoint.y,r:s.ballRadius,
-   fill:i%2?'#f3f5ec':'#f8cb5c',stroke:valid(ghostPoint)?'#14694d':'#ac2527'}))ghost.setAttribute(k,v);
+   fill:i%2?'url(#lab-white)':'url(#lab-'+s.cueColor+')',stroke:valid(ghostPoint)?'#14694d':'#ac2527'}))ghost.setAttribute(k,v);
  }
  function say(text){setText(status,text);}
  function afterPairChange(){
@@ -120,7 +135,7 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
    return false;
   }
   if(!place(id,p))return false;
-  tray.place(i,id);armed=-1;
+  tray.place(i,id);onPlace();
   if(tray.active()&&i>=tray.view().index*2&&i<tray.view().index*2+2)afterPairChange();
   else{render();say('');}
   return true;
@@ -131,7 +146,7 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
   drawGhost();
  }
  function cancel(){
-  armed=-1;clearDrag();render();
+  lastTap=null;clearDrag();render();
  }
  for(const [i,slot] of slots.entries()){
   slot.addEventListener('pointerdown',e=>{
@@ -157,30 +172,22 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
   slot.addEventListener('click',()=>{
    if(lastTap?.i===i&&performance.now()<lastTap.until){lastTap=null;return;}
    if(!canDrop(i))return;
-   armed=armed===i?-1:i;render();
-   if(armed>=0)say('Выбран '+traySlotName(i)+' · щёлкните по свободному месту на сукне.');
-   else say('');
+   const p=autoSpot(i);
+   if(p)drop(i,p);else say('На сукне нет свободного места для этого шара.');
   });
  }
- // At capture phase before marking, cue dragging or the regular board editor.
- board.ownerDocument.addEventListener('pointerdown',e=>{
-  if(armed<0||e.button!==0||!board.contains(e.target))return;
-  if(!canDrop(armed)){cancel();return;}
-  e.preventDefault();e.stopImmediatePropagation();
-  drop(armed,point(e));
- },true);
- root.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation();else if(armed>=0){cancel();say('');}});
+ root.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation();else if(drag){cancel();say('');}});
  root.addEventListener('toggle',()=>{if(!root.open)cancel();else render();});
  start.onclick=()=>{
   const s=state();if(s.busy||!s.enabled||!s.prepared)return;
   if(tray.pause()){cancel();say('');return;}
-  if(tray.start(s.layout)){onStart();armed=-1;afterPairChange();}
+  if(tray.start(s.layout)){onStart();afterPairChange();}
  };
  skip.onclick=()=>{if(!state().busy&&tray.skip())afterPairChange();};
  fresh.onclick=()=>beginNew();
  restore.onclick=()=>restorePrevious();
  function render(){
-  const s=state(),{ids,index,phase,results}=tray.view();
+  const s=state(),{ids,index,attempt,total,phase,results}=tray.view();
   if(root.hidden===s.enabled)root.hidden=!s.enabled;
   const showArt=s.enabled&&s.prepared&&!s.hideTags&&(root.open||phase==='running');
   const currentTags=showArt?ids.flatMap((id,i)=>{
@@ -196,9 +203,9 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
     t.setAttribute('data-role',i%2?'target':'cue');t.textContent=traySlotName(i);return t;
    }));
   }
-  if(!s.enabled){if(drag)clearDrag();armed=-1;return;}
+  if(!s.enabled){if(drag)clearDrag();return;}
   const placed=ids.filter((_,i)=>tray.filled(i,s.layout)).length;
-  setText(count,!s.prepared?'4 пары':phase==='running'||phase==='paused'?(index+1)+' / 4':phase==='complete'?'Готово':placed+' / 8');
+  setText(count,!s.prepared?'4 пары':phase==='running'||phase==='paused'?(attempt+1)+' / '+total:phase==='complete'?'Готово':placed+' / 8');
   setText(progress,note());
   if(!root.open)return;
   grid.hidden=!s.prepared;restore.hidden=!s.canRestore;fresh.disabled=restore.disabled=s.busy;
@@ -208,10 +215,10 @@ export function mountTrainingTray(root,board,tray,{state,keys,valid,place,aim,fo
    const occupied=tray.filled(i,s.layout),done=!!results[Math.floor(i/2)];
    const stateName=done&&(occupied||phase!=='complete')?'used':occupied?'placed':'available';
    if(slot.dataset.state!==stateName)slot.dataset.state=stateName;
-   slot.setAttribute('aria-pressed',String(armed===i));slot.disabled=!s.prepared||s.busy||occupied||done&&phase!=='complete'||!tray.candidate(i,s.layout,keys);
-   slot.title=done&&phase!=='complete'?'Пара отыграна':occupied?'Шар уже на столе':slot.disabled?'Недоступно сейчас':'Перетащите шар на сукно';
+   slot.disabled=!s.prepared||s.busy||occupied||done&&phase!=='complete'||!tray.candidate(i,s.layout,keys);
+   slot.title=done&&phase!=='complete'?'Пара отыграна':occupied?'Шар уже на столе':slot.disabled?'Недоступно сейчас':'Нажмите для автопостановки или перетащите на сукно';
   }
-  start.disabled=!s.prepared||s.busy||(phase==='complete'||phase==='setup')&&!tray.allPlaced(s.layout);
+  start.disabled=!s.prepared||s.busy||phase!=='running'&&!tray.canStart(s.layout);
   setText(start,phase==='running'?'Пауза':phase==='paused'?'Продолжить':phase==='complete'?'Ещё раз':'Начать');
   skip.disabled=!s.prepared||s.busy||phase!=='running';
   toggle.title=s.busy?'Серия по всему столу · дождитесь завершения удара':'Серия по всему столу';

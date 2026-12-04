@@ -1366,8 +1366,16 @@ body.labImmersive #labPanel.labLandscape.labPhone:not([hidden]) .labGameBody{
 #labTrainingTrayGrid [data-state=available]:not(:disabled){cursor:grab}
 #labTrainingTrayGrid [data-state=available] .labTrainingTrayBall{
  aspect-ratio:1;width:min(100%,26px);display:grid;place-items:center;border-radius:50%;
- border:1px solid #927234;background:radial-gradient(circle at 30% 23%,#fff5ba,#f5c35a 62%,#d89b2a);
+ border:1px solid #927234;background:
+  radial-gradient(circle at 73% 27%,#941e2b 0 5%,transparent 7%),
+  radial-gradient(circle at 21% 66%,#941e2b 0 5%,transparent 7%),
+  radial-gradient(circle at 77% 75%,#941e2b 0 5%,transparent 7%),
+  radial-gradient(circle at 30% 23%,#fff5ba,#efb334 62%,#9a6014);
  color:#1e2429;font:bold 10px/1 system-ui,sans-serif;pointer-events:none
+}
+#labPanel[data-cue-finish=burgundy] #labTrainingTrayGrid [data-role=cue][data-state=available] .labTrainingTrayBall{
+ border-color:#3b0c1a;background:radial-gradient(circle at 30% 24%,#aa526c,#58152c 57%,#210712);
+ color:#fff6f9
 }
 #labTrainingTrayGrid [data-role=target][data-state=available] .labTrainingTrayBall{
  border-color:#a8b4bc;background:radial-gradient(circle at 30% 23%,#fff,#edf0ee 67%,#c0c9cc)
