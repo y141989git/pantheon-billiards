@@ -139,6 +139,18 @@ export function replayZoomCamera(){
 
 // A prior completed run or a saved shot stores only this small scene marker.
 export const CONTACT_LEAD=.25, CONTACT_FREEZE_MS=720;
+export const CONTACT_SPARK_MS=520;
+// This small shift is drawing-only: the solver separates overlapping spheres
+// within its last integration step. Keep a previously stationary target at
+// its exact display centre, and translate both touching balls as one pair.
+export function pinnedContactFrame(marker,anchor,radius){
+ const point=marker.centers?.[anchor?.id];
+ if(!point||!anchor.point||!(Number.isFinite(marker.targetSpeed)&&marker.targetSpeed<.005)||dist(point,anchor.point)>radius*.35)return marker;
+ const dx=anchor.point[0]-point[0],dy=anchor.point[1]-point[1];
+ const shift=([x,y])=>[x+dx,y+dy];
+ return {...marker,center:shift(marker.center),centers:Object.fromEntries(Object.entries(marker.centers).map(([id,p])=>[id,shift(p)]))};
+}
+
 export function firstReplayImpact(events,striker,radius=.0335,start=0){
  for(let i=start;i<(events?.length??0);i++){
   const e=events[i];
@@ -151,6 +163,7 @@ export function firstReplayImpact(events,striker,radius=.0335,start=0){
    Math.max(0,1-Math.abs(v.vx*(b[1]-a[1])-v.vy*(b[0]-a[0]))/(speed*2*radius)):null;
   const centers=Object.fromEntries(ids.filter(id=>finitePoint(e.centers?.[id])).map(id=>[id,[...e.centers[id]]]));
   return {kind:'contact',center:pos(e),points:Object.values(centers),centers,time:e.time,
+   target,targetSpeed:e.before?.[target]?Math.hypot(e.before[target].vx,e.before[target].vy):null,
    percent:fraction===null?null:Math.round(fraction*100)};
  }
  return null;

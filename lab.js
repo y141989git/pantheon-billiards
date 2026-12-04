@@ -27,7 +27,7 @@ import {TRAINING_RESPOT_KEY,planTrainingRespot,trainingPlacementPose,mountTraini
 import {tableStrokeProjection,tableStrokeCommand,tableReleaseDraw,nearTableCue} from './table-stroke.js?v=220';
 import {createReplayPreshot} from './replay-preshot.js?v=212';
 import {actualReplayPot,replayWorldAt} from './replay-timeline.js?v=212';
-import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS} from './replay-zoom.js?v=2';
+import {initialReplayZoom,saveReplayZoom,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,CONTACT_FREEZE_MS,CONTACT_SPARK_MS,pinnedContactFrame} from './replay-zoom.js?v=226';
 import {diagnoseMiss,railMissCutLabel,firstShotContact,suggestedReviewPocket} from './miss-review.js?v=193';
 import {CUE_FINISH_KEY,normalizeCueFinish,displayedBallColor,ballEdge,burgundyGradient,CUE_ROTOR_AXES,paintCueRotor,paintAmberCueGradient} from './ball-finish.js?v=185';
 import {sortedBallPockets} from './pocket-shot-planner.js?v=224';
@@ -389,7 +389,7 @@ function replayPlaybackPaused(paused){
   const shift=Math.max(0,performance.now()-(view.pausedAt??performance.now()));
   for(const frame of dropFrames.values())frame.start+=shift;
   for(const item of [...pocketEffects,...impactEffects])item.start+=shift;
-  if(view.contactFrame)view.contactFrame.until+=shift;
+  if(view.contactFrame){view.contactFrame.until+=shift;if(view.contactFrame.sparkAt!==null)view.contactFrame.sparkAt+=shift;}
   for(const k of ['resolutionSince','dropFinishedAt'])if(Number.isFinite(view[k]))view[k]+=shift;
   view.pausedAt=null;raf=requestAnimationFrame(tick);
  }
@@ -545,7 +545,7 @@ function makeReplayContactFrame(marker,source,now,hold=true){
   const [x,y]=marker.centers[b.id]??[b.x,b.y];
   return {...b,x,y,q:b.q.slice(),potted:marker.centers[b.id]?false:b.potted};
  });
- return {marker,balls,until:hold?now+CONTACT_FREEZE_MS:now};
+ return {marker,balls,until:hold?now+CONTACT_FREEZE_MS:now,sparkAt:hold?now:null};
 }
 function captureReplayImpact(start,now){
  const view=replayView;
@@ -562,14 +562,24 @@ function paintReviewLens(){
   const drop=dropFrames.get(id);return drop&&dropClock-drop.start<drop.duration;
  },{events:view.knownEvents,firstContact:view.confirmedContact,shot:view.snap??lastShot,required:view.resolution??null});
  const captured=view.contactFrame,freeze=captured&&(keepImpact.checked||dropClock<captured.until)?captured:null;
- const targetId=Object.keys(view.confirmedContact?.centers??{}).find(id=>id!==view.snap.striker)??view.snap.target;
+ const marker=captured?.marker??contact??view.confirmedContact;
+ const targetId=marker?.target??Object.keys(marker?.centers??{}).find(id=>id!==view.snap.striker)??view.snap.target;
  const target=world.balls.find(b=>b.id===targetId&&!b.potted);
- const contactScene=freeze?.marker??captured?.marker??contact??{kind:'contact-wait',center:target?[target.x,target.y]:null};
+ if(view.contactAnchor?.id!==targetId||!view.contactAnchor?.point){
+  const origin=view.snap.layout[targetId]?.map((n,i)=>(n-(i?field.y:field.x))/S);
+  const known=marker?.centers?.[targetId];
+  const point=known&&origin&&Math.hypot(known[0]-origin[0],known[1]-origin[1])>world.c.radius*.5?known:origin??known??(target?[target.x,target.y]:null);
+  if(point)view.contactAnchor={id:targetId,point};
+ }
+ const pin=view.contactAnchor;
+ const pinned=freeze?pinnedContactFrame(freeze.marker,pin,world.c.radius):null;
+ const frozen=freeze&&pinned!==freeze.marker?{...freeze,marker:pinned,balls:freeze.balls.map(b=>pinned.centers[b.id]?{...b,x:pinned.centers[b.id][0],y:pinned.centers[b.id][1]}:b)}:freeze;
+ const contactScene={...(pinned??captured?.marker??contact??{kind:'contact-wait'}),center:pin?.point??marker?.center,points:[]};
  const actual=view.resolution;
  const pocketScene=(view.resolutionShown?actual:pocket&&actual?.pocket===pocket.pocket?pocket:null)??
   {kind:'pocket-wait',center:actual?.center,pocket:actual?.pocket};
  paintReplayPane(pocketLens,pocketScene);
- paintReplayPane(contactLens,contactScene,freeze);
+ paintReplayPane(contactLens,contactScene,frozen);
  syncReplayControls(view);
 }
 function paintReplayPane(pane,d,freeze=null){
@@ -579,7 +589,7 @@ function paintReplayPane(pane,d,freeze=null){
  if(d.pocket)lensBox.dataset.lensPocket=d.pocket;else delete lensBox.dataset.lensPocket;
  const title=({'contact-wait':'Ожидаем соударение','pocket-wait':'Ожидаем шар у лузы','contact-approach':'Подход к соударению',contact:'Касание шаров','near-contact':'Подход к лузе',approach:'Подход к лузе',jaw:'Касание губок',pocket:'Вход в лузу',miss:'Мимо лузы',hang:'Остался в створе',near:'Остановился у створа'}[lensKind]??'Лупа')+' · ×2'
   +(lensKind==='contact'&&Number.isFinite(d.percent)?' · Резка '+d.percent+'%':'')+(freeze?' · Стоп-кадр':'')+(d.pocket&&Number.isFinite(POCKET_NUMBERS[d.pocket])?' · №'+POCKET_NUMBERS[d.pocket]:'');
- const caption=lensBox.querySelector('figcaption');if(caption.textContent!==title)caption.textContent=title;
+ const caption=lensBox.querySelector('figcaption');if(caption.textContent!==title){caption.textContent=title;caption.title=title;}
  if(lensBox.hidden){lensBox.hidden=false;pane.size=null;}
  if(freeze)lensBox.dataset.frozen='true';else delete lensBox.dataset.frozen;
  if(lensKind==='contact'||lensKind==='contact-approach')lensBox.dataset.contactTime=String(d.time);
@@ -643,7 +653,31 @@ function paintReplayPane(pane,d,freeze=null){
   }
   surface(node,markings,fall?pocketDropOrientation(drop,dropClock,b.q):b.q);
  }
+ if(pane===contactLens)paintContactSparks(pane,freeze);
  pane.spinEffect?.paint(freeze?{...world,time:freeze.marker.time,running:true,balls:freeze.balls}:world,spinToggle.checked,!!replayView?.execution?.handThrow,world);
+}
+function paintContactSparks(pane,freeze){
+ const age=freeze?.sparkAt==null?Infinity:Math.max(0,dropClock-freeze.sparkAt);
+ if(age>=CONTACT_SPARK_MS||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(pane.sparks)pane.sparks.style.display='none';
+  return;
+ }
+ if(!pane.sparks){
+  const layer=document.createElementNS(ns,'g');
+  layer.setAttribute('data-contact-sparks','');layer.setAttribute('pointer-events','none');
+  layer.setAttribute('aria-hidden','true');
+  layer.innerHTML=Array.from({length:6},(_,i)=>'<circle r="'+(i%3===0?.73:.51)+'" fill="'+(i%2===0?'#ffe9b0':'#fff4d6')+'"/>').join('');
+  pane.svg.append(layer);pane.sparks=layer;
+ }
+ const [x,y]=coords({x:freeze.marker.center[0],y:freeze.marker.center[1]});
+ const t=Math.min(1,age/160),travel=1-(1-t)**3;
+ const alpha=.86*(1-Math.max(0,age-160)/(CONTACT_SPARK_MS-160));
+ pane.sparks.style.display='';
+ for(const [i,dot] of Array.from(pane.sparks.children).entries()){
+  const a=.38+i*2.39996,r=(3.7+(i%3)*1.95)*travel;
+  dot.setAttribute('cx',x+Math.cos(a)*r);dot.setAttribute('cy',y+Math.sin(a)*r);
+  dot.setAttribute('opacity',alpha*(i%3===1?.65:1));
+ }
 }
 $('labMissClose').setAttribute('aria-label','Закрыть подсказку об ударе');
 $('labMissClose').onclick=()=>hideReview(true);

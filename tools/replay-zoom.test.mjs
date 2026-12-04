@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,positionReplayLenses,CONTACT_LEAD} from '../replay-zoom.js';
+import {initialReplayZoom,saveReplayZoom,replayZoomCamera,replayZoomCameras,replayZoomCenter,replayPocketResolution,replayResolutionReached,firstReplayImpact,positionReplayLenses,CONTACT_LEAD,pinnedContactFrame} from '../replay-zoom.js';
 import {makeWorld,step,strike,MODEL} from '../physics-russian.js';
 
 test('Slow Mo magnifier is on by default and remembers explicit off',()=>{
@@ -197,7 +197,7 @@ test('the first relevant impact saves actual centres and measured overlap',()=>{
  const hit={kind:'ball',time:.25,ids:['cue','one'],x:1.75,y:1,
   centers:{cue:[1.75,1.02],one:[1.75,.952]},before:{cue:{vx:0,vy:-2}}};
  assert.deepEqual(firstReplayImpact([{...hit,time:.10,ids:['two','three']},hit],'cue',r),
-  {kind:'contact',time:.25,center:[1.75,1],centers:hit.centers,points:[[1.75,1.02],[1.75,.952]],percent:100});
+  {kind:'contact',time:.25,center:[1.75,1],centers:hit.centers,points:[[1.75,1.02],[1.75,.952]],target:"one",targetSpeed:null,percent:100});
  const saved=firstReplayImpact([hit],'cue',r);
  const world={time:.050,running:true,c:{radius:r},events:[],balls:[],pockets:[]};
  const camera=replayZoomCameras();
@@ -217,4 +217,17 @@ test('two camera panes keep separate lanes and prioritize leaving balls and cue 
  }
  assert.ok(pocket.y+panes.pocket.height<cue.a.y-cue.r);
  assert.deepEqual(positionReplayLenses(width,height,panes,[...obstacles,cue],choose),choose);
+});
+
+test('contact magnifier keeps stationary target exact and preserves the touching pair geometry',()=>{
+ const marker={center:[1.003,-.03],centers:{cue:[1.004,-.064],one:[1.002,.003]},targetSpeed:0};
+ const anchor={id:'one',point:[1,0]};
+ const pinned=pinnedContactFrame(marker,anchor,.0335);
+ assert.deepEqual(pinned.centers.one,[1,0]);
+ const between=m=>Math.hypot(m.centers.cue[0]-m.centers.one[0],m.centers.cue[1]-m.centers.one[1]);
+ assert.ok(Math.abs(between(pinned)-between(marker))<1e-12);
+ assert.deepEqual(marker.centers.one,[1.002,.003]);
+ const moving={...marker,targetSpeed:.10};
+ assert.equal(pinnedContactFrame(moving,anchor,.0335),moving);
+ assert.equal(pinnedContactFrame(marker,{id:'one',point:[1.1,0]},.0335),marker);
 });

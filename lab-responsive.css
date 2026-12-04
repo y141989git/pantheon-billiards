@@ -1816,7 +1816,10 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
   width:100%!important;min-width:0!important;align-self:start!important;
  }
 }
-#labPanel #labReplayDock .labMissLens figcaption{grid-row:1}
+#labPanel #labReplayDock .labMissLens figcaption{
+ grid-row:1;block-size:calc(2.4em + 11px);overflow:hidden;
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+}
 #labPanel #labReplayDock .labMissLens svg{grid-row:2}
 #labPanel #labReplayDock .labMissLens:not([data-camera-ready]) svg{opacity:0}
 /* Playback transport stays below the contact image in the side column. */

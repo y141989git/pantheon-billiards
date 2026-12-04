@@ -89,6 +89,12 @@ def check_replay_zoom(browser, url, output):
         expect(contact).to_be_visible(timeout=5000)
         expect(contact.locator("figcaption")).to_contain_text("Подход к соударению")
         assert contact.evaluate("el => Number(el.dataset.replayTime) < Number(el.dataset.contactTime)")
+        read_anchor="""el=>{
+            const svg=el.querySelector('svg');
+            const m=el.querySelector('[data-ball=one]').getScreenCTM();
+            return [m.e,m.f,svg.getBoundingClientRect().top,svg.getAttribute('viewBox')];
+        }"""
+        anchor=contact.evaluate(read_anchor)
         cue_dots=page.evaluate("""()=>{
           const read=g=>[...(g?.querySelectorAll('[data-cue-rotor]')??[])].map(n=>
             n.style.display==='none'?null:[n.getAttribute('cx'),n.getAttribute('cy'),n.getAttribute('transform')]);
@@ -99,6 +105,13 @@ def check_replay_zoom(browser, url, output):
         assert cue_dots == {"count":6,"matching":True},cue_dots
         expect(contact).to_have_attribute("data-frozen","true",timeout=4500)
         expect(contact.locator("figcaption")).to_contain_text("Резка 100% · Стоп-кадр")
+        after=contact.evaluate(read_anchor)
+        assert all(abs(a-b)<.35 for a,b in zip(anchor[:3],after[:3])),(anchor,after)
+        assert anchor[3]==after[3],(anchor,after)
+        sparks=contact.locator('[data-contact-sparks]')
+        expect(sparks).to_be_visible(timeout=450)
+        expect(sparks.locator('circle')).to_have_count(6)
+        assert page.locator('#labMissLens [data-contact-sparks], #labTable [data-contact-sparks]').count()==0
         frozen=contact.evaluate("""el=>({
             time:Number(el.dataset.frameTime),
             start:Number(el.dataset.replayTime),
