@@ -335,8 +335,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             data=page.evaluate(mobile)
             assert all(data[k] for k in ("rotated","wide","ordered","separate","static")),data
             assert data["left"]>data["right"] and data["board"]>140 and data["side"]>25 and data["pull"]>24,data
-            nav=page.locator("#labGameTools>.labGameTop .labGameNav button:visible")
-            expect(nav).to_have_count(2)
+            nav=page.locator("#labGameTools>.labGameTop .labGameNav")
+            expect(nav.locator("button:visible:not([data-lab-music])")).to_have_count(2)
+            expect(nav.locator("button[data-lab-music]:visible")).to_have_accessible_name("Включить музыку: После разбоя")
             page.locator("#labMenuToggle").tap()
             expect(page.locator("#labExtras")).to_be_visible()
             expect(page.locator("#labMobileQuickActions button:visible")).to_have_count(7)
