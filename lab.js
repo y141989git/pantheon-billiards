@@ -78,7 +78,7 @@ import {STRAIGHT_SETUPS,straightSetup} from './straight-setups.js?v=155';
 import {CUE_DEFAULT,normalizeCueMass} from './cue-equipment.js?v=155';
 import {projectSideMarker,nextSideObject} from './side-projection.js?v=155';
 import {keys,ballAt} from './exercises.js?v=155';
-import {pocketInteriorSurfaces,POCKET_INTERIORS_EXPERIMENTAL,MATCH_FAST_POWER_PROFILE,MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,cueApproachContact,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=245';
+import {pocketInteriorSurfaces,POCKET_INTERIORS_EXPERIMENTAL,MATCH_FAST_POWER_PROFILE,MATCH_FAST_RAIL_RELIEF,MODEL,makeWorld,strike,step,tipOffset,speedForPower,cutAim,snapCut,MAX_POWER,cueApproachContact,firstAimContact,pocketGeometry,pocketAim,objectGuideEnd,keyboardCut,chargedPower,CHARGE_MS,nearestGuidePocket,referenceDistance,tipMarkerRadius,accessibleTip,pocketRuler,spotRuler,spinMetrics,TAP_MS,restGeometry,nextWhiteBall,REST_SUPPORT,pyramidLayout,exerciseAim,tangentGuide,keyboardHeading,choosePocketTarget,compensateCueHeading,nextAimTarget} from './physics-russian.js?v=245';
 const ns='http://www.w3.org/2000/svg',S=scale*1000,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Tip marks are measured in mm from the centre; legacy callers retain 68 mm.
 export function verticalTipPreset(count,radius=MODEL.radius,diameterMm=12.5){
@@ -880,6 +880,10 @@ const matchFastToggle=$('labMatchFastPower'),matchFastKey='onbill-experimental-m
 let matchFastEnabled=false;
 try{matchFastEnabled=localStorage.getItem(matchFastKey)==='on';}catch(_){}
 matchFastToggle.checked=matchFastEnabled;
+const fastRailToggle=$('labFastRail'),fastRailKey='onbill-experimental-fast-rail-v1';
+let fastRailEnabled=false;
+try{fastRailEnabled=localStorage.getItem(fastRailKey)==='on';}catch(_){}
+fastRailToggle.checked=fastRailEnabled;
 
 const planarProfiles=new Map();
 function livePocketParams(){const p=mode==='reference'?DEFAULT_POCKET_PROFILE:pocketProfile;if(!planarProfiles.has(p))planarProfiles.set(p,{...MODEL,...equipment,...pocketProfileParams(p)});return planarProfiles.get(p);}
@@ -893,7 +897,7 @@ function restoreCalibration(values){
 function config(){
   const manual=calibrationFields();
   return {...equipment,...pocketProfileParams(mode==='reference'?DEFAULT_POCKET_PROFILE:pocketProfile),speedScale:1,cueMass:mode==='reference'?CUE_DEFAULT.massKg:cueMass,cueLength:cueSpec().lengthMm/1000,...manual,...(matchProfile.checked?{...MATCH_TABLE_PROFILE_50,manualRoll:manual.roll}:{}),
-    railCueAssist:true,powerProfile:matchFastEnabled&&pocketInteriorAvailable()?MATCH_FAST_POWER_PROFILE:'standard',...(pocketInteriorEnabled&&pocketInteriorAvailable()?{pocketInterior:POCKET_INTERIORS_EXPERIMENTAL}:{}),rubberCompression:Number($('labRubberCompression').value)||0,
+    railCueAssist:true,railFastLossRelief:fastRailEnabled&&pocketInteriorAvailable()?MATCH_FAST_RAIL_RELIEF:0,powerProfile:matchFastEnabled&&pocketInteriorAvailable()?MATCH_FAST_POWER_PROFILE:'standard',...(pocketInteriorEnabled&&pocketInteriorAvailable()?{pocketInterior:POCKET_INTERIORS_EXPERIMENTAL}:{}),rubberCompression:Number($('labRubberCompression').value)||0,
     cueElevation:Number($('labCueElevation').value)||0,squirtDegrees:Number($('labSquirt').value)||0,swerveElevation:3.2,railPowerLimit:true};
 }
 try{
@@ -984,6 +988,13 @@ matchFastToggle.onchange=()=>{
  try{localStorage.setItem(matchFastKey,matchFastEnabled?'on':'off');}catch(_){}
  clearPocketClick();hideReview(true);clearRetryCut();resetPrediction();draw();
  $('labStatus').textContent=matchFastEnabled?'Тренировка · опытный вылет выше 3,5.':'Тренировка · штатная шкала силы.';
+};
+fastRailToggle.onchange=()=>{
+ if(!pocketInteriorAvailable()||world?.running||strokeRun||spaceCharge||replaying||seriesOriginal||demoRunning){fastRailToggle.checked=fastRailEnabled;return;}
+ fastRailEnabled=fastRailToggle.checked;
+ try{localStorage.setItem(fastRailKey,fastRailEnabled?'on':'off');}catch(_){}
+ cancelCalculation();clearPocketClick();hideReview(true);clearRetryCut();resetPrediction();draw();
+ $('labStatus').textContent=fastRailEnabled?'Тренировка · опытный раскат после быстрых бортов.':'Тренировка · штатные отскоки от бортов.';
 };
 const validTableModel=value=>[liverpoolModel,matchTvModel,startTableModel].includes(value)?value:'standard';
 let tableModel='standard';
@@ -3741,7 +3752,7 @@ function syncSessionButtons(busy){
  }
  for(const id of ['labClear','labMenuClear','labBallSet'])$(id).disabled=busy||!training;
  for(const id of ['labMixedToggle','labMixedSettings'])$(id).disabled=busy||sessionType!=='training';
- pocketInteriorToggle.disabled=matchFastToggle.disabled=busy||!pocketInteriorAvailable();
+ pocketInteriorToggle.disabled=matchFastToggle.disabled=fastRailToggle.disabled=busy||!pocketInteriorAvailable();
  if(sessionType!=='training'&&!mixedPanel.hidden)closePopup('labMixedShelf');
 }
 for(const btn of sessionButtons)btn.onclick=()=>{
@@ -4259,7 +4270,7 @@ async function executeStrike(held=0,repeatExact=false,previousExecution=null,man
  attempt.expectedCut=plannedGeometry?.offset;attempt.expectedTarget=plannedGeometry?.id;
  const trainingBreak=!!previousExecution?.trainingBreak||(!previousExecution&&!manualStroke&&force>=3.5&&inLowerRightBreak());
  if((!manualStroke&&!await animateStroke(force,held,!!options.release,!!options.matchBreak||!!previousExecution?.matchBreak||!!trainingBreak))||token!==calcEpoch||$('labPanel').hidden)return;clearRuler();lastShot={...workspaceSnapshot(),power:force,held,pocketMode,fineOpen,restEnabled,expectedCut:attempt.expectedCut,expectedTarget:attempt.expectedTarget,
- stopShot:isStopShotPosition(inputLayout(),config()),presentation:{bridgeMM:mouseStroke.manualBridgeMM(),closedBridge,railBridgeKind:activeRailBridge?.kind??null,gapMM:mouseStroke.setupGap()*1000,cueFinish,cueSkin}};const realistic=!options.matchBreak&&$('labReality').value==='realistic'&&!demoRunning&&mode!=='reference',execution=previousExecution?{...previousExecution,tableCue:options.favorite?previousExecution.tableCue:undefined}:sampleExecution(heading,force,vertical,side,config(),Math.floor(Math.random()*4294967296),realistic,manualStroke?{...riskFactors(),execution:false}:riskFactors());execution.power=limitStrokePower(execution.power,execution.angle,execution.side);if(previousExecution){execution.params={...execution.params,powerProfile:execution.params?.powerProfile??'standard'};lastShot.params={...lastShot.params,powerProfile:execution.params.powerProfile};}if(options.matchBreak){execution.recordedSpeed=MATCH_BREAK.launchSpeed;execution.matchBreak=true;}if(trainingBreak)execution.trainingBreak=true;lastShot.execution=execution;lastShot.rackAudio=mode==='pyramid'||!!execution.matchBreak||!!execution.trainingBreak;lastShot.historyId=(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random());lastShot.historyReplace=replaceShotIndex??(historyCursor<shotHistory.length?historyCursor:null);replaceShotIndex=null;lastShot.manualStroke=manualStroke?{speed:manualStroke.speed,scalePower:manualStroke.scalePower}:null;lastShot.reality=execution.matchBreak?'exact':$('labReality').value;if(lastShot.reality==='realistic'&&!demoRunning&&mode!=='reference'){const call=manualStroke?.call??(goalPocket&&goalTarget?{ball:goalKind==='self'?lastShot.striker:goalTarget,pocket:goalPocket}:null);const preview=!call&&Number($('labPower').value)===force?(plannedPreview??getExitReport(aimGeometry())):null;const g=plannedGeometry;
+ stopShot:isStopShotPosition(inputLayout(),config()),presentation:{bridgeMM:mouseStroke.manualBridgeMM(),closedBridge,railBridgeKind:activeRailBridge?.kind??null,gapMM:mouseStroke.setupGap()*1000,cueFinish,cueSkin}};const realistic=!options.matchBreak&&$('labReality').value==='realistic'&&!demoRunning&&mode!=='reference',execution=previousExecution?{...previousExecution,tableCue:options.favorite?previousExecution.tableCue:undefined}:sampleExecution(heading,force,vertical,side,config(),Math.floor(Math.random()*4294967296),realistic,manualStroke?{...riskFactors(),execution:false}:riskFactors());execution.power=limitStrokePower(execution.power,execution.angle,execution.side);if(previousExecution){execution.params={...execution.params,powerProfile:execution.params?.powerProfile??'standard',railFastLossRelief:execution.params?.railFastLossRelief??0};lastShot.params={...lastShot.params,powerProfile:execution.params.powerProfile,railFastLossRelief:execution.params.railFastLossRelief};}if(options.matchBreak){execution.recordedSpeed=MATCH_BREAK.launchSpeed;execution.matchBreak=true;}if(trainingBreak)execution.trainingBreak=true;lastShot.execution=execution;lastShot.rackAudio=mode==='pyramid'||!!execution.matchBreak||!!execution.trainingBreak;lastShot.historyId=(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random());lastShot.historyReplace=replaceShotIndex??(historyCursor<shotHistory.length?historyCursor:null);replaceShotIndex=null;lastShot.manualStroke=manualStroke?{speed:manualStroke.speed,scalePower:manualStroke.scalePower}:null;lastShot.reality=execution.matchBreak?'exact':$('labReality').value;if(lastShot.reality==='realistic'&&!demoRunning&&mode!=='reference'){const call=manualStroke?.call??(goalPocket&&goalTarget?{ball:goalKind==='self'?lastShot.striker:goalTarget,pocket:goalPocket}:null);const preview=!call&&Number($('labPower').value)===force?(plannedPreview??getExitReport(aimGeometry())):null;const g=plannedGeometry;
  const p0=g&&layout[g.id],from=p0?.map((v,i)=>(v-(i?field.y:field.x))/S);
  const direction=p0?[(p0[0]-g.ghost[0])/(2*ballRadius),(p0[1]-g.ghost[1])/(2*ballRadius)]:null;
  const end=from?objectGuideEnd(from,direction,livePocketParams()):null;

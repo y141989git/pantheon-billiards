@@ -119,6 +119,7 @@ export const POWER_SPEEDS=Object.freeze([0,0.7394601,1.045623,1.2806746,1.478753
 export const referenceDistance=(power,c=MODEL)=>clamp(power,0,MAX_POWER)*((c.width??MODEL.width)-2*(c.radius??MODEL.radius));
 // Opt-in research curve: launch impulse, not a multiplier on ball motion.
 export const MATCH_FAST_POWER_PROFILE='match-fast-experimental';
+export const MATCH_FAST_RAIL_RELIEF=.5;
 const MATCH_FAST_START=3.5;
 // 8.10 m/s for 256 g, nominal cue. See match-analysis/match-fast-power.md.
 const MATCH_FAST_IMPULSE=0.256*8.10;
@@ -370,7 +371,11 @@ const kineticBefore=vi*vi+SPHERE_INERTIA_FACTOR*(b.rx*b.rx+b.ry*b.ry+b.wz*b.wz),
 const energyCap=Math.min(1,Math.sqrt(.98*kineticBefore/Math.max(1e-10,kineticAfter)));
 an*=energyCap;at*=energyCap;outRn*=energyCap;outRt*=energyCap;wz*=energyCap;
 // Preserve straight-shot reference while damping oblique and hard contacts.
-const running=english==='running',obliqueLoss=.105*shape,hardLoss=.075*clamp((-vn-1.5)/2.5,0,1)*shape,maxSpeed=vi*clamp(e+(running?.035:0)-obliqueLoss-hardLoss,.1,.95),speedCap=Math.min(1,maxSpeed/Math.max(1e-10,Math.hypot(an,at)));
+const running=english==='running',obliqueLoss=.105*shape,hardLoss=.075*clamp((-vn-1.5)/2.5,0,1)*shape;
+// Independent training-only experiment, bounded by the same energy cap above.
+const russian=(b.ballSet??c.ballSet)==='super-pro-67'||(b.ballSet??c.ballSet)==='premier-68';
+const fast=clamp((vi-2.6)/1,0,1),relief=(russian?clamp(Number(c.railFastLossRelief)||0,0,1):0)*fast*fast*(3-2*fast);
+const maxSpeed=vi*clamp(e+(running?.035:0)-obliqueLoss*(1-relief)-hardLoss*(1-relief),.1,.95),speedCap=Math.min(1,maxSpeed/Math.max(1e-10,Math.hypot(an,at)));
 an*=speedCap;at*=speedCap;
 // Prevent artificial post-impact acceleration from horizontal spin; side spin survives.
 const rim=Math.hypot(outRn,outRt),outSpeed=Math.hypot(an,at);if(rim>outSpeed){const k=outSpeed/rim;outRn*=k;outRt*=k;}
