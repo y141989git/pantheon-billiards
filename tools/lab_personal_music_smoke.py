@@ -1,4 +1,4 @@
-"""Three built-ins auto-advance and personal audio stays in this browser."""
+"""Five built-ins auto-advance and personal audio stays in this browser."""
 import io
 import math
 import struct
@@ -34,7 +34,7 @@ def check_lab_personal_music(browser,url):
         play.click()
         expect(pause).to_be_visible(timeout=9000)
         assert audio.evaluate("a=>a.loop") is False
-        for expected in ["beach","tournament","bar"]:
+        for expected in ["beach","tournament","midnight-chalk","blue-velvet","bar"]:
             # Trigger the exact end event, not a percent-based timer that
             # assumes the built-in recordings are still a few seconds long.
             audio.evaluate("a=>a.dispatchEvent(new Event('ended'))")
