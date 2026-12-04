@@ -713,7 +713,7 @@ svg.addEventListener('pointerdown',e=>{if(!markMode||world?.running||spaceCharge
 svg.addEventListener('pointermove',e=>{if(!markDrag||markDrag.id!==e.pointerId)return;consume(e);const p=markPoint(e),d=markDrag;if(d.creation)return;const m=marks[markSelected];if(!m)return;if(d.corner<0){const a=d.original.a,b=d.original.b,dx=clamp(p[0]-d.p[0],field.x-Math.min(a[0],b[0]),field.x+field.w-Math.max(a[0],b[0])),dy=clamp(p[1]-d.p[1],field.y-Math.min(a[1],b[1]),field.y+field.h-Math.max(a[1],b[1]));m.a=[a[0]+dx,a[1]+dy];m.b=[b[0]+dx,b[1]+dy];}else if(m.kind!=='zone'){m[d.corner===0?'a':'b']=p;}else{const opposite=markCorners(d.original)[(d.corner+2)%4];m.a=opposite;m.b=p;}draw();},true);
 svg.addEventListener('pointerup',e=>{if(!markDrag||markDrag.id!==e.pointerId)return;consume(e);const d=markDrag,p=markPoint(e);markDrag=null;if(d.creation&&(d.hadStart||Math.hypot(p[0]-d.p[0],p[1]-d.p[1])>4)){if(marks.length<100&&Math.hypot(p[0]-markStart[0],p[1]-markStart[1])>4){marks.push({kind:markMode,color:$('labMarkColor').value,a:markStart,b:p});markSelected=marks.length-1;markMode='select';}markStart=null;}draw();},true);
 svg.addEventListener('pointercancel',e=>{if(markDrag){consume(e);markDrag=null;markStart=null;draw();}},true);
-const popupTriggers={labReadyPositions:['labReadyToggle'],labStrokeDetails:['labStrokeMenuButton'],labClothMenu:['labClothToggle','labSidebarAppearanceMore'],labExtras:['labSettingsToggle','labMenuToggle'],labHotkeys:['labQuickKeys','labSettingsKeys']};
+const popupTriggers={labPhoneModes:['labPhoneModesToggle'],labReadyPositions:['labReadyToggle'],labStrokeDetails:['labStrokeMenuButton'],labClothMenu:['labClothToggle','labSidebarAppearanceMore'],labExtras:['labSettingsToggle','labMenuToggle'],labHotkeys:['labQuickKeys','labSettingsKeys']};
 function closePopup(id){$(id).hidden=true;for(const key of popupTriggers[id]??[])$(key).setAttribute('aria-expanded','false');}
 function closeSettingsPopups(except=null){for(const id of Object.keys(popupTriggers))if(id!==except)closePopup(id);}
 function positionDeskControlPopup(id){
@@ -830,7 +830,7 @@ $('labReadyPositions').addEventListener('click',e=>{
  if(e.target.closest?.('#labPyramid,#labExercises,#labRandomSelf,#labRandomObject,#labPhotoPosition,#labPositionArchive,[data-french-spin],[data-straight-setup]'))closePopup('labReadyPositions');
 });
 document.addEventListener('pointerdown',e=>{if($('labPanel').hidden)return;const target=e.target;if(!(target instanceof Node))return;for(const [id,triggers] of Object.entries(popupTriggers)){if(!$(id).hidden&&!$(id).contains(target)&&!triggers.some(key=>$(key).contains(target)))closePopup(id);}if(!$('labAnchorMenu').hidden&&!$('labAnchorMenu').contains(target))$('labAnchorClose').click();if(!$('labExercisePicker').hidden&&!$('labExercisePicker').contains(target)&&!$('labExercises').contains(target))$('labExercisePicker').hidden=true;if($('labPanel').classList.contains('toolsOpen')&&!$('labGameTools').contains(target)&&!$('labToolsToggle').contains(target))compactTools(false);},true);
-document.addEventListener('keydown',e=>{if($('labPanel').hidden||e.key!=='Escape')return;if(tableStroke){e.preventDefault();e.stopImmediatePropagation();stopTableStroke();return;}if(spaceCharge){e.preventDefault();e.stopImmediatePropagation();cancelCharge(true);draw();$('labStatus').textContent='Набор силы отменён.';return;}const open=Object.keys(popupTriggers).filter(id=>!$(id).hidden);if(!open.length)return;e.preventDefault();e.stopImmediatePropagation();closeSettingsPopups();svg.focus({preventScroll:true});},true);
+document.addEventListener('keydown',e=>{if($('labPanel').hidden||e.key!=='Escape')return;if(tableStroke){e.preventDefault();e.stopImmediatePropagation();stopTableStroke();return;}if(spaceCharge){e.preventDefault();e.stopImmediatePropagation();cancelCharge(true);draw();$('labStatus').textContent='Набор силы отменён.';return;}const open=Object.keys(popupTriggers).filter(id=>!$(id).hidden);if(!open.length)return;e.preventDefault();e.stopImmediatePropagation();const fromModes=open.includes('labPhoneModes');closeSettingsPopups();(fromModes?$('labPhoneModesToggle'):svg).focus({preventScroll:true});},true);
 // F switches the CSS desk. The adjacent button controls native fullscreen separately.
 let immersive=false,returnScroll=0,tableOwnsFullscreen=false;
 const deskMenu=$('labFocusMenu'),deskArrow=$('labRevealHeader'),deskMenuOpen=$('labFocusMenuOpen');
@@ -1328,6 +1328,40 @@ function arrangeDeskLower(active){
  }
 }
 const gameNav=$('labPanel').querySelector('.labGameNav'),navOrder=[...gameNav.children],quickMobile=$('labMobileQuickActions');
+const phoneDock=$('labLandscapeDock'),phoneModes=$('labPhoneModes'),phoneToggle=$('labPhoneModesToggle');
+const deskSoundTrigger=gameNav.querySelector('[data-lab-music]');
+const phoneGroups=[['.labToolbarSession','labPhoneSessionOptions'],['.labRealityModes','labPhonePhysicsOptions']].map(([selector,destination])=>{
+ const node=$('labPanel').querySelector(selector),home=document.createComment('mode-home');
+ node.before(home);return {node,home,destination:$(destination)};
+});
+let phoneControlsActive=false,phoneScrollTop=0;
+const phoneTools=$('labGameTools');
+function syncPhoneControls(active){
+ if(active===phoneControlsActive)return;
+ phoneControlsActive=active;
+ phoneToggle.hidden=!active;
+ if(active){
+  for(const {node,destination} of phoneGroups)destination.append(node);
+  phoneDock.prepend(deskSoundTrigger);
+ }else{
+  closePopup('labPhoneModes');
+  for(const {node,home} of phoneGroups)home.after(node);
+  if(deskSoundTrigger.parentElement!==gameNav)gameNav.prepend(deskSoundTrigger);
+ }
+}
+phoneToggle.onclick=()=>{
+ phoneScrollTop=phoneTools.scrollTop;
+ togglePopup('labPhoneModes');
+ if(!phoneModes.hidden)(phoneModes.querySelector('button[aria-pressed=true]:not(:disabled)')??$('labPhoneModesClose')).focus({preventScroll:true});
+};
+function closePhoneModes(){
+ const previous=phoneScrollTop;
+ closePopup('labPhoneModes');phoneToggle.focus({preventScroll:true});
+ if(phoneControlsActive)phoneTools.scrollTop=previous;
+}
+$('labPhoneModesClose').onclick=closePhoneModes;
+phoneModes.addEventListener('click',e=>{if(e.target.closest('button:is([data-session-type],[data-reality]):not(:disabled)'))closePhoneModes();});
+
 const mobileActionNames={labRefresh:'Обновить страницу',labClothToggle:'Оформление стола',theme:'Светлая / тёмная тема',
  labSound:'Звуки',labQuickKeys:'Горячие клавиши',labQuickGuides:'Направляющие',labToolsToggle:'Инструменты разметки'};
 const mobileActions=navOrder.filter(button=>button.id in mobileActionNames||button.hasAttribute('data-theme-toggle'));
@@ -1345,7 +1379,7 @@ function moveLandscapeActions(on){
  }
 }
 
-function arrangeLandscape(){const active=immersive&&tableMobile.matches,root=$('labPanel');if(root.classList.contains('labLandscape')===active)return;root.classList.toggle('labLandscape',active);moveLandscapeActions(active);const dock=$('labLandscapeDock'),toolsHome=$('labGameTools'),bottom=root.querySelector('.labGameBottom'),controls=bottom.querySelector(':scope > .labControls'),shelfWrap=root.querySelector('.labShelfWrap'),statusNodes=['labRouteSequence','labAutoAimStatus','labStatus'].map($),mobileSetup=$('labMobileSetupNav'),sandboxOptions=$('labSandboxOptions'),sandboxTools=$('labSandboxTools');if(active){mobileSetup.append($('labReadyMount'),$('labShotHistory'));mobileSetup.hidden=false;controls.hidden=true;controls.style.setProperty('display','none','important');dockPopup($('labCutPanel'));toolsHome.prepend(root.querySelector('.labGameTop'));dock.prepend(root.querySelector('.labAimToolbar'));const archive=$('labReadyArchiveMobile');archive.append($('labPhotoPosition'),$('labPositionArchive'));archive.hidden=false;dock.append($('labSeriesReplay'));for(const b of [...controls.children])dock.append(b);dock.append(sandboxTools,shelfWrap,...statusNodes);}else{const body=root.querySelector('.labGameBody');root.insertBefore(toolsHome.querySelector('.labGameTop'),body);root.insertBefore(dock.querySelector('.labAimToolbar'),body);controls.hidden=false;controls.style.removeProperty('display');for(const b of originalControlOrder)controls.append(b);mobileSetup.hidden=true;$('labShotHistory').append($('labSeriesReplay'));$('labReadyArchiveMobile').hidden=true;closePopup('labReadyPositions');bottom.prepend(sandboxOptions);sandboxOptions.append(sandboxTools);bottom.append(shelfWrap,...statusNodes);}}function scheduleBoardScale(){if(!scaleFrame)scaleFrame=requestAnimationFrame(()=>{const active=immersive&&shortDesktop.matches&&!mobileLayout.matches&&!tableMobile.matches&&!$('labPanel').hidden;if(!active)arrangeDeskLower(false);arrangeLandscape();if(active)arrangeDeskLower(true);syncBoardScale();positionRailReplay(liveReplay);positionRailReplay(railReplay);positionRailReplay(railNotice);});}if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(scheduleBoardScale);ro.observe(svg);ro.observe($('labMouseStrokePanel'));ro.observe($('labPanel').querySelector('.labPullShot'));ro.observe($('labPanel').querySelector('.labAimToolbar'));}window.addEventListener('resize',scheduleBoardScale,{passive:true});mobileLayout.addEventListener?.('change',scheduleBoardScale);tableMobile.addEventListener?.('change',scheduleBoardScale);scheduleBoardScale();
+function arrangeLandscape(){const active=immersive&&tableMobile.matches,root=$('labPanel');if(root.classList.contains('labLandscape')===active)return;root.classList.toggle('labLandscape',active);moveLandscapeActions(active);const dock=$('labLandscapeDock'),toolsHome=$('labGameTools'),bottom=root.querySelector('.labGameBottom'),controls=bottom.querySelector(':scope > .labControls'),shelfWrap=root.querySelector('.labShelfWrap'),statusNodes=['labRouteSequence','labAutoAimStatus','labStatus'].map($),mobileSetup=$('labMobileSetupNav'),sandboxOptions=$('labSandboxOptions'),sandboxTools=$('labSandboxTools');if(active){mobileSetup.append($('labReadyMount'),$('labShotHistory'));mobileSetup.hidden=false;controls.hidden=true;controls.style.setProperty('display','none','important');dockPopup($('labCutPanel'));toolsHome.prepend(root.querySelector('.labGameTop'));dock.prepend(root.querySelector('.labAimToolbar'));const archive=$('labReadyArchiveMobile');archive.append($('labPhotoPosition'),$('labPositionArchive'));archive.hidden=false;dock.append($('labSeriesReplay'));for(const b of [...controls.children])dock.append(b);dock.append(sandboxTools,shelfWrap,...statusNodes);}else{const body=root.querySelector('.labGameBody');root.insertBefore(toolsHome.querySelector('.labGameTop'),body);root.insertBefore(dock.querySelector('.labAimToolbar'),body);controls.hidden=false;controls.style.removeProperty('display');for(const b of originalControlOrder)controls.append(b);mobileSetup.hidden=true;$('labShotHistory').append($('labSeriesReplay'));$('labReadyArchiveMobile').hidden=true;closePopup('labReadyPositions');bottom.prepend(sandboxOptions);sandboxOptions.append(sandboxTools);bottom.append(shelfWrap,...statusNodes);}}function scheduleBoardScale(){if(!scaleFrame)scaleFrame=requestAnimationFrame(()=>{const active=immersive&&shortDesktop.matches&&!mobileLayout.matches&&!tableMobile.matches&&!$('labPanel').hidden;if(!active)arrangeDeskLower(false);arrangeLandscape();if(active)arrangeDeskLower(true);syncBoardScale();syncPhoneControls(immersive&&tableMobile.matches&&mobileLayout.matches&&!$('labPanel').hidden);positionRailReplay(liveReplay);positionRailReplay(railReplay);positionRailReplay(railNotice);});}if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(scheduleBoardScale);ro.observe(svg);ro.observe($('labMouseStrokePanel'));ro.observe($('labPanel').querySelector('.labPullShot'));ro.observe($('labPanel').querySelector('.labAimToolbar'));}window.addEventListener('resize',scheduleBoardScale,{passive:true});mobileLayout.addEventListener?.('change',scheduleBoardScale);tableMobile.addEventListener?.('change',scheduleBoardScale);scheduleBoardScale();
 function shelf(){const root=$('labShelf');root.replaceChildren();const racks=[0,1].map(i=>{const rack=document.createElement('div');rack.className='labWoodRack';rack.setAttribute('aria-label','Полка '+(i+1));root.append(rack);return rack;});for(const k of keys){const b=document.createElement('button');b.type='button';b.className='shelfSlot';b.disabled=!canPlaceBalls()||!!layout[k];b.setAttribute('aria-label',label(k));b.setAttribute('aria-pressed',String(selected===k));const x=document.createElement('span');x.className='shelfBall'+(k==='cue'?' cueBall':'');x.textContent=k==='cue'?'Б':keys.indexOf(k);b.append(x);b.onclick=()=>{if(!canPlaceBalls()||strokeRun||world?.running||spaceCharge)return;markMode='';markSelected=-1;markStart=null;selected=k;renderMarks();shelf();};b.onpointerdown=e=>{if(!b.disabled&&!world?.running&&!spaceCharge){document.getSelection()?.removeAllRanges();shelfDrag={k,id:e.pointerId,x:e.clientX,y:e.clientY};}};racks[Math.floor(keys.indexOf(k)/8)].append(b);}}
 // One solver-derived route, no geometric duplicate arrows or stale power previews.
 // Interactive aim uses geometric guides and a single asynchronous physical exit, never full predict().

@@ -83,6 +83,9 @@ def check_fixed_fullscreen_table(browser, url):
             }"""), (width,height,"power must precede side view")
             for selector, value in (("data-session-type","game"), ("data-reality","realistic"),
                                     ("data-reality","exact"), ("data-session-type","sandbox")):
+                modes=screen.locator("#labPhoneModesToggle")
+                if modes.is_visible():
+                    modes.tap()
                 button=screen.locator(f'button[{selector}="{value}"]:visible').first
                 (button.tap if touch else button.click)()
                 expect(button).to_have_attribute("aria-pressed","true")
@@ -110,6 +113,8 @@ def check_fixed_fullscreen_table(browser, url):
                   return b('labDeskToolsScroll').top>=b('labMouseStroke').bottom-1;
                 }""")
             scroller.evaluate("el=>{el.querySelector('#labScrollTestExtra').remove();el.scrollTop=0;}")
+            if screen.locator("#labPhoneModesToggle").is_visible():
+                screen.locator("#labPhoneModesToggle").tap()
             screen.locator('button[data-session-type="training"]:visible').first.click()
             unchanged("training")
             essentials_fit("training")

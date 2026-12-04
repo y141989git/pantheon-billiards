@@ -42,6 +42,7 @@ from quick_pot_smoke import check_quick_pot
 from game_training_smoke import check_game_training
 from ball_marquee_smoke import check_ball_marquee
 from fixed_fullscreen_table_smoke import check_fixed_fullscreen_table
+from phone_modes_smoke import check_phone_modes
 from ball_auto_aim_smoke import check_ball_auto_aim
 from table_field_markings_smoke import check_table_field_markings
 from stop_shot_101_smoke import check_stop_shot_101
@@ -363,8 +364,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert all(data[k] for k in ("rotated","wide","ordered","separate","static")),data
             assert data["left"]>data["right"] and data["board"]>140 and data["side"]>25 and data["pull"]>24,data
             nav=page.locator("#labGameTools>.labGameTop .labGameNav")
-            expect(nav.locator("button:visible:not([data-lab-music])")).to_have_count(2)
-            expect(nav.locator("button[data-lab-music]:visible")).to_have_accessible_name("Звуки")
+            expect(nav.locator("button:visible")).to_have_count(3)
+            expect(nav.locator("#labPhoneModesToggle")).to_have_accessible_name("Режимы")
+            expect(page.locator("#labLandscapeDock button[data-lab-music]:visible")).to_have_accessible_name("Звуки")
             page.locator("#labMenuToggle").tap()
             expect(page.locator("#labExtras")).to_be_visible()
             expect(page.locator("#labMobileQuickActions button:visible")).to_have_count(7)
@@ -1210,6 +1212,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
     check_game_training(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_marquee(browser, f"http://127.0.0.1:{server.server_port}/")
     check_fixed_fullscreen_table(browser, f"http://127.0.0.1:{server.server_port}/")
+    check_phone_modes(browser, f"http://127.0.0.1:{server.server_port}/")
     check_ball_auto_aim(browser, f"http://127.0.0.1:{server.server_port}/")
     check_table_field_markings(browser, f"http://127.0.0.1:{server.server_port}/")
     check_stop_shot_101(browser, f"http://127.0.0.1:{server.server_port}/")

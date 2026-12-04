@@ -141,6 +141,8 @@ def check_sandbox_throw(browser, url):
             page.locator("#labFullscreen").tap()
             root=page.locator("#labPanel")
             sandbox=root.locator(".labToolbarSession [data-session-type=sandbox]")
+            if root.locator("#labPhoneModesToggle").is_visible():
+                root.locator("#labPhoneModesToggle").tap()
             sandbox.tap()
             methods=root.locator("#labSandboxLaunch")
             hand=methods.get_by_role("button",name="Бросок рукой")
