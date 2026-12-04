@@ -72,3 +72,34 @@ test('upper bridge starts beyond one or two blockers or refuses an unsafe pose',
  assert.match(upperBridgeTopMarkup(.195),/data-upper-bridge-top/);
  assert.match(upperBridgeSideMarkup(),/data-upper-bridge-side/);
 });
+
+import {chargeDistance,chargeTravel,preparedStrokePlan,preparedStrokeAt} from '../cue-stroke.js';
+import {createReplayPreshot} from '../replay-preshot.js';
+
+test('very tight open bridge is a full palm on the actual cue line with its own short travel',()=>{
+ const left=cue(.045),right=cue(3.5-.045,.875,Math.PI),ordinary=cue(.07);
+ assert.equal(ordinary.tight,false);assert.equal(ordinary.maxBackswing,null);
+ for(const g of [left,right,cue(.045,.875,.48,.25,.4),cue(.045,.875,1.30,.32)]){
+  assert.equal(g.kind,'open');assert.equal(g.tight,true);
+  assert.ok(g.maxBackswing>=.025&&g.maxBackswing<=.095);
+  assert.ok(g.setback-g.maxBackswing>=.0069999);
+ }
+ assert.equal(left.maxBackswing.toFixed(5),right.maxBackswing.toFixed(5));
+ const top=railBridgeHandMarkup(.195,'open',true),side=railBridgeSideMarkup('open',true);
+ assert.match(top,/data-rail-palm/);assert.match(top,/data-rail-index-saddle/);assert.match(side,/data-rail-side-index-saddle/);
+ for(const finger of ['index','middle','ring','little','thumb'])assert.match(top,new RegExp('data-rail-finger="'+finger+'"'));
+ assert.doesNotMatch(railBridgeHandMarkup(.195,'open'),/data-rail-palm/);
+});
+
+test('tight bridge limits charge, the warm-up and automatic approach, and Slow Mo without changing normal travel',()=>{
+ const max=cue(.041).maxBackswing*1000;
+ assert.ok(chargeDistance(3.5,250)>max);
+ assert.equal(chargeTravel(3.5,1000,5,250,max),max);
+ const plan=preparedStrokePlan(3.5,4,125,250,max);
+ assert.equal(plan.travel,max);
+ assert.equal(plan.from,max);
+ for(let t=0;t<=plan.contactMs;t+=7)assert.ok(preparedStrokeAt(plan,t)<=max+1e-8);
+ const replay=createReplayPreshot({power:3.5,speed:4,bridgeMM:250,maxTravel:max});
+ for(let t=0;t<=replay.duration;t+=7){replay.seek(t);assert.ok(replay.gap<=max);}
+ replay.seek(replay.duration);assert.equal(replay.gap,0);
+});

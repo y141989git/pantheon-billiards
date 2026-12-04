@@ -1,6 +1,7 @@
 // Shared rail-bridge geometry and the simulator’s house power limit, in metres.
 const EPS=1e-8, clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export const RAIL_OPEN_GAP=.10, RAIL_TIGHT_GAP=.020, RAIL_TIGHT_POWER=3.5;
+const TIGHT_INDEX_CLEARANCE=.007,TIGHT_MAX_BACKSWING=.095;
 const MAX_CENTER_DIAMETERS=4,MAX_RAIL_INSET=.056,MIN_INWARD_COMPONENT=.20;
 export function railBridgeGeometry(ball,angle,side,bridgeLength,{width,height,radius,corner=.072,middle=.082}={}){
  if(!ball||!Number.isFinite(side)||![...ball,angle,bridgeLength,width,height,radius,corner,middle].every(Number.isFinite)||bridgeLength<=0||radius<=0)return null;
@@ -25,17 +26,17 @@ export function railBridgeGeometry(ball,angle,side,bridgeLength,{width,height,ra
  if(!edge||edge.inward<MIN_INWARD_COMPONENT||edge.crossing>bridgeLength+EPS||edge.distance>MAX_CENTER_DIAMETERS*2*radius+EPS)return null;
  const setback=Math.min(bridgeLength,edge.crossing+MAX_RAIL_INSET/edge.inward);
  if(!edge.hasRail(edge.tangent(edge.crossing))||!edge.hasRail(edge.tangent(setback)))return null;
- const gap=Math.max(0,edge.distance-radius);
+ const gap=Math.max(0,edge.distance-radius),tight=gap<=RAIL_TIGHT_GAP+EPS;
  const rimOffset=.051;
  const fingerPoint=[tx-ux*edge.crossing-Math.cos(edge.angle)*rimOffset,
                     ty-uy*edge.crossing-Math.sin(edge.angle)*rimOffset];
- return {edge:edge.id,fingerPoint,kind:gap<=RAIL_OPEN_GAP+EPS?'open':'closed',gap,angle:edge.angle,setback,
+ return {edge:edge.id,fingerPoint,tight,maxBackswing:tight?Math.max(.001,Math.min(TIGHT_MAX_BACKSWING,setback-TIGHT_INDEX_CLEARANCE)):null,kind:gap<=RAIL_OPEN_GAP+EPS?'open':'closed',gap,angle:edge.angle,setback,
   point:[tx-ux*setback,ty-uy*setback],faceDistance:edge.crossing};
 }
 
 export function tightRailPower(ball,angle,side,config,maxPower=4.5){
  const g=ball&&railBridgeGeometry([ball.x,ball.y],angle,side,.32,config);
- return g&&g.gap<=RAIL_TIGHT_GAP+EPS?Math.min(maxPower,RAIL_TIGHT_POWER):maxPower;
+ return g?.tight?Math.min(maxPower,RAIL_TIGHT_POWER):maxPower;
 }
 
 // The open rail bridge shows only four separate tips resting at the rim.
@@ -48,7 +49,25 @@ function openTips(scale){
  '</g>').join('')+'</g>';
 }
 
-export function railBridgeHandMarkup(scale,kind){
+// Tight bridge: full palm on the wood, a fan of independent finger pads,
+ // and a low V at the origin. The shaft paints after this group.
+function tightRailHand(scale){
+ return `<g data-rail-bridge-art="open" data-rail-tight-hand="" transform="scale(${scale} ${-scale})" stroke="#764d3d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M-91 46Q-65 41 -52 28Q-35 12 -23 10Q-9 13 1 12L33 -24Q42 -20 36 -11L25 10L45 22L37 39L22 59L-7 65Q-23 69 -51 75L-92 82Z" transform="translate(-2 3)" fill="#2d180f" stroke="none" opacity=".29"/>
+ <path data-rail-finger="index" d="M-30 27Q-20 15 -14 10Q-6 4 -2 -1Q5 -8 12 -17L24 -32Q31 -40 37 -35Q43 -30 36 -21L21 -4Q14 5 5 13L-14 30Z" fill="#dfae8f"/>
+ <path data-rail-finger="middle" d="M-27 28Q-12 15 0 12L26 4Q38 1 42 8Q46 15 35 19L16 25Q3 30 -9 36Z" fill="#e1ae8d"/>
+ <path data-rail-finger="ring" d="M-29 37Q-15 28 -3 32L24 36Q35 38 34 46Q32 53 22 51L-3 47Q-11 45 -22 51Z" fill="#d8a788"/>
+ <path data-rail-finger="little" d="M-35 47Q-21 42 -11 49L9 60Q18 65 14 71Q9 77 2 72L-19 62Q-28 62 -43 65Z" fill="#d2a180"/>
+ <path data-rail-palm="" d="M-114 57L-84 47Q-58 24 -41 22Q-27 18 -15 25Q-5 32 -9 39Q-14 45 -15 51Q-20 65 -34 67Q-50 71 -64 76L-104 93Q-117 83 -114 57Z" fill="#cf9d7c"/>
+ <path d="M-104 60Q-82 56 -66 43Q-53 34 -43 32Q-35 29 -25 31L-20 36Q-33 42 -43 47Q-53 52 -64 62Q-83 73 -108 79Z" fill="#e6b391" stroke="none"/>
+ <path data-rail-finger="thumb" d="M-61 36Q-49 14 -35 10Q-23 6 -16 7Q-8 7 -6 3Q-4 -1 0 0Q5 1 4 5Q-1 14 -10 17Q-24 19 -29 24Q-36 33 -39 39Z" fill="#e4b493"/>
+ <path d="M-92 60Q-79 54 -71 47M-54 57Q-47 50 -38 48M-27 20Q-19 17 -16 13M18 -17L23 -22M16 19L22 18M14 43L20 44M-1 61L5 65" fill="none" stroke="#edba9a" stroke-width="2.1"/>
+ <path d="M29 -31Q33 -35 36 -32Q37 -29 33 -25L30 -24L27 -27Z M34 8Q39 7 39 11Q38 15 34 15L31 14L31 9Z M26 39Q31 40 31 44Q31 47 26 46L23 45L23 40Z M8 62Q13 65 11 69Q9 71 5 68L2 66L4 62Z" fill="#f3c7ac" stroke="#b48167" stroke-width=".75"/>
+ <path data-rail-index-saddle="" d="M-4 3Q-2 0 2 -1L8 -4" fill="none" stroke="#805441" stroke-width="1.35"/>
+ </g>`;
+}
+export function railBridgeHandMarkup(scale,kind,tight=false){
+ if(kind==='open'&&tight)return tightRailHand(scale);
  if(kind==='open')return openTips(scale);
  const fingers=
   '<path data-rail-finger="middle" d="M-25 -14 Q-11 -22 3 -18 L28 -12 Q35 -10 32 -4 Q31 1 24 0 L0 -3 Q-12 -2 -22 1Z" fill="#d4a687"/>'+
@@ -66,7 +85,13 @@ export function railBridgeHandMarkup(scale,kind){
 export function railBridgeLoopMarkup(scale){
  return '<g data-rail-bridge-index-loop transform="scale('+scale+' '+(-scale)+')"><path data-rail-finger="index" d="M-28 12 Q-15 9 -9 0 Q-4 -9 5 -9 Q13 -9 16 -3 Q18 4 11 7 Q7 9 5 5 Q9 1 6 -1 Q2 -2 -2 5 Q-11 18 -24 21Z" fill="#deb090" stroke="#815646" stroke-width="1.9"/><path d="M-24 14 Q-13 10 -8 3 Q0 -11 9 -6" fill="none" stroke="#f2c5a6" stroke-width="2.2" stroke-linecap="round"/></g>';
 }
-export function railBridgeSideMarkup(kind){
+export function railBridgeSideMarkup(kind,tight=false){
+ if(kind==='open'&&tight)return `<g data-rail-side-bridge-art="open" data-rail-tight-side="">
+ <path d="M-23 17Q-24 14 -18 13L-5 11Q0 10 5 11L13 14Q23 12 35 11L52 7Q60 6 62 12Q64 16 58 18H-20Z" fill="#ce9c7d"/>
+ <path data-rail-side-fingers="" d="M24 13Q17 12 11 9L5 6Q2 5 -1 8L-11 14Q-18 17 -22 14Q-24 12 -20 10L-7 5Q-2 2 1 2Q5 2 10 5L21 8L34 9Q41 10 42 14L37 16Z" fill="#e4b494"/>
+ <path data-rail-side-index-saddle="" d="M17 7Q8 7 4 4Q2 2 0 2L-5 4" fill="none" stroke="#f3c5a6"/>
+ <path d="M-19 14L-12 12M-10 15L-3 12M8 15L15 14M26 14L31 13" fill="none" stroke="#956552" stroke-width=".8"/>
+ </g>`;
  if(kind==='open')return '<g data-rail-side-bridge-art="open"><g data-rail-side-fingers>'+[-12,-5,2,9].map((x,i)=>
   '<path data-rail-side-tip="'+i+'" transform="translate('+x+' 0)" d="M-6 14 Q-7 11 -3 10 L3 9 Q6 9 6 12 Q6 14 2 14Z" fill="#e1ae8d"/>').join('')+'</g></g>';
  const top=kind==='closed'?'<path data-rail-side-index d="M13 8 Q5 6 4 2 Q4 -2 1 -2 Q-2 -3 -4 0 Q-6 2 -8 0 Q-11 -2 -8 -6 Q-4 -11 4 -8 Q11 -7 14 -1 L18 3Z" fill="#e5b596"/>':

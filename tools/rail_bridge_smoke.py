@@ -47,6 +47,20 @@ def check_rail_bridge(browser, url):
         expect(side).to_have_attribute("data-bridge-surface", "cloth")
         expect(page.locator('[data-side-rail-bridge-rim]')).to_be_hidden()
         at(.045, 0)
+        def tight_hand(edge):
+            expect(top).to_have_attribute("data-bridge-edge", edge)
+            expect(top.locator('[data-rail-tight-hand] [data-rail-palm]')).to_be_visible()
+            expect(top.locator('[data-rail-tight-hand] [data-rail-finger]')).to_have_count(5)
+            expect(side.locator('[data-rail-tight-side] [data-rail-side-index-saddle]')).to_be_visible()
+            assert side.evaluate("(hand)=>!!(hand.compareDocumentPosition(document.querySelector('[data-cue-motion]')) & Node.DOCUMENT_POSITION_FOLLOWING)")
+            expect(loop).to_be_hidden()
+            p0 = top.evaluate('el=>el.transform.baseVal.getItem(0).matrix.e')
+            assert p0 < 52 if edge == "left" else p0 > 736
+
+        tight_hand("left")
+        at(3.5-.045, 3.141592653589793)
+        tight_hand("right")
+        at(.045, 0)
         expect(page.locator('#labRailPowerHelp')).to_contain_text("Биток у борта")
         expect(page.locator('#labPull')).to_have_attribute('aria-valuemax','3.5')
         power=page.locator('#labPower')
@@ -56,6 +70,14 @@ def check_rail_bridge(browser, url):
         page.keyboard.down('Space')
         page.wait_for_function("Number(document.querySelector('#labPower').value)<3")
         page.wait_for_function("document.querySelector('#labPower').value==='3.5'")
+        cue = page.locator('#labMouseStroke [data-cue-motion]')
+        page.wait_for_function("Number(document.querySelector('#labMouseStroke [data-cue-motion]').dataset.cueBackswingMm)>50")
+        assert 50 < float(cue.get_attribute('data-cue-backswing-mm')) < 65
+        assert top.evaluate("""hand=>{
+          const cue=document.querySelector('#lab-stick').transform.baseVal.getItem(0).matrix;
+          const guide=hand.transform.baseVal.getItem(0).matrix;
+          return cue.e-guide.e>1.3 && cue.e-guide.e<3;
+        }""")
         page.keyboard.down('Shift')
         page.wait_for_function("Number(document.querySelector('#labPower').value)<3.5")
         page.keyboard.up('Shift')

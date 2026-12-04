@@ -1,4 +1,4 @@
-import {railBridgeHandMarkup,railBridgeLoopMarkup,upperBridgeTopMarkup} from './rail-bridge.js?v=224';
+import {railBridgeHandMarkup,railBridgeLoopMarkup,upperBridgeTopMarkup} from './rail-bridge.js?v=228';
 
 import {MAX_POWER} from './physics-russian.js?v=155';
 // Animation only: the engine still applies its calibrated impulse at tip contact.
@@ -14,19 +14,19 @@ export function strokeGeometry(power,baseBridge=BRIDGE_MM){
  const backswingMM=Math.min(normalTravel+(strong?35+74*(force-3.5):0),bridgeMM-5);
  return {manualBridgeMM:manual,bridgeMM,backswingMM};
 }
-export function chargeDistance(power,baseBridge=BRIDGE_MM){return strokeGeometry(power,baseBridge).backswingMM;}
-export function chargeTravel(power,elapsed,idle=0,baseBridge=BRIDGE_MM){const t=clamp(elapsed/(260+90*Math.max(0,power-3.5)),0,1);return idle+(chargeDistance(power,baseBridge)-idle)*(.5-.5*Math.cos(Math.PI*t));}
-export function strokePlan(power,speed,heldDistance=0,baseBridge=BRIDGE_MM){const travel=chargeDistance(power,baseBridge),from=clamp(Number(heldDistance)||0,0,travel),remain=travel-from;return {travel,from,backMs:remain<1e-8?0:Math.max(85,(210+power*45)*Math.sqrt(remain/travel)),forwardMs:clamp(2.35*travel/Math.max(.3,speed),145,340)};}
+export function chargeDistance(power,baseBridge=BRIDGE_MM,maxTravel=Infinity){return Math.max(1,Math.min(maxTravel,strokeGeometry(power,baseBridge).backswingMM));}
+export function chargeTravel(power,elapsed,idle=0,baseBridge=BRIDGE_MM,maxTravel=Infinity){idle=Math.min(idle,maxTravel);const t=clamp(elapsed/(260+90*Math.max(0,power-3.5)),0,1);return idle+(chargeDistance(power,baseBridge,maxTravel)-idle)*(.5-.5*Math.cos(Math.PI*t));}
+export function strokePlan(power,speed,heldDistance=0,baseBridge=BRIDGE_MM,maxTravel=Infinity){const travel=chargeDistance(power,baseBridge,maxTravel),from=clamp(Number(heldDistance)||0,0,travel),remain=travel-from;return {travel,from,backMs:remain<1e-8?0:Math.max(85,(210+power*45)*Math.sqrt(remain/travel)),forwardMs:clamp(2.35*travel/Math.max(.3,speed),145,340)};}
 export function strokeDistance(plan,elapsed){if(elapsed>=plan.backMs+plan.forwardMs)return 0;if(elapsed<plan.backMs){const t=clamp(elapsed/plan.backMs,0,1);return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*t));}const t=clamp((elapsed-plan.backMs)/plan.forwardMs,0,1);return plan.travel*(1-t*t*(.65+.35*t));}
 // Prepared automatic presentation, in millimetres and milliseconds. Physics
 // still commits at contact. Real gestures and preloaded releases retain their
 // own motion and should not receive these practice strokes.
-export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE_MM){
+export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE_MM,maxTravel=Infinity){
  const power=clamp(Number(force)||0,0,MAX_POWER);
  const speed=Number.isFinite(actualLaunchSpeed)?Math.max(.3,actualLaunchSpeed):.3;
- const travel=chargeDistance(power,bridgeMM);
+ const travel=chargeDistance(power,bridgeMM,maxTravel);
  const from=clamp(Number.isFinite(gap)?gap:5,1,travel);
- const preload=strokePlan(power,speed,from,bridgeMM);
+ const preload=strokePlan(power,speed,from,bridgeMM,maxTravel);
  const featherDistanceMM=travel-from>=10?10:-Math.min(10,from-1);
  const featherMs=150,warmupMs=2*featherMs;
  const excess=Math.max(0,power-3.5);
@@ -98,25 +98,26 @@ export function mountCueHands(svg,stick,scale){
  const tr=(p,a)=>'translate('+p.join(' ')+') rotate('+(a*180/Math.PI)+')';
  let bridgeMM=BRIDGE_MM,closed=false,rail=null,artKey;
  function updateArt(){
-  const kind=rail?.kind??(closed?'closed':'open'),key=(rail?'rail-':'')+kind;
+  const kind=rail?.kind??(closed?'closed':'open'),key=(rail?.tight?'rail-tight-':rail?'rail-':'')+kind;
   if(key===artKey)return;
   artKey=key;bridge.dataset.bridgeType=kind;bridge.dataset.bridgeSurface=kind==='upper'?'upper':rail?'rail':'cloth';
-  bridge.innerHTML=kind==='upper'?upperBridgeTopMarkup(scale):rail?railBridgeHandMarkup(scale,kind):bridgeHandMarkup(scale,closed);
+  bridge.innerHTML=kind==='upper'?upperBridgeTopMarkup(scale):rail?railBridgeHandMarkup(scale,kind,rail.tight):bridgeHandMarkup(scale,closed);
   loop.innerHTML=rail?railBridgeLoopMarkup(scale):bridgeLoopMarkup(scale);
  }
  function setClosed(value){closed=!!value;updateArt();}
- function setRailBridge(value){rail=value;updateArt();if(value)bridge.dataset.bridgeEdge=value.edge;else delete bridge.dataset.bridgeEdge;}
+ function setRailBridge(value){rail=value;updateArt();bridge.toggleAttribute('data-tight-rail-bridge',!!rail?.tight);if(value)bridge.dataset.bridgeEdge=value.edge;else delete bridge.dataset.bridgeEdge;}
  setClosed(false);
  return {bridge,setClosed,setRailBridge,setBridgeMM(v){bridgeMM=clamp(Number(v)||BRIDGE_MM,150,MAX_BRIDGE_MM);},
  paint(p,a,r,side,travel,visible,showBridge=true,follow=0,flex=0){
   const ok=visible&&p&&[...p,a,r,side,travel].every(Number.isFinite);
   bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&(rail?rail.kind==='closed':closed)?'':'none';grip.style.display=ok?'':'none';if(!ok){delete stick.dataset.cueFlex;return;}
-  const h=cueHandPose(p,a,r,side,Math.min(travel,bridgeMM*scale),scale,1550,bridgeMM);
+  const effectiveTravel=Math.min(travel,(rail?.maxBackswing==null?bridgeMM:rail.maxBackswing*1000)*scale);
+  const h=cueHandPose(p,a,r,side,effectiveTravel,scale,1550,bridgeMM);
   if(follow>0){const x=Math.cos(a)*follow,y=Math.sin(a)*follow;h.tip[0]+=x;h.tip[1]+=y;h.grip[0]+=x;h.grip[1]+=y;}
-  const point=(rail?.kind==='open'?rail.fingerPoint:rail?.point)??h.bridge;
+  const point=(rail?.kind==='open'&&!rail.tight?rail.fingerPoint:rail?.point)??h.bridge;
   bridge.setAttribute('transform',tr(point,rail?.angle??a));
   loop.setAttribute('transform',tr(point,a));
-  grip.setAttribute('transform',tr(h.grip,a));fingers.setAttribute('transform','rotate('+gripRelease(travel/scale,bridgeMM)+' -30 16)');
+  grip.setAttribute('transform',tr(h.grip,a));fingers.setAttribute('transform','rotate('+gripRelease(effectiveTravel/scale,bridgeMM)+' -30 16)');
   const swing=flex*.75,pivot=(rail?.setback??bridgeMM)*scale+follow;
   stick.setAttribute('transform',tr(h.tip,a)+(swing?' matrix(1 '+swing+' 0 1 0 '+swing*pivot+')':''));
   if(swing)stick.dataset.cueFlex=String(swing);else delete stick.dataset.cueFlex;
