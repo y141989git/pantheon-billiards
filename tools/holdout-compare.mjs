@@ -9,7 +9,7 @@ const exp={...base,powerProfile:MATCH_FAST_POWER_PROFILE};
 const norm=a=>Math.hypot(...a);
 const deg=a=>a*180/Math.PI;
 const speed=(row,id)=>row?.[id]?norm([row[id].vx,row[id].vy]):null;
-const phases=['contact','firstRail','launch'];
+const phases=['contact','firstRail','rail','launch'];
 const outcomeKinds=['ball','rail','jaw','pocket'];
 
 export function compareHoldout(d,{sensitivityDeg=[]}={}){
@@ -42,13 +42,18 @@ export function compareHoldout(d,{sensitivityDeg=[]}={}){
   }
   const hit=world.events.find(e=>e.kind==='ball'&&e.ids.includes('cue'));
   const rail=hit&&world.events.find(e=>e.kind==='rail'&&e.ids.includes('cue')&&e.time>hit.time);
-  const sameRail=(normal)=>!normal||rail&&rail.nx*normal[0]+rail.ny*normal[1]>.99;
-  const priorExtraContact=hit&&rail&&world.events.some(e=>e.time>hit.time&&e.time<rail.time&&e.ids.includes('cue')&&outcomeKinds.includes(e.kind));
-  const comparisons=Object.fromEntries(Object.entries(inputs).map(([k,{id,phase,offsets,normal,requireDirect=false}])=>{
-   const start=phase==='launch'?0:(phase==='firstRail'?rail?.time:hit?.time);
-   if(phase==='firstRail'&&!rail?.ids?.includes(id))return [k,{fit:null,reason:'phase-not-reached'}];
-   if(phase==='firstRail'&&!sameRail(normal))return [k,{fit:null,reason:'different-cushion'}];
-   if(phase==='firstRail'&&requireDirect&&priorExtraContact)return [k,{fit:null,reason:'changed-event-order'}];
+  const sameRail=(normal,e)=>!normal||e&&e.nx*normal[0]+e.ny*normal[1]>.99;
+  const comparisons=Object.fromEntries(Object.entries(inputs).map(([k,{id,phase,offsets,normal,requireDirect=false,oneBasedRail=1,throughNormals}])=>{
+   const isRail=phase==='firstRail'||phase==='rail';
+   const follows=hit?world.events.filter(e=>e.time>hit.time&&e.ids.includes(id)):[];
+   const rails=follows.filter(e=>e.kind==='rail');
+   const anchor=isRail?rails[oneBasedRail-1]:hit;
+   if(isRail&&!anchor)return [k,{fit:null,reason:'phase-not-reached'}];
+   if(isRail&&(!sameRail(normal,anchor)||throughNormals?.some((n,i)=>!sameRail(n,rails[i]))))
+    return [k,{fit:null,reason:'different-cushion'}];
+   if(isRail&&requireDirect&&follows.some(e=>e.time<anchor.time&&e.kind!=='rail'&&outcomeKinds.includes(e.kind)))
+    return [k,{fit:null,reason:'changed-event-order'}];
+   const start=phase==='launch'?0:anchor?.time;
    const end=world.events.find(e=>e.time>start+1e-10&&outcomeKinds.includes(e.kind)&&e.ids.includes(id))?.time??Infinity;
    return [k,fitSamePhase(traces[id]??[],offsets,start,end)];
   }));
@@ -56,7 +61,12 @@ export function compareHoldout(d,{sensitivityDeg=[]}={}){
   const out=rail?.after?.cue?deg(Math.atan2(rail.after.cue.vy,rail.after.cue.vx)):null;
   const railCue=rail?{timeAfterBall:rail.time-hit.time,speedBefore:rail.speedBefore,speedAfter:rail.speedAfter,out}:null;
   return {power,launch,railCue,hitTime:hit?.time,hitBall:hit?.ids?.find(i=>i!=='cue'),pre:speed(hit?.before,'cue'),
-    postCue:speed(hit?.after,'cue'),windows:comparisons,events,potted:world.potted};
+    postCue:speed(hit?.after,'cue'),windows:comparisons,events,potted:world.potted,
+    physicalEvents:world.events.filter(e=>outcomeKinds.includes(e.kind)).slice(0,20).map(e=>({
+     kind:e.kind,ids:e.ids,time:e.time,pocket:e.pocket,iron:e.iron,railNormal:e.kind==='rail'?[e.nx,e.ny]:undefined,
+     beforeMps:Object.fromEntries(e.ids.map(id=>[id,speed(e.before,id)])),
+     afterMps:Object.fromEntries(e.ids.map(id=>[id,speed(e.after,id)]))
+    }))};
  }
  return {early,earlyUse:'measured pre-contact average, used as an initial speed proxy, not a direct launch measurement',
   observed:Object.fromEntries(Object.entries(inputs).map(([k,{observed,phase}])=>[k,{...observed,phase}])),

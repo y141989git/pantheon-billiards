@@ -27,3 +27,14 @@ test('14:02 holdout improves pre-contact timing but surfaces a wrong event seque
  assert.ok(['changed-event-order','different-cushion'].includes(a.experimental.windows.cueAfterRail.reason));
  assert.ok(!a.experimental.potted.includes('target'));
 });
+test('29:07 match holdout: a faster launch improves early time but does not close the cushion gap',()=>{
+ const fixture=JSON.parse(readFileSync(new URL('./fixtures/match-fast-holdout-06-2907.json',import.meta.url)));
+ const a=compareHoldout(fixture);
+ assert.ok(a.experimental.hitTime>.216&&a.experimental.hitTime<.25);
+ assert.ok(a.baseline.hitTime>.30);
+ assert.ok(Math.abs(a.experimental.windows.launchEarly.fit.speed-7.24)<.35);
+ assert.ok(a.experimental.windows.cueAfterContact.fit.speed>3.25);
+ assert.ok(a.observed.cueAfterRight.speed-a.experimental.windows.cueAfterRight.fit.speed>.5);
+ assert.equal(a.experimental.windows.cueAfterLeft.reason,'phase-not-reached');
+ assert.ok(!a.experimental.potted.includes('target'));
+});
