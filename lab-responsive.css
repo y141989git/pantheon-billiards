@@ -2456,3 +2456,5 @@ body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([
 
 #labPanel #labReplayDock .labInteriorContactLabel{display:block;color:var(--text);font-size:.77em;font-weight:720;line-height:1.28;padding:.15em .42em}
 #labPanel #labReplayDock .labInteriorContactLabel[hidden]{display:none}
+
+#labPanel :is(#labCutGraphic,#labQuietCutGraphic)[data-cut-view="depth"] > :is([id$="CutArrow"],path:first-of-type){visibility:hidden!important}

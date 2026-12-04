@@ -533,6 +533,10 @@ test('099 HTML and offline cache use the same current application entry point',(
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
 });
+test('release catalogue has no empty or malformed entries',async()=>{
+ const {releases}=await import('./history.js');
+ for(const release of releases)assert.ok(release?.version&&release?.title);
+});
 test('099 match playback selector cannot shadow the live table checkbox',()=>{
  const html=readMatchFile(new URL('./index.html',import.meta.url),'utf8');
  const ids=Array.from(html.matchAll(/\bid="([^"]+)"/g),m=>m[1]);
