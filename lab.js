@@ -3,7 +3,7 @@ import {mountReadyCards,planReadyInsertion} from './ready-setups.js?v=202';
 import {createTrainingTray,mountTrainingTray,trayPairAvailable} from './training-tray.js?v=2';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {guidedPocketHeading,relevantPocketPots} from './pocket-aim-assist.js?v=1';
-import {releases} from './history.js?v=203';
+import {releases} from './history.js?v=204';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=186';
 import {STOP_SHOT,stopShotSetup,isStopShotPosition,stopShotEquivalentPower,stopShotProbe,stopShotSpin} from './stop-shot-101.js?v=161';
@@ -650,6 +650,20 @@ const validTableModel=value=>[liverpoolModel,matchTvModel].includes(value)?value
 let tableModel='standard';
 try{tableModel=validTableModel(localStorage.getItem('onbill-table-model'));}catch(_){}
 const tableModelSelect=$('labTableModel');
+const floorCover=$('labFloorCover'),floorKey='onbill-floor-cover-v1';
+const floorChoices=new Set([...floorCover.options].map(option=>option.value));
+function applyFloorCover(value){
+ const floor=floorChoices.has(value)?value:'auto';
+ floorCover.value=floor;
+ $('labPanel').dataset.floorCover=floor;
+ return floor;
+}
+try{applyFloorCover(localStorage.getItem(floorKey));}catch(_){applyFloorCover('auto');}
+floorCover.onchange=()=>{
+ const floor=applyFloorCover(floorCover.value);
+ try{localStorage.setItem(floorKey,floor);}catch(_){}
+ sidebar?.sync();
+};
 function applyModel(){
  const alternate=tableModel===liverpoolModel;
  tableModelSelect.value=tableModel;
@@ -1544,7 +1558,6 @@ function updatePowerCaption(){
  if(caption.textContent!==next)caption.textContent=next;
  if(quietTable){
   strikeControl.style.setProperty('--quiet-charge',(spaceCharge?Number($('labPower').value)/MAX_POWER*100:0)+'%');
-  quietRoot.classList.toggle('labQuietCueVisible',!!(spaceCharge||strokeRun));
  }
 }
 function syncTouchPower(){

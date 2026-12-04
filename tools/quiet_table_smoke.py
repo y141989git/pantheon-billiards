@@ -19,6 +19,10 @@ def check_quiet_table(browser, url):
             expect(toggle).to_be_visible()
             toggle.tap() if touch else toggle.click()
             expect(panel).to_have_class(re.compile("labQuiet"))
+            cue=panel.locator("#lab-stick")
+            expect(cue).to_be_visible()
+            assert panel.evaluate("el=>getComputedStyle(el).backgroundImage.includes('repeating-linear-gradient')")
+            assert panel.evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(32, 38, 42)"
             console=panel.locator("#labQuietConsole")
             tool=panel.locator("#labGameTools")
             expect(console).to_be_hidden()
@@ -31,6 +35,14 @@ def check_quiet_table(browser, url):
                 btn.tap() if touch else btn.click()
                 expect(btn).to_have_attribute("aria-expanded","true")
                 expect(area).to_be_visible()
+                control="#labCutValue" if area==tool else "#labPull"
+                page.wait_for_function("""selector=>{
+                    const e=document.querySelector(selector);
+                    if(!e)return false;
+                    const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+                    return x>0&&x<innerWidth&&y>0&&y<innerHeight
+                         &&e.contains(document.elementFromPoint(x,y));
+                }""",arg=control,timeout=5000)
                 assert actual==board.bounding_box(),(w,h)
                 btn.tap() if touch else btn.click()
                 expect(area).to_be_hidden()
@@ -59,6 +71,15 @@ def check_quiet_table(browser, url):
             expect(panel).not_to_have_class(re.compile("labQuiet"))
             expect(page.locator("body")).to_have_class(re.compile("labImmersive"))
             expect(panel.locator(".labPullShot #labStrike")).to_be_visible()
+            if not touch:
+                page.locator("#labFocusMenuOpen").click()
+                page.locator('[data-focus-action="labClothToggle"]').click()
+                floor=page.locator("#labFloorCover")
+                expect(floor).to_be_visible()
+                floor.select_option("wine")
+                assert panel.evaluate("el=>getComputedStyle(el).backgroundColor")=="rgb(64, 38, 46)"
+                page.reload()
+                expect(panel).to_have_attribute("data-floor-cover","wine")
             assert not errors,errors
         finally:
             page.close()

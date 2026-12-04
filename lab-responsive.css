@@ -1509,10 +1509,12 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) #labTable{
 }
 body.labImmersive #labPanel.labQuiet:not(.labQuietRight) .labGameTools,
 body.labImmersive #labPanel.labQuiet:not(.labQuietBottom) .labGameBottom{visibility:hidden!important;pointer-events:none!important}
-body.labImmersive #labPanel.labQuiet:not([hidden]) .labGameTools{
- position:absolute!important;inset:4px 0 0 auto!important;z-index:31;
- width:min(34%,350px)!important;min-width:min(164px,40%)!important;height:auto!important;
- box-shadow:-8px 0 26px #162c344d!important;overflow:auto!important;border-radius:12px 0 0 12px!important;
+body.labImmersive #labPanel.labQuiet:not([hidden]) #labGameTools,
+body.labImmersive #labPanel.labQuiet.labFitDesk.labOrganizerActive:not(.labLandscape):not([hidden]) #labGameTools{
+ position:absolute!important;inset:4px 0 0 auto!important;z-index:31;margin:0!important;min-height:0!important;
+ width:min(34%,350px)!important;min-width:min(164px,40%)!important;height:auto!important;max-height:100%!important;
+ background:var(--surface-f4faff,#f4faff);box-shadow:-8px 0 26px #162c344d!important;
+ overflow:auto!important;border-radius:12px 0 0 12px!important;
 }
 body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labGameBottom{
  position:absolute!important;inset:auto 10% -16px!important;z-index:30;
@@ -1526,4 +1528,24 @@ body.labImmersive #labPanel.labQuiet .labGameBottom #labDeskToolsScroll:not([hid
 }
 #labPanel.labQuiet:not(.labQuietRight) #labTable :is([data-quiet-guide],[data-aim-overlay],[data-aim-handle],#lab-zone,#lab-path){visibility:hidden!important}
 
-#labPanel.labQuiet:not(.labQuietRight):not(.labQuietCueVisible) #lab-stick{visibility:hidden!important}
+
+
+/* Decorative floor: small CSS texture, no downloaded image or per-frame updates. */
+#labPanel[data-floor-cover=charcoal],#labPanel.labQuiet[data-floor-cover=auto]{
+ --lab-carpet-base:#20262a;--lab-carpet-edge:#101518;
+}
+#labPanel[data-floor-cover=forest]{--lab-carpet-base:#253a32;--lab-carpet-edge:#13231e}
+#labPanel[data-floor-cover=wine]{--lab-carpet-base:#40262e;--lab-carpet-edge:#23151b}
+#labPanel:is([data-floor-cover=charcoal],[data-floor-cover=forest],[data-floor-cover=wine],.labQuiet[data-floor-cover=auto]):not([hidden]){
+ background-color:var(--lab-carpet-base)!important;
+ background-image:
+  radial-gradient(ellipse at 50% 40%,transparent 26%,var(--lab-carpet-edge) 100%),
+  repeating-linear-gradient(123deg,#ffffff06 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(31deg,#00000026 0 1px,transparent 1px 5px)!important;
+}
+@keyframes labQuietRightEnter{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes labQuietBottomEnter{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #labPanel.labQuiet.labQuietRight #labGameTools{animation:labQuietRightEnter .14s ease-out}
+ #labPanel.labQuiet.labQuietBottom .labGameBottom{animation:labQuietBottomEnter .14s ease-out}
+}
