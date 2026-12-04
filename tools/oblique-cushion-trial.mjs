@@ -1,0 +1,47 @@
+import {pathToFileURL} from 'node:url';
+import {makeWorld,step,cushionResponse,ballEnergy} from '../physics-russian.js';
+import {equipmentPhysics} from '../equipment-profiles.js';
+import {fitLinear} from './contact-phase-fit.mjs';
+
+const cases=[
+ // Direction ordering is inward normal component, tangent component in table SI.
+ {id:'karaneev-zaytsev-5455',role:'fit',normal:[-1,0],position:[3.466499,1.04],incoming:[1.453,1.024],after:[-.892,.958],times:[.0495,.2495,.4495]},
+ {id:'grankin-averyanov-4327',role:'holdout',normal:[0,-1],position:[2.18,1.716499],incoming:[1.59,.875],after:[.913,-.427],times:[.083333,.183333,.283333,.383333]},
+ {id:'zverev-volodin-2034-A',role:'holdout',normal:[-1,0],position:[3.466499,1.0],incoming:[1.481,1.370],after:[-1.058,.593],times:[1,2,3,4,5,6].map(n=>n/30)}
+];
+const hypot=a=>Math.hypot(...a);
+const deg=a=>a*180/Math.PI;
+const clip=(x,a,b)=>Math.max(a,Math.min(x,b));
+const angle=(a,b)=>deg(Math.acos(clip((a[0]*b[0]+a[1]*b[1])/hypot(a)/hypot(b),-1,1)));
+function trial(d,coeff={normal:1,tangent:1},roll=1,side=0){
+ const [nx,ny]=d.normal,[tx,ty]=[-ny,nx],[x,y]=d.position,[vx,vy]=d.incoming;
+ const w=makeWorld([{id:'ball',x,y}],equipmentPhysics()),b=w.balls[0];
+ Object.assign(b,{vx,vy,rx:roll*vx,ry:roll*vy,wz:side*hypot([vx,vy])});
+ const e0=ballEnergy(b,w.c),hit=cushionResponse(b,nx,ny,w.c);
+ const vn=(hit.vx*nx+hit.vy*ny)*coeff.normal,vt=(hit.vx*tx+hit.vy*ty)*coeff.tangent;
+ Object.assign(b,hit,{vx:vn*nx+vt*tx,vy:vn*ny+vt*ty});
+ const energy=ballEnergy(b,w.c),s=Math.min(1,Math.sqrt(.98*e0/energy));
+ for(const k of ['vx','vy','rx','ry','wz'])b[k]*=s;
+ const postEnergy=ballEnergy(b,w.c)/e0;
+ w.running=true;
+ const trace=d.times.map(t=>{
+  while(w.running&&w.time+.0005<t)step(w);
+  return [t,b.x,b.y];
+ });
+ if(w.events.length)return null;
+ const fit=fitLinear(trace),theta=fit.direction*Math.PI/180;
+ const vec=[fit.speed*Math.cos(theta),fit.speed*Math.sin(theta)];
+ return {speed:fit.speed,angle:fit.direction,angleError:angle(vec,d.after),
+  vectorError:Math.hypot(vec[0]-d.after[0],vec[1]-d.after[1]),postEnergy};
+}
+export function report(){
+const fitInput=cases[0];
+let best=null;
+for(let a=70;a<=110;a+=2)for(let b=90;b<=140;b+=2){
+ const coeff={normal:a/100,tangent:b/100},r=trial(fitInput,coeff);
+ if(r&&(!best||r.vectorError<best.result.vectorError))best={coeff,result:r};
+}
+return {fit:best,report:cases.map(d=>({id:d.id,role:d.role,observedSpeed:hypot(d.after),
+ observedAngle:deg(Math.atan2(d.after[1],d.after[0])),baseline:trial(d),trial:trial(d,best.coeff)}))};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log(JSON.stringify(report(),null,2));
