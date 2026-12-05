@@ -29,3 +29,10 @@
 .mr-episode-back:hover{text-decoration:underline}
 
 .mr-photo-stamp{width:100%;margin-top:-3px;color:var(--muted);font-size:.8rem}
+
+:root{--bg:#f4f9fa;background:var(--bg)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131c25;--panel:#1e2b37;--text:#e9f1f8;--muted:#a9bdcc;--line:#3e5164;--accent:#8cc9e7;--surface-edf7ff:#253744}
+:root[data-theme=dark] :is(.mr-intro,.mr-catalog-card,.mr-episode-choice,.mr-score li,.mr-coverage li){background:var(--panel)}
+:root[data-theme=dark] :is(.mr-catalog-card:hover,.mr-episode-choice:hover,.mr-episode-choice[aria-current=true],.mr-selector a:not([aria-current=true]),.mr-filters button:not([aria-pressed=true])){background:var(--surface-edf7ff);color:var(--text);border-color:var(--line)}
+:root[data-theme=dark] :is(.mr-eyebrow,.mr-link-label,.mr-source-link,.mr-episode-back){color:var(--accent)}
+:root[data-theme=dark] .mr-stats :is(td,th){border-color:var(--line)}

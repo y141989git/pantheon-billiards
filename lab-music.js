@@ -9,15 +9,19 @@ const tracks = Object.freeze([
 ]);
 const effects = Object.freeze([
   ['cue','Удар кия'],
-  ['ball','Соударение шаров'],
+  ['softBall','Соударение: тихое'],
+  ['hardBall','Соударение: сильное'],
   ['rail','Удар о борт'],
-  ['iron','Луза: под железо'],
+  ['iron','Луза: под железо, сильный'],
+  ['ironSoft','Луза: под железо, тихий'],
   ['pocket','Луза: обычное падение']
 ]);
 const storageKey = 'onbill-lab-audio-v1';
 const personalTrackKey = 'onbill-lab-personal-track-v1';
 const asset = file => new URL('./assets/'+file,import.meta.url).href;
-const applauseFile = 'pocket-snaps-five.mp3';
+const crowdPool={snap:['owner-snaps-full-01.mp3','owner-snaps-full-02.mp3','owner-snaps-full-03.mp3','owner-snaps-full-04.mp3'],clap:['owner-claps-full-01.mp3','owner-claps-full-02.mp3']};
+const crowdFallback={snap:'pocket-snaps-five.mp3',clap:'pocket-applause.mp3'};
+const localCrowd=file=>asset('owner-reactions/'+file);
 const playLabels = {
   paused: ['▶︎','Включить музыку','Включить'],
   loading: ['…','Отменить загрузку музыки','Отменить'],
@@ -28,16 +32,25 @@ const playLabels = {
 export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {}){
   const doc = panel.ownerDocument, win=doc.defaultView;
   const buttons = [...panel.querySelectorAll('[data-lab-music]')];
-  let settings = {track:tracks[0].id,volume:20,applause:false};
+  let settings = {track:tracks[0].id,volume:20,applause:true};
   try{
     const saved=JSON.parse(win.localStorage.getItem(storageKey));
     if(saved && tracks.some(track=>track.id===saved.track))settings.track=saved.track;
     if(saved && Number.isFinite(saved.volume))settings.volume=Math.round(Math.max(0,Math.min(100,saved.volume)));
-    if(saved?.applause===true)settings.applause=true;
+    if(typeof saved?.applause==='boolean')settings.applause=saved.applause;
   }catch(_){}
   let personalTrack=null;
   try{const id=win.localStorage.getItem(personalTrackKey);if(isPersonalTrack(id))personalTrack=id;}catch(_){}
-  let music, musicObjectUrl, applause, applauseTimer=0, state='paused', request=0, opener=null, localEffects=true;
+  let music, musicObjectUrl, applause, applauseTimer=0, crowdQueue=[], state='paused', request=0, opener=null, localEffects=true;
+  const crowdClips={snap:[],clap:[]},crowdNext={snap:0,clap:0},previewNext={snap:0,clap:0};
+  // This optional private manifest is never needed by a public/default build.
+  // Read once. Without it, automatic reactions use local built-in defaults.
+  if(['127.0.0.1','localhost','[::1]'].includes(win.location.hostname))void win.fetch(localCrowd('index-full.json'),{cache:'no-cache'}).then(response=>response.ok?response.json():null).then(manifest=>{
+    if(!manifest)return;
+    for(const kind of Object.keys(crowdClips))if(Array.isArray(manifest[kind])){
+      crowdClips[kind]=[...new Set(manifest[kind].filter(name=>crowdPool[kind].includes(name)))];
+    }
+  }).catch(()=>{});
   let personalTracks=[], bankBusy=false, bankLoaded=false, personalSelectionEdited=false;
   let indexedDb=null;try{indexedDb=win.indexedDB;}catch(_){}
   const bank=createPersonalMusicBank(indexedDb);
@@ -76,12 +89,13 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
         <h3 id="labSoundEffectsTitle">Звуки стола</h3>
         <div class="labSoundOptions">
           <label for="labSoundEffectsEnabled"><input type="checkbox" id="labSoundEffectsEnabled"> Эффекты игры</label>
-          <label for="labSoundApplause"><input type="checkbox" id="labSoundApplause" aria-describedby="labSoundApplauseHelp"> Щелчки пальцами после забития</label>
+          <label for="labSoundApplause"><input type="checkbox" id="labSoundApplause" aria-describedby="labSoundApplauseHelp"> Реакции зрителей после забития</label>
         </div>
-        <p id="labSoundApplauseHelp" class="labSoundHint">Для щелчков после забития должны быть включены эффекты игры.</p>
+        <p id="labSoundApplauseHelp" class="labSoundHint">Серия щелчков за каждый забитый шар, аплодисменты вместо неё за сложный удар. Реакции работают, только когда включены эффекты игры.</p>
         <div class="labSoundPreviews" aria-label="Прослушать эффекты">
           ${effects.map(([id,text])=>`<button type="button" data-lab-sound-preview="${id}" aria-label="Прослушать: ${text}" title="Прослушать: ${text}"><span aria-hidden="true">▶︎</span> ${text}</button>`).join('')}
           <button type="button" id="labSoundSnapPreview" aria-label="Прослушать щелчки пальцами"><span aria-hidden="true">▶︎</span> Щелчки пальцами</button>
+          <button type="button" id="labSoundClapPreview" aria-label="Прослушать аплодисменты"><span aria-hidden="true">▶︎</span> Аплодисменты</button>
         </div>
       </section>
       <div class="labSoundExtras" hidden></div>
@@ -136,7 +150,8 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     music?.pause();
     render('error','Не удалось включить музыку. Попробуйте ещё раз.');
   }
-  function stopApplause(){
+  function stopApplause(clearQueue=true){
+    if(clearQueue)crowdQueue=[];
     win.clearTimeout(applauseTimer);applauseTimer=0;
     if(!applause)return;
     applause.pause();
@@ -271,27 +286,58 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
       },()=>failed(current));
     }catch(_){failed(current);}
   }
-  function applaud(preview=false,delay=0){
-    if(panel.hidden||(!preview&&(!settings.applause||(getEffects?!getEffects():!localEffects))))return false;
-    if(!preview&&(applauseTimer||applause&&!applause.paused&&!applause.ended))return false;
-    stopApplause();
-    if(delay>0){
-      applauseTimer=win.setTimeout(()=>{applauseTimer=0;applaud(preview);},delay);
-      return true;
+  function canPlayReaction(kind,preview){
+    return Object.hasOwn(crowdFallback,kind)&&!panel.hidden&&(preview||settings.applause&&(getEffects?getEffects():localEffects));
+  }
+  function advanceCrowd(gap=0){
+    // A clip whose play() promise is pending still owns the player.
+    if(applauseTimer||applause)return;
+    while(crowdQueue.length){
+      const {kind,preview,readyAt}=crowdQueue.shift();
+      if(!canPlayReaction(kind,preview))continue;
+      const delay=Math.max(gap,readyAt-win.performance.now());
+      if(delay>0){
+        applauseTimer=win.setTimeout(()=>{
+          applauseTimer=0;
+          if(canPlayReaction(kind,preview))playCrowdClip(kind,preview);
+          else advanceCrowd();
+        },delay);
+      }else playCrowdClip(kind,preview);
+      return;
     }
+  }
+  function applaud(preview=false,delay=0,kind='snap'){
+    if(!canPlayReaction(kind,preview))return false;
+    crowdQueue.push({kind,preview,readyAt:win.performance.now()+Math.max(0,delay)});
+    advanceCrowd();
+    return true;
+  }
+  function queueReaction(kind,delay=0){
+    return applaud(false,delay,kind);
+  }
+  function playCrowdClip(kind,preview,forceFallback=false){
     const audio=doc.createElement('audio');
+    const order=preview?previewNext:crowdNext,files=crowdClips[kind];
+    const chosen=forceFallback||!files.length?null:files[order[kind]++%files.length];
     audio.hidden=true;
     audio.dataset.labApplause='';
+    audio.dataset.crowdReaction=kind;
     audio.preload='none';
-    audio.volume=.37;
-    audio.src=asset(applauseFile);
+    audio.volume=chosen ? .47 : .37;
+    audio.src=chosen?localCrowd(chosen):asset(crowdFallback[kind]);
     applause=audio;
     panel.append(audio);
-    const clean=()=>{if(applause===audio)stopApplause();};
-    audio.addEventListener('ended',clean,{once:true});
-    audio.addEventListener('error',clean,{once:true});
+    const clean=(next=true)=>{if(applause!==audio)return;stopApplause(false);if(next)advanceCrowd(50);};
+    audio.addEventListener('ended',()=>clean(),{once:true});
+    audio.addEventListener('error',()=>{
+      if(applause!==audio)return;
+      if(chosen){
+        crowdClips[kind]=files.filter(file=>file!==chosen);
+        clean(false);playCrowdClip(kind,preview,true);
+      }else clean();
+    },{once:true});
     try{
-      Promise.resolve(audio.play()).catch(clean);
+      Promise.resolve(audio.play()).catch(()=>{if(!audio.error)clean();});
       return true;
     }catch(_){clean();return false;}
   }
@@ -376,6 +422,7 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
     syncOptions();
   });
   dialog.querySelector('#labSoundSnapPreview').addEventListener('click',()=>applaud(true));
+  dialog.querySelector('#labSoundClapPreview').addEventListener('click',()=>applaud(true,0,'clap'));
   applauseToggle.addEventListener('change',()=>{
     settings.applause=applauseToggle.checked;
     if(!settings.applause)stopApplause();
@@ -399,5 +446,5 @@ export function mountLabMusic(panel,{getEffects,setEffects,onPreview,extras} = {
   render('paused');
   appendExtras(extras);
   drawPersonal();personalNotice('Проверяю локальное хранилище…');void loadPersonal();
-  return {applaud,cancelApplause:stopApplause,close,open,appendExtras};
+  return {applaud,queueReaction,cancelApplause:stopApplause,close,open,appendExtras};
 }

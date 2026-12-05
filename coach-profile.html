@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4faff">
+  <meta name="description" content="Что умеет ИИ-тренер OnBill, на каких примерах учится и какие игровые позиции можно проверить в симуляторе.">
+  <title>ИИ-тренер · OnBill</title>
+  <link rel="stylesheet" href="./academy.css?v=271">
+  <link rel="stylesheet" href="./theme-palettes.css?v=gold-controls">
+  <link rel="stylesheet" href="./site-header.css?v=277">
+  <link rel="stylesheet" href="./site-nav.css?v=288">
+  <link rel="stylesheet" href="./site-search.css?v=271">
+  <link rel="stylesheet" href="./coach-profile.css?v=1">
+  <script type="module" src="./site-nav.js?v=288"></script>
+  <script type="module" src="./coach-profile.js?v=292"></script>
+</head>
+<body>
+  <a class="skip" href="#coach-main">К профилю тренера</a>
+  <header class="siteHeader onbSiteHeader">
+    <div class="brandRow"><div data-site-nav></div><a class="siteBrand" href="./"><img src="onbill-logo.svg?v=120" alt="OnBill" width="103" height="32"><span class="siteTagline">ИИ-симулятор бильярда</span></a></div>
+    <div class="onbSimulatorButtons onbUnifiedSimulators"><a href="./#lab">Симулятор</a></div>
+    <span data-site-search-slot></span>
+  </header>
+  <main id="coach-main">
+    <section class="coach-intro" aria-labelledby="coach-title">
+      <p class="eyebrow"><span aria-hidden="true"></span>Русский бильярд · профиль</p>
+      <h1 id="coach-title">ИИ-тренер OnBill</h1>
+      <p>Подбирает варианты удара, а не переучивает физику стола. Совет можно проверить самому: открыть расстановку, выполнить удар и оценить результат.</p>
+      <nav class="coach-jumps" aria-label="Разделы профиля"><a href="#coach-rules">Что умеет</a><a href="#coach-learning">Чему учится</a><a href="#coach-video">Разбор видео</a></nav>
+    </section>
+    <section id="coach-rules" aria-labelledby="coach-rules-title">
+      <div class="lesson-heading"><h2 id="coach-rules-title">Что умеет</h2><p>Карточки объясняют, когда совет уместен. Числа обозначают силу по шкале симулятора, а не скорость в м/с.</p></div>
+      <div id="coach-rules-list" class="coach-grid"></div>
+      <p id="coach-rules-status" class="coach-muted" role="status"></p>
+    </section>
+    <section id="coach-learning" aria-labelledby="coach-learning-title">
+      <div class="lesson-heading"><h2 id="coach-learning-title">Чему учится</h2><p>Два источника не смешиваются: игровые заметки дают объяснения и примеры, а оценки проверенных вариантов помогают расставлять приоритеты при следующем подборе.</p></div>
+      <dl class="coach-metrics">
+        <div><dt>Игровые заметки</dt><dd id="coach-notes-count">—</dd></div>
+        <div><dt>Понравились</dt><dd id="coach-good-count">—</dd></div>
+        <div><dt>Не подошли</dt><dd id="coach-bad-count">—</dd></div>
+        <div><dt>Свои варианты</dt><dd id="coach-own-count">—</dd></div>
+      </dl>
+      <p class="coach-muted" id="coach-feedback-status">Оценки доступны только в том браузере, где их оставили. Заметки загружаются отдельно.</p>
+      <div class="coach-card coach-recent" id="coach-recent" hidden><h3>Последние оценки</h3><ul id="coach-feedback-list"></ul></div>
+      <p><a href="./academy.html#yura-comments">Открыть «Мои комментарии»</a></p>
+    </section>
+    <section id="coach-video" aria-labelledby="coach-video-title">
+      <div class="lesson-heading"><h2 id="coach-video-title">Разбор видео</h2><p>Фиксируем позицию и наблюдаемый результат по кадрам. Комментарий к удару учитываем отдельно, когда сверены фраза, таймкод и сама позиция.</p></div>
+      <div class="coach-card coach-video-card"><h3>Legend Cup «Корона» 2020</h3><p id="coach-video-status">Проверенные отметки видны, когда доступна локальная карточка матча.</p><ul id="coach-video-list" hidden></ul><p class="coach-muted">Наблюдения по видео не равны статистике всего матча. Аудио не меняет подбор автоматически; нужны проверенные примеры.</p><a href="./match-reviews.html#corona-2020">Перейти к разбору матча</a></div>
+    </section>
+  </main>
+  <footer><span>OnBill · ИИ-тренер</span><a href="./academy.html">Онлайн-академия</a></footer>
+</body>
+</html>

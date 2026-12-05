@@ -176,7 +176,7 @@ function mountSlowCushion(card){
  const readings=Object.fromEntries([...stage.querySelectorAll('[data-rail-impact-value]')].map(node=>[node.dataset.railImpactValue,node]));
  let contact=null,frame=0;
  function stop(){
-  cancelAnimationFrame(frame);frame=0;stage.hidden=true;btn.setAttribute('aria-expanded','false');
+  cancelAnimationFrame(frame);frame=0;stage.removeAttribute('data-playing');
  }
  function contactFrame(c,t){
   const [nx,ny]=INWARD[c.rail],tx=ny,ty=-nx;
@@ -200,32 +200,36 @@ function mountSlowCushion(card){
   const next=approach?'Подход':leave?'Отскок':'Касание';
   if(phase.textContent!==next)phase.textContent=next;
  }
- btn.addEventListener('click',()=>{
+ function play(){
   if(!contact)return;
-  stop();stage.hidden=false;btn.setAttribute('aria-expanded','true');
+  stop();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){contactFrame(contact,.51);return;}
+  stage.setAttribute('data-playing','');
+  contactFrame(contact,0);
   const start=performance.now();
   function tick(now){
    const t=Math.min(1,(now-start)/1450);
    contactFrame(contact,t);
    // Finish on the contact freeze frame so the indentation remains inspectable.
    if(t<1)frame=requestAnimationFrame(tick);
-   else{frame=0;contactFrame(contact,.51);}
+   else{stop();contactFrame(contact,.51);}
   }
   frame=requestAnimationFrame(tick);
- });
+ }
+ btn.addEventListener('click',play);
  return {set(c){
-  stop();contact=c;
+  stop();contact=c;stage.hidden=!c;
   value.textContent=c?.compressionMm==null?'нет данных':dec(c.compressionMm,2)+' мм'+(c.compressionMm===0?' · жёсткая модель':'');
   if(!c)return;
-  hint.textContent=c.compressionMm>0?'Прогиб показан увеличенным. Длительность касания условная.':'Прогиб на схеме условный: жёсткая модель его не рассчитывает.';
+  hint.textContent=c.compressionMm>0?'Прогиб увеличен для наглядности. Длительность касания движок не моделирует.':'Прогиб показан условно: жёсткая модель его не рассчитывает.';
   readings.entry.textContent=dec(c.before.normalSpeed,2)+' → '+dec(c.after.normalSpeed,2)+' м/с';
   readings.ratio.textContent=Number.isFinite(c.returnRatio)?dec(100*c.returnRatio,0)+'%':'—';
   readings.energy.textContent=Number.isFinite(c.normalEnergy)?dec(c.normalEnergy,3)+' Дж':'—';
   readings.impulse.textContent=Number.isFinite(c.normalImpulse)?dec(c.normalImpulse,3)+' Н·с':'—';
   readings.approach.textContent=c.approach?formatTableDistance(c.approach.metres)+' ('+dec(c.approach.diameters,1)+' шаров)':'—';
   readings.approach.parentElement.title=c.approach?.from==='contact'?'Перпендикулярный зазор от предыдущего касания до резины.':'Перпендикулярный зазор от начального положения шара до резины.';
- },stop};
+  play();
+ }};
 }
 export function mountTrainingRailReview(svg,position){
  const layer=mark('g',{'data-training-rail-marks':'','aria-label':'Фактические касания бортов'});
@@ -240,6 +244,31 @@ export function mountTrainingRailReview(svg,position){
  card.innerHTML=`<div class="labTrainingRailReviewHead" data-popup-grip title="Перетащите окно за заголовок"><h3 id="labTrainingRailReviewTitle"></h3><button type="button" data-rail-close aria-label="Закрыть касание">×</button></div>
  <p data-rail-ball aria-live="polite"></p>
  <div data-rail-nav hidden><button type="button" data-rail-prev aria-label="Предыдущее касание в точке">‹</button><span></span><button type="button" data-rail-next aria-label="Следующее касание в точке">›</button></div>
+ <div class="labRailReviewColumns">
+ <section class="labRailReviewSlow" aria-label="Замедленный повтор касания">
+ <div class="labRailCompression">
+  <span>Промятие в модели: <strong data-rail-compression></strong></span>
+  <button type="button" data-rail-contact-slow aria-controls="labRailContactStage">↻ Повторить Slow Mo</button>
+ </div>
+ <div id="labRailContactStage" class="labRailContactStage" data-rail-contact-stage hidden>
+  <svg viewBox="0 0 260 125" role="img" aria-label="Замедленная схема контакта шара с бортом">
+   <path data-rail-contact-reference d="M10 45H250"></path>
+   <path data-rail-contact-face></path><circle data-rail-contact-ball r="16"></circle>
+  </svg>
+  <strong data-rail-contact-phase></strong>
+  <small data-rail-deformation-hint></small>
+  <dl class="labRailImpactReadings">
+   <div><dt>Скорость поперёк борта</dt><dd data-rail-impact-value="entry"></dd></div>
+   <div><dt>Сохранилось после отскока</dt><dd data-rail-impact-value="ratio"></dd></div>
+   <div title="Энергия движения шара в сторону борта до контакта."><dt>Энергия к борту</dt><dd data-rail-impact-value="energy"></dd></div>
+   <div title="Насколько изменилось движение шара поперёк борта с учётом массы шара."><dt>Импульс от борта</dt><dd data-rail-impact-value="impulse"></dd></div>
+   <div><dt>Зазор до борта до подхода</dt><dd data-rail-impact-value="approach"></dd></div>
+  </dl>
+  <small>Процент сравнивает только скорость поперёк борта до и после отскока, не общую скорость шара.</small>
+  <small>Силу в ньютонах или кгс без длительности контакта не определить.</small>
+ </div>
+ </section>
+ <section class="labRailReviewData" aria-label="Замеры касания">
  <table><thead><tr><th scope="col">Параметр</th><th scope="col">Вход</th><th scope="col">Выход</th></tr></thead><tbody></tbody></table>
  <figure class="labRailDiagram" aria-label="Углы входа и выхода относительно перпендикуляра">
   <div class="labRailDiagramAngle" data-rail-diagram-direction="in">
@@ -253,29 +282,11 @@ export function mountTrainingRailReview(svg,position){
    <span>Угол выхода</span><strong data-rail-diagram-value="out"></strong><small data-rail-angle-direction="out"></small>
   </div>
  </figure>
- <div class="labRailCompression">
-  <span>Промятие в модели: <strong data-rail-compression></strong></span>
-  <button type="button" data-rail-contact-slow aria-controls="labRailContactStage" aria-expanded="false">▶ Slow Mo борта</button>
- </div>
- <div id="labRailContactStage" class="labRailContactStage" data-rail-contact-stage hidden>
-  <svg viewBox="0 0 260 125" role="img" aria-label="Замедленная схема контакта шара с бортом">
-   <path data-rail-contact-reference d="M10 45H250"></path>
-   <path data-rail-contact-face></path><circle data-rail-contact-ball r="16"></circle>
-  </svg>
-  <strong data-rail-contact-phase></strong>
-  <small data-rail-deformation-hint></small>
-  <dl class="labRailImpactReadings">
-   <div><dt>Скорость по нормали</dt><dd data-rail-impact-value="entry"></dd></div>
-   <div title="Какая доля скорости сохранилась перпендикулярно борту. Это не процент прогиба."><dt>Отдача борта</dt><dd data-rail-impact-value="ratio"></dd></div>
-   <div title="Энергия движения шара в сторону борта до контакта."><dt>Энергия к борту</dt><dd data-rail-impact-value="energy"></dd></div>
-   <div title="Насколько изменилось движение шара поперёк борта с учётом массы шара."><dt>Импульс от борта</dt><dd data-rail-impact-value="impulse"></dd></div>
-   <div><dt>Зазор до борта до подхода</dt><dd data-rail-impact-value="approach"></dd></div>
-  </dl>
-  <small>Силу в ньютонах или кгс без длительности контакта не определить.</small>
- </div>
  <label class="railAngleToggle"><input type="checkbox" data-rail-angle-toggle> Показать углы входа и выхода на столе</label>
  <details class="labRailSpinDetails"><summary>Подробнее о вращении</summary><p></p></details>
- <small>Углы от перпендикуляра к борту. Направление в строке угла — движение вдоль борта на экране. Цвет стрелки показывает изменение скорости или вращения. Об/с в момент касания, не число накопленных оборотов. Боковое вращение: вид сверху.</small>`;
+ <small>Углы от перпендикуляра к борту. Направление в строке угла — движение вдоль борта на экране. Цвет стрелки показывает изменение скорости или вращения. Об/с в момент касания, не число накопленных оборотов. Боковое вращение: вид сверху.</small>
+ </section>
+ </div>`;
  svg.after(card);
  const slowCushion=mountSlowCushion(card);
  const closeButton=card.querySelector('[data-rail-close]'),prev=card.querySelector('[data-rail-prev]'),next=card.querySelector('[data-rail-next]');
@@ -360,6 +371,25 @@ export function mountTrainingRailReview(svg,position){
   badge.setAttribute('role','img');badge.setAttribute('aria-label',description);
   badge.textContent=arrow;host.append(' ',badge);
  }
+ function keepCardInView(){
+  if(!active||card.hidden||card.hasAttribute('data-popup-moved'))return;
+  const board=svg.parentElement,viewport=window.visualViewport;
+  const panel=svg.closest('#labPanel');
+  const rotated=panel&&getComputedStyle(panel).getPropertyValue('--lab-rotated').trim()==='1';
+  const bounds=board.getBoundingClientRect();
+  const top=viewport?.offsetTop??0,end=top+(viewport?.height??window.innerHeight);
+  const clippedTop=rotated?0:Math.min(bounds.height,Math.max(0,top-bounds.top));
+  const clippedBottom=rotated?0:Math.min(bounds.height,Math.max(0,bounds.bottom-end));
+  // These offsets reserve only the clipped portion of the board. The
+  // popup then scrolls rather than falling off the window or the table.
+  const scale=board.clientHeight/Math.max(1,bounds.height);
+  card.style.setProperty('--rail-visible-start',Math.round(clippedTop*scale)+'px');
+  card.style.setProperty('--rail-visible-end',Math.round(clippedBottom*scale)+'px');
+ }
+ window.addEventListener('scroll',e=>{if(e.target!==card)keepCardInView();},{capture:true,passive:true});
+ window.addEventListener('resize',keepCardInView);
+ window.visualViewport?.addEventListener('resize',keepCardInView);
+ window.visualViewport?.addEventListener('scroll',keepCardInView);
  function render(group,index,focus=false){
   if(!visible||!group)return;
   const contact=group.contacts[index];
@@ -395,7 +425,7 @@ export function mountTrainingRailReview(svg,position){
    const direction=card.querySelector('[data-rail-angle-direction="'+kind+'"]');
    direction.hidden=!state.direction;direction.textContent=state.direction?state.direction+' вдоль борта':'';
   }
-  card.hidden=false;updateAngle();
+  card.hidden=false;keepCardInView();card.scrollTop=0;updateAngle();
   if(focus)closeButton.focus({preventScroll:true});
  }
  function setEnabled(enabled){

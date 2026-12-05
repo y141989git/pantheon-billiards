@@ -1,4 +1,4 @@
-import {prepareSearch,searchSite,searchExcerpt,deepLink,spotlight,staticSearchEntries} from './site-search-index.js?v=252';
+import {prepareSearch,searchSite,searchExcerpt,deepLink,spotlight,staticSearchEntries} from './site-search-index.js?v=280';
 const files=['index.html','academy.html','french-jaw-exercise.html','engine-compare.html'];
 const here=location.pathname.split('/').at(-1)||'index.html';
 const safeId=value=>typeof value==='string'&&/^[a-zA-Z0-9._-]{1,140}$/.test(value);

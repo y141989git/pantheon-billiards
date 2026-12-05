@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4faff">
   <meta name="description" content="Онлайн-академия OnBill: разберите клапштос и попробуйте урок в симуляторе русского бильярда.">
   <title>Онлайн-академия · OnBill</title>
-  <link rel="stylesheet" href="./academy.css?v=255">
+  <link rel="stylesheet" href="./academy.css?v=271">
   <link rel="stylesheet" href="./academy-menu.css?v=255">
   <script type="module" src="./academy-menu.js?v=1"></script>
-  <script type="module" src="./academy.js?v=255-cue"></script>
-<link rel="stylesheet" href="./site-header.css?v=255"><link rel="stylesheet" href="./site-nav.css?v=light-menu"><script type="module" src="./site-nav.js?v=265"></script><link rel="stylesheet" href="./academy-comments.css?v=positions"><script type="module" src="./academy-comments.js?v=positions"></script>
+  <script type="module" src="./academy.js?v=291"></script>
+<link rel="stylesheet" href="./theme-palettes.css?v=gold-controls"><link rel="stylesheet" href="./site-header.css?v=277"><link rel="stylesheet" href="./site-nav.css?v=288"><script type="module" src="./site-nav.js?v=288"></script><link rel="stylesheet" href="./academy-comments.css?v=290"><script type="module" src="./academy-comments.js?v=290"></script>
 <style>
 #academy-simulator[hidden],#academy-simulator [hidden]{display:none!important}
 #academy-simulator{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#142429;color:#fbfbef}
@@ -20,14 +20,11 @@
  border-radius:8px;background:#213a33;color:#fff;padding:.45rem .75rem;min-height:44px;font:inherit;cursor:pointer}
 html:has(#academy-simulator:not([hidden])){overflow:hidden}
 </style>
-<link rel="stylesheet" href="./site-search.css?v=253"><link rel="stylesheet" href="./academy-words.css?v=252"><link rel="stylesheet" href="./academy-preview.css?v=254"></head>
+<link rel="stylesheet" href="./site-search.css?v=271"><link rel="stylesheet" href="./academy-words.css?v=252"><link rel="stylesheet" href="./academy-preview.css?v=287"></head>
 <body>
   <a class="skip" href="#lesson">К уроку</a>
-  <header class="siteHeader onbSiteHeader"><div class="brandRow"><div data-site-nav></div><span class="siteBrand"><img src="onbill-logo.svg?v=120" alt="OnBill" width="103" height="32"><span class="siteTagline">ИИ-симулятор бильярда</span></span><span class="headerVersion" aria-label="Версия 0.266">0.266</span></div>
- <div class="onbSimulatorButtons" aria-label="Выбор симулятора">
-  <a id="onbRussian" href="./#lab"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#eab746" stroke="#ffe997"/><ellipse cx="11" cy="9" rx="4" ry="3" fill="#fff3b3"/><circle cx="19" cy="11" r="1.5" fill="#b3332e"/><circle cx="12" cy="21" r="1.5" fill="#b3332e"/></svg>Симулятор русского</a>
-  <a id="onbPool" href="./#pool"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff8e6" stroke="#b7c8d8"/><path d="M4 10Q16 7 28 10L28 22Q16 25 4 22Z" fill="#2c5bd2"/><circle cx="16" cy="16" r="5.6" fill="#fff8e6"/><text x="16" y="19" text-anchor="middle" fill="#102139" style="font:700 8px system-ui">10</text></svg>Симулятор пула</a>
- </div><span data-site-search-slot></span>
+  <header class="siteHeader onbSiteHeader"><div class="brandRow"><div data-site-nav></div><span class="siteBrand"><img src="onbill-logo.svg?v=120" alt="OnBill" width="103" height="32"><span class="siteTagline">ИИ-симулятор бильярда</span></span><span class="headerVersion" aria-label="Версия 0.287">0.289</span></div>
+ <div class="onbSimulatorButtons onbUnifiedSimulators"><a id="onbSimulator" href="./#simulator"><span class="onbSimulatorCueIcons"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.8" fill="#edb450" stroke="#ffe8a5"/><ellipse cx="11" cy="9" rx="4" ry="3" fill="#fff3ba"/><circle cx="19" cy="10" r="1.6" fill="#a63731"/><circle cx="12" cy="20" r="1.6" fill="#a63731"/><circle cx="22" cy="21" r="1.4" fill="#a63731"/></svg><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.8" fill="#f3f5ef" stroke="#d4e5e9"/><ellipse cx="11" cy="9" rx="4" ry="3" fill="#fff"/><circle cx="19" cy="10" r="1.6" fill="#a92b36"/><circle cx="11" cy="19" r="1.6" fill="#a92b36"/><circle cx="22" cy="21" r="1.5" fill="#a92b36"/></svg></span>Симулятор</a></div><span data-site-search-slot></span>
 </header>
   <main>
     <section class="intro" aria-labelledby="academy-title">
@@ -137,9 +134,44 @@ html:has(#academy-simulator:not([hidden])){overflow:hidden}
         <a href="./#manual"><strong>Инструкция по симулятору</strong><span>Режимы, прицел, точка удара и клавиши →</span></a>
         <a href="./#theory"><strong>Теория удара</strong><span>Материалы о движении шаров →</span></a>
         <a href="#lesson"><strong>Клапштос</strong><span>Теория, показ выполнения и готовые позиции →</span></a>
+        <a href="#pocket-entry"><strong>Углы входа в лузу</strong><span>Створ, скорость и дальняя губка →</span></a>
         <a href="./french-jaw-exercise.html"><strong>Француз: винт и губка</strong><span>Теория, интерактивный повтор и та же расстановка в симуляторе →</span></a>
         <a href="#close-ball-rule"><strong>Близкие шары</strong><span>Чем пропих отличается от двойного удара →</span></a>
         <a href="./#calibration-guide"><strong>Калибровка</strong><span>Как сравнить симулятор со своим столом →</span></a>
+      </div>
+    </section>
+    <section class="academy-resources" id="pocket-entry" aria-labelledby="pocket-entry-title">
+      <p class="eyebrow">Теория · физика лузы</p>
+      <h2 id="pocket-entry-title">Углы входа в лузу и ширина створа</h2>
+      <p>Створ лузы — проём между концами её губок. Скорость входа смотрим у створа, а не в момент удара кием. В карте OnBill угол отсчитывается от оси лузы: 0° — прямо по оси; чем больше угол по модулю, тем более косой вход. Знак показывает сторону подхода.</p>
+      <h3 id="pocket-entry-table-profiles">Створы на разных профилях OnBill</h3>
+      <ul class="academy-rule-list">
+        <li><strong>Строгий</strong><span>Угловая 71 мм, средняя 81 мм.</span></li>
+        <li><strong>Нормальный</strong><span>Угловая 72 мм, средняя 82 мм.</span></li>
+        <li><strong>Ведро</strong><span>Угловая 79 мм, средняя 90 мм; губки дополнительно скруглены в модели.</span></li>
+      </ul>
+      <p>Это пресеты симулятора, не замеры конкретных столов. Для сравнения смените профиль и повторите расчёт при тех же смещении и вращении.</p>
+      <h3 id="pocket-entry-probability">Острый чужой: когда дальняя губка удерживает шар?</h3>
+      <p>Смотреть только на угол недостаточно: важны смещение от центра створа, скорость при подходе и вращение самого входящего шара. На остром чужом отдельно проверяем наблюдение Юры: тихий шар отбрасывает губка, а более сильный иногда проходит после контакта с дальней губкой. Не переносите это наблюдение на каждый косой удар.</p>
+      <h3>Как часто принимает модель при небольшом разбросе</h3>
+      <p>Угловая луза, шар 67 мм без бокового вращения. В каждой ячейке 25 расчётных заходов: пять смещений до ±5 мм от центра створа и пять углов до ±2° от указанного. Скорость задана за 12 см до створа, это не сила по шкале.</p>
+      <div style="overflow:auto">
+        <table aria-label="Доля забитых заходов в модели OnBill">
+          <thead><tr><th scope="col">Профиль</th><th scope="col">Скорость, м/с</th><th scope="col">0°</th><th scope="col">20°</th><th scope="col">35°</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Строгий</th><td>0,5</td><td>76%</td><td>60%</td><td>0%</td></tr>
+            <tr><th scope="row">Строгий</th><td>2,0</td><td>100%</td><td>76%</td><td>12%</td></tr>
+            <tr><th scope="row">Нормальный</th><td>0,5</td><td>100%</td><td>60%</td><td>12%</td></tr>
+            <tr><th scope="row">Нормальный</th><td>2,0</td><td>100%</td><td>76%</td><td>20%</td></tr>
+            <tr><th scope="row">Ведро</th><td>0,5</td><td>100%</td><td>100%</td><td>48%</td></tr>
+            <tr><th scope="row">Ведро</th><td>2,0</td><td>100%</td><td>100%</td><td>68%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Это доли в расчётной сетке, не статистика матчей.</strong> Например, 12% означает, что при этих допущениях вошли 3 из 25 вариантов. Даже 100% здесь не гарантируют забитие на реальном столе. Для оценки реальной вероятности нужны серии повторных ударов.</p>
+      <div class="source-grid">
+        <a href="./#find/lab/control/labPocketProfile"><strong>Настроить створ лузы</strong><span>Ширина угловых и средних луз →</span></a>
+        <a href="./#find/lab/control/labPocketLabRun"><strong>Проверить карту входа</strong><span>Выберите лузу, смещение и вращение →</span></a>
       </div>
     </section>
     <section class="academy-resources" id="official-rules" aria-labelledby="academy-rules-title">
@@ -229,6 +261,16 @@ html:has(#academy-simulator:not([hidden])){overflow:hidden}
   <section id="academy-simulator" role="dialog" aria-modal="true" aria-label="Симулятор OnBill" hidden>
     <button type="button" data-academy-exit-loading>Назад в академию</button>
     <iframe allow="fullscreen 'none'" title="Упражнение в симуляторе OnBill"></iframe>
+    <aside id="academy-exercise-note" data-popup-window aria-label="Комментарий к позиции" hidden>
+      <header data-popup-grip tabindex="0" aria-label="Свернуть или раскрыть комментарий" title="Перетащите окно или дважды щёлкните, чтобы свернуть">
+        <h2 data-academy-note-title></h2>
+        <button type="button" data-academy-note-close aria-label="Закрыть комментарий">×</button>
+      </header>
+      <div class="academyExerciseNoteBody">
+        <p data-academy-note-body></p><small data-academy-note-source></small>
+        <button type="button" data-academy-note-return>Вернуться</button>
+      </div>
+    </aside>
   </section>
 </body>
 </html>

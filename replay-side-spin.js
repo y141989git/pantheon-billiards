@@ -1,3 +1,4 @@
+import {defaultReplayMarkStyle,makeReplayMark,paintReplayMark,REPLAY_MARK_SLOTS,replayBallMarks} from './replay-ball-marks.js?v=285';
 import {projectSideMarker} from './side-projection.js?v=distance-units';
 
 const TAU=2*Math.PI,MIN_SPEED=.02,MIN_SPIN=.075;
@@ -135,11 +136,6 @@ export function sideReplayScene(world,view,mode='auto'){
 
 const kinds={none:'Без заметного вращения',stationary:'Вращение на месте',mixed:'Смешанное вращение',
  diagonal:'Диагональное вращение',side:'Боковой винт',forward:'Накат',back:'Оттяжка',unknown:'Нет данных о вращении'};
-const markers=[
- {axis:[1,0,0],color:'#a63230',r:3.8},{axis:[0,1,0],color:'#236fa7',r:3.2},{axis:[0,0,1],color:'#f9fff9',r:4.5},
- {axis:[-1,0,0],color:'#ff944a',r:3.8},{axis:[0,-1,0],color:'#397e50',r:3.2},{axis:[0,0,-1],color:'#4a3c8b',r:4.5},
- {axis:[.57735,.57735,.57735],color:'#522725',r:2.4},{axis:[-.57735,-.57735,-.57735],color:'#286277',r:2.4}
-];
 const num=(n,d=1)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
 function signed(n,positive,negative){
  if(!Number.isFinite(n))return '—';
@@ -149,7 +145,7 @@ function signed(n,positive,negative){
 const write=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
 const attr=(node,key,value)=>{if(node.getAttribute(key)!==String(value))node.setAttribute(key,value);};
 
-export function mountReplaySideSpin(name){
+export function mountReplaySideSpin(name,colors){
  const box=document.createElement('figure');
  box.id='labReplaySideLens';box.className='labReplaySideLens';box.hidden=true;
  box.setAttribute('aria-labelledby','labReplaySideTitle');
@@ -160,12 +156,12 @@ export function mountReplaySideSpin(name){
  <svg viewBox="0 0 228 99" role="img" aria-label="Биток, прицельный шар и линия сукна в боковой проекции">
  <defs>
  <radialGradient id="labSideReplayBallGradient" cx=".35" cy=".29" r=".72"><stop stop-color="#fffcef"/><stop offset=".62" stop-color="#efd6a1"/><stop offset="1" stop-color="#a78250"/></radialGradient>
- <radialGradient id="labSideReplayTargetGradient" cx=".35" cy=".29" r=".72"><stop stop-color="#ffffff"/><stop offset=".66" stop-color="#dde7e0"/><stop offset="1" stop-color="#7c958b"/></radialGradient>
+ <radialGradient id="labSideReplayTargetGradient" cx=".35" cy=".29" r=".72"><stop stop-color="#ffffff"/><stop offset=".66" stop-color="#f0e5cf"/><stop offset="1" stop-color="#9e8c6e"/></radialGradient>
  <linearGradient id="labSideReplayCueWood" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#efd0a0"/><stop offset=".52" stop-color="#cba174"/><stop offset="1" stop-color="#805337"/></linearGradient>
  <clipPath id="labSideReplayFloorClip"><rect x="3" y="77" width="222" height="20"/></clipPath>
  <clipPath id="labSideReplaySceneClip"><rect x="3" y="0" width="222" height="98"/></clipPath>
  </defs>
- <g data-side-cloth clip-path="url(#labSideReplayFloorClip)"><path d="M3 83H225" fill="none" stroke="#88ac9a"/>
+ <g data-side-cloth clip-path="url(#labSideReplayFloorClip)"><path data-side-felt d="M3 83H225V98H3Z" fill="#287c67"/><path d="M3 83H225" fill="none" stroke="#88ac9a"/>
  <path data-side-floor d="M-25 88H252" stroke="#43906e" stroke-width="2" stroke-dasharray="4 18"/></g>
  <g clip-path="url(#labSideReplaySceneClip)">
  <g data-side-stick display="none" aria-hidden="true">
@@ -205,9 +201,8 @@ export function mountReplaySideSpin(name){
   element.append(node('ellipse',{cx:0,cy:28,rx:25,ry:3,fill:'#131f18',opacity:'.70'}));
   const disc=node('circle',{r:29,stroke:'#f6e8c1','stroke-width':'.8'});
   const surface=node('g',{[key==='data-side-ball'?'data-side-markers':'data-side-partner-markers']:''});
-  const spots=markers.map(m=>{
-   const dot=node('circle',{r:m.r,fill:m.color,stroke:'#251c15','stroke-width':'.5',display:'none'});
-   surface.append(dot);return dot;
+  const spots=Array.from({length:REPLAY_MARK_SLOTS},()=>{
+   const art=makeReplayMark(node);surface.append(art.group);return art;
   });
   const title=node('text',{'text-anchor':'middle','font-size':'8','font-weight':'650',fill:'#e8fbef',
    stroke:'#1b3128','stroke-width':'1.8','paint-order':'stroke',display:'none'});
@@ -215,9 +210,20 @@ export function mountReplaySideSpin(name){
   element.append(disc,surface);orbs.append(element);names.append(title);names.append(outline);
   return {element,disc,surface,spots,title,outline};
  }
+ const defs=box.querySelector('defs'),finishes=new Map();let appearance=-1;
+ function palette(p){
+  if(!p||p.revision===appearance)return;
+  appearance=p.revision;attr(floor.querySelector('[data-side-felt]'),'fill',p.cloth);
+  for(const id of ['white','yellow','red','burgundy','wornBurgundy']){
+   const values=p.stops(id);if(!values.length)continue;
+   let grad=finishes.get(id);
+   if(!grad){grad=node('radialGradient',{id:'labSideReplayFinish-'+id,cx:'.32',cy:'.27',r:'.78'});finishes.set(id,grad);defs.append(grad);}
+   grad.replaceChildren(...values.map((color,i)=>node('stop',{offset:String(i/Math.max(1,values.length-1)),'stop-color':color})));
+  }
+ }
  const primary=makeOrb('data-side-ball'),secondary=makeOrb('data-side-partner');
  let args=null,painted=null;
- function paintOrb(art,projection,scene){
+ function paintOrb(art,projection,scene,painter){
   const visible=!!projection&&projection.x+projection.r>=3&&projection.x-projection.r<=225;
   attr(art.element,'display',visible?'inline':'none');
   attr(art.title,'display',visible?'inline':'none');
@@ -225,7 +231,8 @@ export function mountReplaySideSpin(name){
   const {x,y,r,ball}=projection;
   attr(art.element,'data-ball-id',ball.id);attr(art.element,'data-side-x',x.toFixed(3));attr(art.element,'data-side-radius',r.toFixed(3));
   attr(art.element,'transform','translate('+x.toFixed(3)+' '+y.toFixed(3)+') scale('+(r/29).toFixed(5)+')');
-  attr(art.disc,'fill','url(#labSideReplay'+(ball.id===scene.striker?'Ball':'Target')+'Gradient)');
+  const finish=painter?.ball(ball.id);attr(art.element,'data-ball-color',finish??'');
+  attr(art.disc,'fill','url(#'+(finishes.get(finish)?.id??('labSideReplay'+(ball.id===scene.striker?'Ball':'Target')+'Gradient'))+')');
   const overlaid=scene.overlap;
   const other=art===primary?scene.partner:scene.focus;
   const raised=scene.pitch>.23&&other;
@@ -235,18 +242,20 @@ export function mountReplaySideSpin(name){
   attr(art.title,'y',raised?norm(y,10,89):overlaid?(ball.id===scene.striker?24:12):Math.max(12,y-r-7).toFixed(1));
   write(art.title,ball.id===scene.striker?'Биток':art===secondary&&ball.id===scene.target?'Цель':name(ball.id));
   const orientation=sideSpinFrame(ball,scene.heading)?.orientation;
-  for(let i=0;i<art.spots.length;i++){
-   const point=orientation?elevateMarker(projectSideMarker(orientation,markers[i].axis,scene.heading),scene.sin,scene.cos):null,spot=art.spots[i];
-   attr(spot,'display',point?.depth>.10?'inline':'none');
-   if(!(point?.depth>.10))continue;
-   attr(spot,'cx',(29*point.x).toFixed(2));attr(spot,'cy',(29*point.y).toFixed(2));
-   attr(spot,'r',(markers[i].r*Math.sqrt(point.depth)).toFixed(2));
-  }
+  const projectionOf=axis=>elevateMarker(projectSideMarker(orientation,axis,scene.heading),scene.sin,scene.cos);
+ const marks=orientation?replayBallMarks(painter?.mark?.(ball.id)??defaultReplayMarkStyle(ball.id)).flatMap(mark=>{
+  const n=projectionOf(mark.axis);
+  if(n.depth<=.08)return [];
+  const u=projectionOf(mark.u),v=projectionOf(mark.v);
+  return [{...mark,matrix:[u.x,u.y,v.x,v.y,n.x,n.y].map(x=>29*x)}];
+ }):[];
+ for(const [i,mark] of art.spots.entries())paintReplayMark(mark,marks[i],attr);
   return true;
  }
  function paint(world,view){
   if(!world||!view)return;
   args=[world,view];
+  const painter=colors?.();palette(painter);
   const scene=sideReplayScene(world,view,chooser.value);
   const {striker,target}=scene;
   const ball=scene.ball,setupAt=view.pre?.elapsed??null;
@@ -282,10 +291,11 @@ export function mountReplaySideSpin(name){
   box.dataset.crossRps=visible&&Number.isFinite(d?.cross)?String(d.cross):'';
   write(label,ball?name(ball.id):'Нет шара на столе');
   write(summary,visible?(kinds[d.kind]+(d.speed>=MIN_SPEED?' · '+num(d.speed,2)+' м/с':'')+(!scene.reached&&d.kind==='back'&&d.sliding?' · скольжение':'')):ball?.potted?'Шар в лузе':'');
-  write(long,visible?signed(d.longitudinal,'накат','оттяжка'):'—');
-  write(side,visible?signed(d.side,'↻ сверху','↺ сверху'):'—');
-  write(cross,visible?signed(d.cross,'вправо','влево'):'—');
-  for(const node of [label,summary,long,side,cross])attr(node,'title',node.textContent);
+  for(const [el,value,up,down] of [[long,d?.longitudinal,'накат','оттяжка'],[side,d?.side,'↻ сверху','↺ сверху'],[cross,d?.cross,'вправо','влево']]){
+   const detailed=visible?signed(value,up,down):'—';
+   write(el,detailed.split(' · ')[0]);attr(el,'title',detailed);
+  }
+  for(const node of [label,summary])attr(node,'title',node.textContent);
   attr(track,'transform','translate('+scene.floor.toFixed(2)+' 0)');
   attr(floor,'opacity',Math.pow(scene.cos,3).toFixed(2));
   box.toggleAttribute('data-side-raised-camera',raised);
@@ -297,8 +307,8 @@ export function mountReplaySideSpin(name){
    attr(cueSvg,'data-cue-gap-mm',(gap*1000).toFixed(3));
    attr(cueSvg,'data-cue-phase',phase);
   }else cueSvg.removeAttribute('data-cue-phase');
-  paintOrb(primary,scene.focus,scene);
-  const showedPartner=paintOrb(secondary,scene.partner,scene);
+  paintOrb(primary,scene.focus,scene,painter);
+  const showedPartner=paintOrb(secondary,scene.partner,scene,painter);
   const partnerInFront=showedPartner&&scene.focus&&scene.partner.cameraDepth>scene.focus.cameraDepth;
   const front=partnerInFront?secondary:primary,back=partnerInFront?primary:secondary;
   if(orbs.lastElementChild!==front.element)orbs.append(front.element);

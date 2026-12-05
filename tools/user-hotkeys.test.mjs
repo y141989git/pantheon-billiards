@@ -122,3 +122,12 @@ test('X / Ч locks the selected target without taking any old custom X binding',
  assert.equal(loadHotkeyChoices({labContactGuides:'KeyX'},ids).labTargetAimLock,'');
  assert.equal(loadHotkeyChoices({labTargetAimLock:''},ids).labTargetAimLock,'');
 });
+
+test('Y / Н peeks ball numbers without stealing an existing custom Y',()=>{
+ assert.equal(defaultHotkeys.labShowBallNumbers,'KeyY');
+ assert.equal(formatHotkey('KeyY'),'Y / Н');
+ assert.equal(keyCodeFor({key:'н'}),'KeyY');
+ const old=loadHotkeyChoices({labReplay:'KeyY'},['labShowBallNumbers','labReplay']);
+ assert.equal(old.labReplay,'KeyY');
+ assert.equal(old.labShowBallNumbers,'');
+});

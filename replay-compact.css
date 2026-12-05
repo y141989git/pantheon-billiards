@@ -1,0 +1,115 @@
+/* One simple, shallow title row leaves the image and the pocket unobstructed. */
+#labPanel #labReplayDock{
+ --replay-compact-camera:clamp(71px,calc((100dvh - 420px) / 4),145px);
+ --replay-card-title:18px;
+}
+#labPanel #labReplayDock[data-cue-eye]{
+ --replay-camera-height:var(--replay-compact-camera);
+ --replay-cue-camera-height:var(--replay-compact-camera);
+}
+#labPanel[data-replay-lenses] #labGameTools>#labReplayDock{
+ gap:4px;padding-block:0;
+}
+#labPanel #labReplayDock :is(.labMissLens,.labReplaySideLens,.labReplayCueEyeLens){
+ grid-template-rows:var(--replay-card-title) auto;
+ border-radius:5px;border-color:#53677585;row-gap:0;
+ line-height:1.13;
+}
+#labPanel #labReplayDock .labReplayPaneHead{
+ height:var(--replay-card-title);min-height:0;
+ background:none;border-radius:0;padding:0 2px 0 5px;
+ gap:3px;
+}
+#labPanel #labReplayDock .labReplayPaneHead :is(figcaption,[data-replay-pane-title]){
+ position:static;inset:auto;min-block-size:0;block-size:auto;padding:0;
+ background:transparent!important;color:#fff!important;
+ display:block;flex:1 1 auto;min-width:0;margin:0;
+ font-size:clamp(10px,.78vw,12px);font-weight:620;line-height:1.13;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#labPanel #labReplayDock .labReplayPaneHead :is(.labReplayPaneSettings summary,[data-replay-pane-close]){
+ display:flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;
+ position:static;inset:auto;inline-size:20px;block-size:var(--replay-card-title);
+ min-inline-size:0;min-block-size:0;margin:0;padding:0!important;
+ border:0;border-radius:3px;box-shadow:none;background:transparent;
+ color:#f1f8f6;font-size:13px;font-weight:600;line-height:1;
+ pointer-events:auto;cursor:pointer;
+}
+#labPanel #labReplayDock .labReplayPaneHead :is(.labReplayPaneSettings summary,[data-replay-pane-close]):hover,
+#labPanel #labReplayDock .labReplayPaneHead .labReplayPaneSettings[open] summary{
+ background:#284b45;color:#fff;
+}
+#labPanel #labReplayDock .labReplayPaneHead [data-replay-pane-close]:focus-visible{
+ outline:2px solid #ffd78b;outline-offset:-2px;
+}
+#labPanel #labReplayDock .labReplayPaneHead [data-replay-pane-close][hidden]{display:none}
+#labPanel #labReplayDock .labReplayPaneMenu{inset:calc(100% + 1px) 0 auto auto}
+
+/* Captions are normal content below the image, never over the lip. */
+#labPanel #labReplayDock .labMissLens>svg,
+#labPanel #labReplayDock :is(.labSideSpinCamera,.labReplayCueEyeCamera)>svg{
+ block-size:var(--replay-compact-camera);min-block-size:0;
+}
+#labPanel #labReplayDock #labMissLens{grid-template-rows:var(--replay-card-title) auto auto}
+#labPanel #labReplayDock :is(.labReplayPaneStatus,.labSidePerspective,.labReplayCueEyeStatus){
+ min-block-size:0;block-size:auto;margin:0;padding:1px 5px;
+ font-size:clamp(9px,.72vw,11px);line-height:1.12;
+}
+#labPanel #labReplayDock .labPocketReplayReadouts{
+ padding:1px 5px 2px;gap:0;line-height:1.12;
+ border-top-color:#53677555;grid-template-rows:none;
+ font-size:clamp(9px,.74vw,11px);
+}
+#labPanel #labReplayDock .labPocketReplayReadouts :is(.labInteriorContactLabel,.labReplayPaneStatus){
+ margin:0;padding:0;block-size:auto;min-block-size:0;
+ line-height:inherit;white-space:normal;overflow-wrap:anywhere;
+}
+#labPanel #labReplayDock :is(.labPocketReplayReadouts [hidden],.labReplayPaneStatus[hidden],.labSidePerspective[hidden]){
+ display:none!important;
+}
+#labPanel #labReplayDock .labPocketReplayReadouts:not(:has(>:not([hidden]))){display:none}
+#labPanel #labReplayDock .labReplaySideLens .labSideSpinStatus{
+ block-size:auto;min-block-size:0;padding:1px 5px;line-height:1.12;
+ font-size:clamp(9px,.74vw,11px);
+}
+#labPanel #labReplayDock .labSideSpinValues{gap:2px;padding:0 4px 2px}
+#labPanel #labReplayDock .labSideSpinValues div{padding:1px 0;line-height:1.1}
+#labPanel #labReplayDock .labSideSpinValues :is(dt,dd){block-size:auto;line-height:1.1}
+@media (max-width:839px), (pointer:coarse){
+ #labPanel #labReplayDock{
+  --replay-compact-camera:clamp(54px,15dvh,108px);
+  --replay-card-title:22px;
+ }
+ #labPanel #labReplayDock .labReplayPaneHead :is(.labReplayPaneSettings summary,[data-replay-pane-close]){inline-size:24px}
+ #labPanel #labReplayDock .labSideSpinValues{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #labPanel #labReplayDock .labSideSpinValues div{display:block}
+}
+
+/* The title itself opens its compact popover, so there is no second icon. */
+#labPanel #labReplayDock .labReplayPaneHead .labReplayPaneSettings:has([data-replay-pane-title]){
+ position:static;flex:1 1 auto;min-width:0;
+}
+#labPanel #labReplayDock .labReplayPaneHead summary[data-replay-pane-title]{
+ inline-size:100%;justify-content:flex-start;padding-inline:0!important;
+ color:#fff;background:none;list-style:none;text-align:start;
+}
+#labPanel #labReplayDock .labReplayPaneHead summary[data-replay-pane-title]::marker{content:""}
+#labPanel #labReplayDock .labReplayPaneHead summary[data-replay-pane-title]:is(:focus-visible,:hover){
+ background:#284b45;outline-offset:-1px;
+}
+#labPanel #labReplayDock .labReplayPaneHead summary[data-replay-pane-title] figcaption{flex:0 1 auto}
+#labPanel #labReplayDock .labReplayTransport [data-replay-restore-panes][hidden]{display:none}
+#labPanel #labReplayDock .labReplayTransport [data-replay-restore-panes]{
+ min-height:22px;padding:1px 5px;
+}
+#labPanel #labReplayDock .labReplaySideLens{container-type:inline-size}
+#labPanel #labReplayDock .labSideSpinValues dd{font-size:clamp(8px,.72vw,11px);font-weight:620}
+@container(max-width:184px){
+ #labPanel #labReplayDock .labSideSpinValues{grid-template-columns:1fr;gap:0}
+ #labPanel #labReplayDock .labSideSpinValues div{
+  display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);
+  column-gap:3px;padding:0;
+ }
+}
+#labTable[data-coach-correcting],#labTable[data-coach-correcting] [data-ball]{cursor:crosshair}
+#labTable [data-coach-correction-striker]>circle[stroke]{stroke:#f6cb68;stroke-width:1.55}

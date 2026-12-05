@@ -105,3 +105,11 @@ main section:target{scroll-margin-top:12px}
 @media(max-width:420px){.academy-rule-list{grid-template-columns:1fr}}
 
 .academy-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* The Academy stays light by default, but follows an explicit site theme. */
+:root{--line:var(--rim);--accent:var(--blue)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#131c25;--panel:#1e2b37;--text:#e9f1f8;--muted:#a9bdcc;--rim:#3e5164;--gold:#ffcb86;--green:#8bc9e9;--blue:#8bc9e9;--surface-edf7ff:#253744}
+:root[data-theme=dark] :is(.academy-rule-list li,.academy-nav .back,.academy-nav a:hover,.academy-simulator-link,#words .word-card){background:var(--panel)}
+:root[data-theme=dark] :is(.academy-simulator-link,#words dt,#words dd,#words a){color:var(--text)}
+:root[data-theme=dark] #words :is(.word-quip,.word-emoji){background:var(--bg);color:var(--text)}
+:root[data-theme=dark] #words .word-label{color:var(--blue)}

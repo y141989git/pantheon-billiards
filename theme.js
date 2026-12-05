@@ -5,14 +5,15 @@ export function resolveLampTint(saved){return saved==='warm'?'warm':'white';}
 
 export function resolveThemePalette(saved){return ['blue','green','violet','gray'].includes(saved)?saved:'blue';}
 
+let mounted=false;
 export function mountTheme(){
+ if(mounted)return;mounted=true;
  const root=document.documentElement,media=matchMedia('(prefers-color-scheme: dark)');
  const read=k=>{try{return localStorage.getItem(k);}catch(_){return null;}};
  const write=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
  const themeKey='pantheon-theme-v1',lampKey='pantheon-lamp-v1',styleKey='onbill-lamp-style-v1',tintKey='onbill-lamp-tint-v1';
- const paletteKey='onbill-interface-palette-v1',picker=document.getElementById('labThemePicker');
- const triggers=[...document.querySelectorAll('.labThemePickerTrigger')];let activeTrigger=null;
- const modeChoices=[...document.querySelectorAll('[data-theme-choice]')],paletteChoices=[...document.querySelectorAll('[data-palette-choice]')];
+ const paletteKey='onbill-interface-palette-v1',triggerSelector='.labThemePickerTrigger:not([data-table-appearance]),.onbHeaderThemeTrigger';
+ let activeTrigger=null,activePicker=null;
  let palette=resolveThemePalette(read(paletteKey));
  const themeButtons=[...document.querySelectorAll('[data-theme-toggle]')],lampButton=document.getElementById('labLampToggle');
  const stylePicker=document.getElementById('labLampStyle'),tintPicker=document.getElementById('labLampTint');
@@ -25,8 +26,8 @@ export function mountTheme(){
    b.textContent=mode==='dark'?'☀':'☾';b.title=b.ariaLabel=mode==='dark'?'Светлая тема':'Тёмная тема';
    b.setAttribute('aria-pressed',String(mode==='dark'));
   }
-  for(const b of modeChoices)b.setAttribute('aria-pressed',String(b.dataset.themeChoice===choice));
-  for(const b of paletteChoices)b.setAttribute('aria-pressed',String(b.dataset.paletteChoice===palette));
+  for(const b of document.querySelectorAll('[data-theme-choice]'))b.setAttribute('aria-pressed',String(b.dataset.themeChoice===choice));
+  for(const b of document.querySelectorAll('[data-palette-choice]'))b.setAttribute('aria-pressed',String(b.dataset.paletteChoice===palette));
   if(lampButton){
    lampButton.textContent=light==='on'?'Освещение: вкл.':'Освещение: выкл.';
    lampButton.setAttribute('aria-pressed',String(light==='on'));
@@ -39,26 +40,37 @@ export function mountTheme(){
   write(themeKey,saved);apply();
  });
  function closePicker(returnFocus=false){
-  if(!picker||picker.hidden)return;
-  picker.hidden=true;for(const b of triggers)b.setAttribute('aria-expanded','false');
-  if(returnFocus)(document.getElementById(activeTrigger?.dataset.themeReturnFocus??'')??activeTrigger)?.focus({preventScroll:true});activeTrigger=null;
+  if(!activePicker)return;
+  activePicker.hidden=true;activeTrigger?.setAttribute('aria-expanded','false');
+  if(returnFocus)(document.getElementById(activeTrigger?.dataset.themeReturnFocus??'')??activeTrigger)?.focus({preventScroll:true});
+  activeTrigger=null;activePicker=null;
  }
- for(const b of triggers)b.addEventListener('click',()=>{
-  if(!picker)return;
-  if(!picker.hidden&&activeTrigger===b){closePicker(true);return;}
-  activeTrigger=b;picker.hidden=false;
-  for(const item of triggers)item.setAttribute('aria-expanded',String(item===b));
+ document.addEventListener('click',e=>{
+  const target=e.target;
+  const trigger=target.closest?.(triggerSelector);
+  if(trigger){
+   if(activeTrigger===trigger&&activePicker&&!activePicker.hidden){closePicker(true);return;}
+   closePicker();
+   const picker=document.getElementById(trigger.getAttribute('aria-controls')||'labThemePicker');
+   if(!picker)return;
+   apply();
+   activeTrigger=trigger;activePicker=picker;picker.hidden=false;
+   trigger.setAttribute('aria-expanded','true');
+   return;
+  }
+  if(target.closest?.('[data-theme-picker-close]')){closePicker(true);return;}
+  const mode=target.closest?.('[data-theme-choice]');
+  if(mode){saved=mode.dataset.themeChoice;write(themeKey,saved);apply();return;}
+  const swatch=target.closest?.('[data-palette-choice]');
+  if(swatch){palette=resolveThemePalette(swatch.dataset.paletteChoice);write(paletteKey,palette);apply();}
  });
- picker?.querySelector('[data-theme-picker-close]')?.addEventListener('click',()=>closePicker(true));
  document.addEventListener('pointerdown',e=>{
-  if(picker&&!picker.hidden&&!picker.contains(e.target)&&!triggers.some(b=>b.contains(e.target)))closePicker();
+  if(activePicker&&!activePicker.hidden&&!activePicker.contains(e.target)&&!e.target.closest?.(triggerSelector))closePicker();
  },true);
  document.addEventListener('keydown',e=>{
-  if(!picker||picker.hidden||e.key!=='Escape')return;
+  if(!activePicker||activePicker.hidden||e.key!=='Escape')return;
   e.preventDefault();e.stopImmediatePropagation();closePicker(true);
  },true);
- for(const b of modeChoices)b.addEventListener('click',()=>{saved=b.dataset.themeChoice;write(themeKey,saved);apply();});
- for(const b of paletteChoices)b.addEventListener('click',()=>{palette=resolveThemePalette(b.dataset.paletteChoice);write(paletteKey,palette);apply();});
  lampButton?.addEventListener('click',()=>{
   lamp=resolveLamp(lamp,resolveTheme(saved,media.matches))==='on'?'off':'on';
   write(lampKey,lamp);apply();
@@ -68,6 +80,11 @@ export function mountTheme(){
  });
  tintPicker?.addEventListener('change',()=>{
   lampTint=resolveLampTint(tintPicker.value);write(tintKey,lampTint);lamp='on';write(lampKey,lamp);apply();
+ });
+ window.addEventListener('storage',e=>{
+  if(e.key!==null&&![themeKey,paletteKey,lampKey,styleKey,tintKey].includes(e.key))return;
+  saved=read(themeKey);palette=resolveThemePalette(read(paletteKey));lamp=read(lampKey);
+  lampStyle=resolveLampStyle(read(styleKey));lampTint=resolveLampTint(read(tintKey));apply();
  });
  media.addEventListener?.('change',apply);
  apply();

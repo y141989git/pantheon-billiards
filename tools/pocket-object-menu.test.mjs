@@ -48,7 +48,7 @@ test('underpowered diagonal can offer a separately verified force for a distant 
 });
 
 test('automatic trainer object tries the selected cue full tip below at 2.5',()=>{
- const balls=setup([1.75,1.035],[1.296,.877]);
+ const balls=setup([1.32,.90],[.74,.50]);
  for(const diameter of [.0125,.01265]){
   const p=planPocketShots({...args,balls,onlyTarget:true,targetId:'two',objectCueTipDiameter:diameter}).object;
   verify(balls,p);
@@ -64,4 +64,19 @@ test('automatic trainer object falls back to the existing stroke if its lower po
  verify(balls,p,'two','TM');
  assert.equal(p.force,force);
  assert.deepEqual(p.tip,tip);
+});
+
+
+test('a long automatic foreign uses 3–3.5; a clear short corner and middle roll at 1.5',()=>{
+ for(const [layout,pocketId,force,top] of [
+  [[[1.75,1.035],[1.296,.877]],'TL',3.25,false],
+  [[[.70,.47],[.24,.16]],'TL',1.5,true],
+  [[[1.49,.74],[1.73,.23]],'TM',1.5,true]
+ ]){
+  const balls=setup(...layout);
+  const p=planPocketShots({...args,balls,onlyTarget:true,targetId:'two',objectCueTipDiameter:.0125,pocketId}).object;
+  verify(balls,p,'two',pocketId);
+  assert.equal(p.force,force);
+  assert.equal(p.tip.vertical>0,top);
+ }
 });

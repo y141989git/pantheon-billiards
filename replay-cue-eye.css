@@ -1,4 +1,4 @@
-/* Experimental cue-eye camera uses the same fixed pane heights as Slow Mo. */
+/* Cue-height view keeps the same fixed pane heights as other Slow Mo cameras. */
 #labPanel #labReplayDock .labReplayCueEyeLens[hidden]{display:none}
 #labPanel #labReplayDock .labReplayCueEyeLens{
  position:relative;display:grid;grid-template-rows:auto auto 1.65em;gap:0;min-width:0;margin:0;
@@ -10,3 +10,5 @@
 #labPanel .labReplayCueEyeCamera{background:#173830;overflow:hidden}
 #labPanel .labReplayCueEyeCamera svg{display:block;width:100%;height:var(--replay-cue-camera-height,clamp(42px,11vmin,95px))}
 #labPanel .labReplayCueEyeStatus{height:1.65em;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;padding:2px 6px;color:#c6ddd6}
+/* A pending coaching review must not cover the replay cameras. */
+#labPanel[data-replay-lenses] #labCoachFeedback{visibility:hidden;pointer-events:none}

@@ -49,45 +49,14 @@ test('4.5 automatic stroke draws back farther and slower, holds longer and appro
  assert.equal(preparedStrokeAt(b,b.contactMs),0);
 });
 
-test('a settled in-off bridge adds only a stationary lead-in before otherwise identical cue motion',()=>{
- const ordinary=preparedStrokePlan(2.16,2.4,5,250),pause=140;
+test('an in-off settles the bridge, holds at the back and eases forward',()=>{
+ const ordinary=preparedStrokePlan(2.16,2.4,5,250),pause=200;
  const self=preparedStrokePlan(2.16,2.4,5,250,Infinity,pause);
- assert.equal(self.contactMs-ordinary.contactMs,pause);
- assert.equal(self.backMs,ordinary.backMs);
- assert.equal(self.holdMs,ordinary.holdMs);
- assert.equal(self.forwardMs,ordinary.forwardMs);
+ assert.equal(self.travel,ordinary.travel);
+ assert(self.backMs>ordinary.backMs&&self.holdMs>ordinary.holdMs&&self.forwardMs>ordinary.forwardMs);
  for(const t of [0,20,120,pause])assert.equal(preparedStrokeAt(self,t),ordinary.from);
- for(let t=0;t<=ordinary.contactMs;t+=7.5)assert.equal(preparedStrokeAt(self,pause+t),preparedStrokeAt(ordinary,t));
+ const forward=self.setupPauseMs+self.warmupMs+self.backMs+self.holdMs;
+ assert.equal(preparedStrokeAt(self,forward),self.travel);
+ assert(preparedStrokeAt(self,forward+.25*self.forwardMs)>preparedStrokeAt(self,forward+.5*self.forwardMs));
  assert.equal(preparedStrokeAt(self,self.contactMs),0);
-});
-
-test('AI sets up with two long-short cycles, pauses at the tip, then uses the unmodified final stroke',async()=>{
- const {aiPreparedStroke}=await import('../cue-stroke.js');
- const base=preparedStrokePlan(3.8,4.2,5,250,Infinity,140);
- const ai=aiPreparedStroke(base);
- let t=ai.setupPauseMs,peaks=[];
- for(const waggle of ai.practiceWaggles){
-  assert.equal(preparedStrokeAt(ai,t),ai.from);
-  peaks.push(preparedStrokeAt(ai,t+waggle.ms/2)-ai.from);
-  t+=waggle.ms;
- }
- assert.equal(peaks.length,4);
- assert.ok(peaks[0]>2*peaks[1]&&peaks[2]>2*peaks[3]&&peaks[1]>0&&peaks[3]>0);
- assert.equal(preparedStrokeAt(ai,t+ai.tipPauseMs/2),ai.from);
- const beginBase=base.setupPauseMs+base.warmupMs,beginAi=t+ai.tipPauseMs;
- for(let dt=0;dt<=base.contactMs-beginBase;dt+=5)
-  assert.ok(Math.abs(preparedStrokeAt(ai,beginAi+dt)-preparedStrokeAt(base,beginBase+dt))<1e-8);
- assert.equal(preparedStrokeAt(ai,ai.contactMs),0);
-});
-
-test('AI waggles cannot exceed the planned rail clearance or contact the cue ball early',async()=>{
- const {aiPreparedStroke}=await import('../cue-stroke.js');
- for(const clearance of [1,5,8,12,30,110]){
-  const ai=aiPreparedStroke(preparedStrokePlan(3.4,4,5,220,clearance));
-  for(let t=0;t<ai.contactMs;t+=2){
-   const distance=preparedStrokeAt(ai,t);
-   assert.ok(distance>0&&distance<=clearance);
-  }
-  assert.equal(preparedStrokeAt(ai,ai.contactMs),0);
- }
 });

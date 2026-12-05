@@ -42,3 +42,30 @@ test('the actual striker tip projection is visible in the setup and disappears i
  assert.ok(y(lower.cuePath)>y(central.cuePath));
  assert.equal(cueEyeScene({...w,time:.2},view).cuePath,null);
 });
+
+test('upper-left tip marks the actual selected point; shaft approaches and retracts',()=>{
+ const cue=ball('cue',.7,1),one=ball('one',.9,1),impact={side:-.35,vertical:.35};
+ const w={balls:[cue,one],time:0},at=(gap,tip=impact)=>cueEyeScene(w,{...view,pre:{gap},beforeTip:tip});
+ const far=at(95),near=at(10),center=at(10,{side:0,vertical:0});
+ assert.ok(near.tipMark.x<center.tipMark.x&&near.tipMark.y<center.tipMark.y);
+ assert.deepEqual(far.tipMark,near.tipMark);
+ assert.ok(far.cuePoint.depth<near.cuePoint.depth);
+ const impactView={...view,sideCueOrigin:cue,tip:impact,execution:{angle:0}};
+ const contact=cueEyeScene({...w,time:.01},impactView),after=cueEyeScene({...w,time:.06},impactView);
+ assert.deepEqual(contact.cuePoint,contact.tipMark);
+ assert.ok(after.cuePoint.depth<contact.cuePoint.depth);
+ assert.equal(cueEyeScene({...w,time:.09},impactView).cuePath,null);
+});
+
+test('a visual sink lowers the ball through the projected pocket rim, leaving planar state intact',()=>{
+ const cue=ball('cue',1.75,-.023,{potted:true,vx:0,vy:-1});
+ const w={balls:[cue],time:1,events:[{kind:'pocket',ids:['cue'],pocket:'TM',time:.9}]};
+ const v={snap:{striker:'cue',heading:-Math.PI/2},sightAngle:-Math.PI/2};
+ const at=(phase,scale)=>cueEyeScene(w,v,null,()=>({x:1.75,y:-.04,scale,phase,opacity:1}));
+ const early=at('approach',1),late=at('sink',.55);
+ const pocket=late.table.pockets.find(p=>p.id==='TM');
+ assert.ok(pocket.points.length>4&&pocket.rim.length>4&&pocket.inner.length>4);
+ assert.ok(late.spheres[0].y>early.spheres[0].y);
+ assert.equal(late.spheres[0].pocket,'TM');
+ assert.equal(cue.y,-.023);
+});

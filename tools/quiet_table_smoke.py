@@ -230,7 +230,9 @@ def check_quiet_table(browser, url):
             expect(power).to_be_hidden() if touch else expect(power).to_be_visible()
             if not touch: expect(side).to_be_visible()
             expect(page.locator("#labNext")).to_be_enabled(timeout=13000)
-            expect(cue).to_be_visible()
+            expect(panel.locator("[data-table-cue]")).to_be_visible()
+            page.locator("#labLiftCue").evaluate("(e)=>e.click()")
+            expect(cue).to_be_visible(timeout=5000)
             assert page.locator("#lab-"+initial_striker).get_attribute("transform")!=initial_position
             assert page.evaluate("""() => {
                 const b=document.getElementById('lab-'+document.getElementById('labStriker').value);

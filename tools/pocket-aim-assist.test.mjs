@@ -100,3 +100,35 @@ test('inside wall, any later ball/rail contact and a miss cannot become an exter
  assert.equal(pocketEntryPredictions([lip,inside,pot],geom)[0].jawContact.side,'right');
  assert.ok(r>.03);
 });
+
+import {pocketMouthBrake,brakeKeyboardPocketStep,pocketEntryLabel} from '../pocket-aim-assist.js';
+
+test('keyboard slows throughout the throat and releases without freezing, both directions',()=>{
+ const middle={x:1.75,y:0,nx:0,ny:-1,tx:1,ty:0,m:.041};
+ const origin=[1.75,.8];
+ const factor=a=>pocketMouthBrake(origin,[Math.sin(a),-Math.cos(a)],[middle],.0335);
+ assert(factor(0)<.2&&factor(.026)>factor(0)&&factor(.15)===1);
+ assert.equal(factor(-.026),factor(.026));
+ assert.equal(pocketMouthBrake(origin,[0,1],[middle],.0335),1);
+ for(const sign of [-1,1]){
+  const tap=brakeKeyboardPocketStep(0,.01*sign,factor);
+  assert(Math.abs(tap)<.002&&Math.sign(tap)===sign);
+  let a=-.07*sign;
+  for(let i=0;i<130;i++){
+   const next=brakeKeyboardPocketStep(a,a+.006*sign,factor);
+   assert((next-a)*sign>0);
+   a=next;
+  }
+  assert(a*sign>.07,'hold must pass both sides of the throat');
+ }
+ const coarse=brakeKeyboardPocketStep(-.055,.055,factor);
+ assert(coarse<.015&&coarse>-.055,'a single larger tap cannot jump across the throat');
+});
+
+test('pocket entry labels use actual lip contact, not a hint from a path',()=>{
+ assert.equal(pocketEntryLabel({entry:'jaw',jawContact:{relation:'near'}}),'Через ближнюю губку');
+ assert.equal(pocketEntryLabel({entry:'jaw',jawContact:{relation:'far'},iron:true}),'Через дальнюю губку');
+ assert.equal(pocketEntryLabel({entry:'clean',iron:true}),'Под железо, без губок');
+ assert.equal(pocketEntryLabel({entry:'clean'}),'Чистый вход');
+ assert.equal(pocketEntryLabel(null),'');
+});

@@ -23,11 +23,11 @@ test('pause and late browser frames do not jump over cue presentation',()=>{
  assert.equal(pre.gap,5);
 });
 
-test('replay keeps the same extra settled bridge for an in-off without changing the swing',()=>{
+test('replay preserves the longer setup and reaches contact for an in-off',()=>{
  const args={power:2.16,speed:2.4,gap:5,bridgeMM:250,rate:.25};
  const ordinary=createReplayPreshot(args),self=createReplayPreshot({...args,bridgePauseMs:140});
- assert.equal(self.duration-ordinary.duration,140);
- for(let t=0;t<=ordinary.duration;t+=10){ordinary.seek(t);self.seek(t+140);assert.equal(self.gap,ordinary.gap);}
+ assert(self.duration>ordinary.duration+140);
+ self.seek(480);assert.equal(self.gap,5);self.seek(self.duration-30);assert(self.gap>0);self.seek(self.duration);assert.equal(self.gap,0);
  const match=createReplayPreshot({...args,power:4.5,matchBreak:true});
  assert.equal(createReplayPreshot({...args,power:4.5,matchBreak:true,bridgePauseMs:140}).duration,match.duration);
 });

@@ -1,0 +1,42 @@
+#onbTablePhoto{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#onbTablePhoto button{min-height:40px;font-size:.82rem}
+#onbTablePhotoPick{background:#eac054;color:#2a2414;border-color:#a17b2f;font-weight:760}
+#onbPhotoDialog{width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 16px);box-sizing:border-box;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+#onbPhotoDialog::backdrop{background:#10202aa0}
+#onbPhotoDialog header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#onbPhotoDialog :is(h2,p){margin:0 0 6px}
+#onbPhotoDialog button{min-height:37px}
+#onbPhotoClose{min-width:36px}
+#onbPhotoCanvas{display:block;max-width:100%;max-height:min(60vh,530px);width:auto;height:auto;margin:0 auto;border-radius:7px;touch-action:none;cursor:crosshair}
+#onbPhotoStatus{min-height:1.3em;font-size:.87rem}
+.onbPhotoActions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0}
+.onbPhotoActions select{max-width:100%;font-size:.83rem}
+#onbPhotoHistoryRows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+#onbPhotoHistoryRows li{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px;border:1px solid var(--line);border-radius:8px}
+#onbPhotoHistoryRows strong{max-width:100%;overflow-wrap:anywhere}
+#onbPhotoHistoryRows small{flex:1 1 100%}
+#onbPhotoHistoryRows li{display:grid;grid-template-columns:85px minmax(0,1fr);gap:6px 8px}
+#onbPhotoHistoryRows .onbPhotoThumb{grid-row:span 2;display:block;width:85px;height:63px;object-fit:contain;border-radius:5px;background:#12232a}
+.onbPhotoHistoryDetails{display:grid;gap:1px;min-width:0}
+.onbPhotoHistoryDetails time{font-size:.77rem}
+.onbPhotoHistoryActions{display:flex;flex-wrap:wrap;gap:5px}
+.onbPhotoNotice{position:fixed;z-index:2147483647;left:12px;right:12px;bottom:12px;width:fit-content;max-width:calc(100vw - 24px);margin:auto;padding:9px;border-radius:7px;background:#171e24;color:#fff}
+.onbPhotoUndoRedo{display:inline-flex;gap:4px}
+#onbPhotoDialog .onbPhotoUndoRedo button{min-width:38px;font-size:1.05rem;font-weight:760}
+#onbPhotoDialog>header{position:static;min-height:0;flex-direction:row;justify-content:space-between;padding:0 0 5px;background:none;color:inherit;box-shadow:none;border:0}
+#onbPhotoDialog>header>h2{min-width:0;flex:1 1 auto;margin:0;font-size:clamp(1rem,4vw,1.35rem)}
+#onbPhotoDialog>header>#onbPhotoClose{flex:0 0 auto}
+#onbPhotoClusters{margin-top:8px;padding:8px;border:1px solid #b49142;border-radius:8px;background:color-mix(in srgb,var(--panel) 92%,#f2bd4d);font-size:.83rem}
+#onbPhotoClusterButtons{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+#onbPhotoClusterButtons button[aria-pressed="true"]{background:#edc571;color:#34260d;border-color:#a6823b}
+#onbPhotoClusters label{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+#onbPhotoReviewed{width:18px;height:18px;accent-color:#a6823b}
+.onbPhotoZoom{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 7px}
+#onbPhotoDialog .onbPhotoZoom button{min-width:44px;min-height:44px}
+#onbPhotoZoomValue{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+#onbPhotoPan[aria-pressed=true]{background:#237763;color:white}
+.onbPhotoToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0 7px}
+#onbPhotoDialog #onbPhotoSummary{margin:0;font-size:.95rem;font-weight:720}
+#onbPhotoDialog #onbPhotoUse{flex:0 0 auto;margin-left:auto;min-height:50px;padding:8px 18px;font-weight:780;font-size:1.02rem}
+#onbPhotoDialog #onbPhotoUse:not(:disabled){background:linear-gradient(115deg,#08754a,#138555);border-color:#056438;color:#fff;box-shadow:0 3px 9px #07563840}
+.labTipPocketSpin:not([hidden]){display:block;width:fit-content;margin:6px auto 2px;padding:3px 8px;border:1px solid #489e89;border-radius:10px;background:#d7f0e7;color:#153b32;font-size:.81rem;font-weight:730;text-align:center}

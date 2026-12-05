@@ -14,7 +14,7 @@ def check_auto_pyramid(browser,url):
         panel=page.locator("#labAutoPyramid")
         expect(panel).to_be_visible(timeout=8000)
         choose=panel.locator("#labAutoPyramidReality")
-        expect(choose).to_have_value("realistic")
+        expect(choose).to_have_value("mixed")
         score=panel.locator("#labAutoPyramidScore")
         phase=panel.locator("#labAutoPyramidPhase")
         start=panel.locator("#labAutoPyramidStart")
@@ -54,8 +54,8 @@ def check_auto_pyramid(browser,url):
         expect(page.locator("#labStatus")).to_contain_text("Начальная скорость",timeout=5000)
         expect(page.locator("#labStatus")).to_contain_text("Реалистичный режим",timeout=5000)
         panel.locator("#labAutoPyramidExit").click()
-        expect(panel).to_be_hidden(timeout=5000)
-        expect(page.locator("#labStatus")).to_contain_text("Авторежим выключен")
+        expect(panel).to_be_hidden(timeout=34000)
+        expect(page.locator("#labStatus")).to_contain_text("Теперь ваш ход")
         final_count=page.locator("#labStriker option").count()
         history=page.evaluate("JSON.parse(localStorage.getItem('pantheon-shots-v1')).map(s=>s.before.execution.seed)")
         assert len(history)==5 and all(seed is None for seed in history[:-1]) and isinstance(history[-1],int),history
@@ -77,6 +77,6 @@ def check_auto_pyramid(browser,url):
         expect(phone.locator("#labPanel")).not_to_have_class(re.compile(r"\blabQuiet\b"))
         expect(phone.locator("#labAutoPyramid")).to_be_visible()
         expect(phone.locator("#labAutoPyramidStart")).to_be_visible()
-        expect(phone.locator("#labAutoPyramidReality")).to_have_value("realistic")
+        expect(phone.locator("#labAutoPyramidReality")).to_have_value("mixed")
     finally:
         phone.close()

@@ -1,3 +1,5 @@
+import {mountPopupFloat} from './popup-float.js?v=291';
+mountPopupFloat(document);
 // Stills from the simulator with the actual cue pose and the clean cloth setting.
 const academyStill=name=>'./assets/academy/klapstos-'+name+'.webp?v=255';
 const exerciseStills=new Map([
@@ -93,6 +95,7 @@ for (const card of cards?.querySelectorAll('.card') ?? []) {
 const simulatorOverlay=document.getElementById('academy-simulator');
 const simulatorFrame=simulatorOverlay?.querySelector('iframe');
 const loadingExit=simulatorOverlay?.querySelector('[data-academy-exit-loading]');
+const exerciseNote=document.getElementById('academy-exercise-note');
 let overlaySession=null;
 let overlayFullscreen=false;
 function closeAcademySimulator(){
@@ -100,6 +103,7 @@ function closeAcademySimulator(){
  if(!session)return;
  overlaySession=null;
  overlayFullscreen=false;
+ if(exerciseNote){exerciseNote.dispatchEvent(new Event('onbill:reset-popup',{bubbles:true}));exerciseNote.hidden=true;}
  simulatorOverlay.hidden=true;
  simulatorFrame.removeAttribute('src');
  for(const [element,prior] of session.previousInert)element.inert=prior;
@@ -114,6 +118,11 @@ function closeAcademySimulator(){
  }
 }
 loadingExit?.addEventListener('click',closeAcademySimulator);
+exerciseNote?.querySelector('[data-academy-note-close]').addEventListener('click',()=>{
+ if(overlaySession)overlaySession.noteClosed=true;
+ exerciseNote.hidden=true;simulatorFrame.contentDocument?.querySelector('#labTable')?.focus({preventScroll:true});
+});
+exerciseNote?.querySelector('[data-academy-note-return]').addEventListener('click',closeAcademySimulator);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&overlaySession){
   e.preventDefault();e.stopPropagation();closeAcademySimulator();
@@ -139,7 +148,8 @@ simulatorFrame?.addEventListener('load',()=>{
  const table=child.querySelector('#labPanel.labGame:not([hidden]) #labTable');
  if(!table||!child.body.classList.contains('labImmersive'))return;
  loadingExit.hidden=true;
- table.focus({preventScroll:true});
+ if(exerciseNote&&overlaySession.note&&!overlaySession.noteClosed)exerciseNote.hidden=false;
+ if(!overlaySession.note)table.focus({preventScroll:true});
 });
 document.addEventListener('click',e=>{
  const link=e.target.closest?.('.actions a[href*="academyShot"]:not([href*="play=1"])');
@@ -152,7 +162,7 @@ document.addEventListener('click',e=>{
  }
  if(openAcademySimulator(link,url))e.preventDefault();
 });
-function openAcademySimulator(link,url,title,snapshot){
+function openAcademySimulator(link,url,title,snapshot,note){
  if(overlaySession||!simulatorOverlay||!simulatorFrame||!loadingExit)return false;
  let serializedSnapshot=null;
  if(snapshot){
@@ -161,12 +171,20 @@ function openAcademySimulator(link,url,title,snapshot){
  }
  const previousInert=[...document.body.children].filter(element=>element!==simulatorOverlay&&element.tagName!=='SCRIPT')
   .map(element=>[element,element.inert]);
- overlaySession={link,scroll:window.scrollY,previousInert,snapshot:serializedSnapshot};
+ const reading=note&&typeof note.body==='string'&&note.body.trim()?note:null;
+ overlaySession={link,scroll:window.scrollY,previousInert,snapshot:serializedSnapshot,note:reading,noteClosed:false};
+ if(exerciseNote&&reading){
+  exerciseNote.dispatchEvent(new Event('onbill:reset-popup',{bubbles:true}));
+  exerciseNote.querySelector('[data-academy-note-title]').textContent=String(reading.title??'Мои комментарии');
+  exerciseNote.querySelector('[data-academy-note-body]').textContent=reading.body;
+  exerciseNote.querySelector('[data-academy-note-source]').textContent=String(reading.source??'');
+ }
  for(const [element] of previousInert)element.inert=true;
  simulatorOverlay.hidden=false;
  simulatorFrame.title=typeof title==='string'&&title.trim()?title:'Упражнение в симуляторе OnBill';
- loadingExit.hidden=false;
- loadingExit.focus({preventScroll:true});
+ loadingExit.hidden=!!reading;
+ if(reading&&exerciseNote){exerciseNote.hidden=false;exerciseNote.querySelector('[data-academy-note-return]').focus({preventScroll:true});}
+ else loadingExit.focus({preventScroll:true});
  // Native fullscreen needs the user activation from this click. Do not await
  // the iframe load first. Browsers without native support keep the CSS overlay.
  if(document.fullscreenEnabled&&!document.fullscreenElement&&typeof simulatorOverlay.requestFullscreen==='function'){
@@ -176,14 +194,14 @@ function openAcademySimulator(link,url,title,snapshot){
  return true;
 }
 document.addEventListener('onbill:academy-open',e=>{
- const {url='./#lab',title,snapshot}=e.detail??{};
+ const {url='./#lab',title,snapshot,note}=e.detail??{};
  let destination;try{destination=new URL(url,location.href);}catch(_){return;}
  const simulator=new URL('./',location.href);
  if(destination.origin!==simulator.origin||
     ![simulator.pathname,simulator.pathname+'index.html'].includes(destination.pathname)||
     (snapshot&&destination.hash!=='#lab'))return;
  const trigger=e.target.closest?.('button,a')??document.activeElement;
- if(openAcademySimulator(trigger,destination,title,snapshot))e.preventDefault();
+ if(openAcademySimulator(trigger,destination,title,snapshot,note))e.preventDefault();
 });
 try{
  const saved=JSON.parse(sessionStorage.getItem('onbill-academy-return-scroll-v1'));

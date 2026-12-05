@@ -1,6 +1,5 @@
 [data-site-nav]{position:relative;display:inline-flex;align-items:center;flex:none}
-/* Site navigation uses the same light palette as the Academy. Only the
-   hamburger inherits the surrounding header contrast. */
+/* Navigation follows the active site theme in every section. */
 .onbMenuToggle{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:9px;color:#fff;background:transparent;cursor:pointer}
 .onbAcademyBrand .onbMenuToggle{color:#184861}
 .onbMenuToggle svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;transition:opacity .15s ease,transform .15s ease}
@@ -68,3 +67,38 @@ body #siteLayout{display:block;grid-template-columns:none}
 .onbManualDrills a:hover{text-decoration:underline;border-color:var(--accent)}
 
 @media(max-width:650px){.onbSimulatorButtons a:first-child{white-space:normal;text-align:center;line-height:1.13}}
+
+
+html[data-theme=dark] .onbSiteMenu{
+ background:linear-gradient(160deg,#203340,#131f2a);border-color:#3a5368;
+ color:#f0f7fc;color-scheme:dark;box-shadow:0 12px 30px #03080cbc,0 1px 5px #03080c99;
+}
+html[data-theme=dark] .onbSiteMenu a{color:#e6f4ff}
+html[data-theme=dark] .onbSiteMenu ul ul{border-inline-start-color:#4b6a80}
+html[data-theme=dark] .onbSiteMenu ul ul a{color:#bfd8ec}
+html[data-theme=dark] .onbSiteMenu a[aria-current=page]{background:#263f54;color:#fff4cc}
+html[data-theme=dark] .onbSiteMenu a:is(:hover,:focus-visible){background:#33566f;color:#fff}
+html[data-theme=dark] .onbSiteMenu .onbMenuNumber{color:#9fc4e0}
+html[data-theme=dark] .onbSiteMenu .onbNavSearch{background:#192d3d;color:#eef6ff;border-color:#446178}
+html[data-theme=dark] .onbAcademyBrand .onbMenuToggle{color:#f3f8ff}
+
+/* Close icons share one affordance; normal text-only cancel buttons keep their tone. */
+html body button:is([data-onbill-close-icon],[data-popup-close],[data-theme-picker-close],[data-academy-note-close],#labImmersiveExit,#labFocusMenuClose,#labQuietExit){
+ color:#fff1ef!important;background:#962f39!important;border-color:#de6b71!important;
+}
+html body button:is([data-onbill-close-icon],[data-popup-close],[data-theme-picker-close],[data-academy-note-close]):hover{
+ background:#b13c48!important;border-color:#f79597!important;
+}
+[data-popup-folded]{display:none!important}
+[data-popup-grip]{touch-action:none;cursor:grab}
+[data-popup-dragging] [data-popup-grip]{cursor:grabbing}
+[data-popup-collapsed]{min-height:0!important;height:auto!important;max-height:none!important}
+
+/* Keep the real site chrome available while reading long pages. The
+   simulator retains its independent pinned controls in immersive mode. */
+html{scroll-padding-top:var(--onbill-sticky-head,64px)}
+html body:not(.labImmersive) header[data-onbill-site-header]{
+ position:sticky;top:0;z-index:90;overflow:visible;
+}
+html:has(#academy-simulator:not([hidden])) header[data-onbill-site-header]{z-index:25}
+@media print{html body:not(.labImmersive) header[data-onbill-site-header]{position:static}}

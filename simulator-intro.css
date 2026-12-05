@@ -6,17 +6,17 @@ body.labImmersive #labIntro{display:none!important}
 #labIntro p{max-width:70ch;margin:5px 0 8px;line-height:1.3}
 #labIntro .labIntroModes{display:flex;flex-wrap:wrap;gap:4px 11px;margin:0;padding:0;list-style:none;color:var(--muted,#547084);font-size:.84rem;line-height:1.3}
 #labIntro .labIntroModes strong{color:var(--text,#123048)}
-#labPanel #labIntro #labFullscreen,
+:is(#labPanel,#simulatorLanding) #labIntro #labFullscreen,
 #labPanel :is(#labQuietToggle,#labQuietToggleMobile):not([hidden]){
  background:linear-gradient(135deg,#fff1bc 0%,#f1cb63 49%,#d89b2e 100%)!important;
  color:#402a0b!important;border:1px solid #aa7422!important;
  box-shadow:inset 0 1px 0 #fff8d7,0 2px 6px #623c1a28
 }
-#labPanel #labIntro #labFullscreen{display:grid;grid-template-columns:22px max-content;gap:8px;align-items:center;justify-content:center;min-height:56px;padding:8px 13px;font-size:clamp(.85rem,1.25vw,1rem);font-weight:780;line-height:1.12;text-align:left;border-radius:10px;cursor:pointer}
+:is(#labPanel,#simulatorLanding) #labIntro #labFullscreen{display:grid;grid-template-columns:22px max-content;gap:8px;align-items:center;justify-content:center;min-height:56px;padding:8px 13px;font-size:clamp(.85rem,1.25vw,1rem);font-weight:780;line-height:1.12;text-align:left;border-radius:10px;cursor:pointer}
 #labIntro #labFullscreen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#labPanel #labIntro #labFullscreen:hover,#labPanel :is(#labQuietToggle,#labQuietToggleMobile):hover{filter:brightness(1.055)}
-#labPanel #labIntro #labFullscreen:focus-visible{outline:2px solid var(--accent,#138eb6);outline-offset:3px}
-#labPanel #labIntro #labFullscreen[hidden]{display:none!important}
+:is(#labPanel,#simulatorLanding) #labIntro #labFullscreen:hover,#labPanel :is(#labQuietToggle,#labQuietToggleMobile):hover{filter:brightness(1.055)}
+:is(#labPanel,#simulatorLanding) #labIntro #labFullscreen:focus-visible{outline:2px solid var(--accent,#138eb6);outline-offset:3px}
+:is(#labPanel,#simulatorLanding) #labIntro #labFullscreen[hidden]{display:none!important}
 /* Previous windowed grid assigned both the side view and the command row
    to row 2. Use normal flow instead, independent of screen height. */
 body.labActive:not(.labImmersive) #labPanel#labPanel:not([hidden]) .labLeftColumn .labGameBottom{
@@ -29,6 +29,65 @@ body.labActive:not(.labImmersive) #labPanel#labPanel:not([hidden]) .labLeftColum
 body.labActive:not(.labImmersive) #labPanel#labPanel:not([hidden]) .labLeftColumn .labGameBottom>.labShelfWrap{order:3;min-width:0}
 @media(max-width:570px){
  #labIntro{grid-template-columns:1fr;gap:9px;padding:11px}
- #labPanel #labIntro #labFullscreen{justify-self:end;min-height:49px}
+ :is(#labPanel,#simulatorLanding) #labIntro #labFullscreen{justify-self:end;min-height:49px}
  #labIntro .labIntroModes{column-gap:8px}
 }
+
+/* One entrance, two games. The live Russian table remains below it. */
+#labIntro{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px clamp(10px,2vw,20px)}
+#labIntro .labIntroHeading{padding-bottom:2px}
+#labIntro .labIntroCard{
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,26%,272px);
+ align-items:start;gap:8px clamp(12px,2vw,25px);
+ padding:9px 11px;border:1px solid var(--line,#c9dbe8);border-radius:10px;
+ background:var(--surface-fff,var(--panel,#fff));color:var(--text);
+}
+#labIntro .labIntroCopy h2{display:flex;align-items:center;gap:6px;margin:0;font-size:clamp(1.05rem,2vw,1.35rem)}
+#labIntro .labIntroCopy h2 svg{width:26px;height:26px;flex:none}
+#labIntro .labIntroCopy p{margin:4px 0 7px}
+#labIntro .labIntroWindowed{display:inline-block;color:var(--accent);font-size:.84rem;font-weight:720}
+#labIntro .labIntroActions{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-self:start;min-width:0}
+#labIntro .labIntroActions :is(.onbillMobileEntry,#onbTablePhoto){min-width:0;width:100%;justify-self:stretch}
+#labIntro .labIntroActions #onbTablePhoto{display:block}
+:is(#labPanel,#simulatorLanding) #labIntro #labFullscreen,:is(#labPanel,#simulatorLanding) #labIntro #onbPoolFullscreen{
+ display:flex;align-items:center;justify-content:center;min-height:43px;gap:6px;width:100%;padding:6px 8px;
+ border:1px solid #aa7422;border-radius:8px;color:#402a0b;
+ background:linear-gradient(135deg,#fff1bc,#f1cb63 52%,#d89b2e);font-size:.83rem;
+ font-weight:770;line-height:1.18;text-align:center;white-space:normal;
+}
+#labIntro #onbPoolFullscreen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex:none}
+:is(#labPanel,#simulatorLanding) #labIntro :is(#onbTablePhotoPick,#onbPoolPhotoOpen){
+ min-height:41px;border:1px solid var(--line,#c9dbe8);border-radius:8px;width:100%;padding:6px 8px;
+ background:var(--panel,#fff);color:var(--text,#123048);font-weight:730;font-size:.81rem;white-space:normal;
+}
+#labIntro #onbPoolPhotoHint{font-size:.72rem;line-height:1.18;color:var(--muted)}
+#labIntro .labIntroActions button:focus-visible{outline:2px solid var(--accent,#138eb6);outline-offset:2px}
+#poolPanel .onbPoolChrome{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+#poolPanel .onbPoolChrome h1{margin:0}
+body.poolImmersive{overflow:hidden;overscroll-behavior:none}
+body.poolImmersive>.siteHeader{display:none!important}
+body.poolImmersive #poolPanel,#poolPanel:fullscreen{
+ position:fixed;inset:0;z-index:9000;box-sizing:border-box;width:100%;height:100%;height:100dvh;
+ max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;margin:0;
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+ border:0;border-radius:0;background:var(--bg,#f4faff);color:var(--text,#123048);
+}
+body.poolImmersive #poolPanel>nav,body.poolImmersive #poolPanel>.eyebrow,body.poolImmersive #poolIntro{display:none!important}
+body.poolImmersive #poolPanel .onbPoolChrome{position:sticky;top:0;z-index:4;padding:4px 0;background:var(--bg,#f4faff)}
+body.poolImmersive #poolPanel .onbPoolChrome h1{font-size:clamp(1.05rem,2.4vw,1.65rem)}
+body.poolImmersive #poolPanel #poolTable{max-height:calc(100dvh - 138px);display:block;width:100%;margin-inline:auto}
+@media(max-width:600px){
+ #labIntro .labIntroCard{grid-template-columns:minmax(0,1fr)}
+ #labIntro .labIntroActions{width:100%}
+}
+/* On a phone the two main actions stay in the same full-width stack. The
+   ordinary-window shortcut remains available just underneath. */
+#labIntro .labIntroActions .onbillPhoneEntry{display:contents}
+#labIntro #labIntroRussianActions #labFullscreen{grid-row:1}
+#labIntro #labIntroRussianActions #onbTablePhoto{grid-row:2}
+#labIntro #labIntroRussianActions .onbillWindowedEntry{grid-row:3;min-height:36px}
+#labIntro #labIntroRussianActions .onbillLandscapeHint{grid-row:4}
+
+#simulatorLanding[hidden]{display:none!important}
+#simulatorLanding{max-width:1220px;margin:12px auto;width:calc(100% - 24px)}
+#simulatorLanding :is(.labIntroWindowed,.onbillWindowedEntry){display:none!important}

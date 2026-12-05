@@ -1,12 +1,17 @@
 // Collision of two balls uses a recorded sample; remaining events use original procedural sounds.
 import {recordedBallImpact} from './ball-impact-sample.js?v=073';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function localImpactRole(kind,velocity){
+ if(kind==='ball')return velocity<1.3?'ballSoft':velocity>=2.1?'ballHard':null;
+ if(kind==='iron')return velocity<1.85?'ironSoft':'iron';
+ return kind==='rail'?'rail':null;
+}
 // Ball event velocity is normal relative closing speed (m/s), not the cue's power setting.
 export function impactProfile(kind,velocity){
- const speed=clamp(Number.isFinite(velocity)?velocity:0,0,8),strength=clamp(speed/4,0,1),key=['ball','cue','rail','jaw','pocket','iron','rack','wood','woodTip'].includes(kind)?kind:'rail',level=Math.min(7,Math.floor(strength*8)),tone=level/7,hard=key==='ball'?clamp((speed-2.5)/1.5,0,1):0;
+ const speed=clamp(Number.isFinite(velocity)?velocity:0,0,8),strength=clamp(speed/4,0,1),key=['ball','cue','rail','jaw','pocket','iron','rack','wood','woodTip','cueSelect'].includes(kind)?kind:'rail',level=Math.min(7,Math.floor(strength*8)),tone=level/7,hard=key==='ball'?clamp((speed-2.5)/1.5,0,1):0;
  return {key,level,tone,
-  gain:(key==='iron'?.94:key==='pocket'?.50:key==='ball'?.90+.065*hard:key==='rack'?.74:key==='cue'?.44:key==='rail'?.18:key==='wood'||key==='woodTip'?.60:.23)*Math.min(1,(speed/3.4)**(key==='ball'?.72:key==='pocket'||key==='iron'?.62:1.05)),
-  cutoff:key==='iron'?5650-700*tone:key==='ball'?16000-4000*tone+6000*hard:key==='rack'?9800:key==='cue'?6100+2300*tone:key==='jaw'?1600-550*tone:key==='pocket'?1480+290*tone:key==='wood'||key==='woodTip'?2800+700*tone:550-180*tone,
+  gain:(key==='cueSelect'?.24:key==='iron'?.94:key==='pocket'?.50:key==='ball'?.90+.065*hard:key==='rack'?.74:key==='cue'?.44:key==='rail'?.18:key==='wood'||key==='woodTip'?.60:.23)*Math.min(1,(speed/3.4)**(key==='ball'?.72:key==='pocket'||key==='iron'?.62:1.05)),
+  cutoff:key==='cueSelect'?4800:key==='iron'?3900+1470*tone:key==='ball'?16000-4000*tone+6000*hard:key==='rack'?9800:key==='cue'?6100+2300*tone:key==='jaw'?1600-550*tone:key==='pocket'?1480+290*tone:key==='wood'||key==='woodTip'?2800+700*tone:550-180*tone,
   rate:1-(key==='ball'?.022:.05)*tone};
 }
 function ballImpact(level,sr,variant){
@@ -41,6 +46,18 @@ function rackImpact(level,sr,variant){
  return wave;
 }
 export function synthesizeImpact(kind,level,sr=44100,variant=0){
+ if(kind==='cueSelect'){
+  const n=Math.ceil(sr*.035),data=new Float32Array(n),pitch=1+(variant-2)*.024;
+  for(let i=0;i<n;i++){
+   const t=i/sr,attack=1-Math.exp(-t/.00028),release=Math.min(1,(n-i)/(sr*.004));
+   const tap=.56*Math.sin(2*Math.PI*1420*pitch*t)*Math.exp(-t/.0032)
+      +.30*Math.sin(2*Math.PI*2170*pitch*t)*Math.exp(-t/.0019);
+   const settle=.18*Math.sin(2*Math.PI*610*pitch*t)*Math.exp(-t/.0095);
+   data[i]=(tap+settle)*attack*release;
+  }
+  return data;
+ }
+
  if(kind==='wood'||kind==='woodTip'){
   const tip=kind==='woodTip',tone=clamp(level/7,0,1),n=Math.ceil(sr*.096),out=new Float32Array(n);
   let seed=(711+101*level+613*variant)|0,damp=0;
@@ -59,7 +76,11 @@ if(kind==='rack')return rackImpact(level,sr,variant);if(kind==='ball')return bal
 // Original sound design: quiet catch versus short rear-wall crack and damped body, no long ring.
 export function pocketImpact(kind,level,sr=44100,variant=0){
  const hard=kind==='iron',q=clamp(level/7,0,1),n=Math.ceil(sr*(hard?.078:.060)),out=new Float32Array(n);let seed=(7919+variant*374761393+level*101)|0,lo=0,mid=0,peak=0;
- for(let i=0;i<n;i++){const t=i/sr;seed=(Math.imul(seed,1664525)+1013904223)|0;const noise=seed/2147483648;lo+=.075*(noise-lo);mid+=.18*(noise-mid);const thud=((hard?.32:.64)*Math.sin(2*Math.PI*(hard?184:138)*t)+.28*Math.sin(2*Math.PI*(hard?355:392)*t)+.12*Math.sin(2*Math.PI*(hard?520:612)*t))*Math.exp(-t/(hard?.014:.011)),contact=(mid-lo)*(.25+.20*q)*Math.exp(-t/.0028),crack=hard?((.75+.28*q)*(noise-mid)+.43*Math.sin(2*Math.PI*1770*t)+.41*Math.sin(2*Math.PI*3260*t)+.19*Math.sin(2*Math.PI*4900*t))*Math.exp(-t/.0028):0,body=lo*.5*Math.exp(-t/.011),x=(thud+contact+crack+body)*(1-Math.exp(-t/(hard?.00018:.00065)));out[i]=x;peak=Math.max(peak,Math.abs(x));}
+ for(let i=0;i<n;i++){const t=i/sr;seed=(Math.imul(seed,1664525)+1013904223)|0;const noise=seed/2147483648;lo+=.075*(noise-lo);mid+=.18*(noise-mid);const thud=((hard?.32:.64)*Math.sin(2*Math.PI*(hard?184:138)*t)+.28*Math.sin(2*Math.PI*(hard?355:392)*t)+.12*Math.sin(2*Math.PI*(hard?520:612)*t))*Math.exp(-t/(hard?.014:.011)),contact=(mid-lo)*(.25+.20*q)*Math.exp(-t/.0028),crack=hard?(.52+.48*q)*((.60+.34*q)*(noise-mid)+.43*Math.sin(2*Math.PI*(1620+330*q+36*variant)*t)+.41*Math.sin(2*Math.PI*(2650+880*q+74*variant)*t)+.19*Math.sin(2*Math.PI*(4120+680*q)*t))*Math.exp(-t/(.0021+.001*q)):0,body=lo*.5*Math.exp(-t/.011),x=(thud+contact+crack+body)*(1-Math.exp(-t/(hard?.00018:.00065)));out[i]=x;peak=Math.max(peak,Math.abs(x));}
  if(peak)for(let i=0;i<n;i++)out[i]*=.84/peak*Math.min(1,(n-i)/(sr*.007));return out;
 }
-export function createImpactAudio(){let audio=null,master=null,active=0,counter=0,personal=null;const cache=new Map();return {setPersonal(value){personal=value;for(const k of cache.keys())if(k.startsWith('personal/'))cache.delete(k);},unlock(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio){audio=new A();master=audio.createDynamicsCompressor();master.threshold.value=-7;master.knee.value=8;master.ratio.value=2.5;master.attack.value=.001;master.release.value=.035;master.connect(audio.destination);}if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(_){}},play(kind,velocity=1,pan=0,delay=0){if(!audio||audio.state!=='running'||velocity<.025||active>=32)return;try{const p=impactProfile(kind,velocity),seq=counter++,variant=seq%6,bank=personal?.[p.key],clip=bank?.length?bank[seq%bank.length]:null,id=clip?'personal/'+p.key+'/'+seq%bank.length:p.key+'/'+p.level+'/'+variant;let buffer=cache.get(id);if(!buffer){const data=clip?.data??synthesizeImpact(p.key,p.level,audio.sampleRate,variant);buffer=audio.createBuffer(1,data.length,clip?.rate??audio.sampleRate);buffer.getChannelData(0).set(data);cache.set(id,buffer);}const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=buffer;src.playbackRate.value=p.rate;filter.type='lowpass';filter.frequency.value=clip?Math.max(8200,p.cutoff):p.cutoff;filter.Q.value=.45;gain.gain.value=p.gain/Math.sqrt(1+active*.045);src.connect(filter).connect(gain);let stereo=null;if(audio.createStereoPanner){stereo=audio.createStereoPanner();stereo.pan.value=clamp(pan,-.8,.8);gain.connect(stereo).connect(master);}else gain.connect(master);active++;src.onended=()=>{active=Math.max(0,active-1);src.disconnect();filter.disconnect();gain.disconnect();stereo?.disconnect();};src.start(audio.currentTime+clamp(delay,0,.1));}catch(_){}}};}
+export function createImpactAudio(){let audio=null,master=null,active=0,counter=0,personal=null,localMatch=null;const cache=new Map();
+ return {setLocalMatch(value){localMatch=value;for(const k of cache.keys())if(k.startsWith('match/'))cache.delete(k);},setPersonal(value){personal=value;for(const k of cache.keys())if(k.startsWith('personal/'))cache.delete(k);},unlock(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio){audio=new A();master=audio.createDynamicsCompressor();master.threshold.value=-7;master.knee.value=8;master.ratio.value=2.5;master.attack.value=.001;master.release.value=.035;master.connect(audio.destination);}if(audio.state==='suspended')return audio.resume().catch(()=>{});}catch(_){}},play(kind,velocity=1,pan=0,delay=0){if(!audio||audio.state!=='running'||velocity<.025||active>=32)return;try{const p=impactProfile(kind,velocity),seq=counter++,variant=seq%6;
+const role=localImpactRole(p.key,velocity),custom=personal?.[p.key],match=role&&localMatch?.[role];
+const bank=custom?.length?custom:match,clip=bank?.length?bank[seq%bank.length]:null;
+const id=clip?(bank===custom?'personal/'+p.key:'match/'+role)+'/'+seq%bank.length:p.key+'/'+p.level+'/'+variant;let buffer=cache.get(id);if(!buffer){const data=clip?.data??synthesizeImpact(p.key,p.level,audio.sampleRate,variant);buffer=audio.createBuffer(1,data.length,clip?.rate??audio.sampleRate);buffer.getChannelData(0).set(data);cache.set(id,buffer);}const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();src.buffer=buffer;src.playbackRate.value=p.rate;filter.type='lowpass';filter.frequency.value=clip&&bank===custom?Math.max(8200,p.cutoff):p.cutoff;filter.Q.value=.45;gain.gain.value=p.gain/Math.sqrt(1+active*.045);src.connect(filter).connect(gain);let stereo=null;if(audio.createStereoPanner){stereo=audio.createStereoPanner();stereo.pan.value=clamp(pan,-.8,.8);gain.connect(stereo).connect(master);}else gain.connect(master);active++;src.onended=()=>{active=Math.max(0,active-1);src.disconnect();filter.disconnect();gain.disconnect();stereo?.disconnect();};src.start(audio.currentTime+clamp(delay,0,.1));}catch(_){}}};}

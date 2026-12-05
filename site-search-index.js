@@ -70,7 +70,7 @@ const mainGroups=[
  ['pool','poolPanel','Симулятор пула']
 ];
 const docGroups={
- 'academy.html':[['masters-training','Академия'],['lesson','Академия · упражнения'],['methods','Методички'],['official-rules','Правила'],['yura-comments','Мои комментарии'],['words','Бильярдные словечки']],
+ 'academy.html':[['masters-training','Академия'],['lesson','Академия · упражнения'],['methods','Методички'],['pocket-entry','Теория · лузы'],['official-rules','Правила'],['yura-comments','Мои комментарии'],['words','Бильярдные словечки']],
  'french-jaw-exercise.html':[['main','Методички · француз']],
  'engine-compare.html':[['main','Движок · сравнение версий']]
 };
@@ -92,6 +92,16 @@ function staticGroup(root,section){
 export function staticSearchEntries(doc,file,assign=false){
  const rows=[],isMain=file==='index.html';
  const groups=isMain?mainGroups:(docGroups[file]??[]).map(([id,label])=>['',id,label]);
+ if(isMain&&doc.getElementById('labPocketProfile'))rows.push({
+  title:'Створ лузы · ширина', body:'Строгий, нормальный и широкий профиль. Размеры угловой и средней луз.',
+  section:'Симулятор · Оформление стола',keywords:'створ лузы ствол лузы ширина луз размер устья допуск строгая луза',
+  href:deepLink('lab','control','labPocketProfile')
+ });
+ if(isMain&&doc.getElementById('labPocketLabRun'))rows.push({
+  title:'Карта входа в лузу',body:'Расчёт исхода для заданных угла, стартовой скорости, смещения и вращения. Не вероятность.',
+  section:'Симулятор · Лаборатория луз', keywords:'угол углы входа захода губка губки скорость попадания шанс вероятность',
+  href:deepLink('lab','control','labPocketLabRun')
+ });
  for(const [route,id,section] of groups){
   const root=doc.getElementById(id)??(id==='main'?doc.querySelector('main'):null);
   const used=new Map();

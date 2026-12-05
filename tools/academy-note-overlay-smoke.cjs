@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict'),{chromium}=require(process.env.PW||'playwright');
+const origin=process.env.APP||'http://127.0.0.1:8769/';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']});
+ try{
+  const p=await browser.newPage({viewport:{width:1440,height:940},serviceWorkers:'block'});p.setDefaultTimeout(16000);
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(()=>{localStorage.setItem('pantheon-theme-v1','dark');localStorage.setItem('onbill-session-type-v1','training');});
+  await p.goto(origin+'academy.html');
+  await p.getByRole('button',{name:'Меню сайта',exact:true}).click();
+  const nav=p.locator('#onbSiteMenu');
+  assert.match(await nav.evaluate(x=>getComputedStyle(x).backgroundImage),/rgb\(32, 51, 64\)/);
+  assert.match(await nav.locator('.onbNavSearch').evaluate(x=>getComputedStyle(x).color),/238, 246, 255/);
+  await p.keyboard.press('Escape');
+  const launch=p.locator('#yura-object-middle-roll .yura-launch');
+  await launch.scrollIntoViewIfNeeded();
+  await launch.evaluate(e=>e.addEventListener('click',()=>{window.__testScrollAtLaunch=scrollY;},{capture:true,once:true}));
+  await launch.click();
+  const scroll=await p.evaluate(()=>window.__testScrollAtLaunch);
+  const note=p.locator('#academy-exercise-note'),frame=p.frameLocator('#academy-simulator iframe');
+  await note.waitFor();await frame.locator('#labPanel.labGame:not([hidden]) #labTable').waitFor();assert.match(await note.textContent(),/накат около 1,5/);
+  assert.match(await note.locator('[data-academy-note-close]').evaluate(x=>getComputedStyle(x).backgroundColor),/150, 47, 57/);
+  const title=note.locator('header'),start=await note.boundingBox(),grip=await title.locator('h2').boundingBox();
+  await p.mouse.move(grip.x+23,grip.y+9);await p.mouse.down();await p.mouse.move(grip.x-155,grip.y+105,{steps:10});await p.mouse.up();
+  const moved=await note.boundingBox();assert(moved.x<start.x-100&&moved.y>start.y+60,JSON.stringify({start,moved}));
+  await title.locator('h2').dblclick();
+  assert.equal(await note.getAttribute('data-popup-collapsed'),'');
+  assert.equal(await note.locator('[data-academy-note-body]').isVisible(),false);
+  assert(Math.abs((await note.boundingBox()).x-moved.x)<2);
+  await title.locator('h2').dblclick();
+  await note.locator('[data-academy-note-body]').waitFor();
+  await frame.locator('#labPanel.labGame:not([hidden]) #labTable').waitFor();
+  await frame.locator('#labStrike').click();
+  await frame.locator('#labStatus:text-matches("Начальная скорость","i")').waitFor({state:'attached'});
+  await frame.locator('#labNext:enabled').waitFor({state:'attached'});
+  assert(await note.isVisible(),'note stays after ball drops');
+  await note.getByRole('button',{name:'Вернуться',exact:true}).click();
+  await p.locator('#academy-simulator').waitFor({state:'hidden'});
+  await p.waitForFunction(y=>Math.abs(scrollY-y)<15,scroll);
+  assert.deepEqual(errors,[]);
+  console.log('dark nav, red close, right note drag, fold in place, remains after pot, return to list');
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exit(1);});

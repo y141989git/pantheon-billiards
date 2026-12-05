@@ -1,4 +1,4 @@
-"""Opt-in tabletop cue causes a fault, and standalone left Command lifts it."""
+"""Default tabletop cue causes a fault, and standalone left Command lifts it."""
 from playwright.sync_api import expect
 
 
@@ -19,8 +19,7 @@ def check_table_cue_left(browser,url):
             table=page.locator("#labTable")
             page.locator("#labSettingsToggle").click()
             setting=page.locator("#labCueOnCloth")
-            expect(setting).not_to_be_checked()
-            setting.check()
+            expect(setting).to_be_checked()
             page.keyboard.press("Escape")
             table.focus()
             page.keyboard.press("Space")

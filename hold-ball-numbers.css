@@ -1,0 +1,16 @@
+:is(#labTable,#poolTable) [data-peek-ball-number]{display:none;pointer-events:none}
+html[data-onbill-ball-numbers] :is(#labTable,#poolTable) [data-peek-ball-number]{
+ display:inline;fill:#fff6e3;pointer-events:none;font:750 7px/1 system-ui,sans-serif;
+ text-anchor:middle;dominant-baseline:central;filter:drop-shadow(0 .6px .45px #0f2927);
+}
+html[data-onbill-ball-numbers] #labTable [data-peek-ball-number]{font-size:var(--onbill-above-ball-number-size,8.5px)}
+#labTable [data-coach-ball-numbers]{pointer-events:none}
+html[data-onbill-ball-numbers] #labTable [data-coach-ball-numbers]{display:none}
+#labTable [data-coach-ball-number] text{
+ fill:#fff6e3;text-anchor:middle;dominant-baseline:central;font:750 1em/1 system-ui,sans-serif;
+ filter:drop-shadow(0 .65px .55px #102e2a);
+}
+@media(prefers-reduced-motion:no-preference){
+ .coachBallNumberEnter{animation:coachBallNumberSlide .24s cubic-bezier(.18,.8,.25,1) both}
+ @keyframes coachBallNumberSlide{from{transform:translate(var(--from-x),var(--from-y));opacity:0}to{transform:translate(0,0);opacity:1}}
+}

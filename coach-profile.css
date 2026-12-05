@@ -1,0 +1,24 @@
+#coach-main{display:grid;gap:clamp(1.7rem,5vw,3rem);padding-bottom:2.4rem}
+.coach-intro{padding:clamp(1.25rem,5vw,3.8rem) 0 0}
+.coach-intro>p:not(.eyebrow){max-width:64ch;font-size:clamp(1rem,2vw,1.19rem);color:var(--muted)}
+.coach-jumps{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-top:1.2rem}
+.coach-jumps a{color:var(--blue,var(--text));font-weight:690}
+.coach-grid,.coach-metrics{display:grid;gap:12px}
+.coach-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.coach-card,.coach-metrics>div{border:1px solid var(--rim);border-radius:14px;background:var(--panel);padding:clamp(.8rem,2vw,1.1rem);min-width:0}
+.coach-card h3{line-height:1.18}
+.coach-card p{margin:.65rem 0;color:var(--muted)}
+.coach-card .coach-badge{margin:0 0 .45rem;font-weight:750;font-size:.81rem;color:var(--green)}
+.coach-card .coach-source{font-size:.84rem;margin-top:.4rem}
+.coach-card .coach-try{width:100%;margin-top:.55rem;border:1px solid var(--rim);border-radius:9px;padding:.42rem .7rem;min-height:44px;background:var(--panel);color:var(--text);font:inherit;font-weight:720;cursor:pointer}
+.coach-try:is(:hover,:focus-visible){border-color:var(--blue,var(--text));outline:2px solid var(--blue,var(--text));outline-offset:1px}
+.coach-table{display:block;width:100%;height:auto;margin:.65rem 0;border-radius:8px}
+.coach-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.coach-metrics dt,.coach-muted{color:var(--muted);font-size:.87rem}
+.coach-metrics dd{margin:.1rem 0 0;font-size:1.65rem;font-weight:760;font-variant-numeric:tabular-nums}
+.coach-video-card ul,.coach-recent ul{padding-left:1.15rem;margin:.5rem 0}
+.coach-video-card li,.coach-recent li{margin:.35rem 0;overflow-wrap:anywhere}
+.coach-video-card a{display:inline-block;margin-top:.25rem;font-weight:690}
+[hidden]{display:none!important}
+@media(max-width:850px){.coach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:575px){#coach-main{width:calc(100% - 1.5rem)}.coach-grid{grid-template-columns:minmax(0,1fr)}.coach-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

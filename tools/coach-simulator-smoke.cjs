@@ -1,0 +1,41 @@
+const assert=require('node:assert/strict'),{chromium}=require(process.env.PW||'playwright');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']});
+ const p=await b.newPage({viewport:{width:1440,height:900},serviceWorkers:'block'});p.setDefaultTimeout(16000);
+ p.on('pageerror',e=>console.error('PAGE',e.stack));
+ await p.goto((process.env.APP||'http://127.0.0.1:8769/')+'#lab');
+ await p.waitForFunction(()=>document.documentElement.dataset.onbillAppReady==='true');
+ await p.evaluate(async()=>{
+  const {field}=await import('./table.js?v=279'),to=(x,y)=>[field.x+x*field.w/3.5,field.y+y*field.h/1.75];
+  const layout={cue:to(1.75,.68),one:to(1.75,.43),two:to(1.12,1.21),ball3:to(.85,1.36),ball4:to(2.84,1.09),ball5:to(3.13,1.38)};
+  for(const key of ['onbill-replay-entry-speed-v1','onbill-coach-feedback-v1'])localStorage.removeItem(key);
+  sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:-Math.PI/2,mode:'free',power:3.7,striker:'cue',target:'one',side:0,vertical:0,reality:'exact',immersive:true}));
+ });
+ await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.onbillAppReady==='true');
+ await p.locator('#labStrike').click();
+ const tip=p.locator('#labCoachFeedback');
+ await tip.waitFor();
+ const hud=await p.locator('#labAngle').inputValue();
+ const choose=tip.getByRole('button',{name:'Выбрать',exact:true});
+ assert.equal(await choose.count(),2);
+ assert.equal(hud,'-90'); // no plan is applied by the calculation alone
+ await tip.getByRole('button',{name:'Не очень',exact:false}).first().click();
+ await tip.locator('textarea').fill('Лучше отыграться к длинному борту.');
+ await tip.getByRole('button',{name:'Сохранить',exact:true}).click();
+ assert.equal(await p.locator('#labAngle').inputValue(),hud);
+ await choose.last().click();
+ assert.notEqual(await p.locator('#labAngle').inputValue(),hud);
+ assert.equal(await choose.last().getAttribute('aria-pressed'),'true');
+ await tip.getByRole('button',{name:'База обучения',exact:true}).click();
+ const archive=p.locator('#labCoachArchive');
+ assert(await archive.locator('svg').isVisible());
+ assert.match(await archive.textContent(),/Лучше отыграться/);
+ assert.equal(await archive.locator('svg circle').count(),11);
+ await archive.getByRole('button',{name:'В симулятор',exact:true}).click();
+ await p.waitForFunction(()=>document.querySelector('#labStatus').textContent.includes('из базы обучения восстановлена'));
+ assert.equal(await p.locator('#labStriker option').count(),5);
+ await p.reload();await p.waitForFunction(()=>document.documentElement.dataset.onbillAppReady==='true');
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('onbill-coach-feedback-v1')).length),1);
+ console.log('coach: valid manual pot, feedback did not change heading, comment persisted, diagram, restore');
+ await b.close();
+})().catch(err=>{console.error(err);process.exit(1)});

@@ -18,7 +18,7 @@ export function chargeDistance(power,baseBridge=BRIDGE_MM,maxTravel=Infinity){re
 export function chargeTravel(power,elapsed,idle=0,baseBridge=BRIDGE_MM,maxTravel=Infinity){idle=Math.min(idle,maxTravel);const t=clamp(elapsed/(260+90*Math.max(0,power-3.5)),0,1);return idle+(chargeDistance(power,baseBridge,maxTravel)-idle)*(.5-.5*Math.cos(Math.PI*t));}
 export function strokePlan(power,speed,heldDistance=0,baseBridge=BRIDGE_MM,maxTravel=Infinity){const travel=chargeDistance(power,baseBridge,maxTravel),from=clamp(Number(heldDistance)||0,0,travel),remain=travel-from;return {travel,from,backMs:remain<1e-8?0:Math.max(85,(210+power*45)*Math.sqrt(remain/travel)),forwardMs:clamp(2.35*travel/Math.max(.3,speed),145,340)};}
 export function strokeDistance(plan,elapsed){if(elapsed>=plan.backMs+plan.forwardMs)return 0;if(elapsed<plan.backMs){const t=clamp(elapsed/plan.backMs,0,1);return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*t));}const t=clamp((elapsed-plan.backMs)/plan.forwardMs,0,1);return plan.travel*(1-t*t*(.65+.35*t));}
-export const IN_OFF_BRIDGE_PAUSE_MS=140;
+export const IN_OFF_BRIDGE_PAUSE_MS=200;
 export function bridgeSettlePause(ms=0){return Number.isFinite(ms)?clamp(ms,0,300):0;}
 // Prepared automatic presentation, in millimetres and milliseconds. Physics
 // still commits at contact. Real gestures and preloaded releases retain their
@@ -32,25 +32,11 @@ export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE
  const featherDistanceMM=travel-from>=10?10:-Math.min(10,from-1);
  const featherMs=150,warmupMs=2*featherMs;
  const excess=Math.max(0,power-3.5);
- const backMs=preload.backMs?preload.backMs+155*excess:0,forwardMs=preload.forwardMs/(1+.22*excess);
- const holdMs=power>=3.5?100+130*excess:12;
- const setupPauseMs=bridgeSettlePause(bridgePauseMs);
+ const setupPauseMs=bridgeSettlePause(bridgePauseMs),inOff=setupPauseMs>0;
+ const backMs=preload.backMs?preload.backMs+155*excess+(inOff?35:0):0,forwardMs=preload.forwardMs/(1+.22*excess)+(inOff?18:0);
+ const holdMs=(power>=3.5?100+130*excess:12)+(inOff?38:0);
  const contactMs=setupPauseMs+warmupMs+backMs+holdMs+forwardMs;
- return {from,travel,featherDistanceMM,featherMs,warmupMs,backMs,holdMs,forwardMs,setupPauseMs,contactMs,totalMs:contactMs};
-}
-// Only the automated player uses this presentation. The last draw and
-// acceleration remain exactly the selected base stroke and never change
-// the launch parameters. The existing bridge clearance also limits waggles.
-export function aiPreparedStroke(plan){
- const range=Math.max(0,plan.travel-plan.from),longMM=Math.min(68,range*.8),shortMM=Math.min(25,longMM*.42);
- const setupPauseMs=Math.max(140,plan.setupPauseMs??0),tipPauseMs=175;
- const practiceWaggles=[
-  {distance:longMM,ms:410},{distance:shortMM,ms:245},
-  {distance:longMM*.9,ms:380},{distance:shortMM*.9,ms:225}
- ];
- const warmupMs=practiceWaggles.reduce((sum,w)=>sum+w.ms,0);
- const contactMs=setupPauseMs+warmupMs+tipPauseMs+plan.backMs+plan.holdMs+plan.forwardMs;
- return {...plan,setupPauseMs,tipPauseMs,practiceWaggles,warmupMs,contactMs,totalMs:contactMs};
+ return {from,travel,featherDistanceMM,featherMs,warmupMs,backMs,holdMs,forwardMs,setupPauseMs,inOff,contactMs,totalMs:contactMs};
 }
 export function preparedStrokeAt(plan,tMs){
  const elapsed=Math.max(0,Number(tMs)||0),setup=plan.setupPauseMs??0;
@@ -58,19 +44,10 @@ export function preparedStrokeAt(plan,tMs){
  if(elapsed<setup)return plan.from;
  const t=elapsed-setup;
  if(t<plan.warmupMs){
-  if(plan.practiceWaggles){
-   let local=t;
-   for(const waggle of plan.practiceWaggles){
-    if(local<waggle.ms)return plan.from+waggle.distance*(.5-.5*Math.cos(2*Math.PI*local/waggle.ms));
-    local-=waggle.ms;
-   }
-   return plan.from;
-  }
   const cycle=(t%plan.featherMs)/plan.featherMs;
   return plan.from+plan.featherDistanceMM*(.5-.5*Math.cos(2*Math.PI*cycle));
  }
- const afterWarmup=t-plan.warmupMs-(plan.tipPauseMs??0);
- if(afterWarmup<0)return plan.from;
+ const afterWarmup=t-plan.warmupMs;
  if(afterWarmup<plan.backMs){
   const u=afterWarmup/plan.backMs;
   return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*u));
@@ -78,7 +55,7 @@ export function preparedStrokeAt(plan,tMs){
  const afterHold=afterWarmup-plan.backMs-plan.holdMs;
  if(afterHold<=0)return plan.travel;
  const u=clamp(afterHold/plan.forwardMs,0,1);
- return Math.max(Number.EPSILON,plan.travel*(1-u*u*(.65+.35*u)));
+ return Math.max(Number.EPSILON,plan.travel*(1-u*u*(plan.inOff?.32+.68*u:.65+.35*u)));
 }
 // Presentation-only transverse cue deflection, measured from tip contact
 // in simulation time so that live play and Slow Mo share identical phases.
@@ -136,9 +113,9 @@ export function mountCueHands(svg,stick,scale){
  function setRailBridge(value){rail=value;updateArt();bridge.toggleAttribute('data-tight-rail-bridge',!!rail?.tight);if(value)bridge.dataset.bridgeEdge=value.edge;else delete bridge.dataset.bridgeEdge;}
  setClosed(false);
  return {bridge,setClosed,setRailBridge,setBridgeMM(v){bridgeMM=clamp(Number(v)||BRIDGE_MM,150,MAX_BRIDGE_MM);},
- paint(p,a,r,side,travel,visible,showBridge=true,follow=0,flex=0){
+ paint(p,a,r,side,travel,visible,showBridge=true,follow=0,flex=0,showGrip=true){
   const ok=visible&&p&&[...p,a,r,side,travel].every(Number.isFinite);
-  bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&(rail?rail.kind==='closed':closed)?'':'none';grip.style.display=ok?'':'none';if(!ok){delete stick.dataset.cueFlex;return;}
+  bridge.style.display=ok&&showBridge?'':'none';loop.style.display=ok&&showBridge&&(rail?rail.kind==='closed':closed)?'':'none';grip.style.display=ok&&showGrip?'':'none';if(!ok){delete stick.dataset.cueFlex;return;}
   const effectiveTravel=Math.min(travel,(rail?.maxBackswing==null?bridgeMM:rail.maxBackswing*1000)*scale);
   const h=cueHandPose(p,a,r,side,effectiveTravel,scale,1550,bridgeMM);
   if(follow>0){const x=Math.cos(a)*follow,y=Math.sin(a)*follow;h.tip[0]+=x;h.tip[1]+=y;h.grip[0]+=x;h.grip[1]+=y;}

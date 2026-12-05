@@ -10,6 +10,13 @@ export function sideTargetX(m){const x=BALL_Y-m*STROKE_SCALE;return Number.isFin
 
 // One-way visual exit from the narrow stroke panel, independent of subsequent rebounds on the table.
 export function strokeBallFlight(speed,time,previous=0,forward=null){const distance=Math.max(previous,Number.isFinite(forward)?Math.max(0,forward):Math.max(0,Number(speed)||0)*Math.max(0,Number(time)||0)),y=BALL_Y-distance*STROKE_SCALE;return {distance,y,departed:y+BALL_R<=0};}
+// Rear intersection of the tilted cue line with the projected ball (pixels).
+// The cue body extends to the right along the unit vector (ux, -uy).
+export function sideCueRearEdge(cx,cy,ux,uy,ballX,ballY,r){
+ const dx=ballX-cx,dy=ballY-cy,normal=dx*uy+dy*ux;
+ if(Math.abs(normal)>=r)return null;
+ return dx*ux-dy*uy+Math.sqrt(r*r-normal*normal);
+}
 export function strokePanelGeometry(side=0,bridge=BRIDGE_M){const h=Math.max(-.65,Math.min(.65,side)),x=56+h*BALL_R,y=BALL_Y+Math.sqrt(BALL_R**2-(h*BALL_R)**2);return {x,y,bridgeY:y+bridge*STROKE_SCALE};}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function strokeAdvance(state,deltaM,time){
@@ -128,7 +135,21 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   if(cueFrame)departed=!cueFrame.visible;
   else if(impact){impact.distance=distance;departed=departed||sideBallX+r<=0||sideBallX-r>=width;}
   else departed=false;
-  const t=Math.min(strokeLimit(),p?p.gap-p.follow:autoTravel!==null?autoTravel:departed?-followMax:setupGap()),k=s/STROKE_SCALE;
+  const liveFlight=replayBridge===null&&(!!impact||!!motion);
+  let showCue=!liveFlight||!!impact&&!departed&&age*1000<FOLLOW_MS;
+  let t=Math.min(strokeLimit(),p?p.gap-p.follow:autoTravel!==null?autoTravel:departed?-followMax:setupGap());
+  // At contact the model can compress/advance the cue before the physics
+  // moves the ball another frame. On this orthographic close-up, never draw
+  // the tip inside the ball. Hide the old stroke if a rebound passes behind it.
+  if(liveFlight&&showCue){
+   const rear=sideCueRearEdge(cx,cy,ux,uy,sideBallX,ballY,r);
+   if(rear!==null&&rear>t*s){
+    if(rear>setupGap()*s+.5)showCue=false;
+    else t=rear/s;
+   }
+  }
+  const k=s/STROKE_SCALE;
+  for(const el of [tip,grip,hand])el.style.display=showCue?'':'none';
   tip.dataset.cueBackswingMm=(Math.max(0,t)*1000).toFixed(2);
   const ex=cx+t*s*ux,ey=cy-t*s*uy;
   const lengthScale=g.cueM/1.55;
@@ -143,7 +164,7 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   const bx=cx+displayBridge*s*ux,by=cy-displayBridge*s*uy;
   const boardRail=rail&&rail.kind!=='upper';
   const railHeight=boardRail?Math.min(g.bedY-5,by+12*k):g.bedY;
-  railShelf.style.display=boardRail?'':'none';
+  railShelf.style.display=boardRail&&showCue?'':'none';
   if(boardRail){
    const edgeX=cx+rail.faceDistance*s*ux;
    railShelf.setAttribute('d','M'+edgeX+' '+g.bedY+' l'+(4*k)+' '+(railHeight-g.bedY)+' h'+Math.max(14*k,bx-edgeX+40*k)+' V'+(g.bedY+7)+' H'+edgeX+'Z');
@@ -154,7 +175,7 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   // Counteract the palm-height scaling so the support marker stays circular;
   // keep it just below the shaft, at the same bridge x/y anchor.
   support?.setAttribute('transform','translate(0 '+(2/handHeight)+') scale('+1/k+' '+1/handHeight+')');
-  const hint=!!bridgeDrag||bridgeHover&&canStart()&&!gesture&&!impact;
+  const hint=showCue&&(!!bridgeDrag||bridgeHover&&canStart()&&!gesture&&!impact);
   bridgeHint.style.display=hint?'':'none';
   if(hint){
    bridgeHint.setAttribute('transform','translate('+clamp(bx,70,width-70)+' '+Math.max(2,by-25)+')');
@@ -162,9 +183,9 @@ export function mountMouseStroke({svg,enabled,readout,readoutPanel,bridgeInput,b
   }
   ball.setAttribute('fill','url(#mouseBall'+({yellow:'Gold',white:'Ivory',burgundy:'Burgundy',wornBurgundy:'WornBurgundy'}[getBall()]??'Ivory')+')');
   for(const [el,x] of [[ball,sideBallX],[ghost,ballX]]){el.setAttribute('cx',x);el.setAttribute('cy',ballY);el.setAttribute('r',r);}
-  ball.style.display=departed?'none':'';ghost.style.display=impact||departed?'':'none';
+  ball.style.display=departed?'none':'';ghost.style.display=!liveFlight&&(impact||departed)?'':'none';
   paintBall?.(ball,'striker',motion?.cue?.id??null,sideBallX,ballY,r,!departed);
-  marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.style.display=impact||departed?'none':'';
+  marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.style.display=impact||departed||liveFlight?'none':'';contactLine.style.display=liveFlight?'none':'';
   contactLine.setAttribute('x1',cx);contactLine.setAttribute('x2',cx);contactLine.setAttribute('y1',cy);contactLine.setAttribute('y2',g.bedY);
   bed.setAttribute('d','M7 '+g.bedY+'H'+(width-7));axis.setAttribute('d','M'+(ballX-r*2.7)+' '+ballY+'h'+(r*4.8));
   const showDust=!!impact&&age<.17;dust.style.display=showDust?'':'none';

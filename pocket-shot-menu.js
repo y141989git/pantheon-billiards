@@ -23,8 +23,8 @@ export function numberedPocketPlan(number,plans={}){
  return key&&valid(plans[key])?key:null;
 }
 
-export function mountPocketShotMenu(parent,apply){
- const worker=()=>new Worker(new URL('./pocket-plan-worker.js?v=full-tip',import.meta.url),{type:'module'});
+export function mountPocketShotMenu(parent,apply,onClose){
+ const worker=()=>new Worker(new URL('./pocket-plan-worker.js?v=285',import.meta.url),{type:'module'});
  const objectClient=createPhysicsClient(worker),selfClient=createPhysicsClient(worker),unusualClient=createPhysicsClient(worker);
  const cancelAll=()=>{ objectClient.cancel();selfClient.cancel();unusualClient.cancel(); };
  const dialog=document.createElement('dialog');
@@ -41,7 +41,7 @@ export function mountPocketShotMenu(parent,apply){
   if(number){event.preventDefault();if(!event.repeat)active?.choose(number);}
  };
  dialog.onkeyup=event=>event.stopPropagation();
- dialog.onclose=()=>{if(!dialog.open){active=null;cancelAll();}};
+ dialog.onclose=()=>{if(!dialog.open){active=null;cancelAll();onClose?.();}};
  return {
   close(){if(dialog.open)dialog.close();},
   async open(name,args,preferred=0,anchor){
@@ -84,7 +84,7 @@ export function mountPocketShotMenu(parent,apply){
     const spinLabel=lateral?[lateral,vertical,'винт'].filter(Boolean).join(' '):
      vertical?(v>0?'накат':'оттяжка'):'центр битка';
     const sensitivity=Number.isFinite(plan?.toleranceHits)&&plan.toleranceHits<2?'чувствителен к резке':null;
-    const railNote=key==='unusual'&&plan?unusualLabel(plan):'';
+    const railNote=key==='unusual'&&plan?unusualLabel(plan):plan?.cushionKiss?'Прицельный от борта повторно касается битка':'';
     detail.textContent=button.disabled?description:[railNote||description,ball,spinLabel,sensitivity,
      'сила '+plan.force.toLocaleString('ru-RU',{maximumFractionDigits:2})].filter(Boolean).join(' · ');
     button.append(title,detail);

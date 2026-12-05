@@ -59,3 +59,46 @@
 #labPanel .labRailImpactReadings div:last-child{grid-column:1/-1}
 #labPanel .labRailImpactReadings dt{font-size:.77em;color:#e5cea6}
 #labPanel .labRailImpactReadings dd{margin:0;color:#fff4d7;font-weight:720;font-size:.92em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* The repeat and the measured values each have their own column on desktop.
+   On a narrow table the replay comes first, and the same panel scrolls. */
+#labPanel #labTrainingRailReview{
+ width:min(660px,calc(100% - 16px));max-height:min(calc(100% - 16px),calc(100dvh - 16px));
+ padding:8px 11px 10px;font-size:14px;line-height:1.28;overflow-x:hidden;
+ scrollbar-gutter:stable;scrollbar-color:#a68756 #211d18;
+}
+#labPanel #labTrainingRailReview .labTrainingRailReviewHead{
+ position:sticky;top:-8px;z-index:2;background:#211d18;padding:3px 0;
+}
+#labPanel #labTrainingRailReview h3{font-size:17px}
+#labPanel #labTrainingRailReview > [data-rail-ball]{margin:1px 0 5px}
+#labPanel #labTrainingRailReview small{font-size:12px;line-height:1.29}
+#labPanel #labTrainingRailReview small+small{margin-top:5px}
+#labPanel .labRailReviewColumns{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 14px}
+#labPanel #labTrainingRailReview .labRailCompression{font-size:13px;margin:2px 0 4px}
+#labPanel #labTrainingRailReview [data-rail-contact-slow]{font-size:13px;min-height:32px}
+#labPanel #labTrainingRailReview .labRailContactStage{padding:5px 8px 7px;margin:0}
+#labPanel #labTrainingRailReview .labRailContactStage svg{height:82px}
+#labPanel #labTrainingRailReview .labRailImpactReadings{gap:4px 8px;margin:6px 0}
+#labPanel #labTrainingRailReview .labRailImpactReadings dt{font-size:12px;line-height:1.2}
+#labPanel #labTrainingRailReview .labRailImpactReadings dd{font-size:17px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#labPanel #labTrainingRailReview .railAngleToggle{font-size:13px;white-space:normal}
+#labPanel #labTrainingRailReview .labRailDiagramAngle strong{font-size:clamp(25px,9vw,39px)}
+@container (min-width:500px){
+ #labPanel .labRailReviewColumns{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start}
+ #labPanel .labRailReviewData{grid-column:1;grid-row:1}
+ #labPanel .labRailReviewSlow{grid-column:2;grid-row:1}
+}
+@media(max-width:640px){
+ #labPanel #labTrainingRailReview{width:min(390px,calc(100% - 12px));max-height:calc(100% - 12px);padding:7px 8px 9px}
+ #labPanel #labTrainingRailReview .labRailContactStage svg{height:72px}
+}
+#labPanel #labTrainingRailReview:not([data-popup-moved]){
+ --rail-edge:8px;
+ max-height:max(72px,calc(100% - var(--rail-edge)*2 - var(--rail-visible-start,0px) - var(--rail-visible-end,0px)));
+ bottom:calc(var(--rail-edge) + var(--rail-visible-end,0px));
+}
+#labPanel #labTrainingRailReview[data-anchor=top]:not([data-popup-moved]){
+ top:calc(var(--rail-edge) + var(--rail-visible-start,0px));bottom:auto;
+}
+@media(max-width:640px){#labPanel #labTrainingRailReview:not([data-popup-moved]){--rail-edge:6px}}

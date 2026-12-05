@@ -3,6 +3,7 @@ import {clothNapDef} from './cloth-nap.js?v=122';
 import {poolEquipment,poolField,poolRadius,poolScale} from './pool-geometry.js?v=1';
 import {poolRack,poolCueMarkup,launchPool,stepPool,poolTimeStep} from './pool-shot.js?v=266';
 import {poolRunoutPockets,poolRunoutPocketAt,validRunoutLayout} from './pool-runout.js?v=1';
+import {validPoolPhotoLayout} from './pool-photo-import.js?v=1';
 export {poolEquipment,poolField,poolRadius,poolScale};
 export const poolColors=['#edc52b','#2362be','#d72c31','#663899','#ef8428','#21834c','#81243d','#191d25'];
 export const poolKeys=Array.from({length:16},(_,i)=>i);
@@ -27,6 +28,7 @@ export function poolTableMarkup(){
  [1,2,3,5,6,7].flatMap(i=>[y-d,Y+d].map(py=>{const px=x+i*w/8;return diamond(px,py)+`<text x="${px-12}" y="${py+4}" fill="#efd9cc" font-size="12" text-anchor="middle">${i<4?i:8-i}</text>`;})).join('')+
  [1,2,3].flatMap(i=>[x-d,X+d].map(px=>{const py=y+i*h/4;return diamond(px,py)+`<text x="${px}" y="${py-10}" fill="#efd9cc" font-size="12" text-anchor="middle">${i}</text>`;})).join('')+'<g id="poolGhosts"></g><g id="poolObjects"></g>';
 }
+const numberBadge=n=>`<text data-peek-ball-number y="${-poolRadius-4}" aria-hidden="true">${Number(n)||'Б'}</text>`;
 export function poolLayoutPreview(){const x=poolField.x+poolField.w/2,y=poolField.y+poolField.h*.75;return {0:[x,y-8*2*poolRadius],3:[x,y]};}
 export function mountPool(){
  const $=id=>document.getElementById(id),svg=$('poolTable'),palette=$('poolPalette');let selected=0,balls=poolLayoutPreview(),reference=true;
@@ -135,14 +137,14 @@ export function mountPool(){
    ghost.innerHTML=plannedPath()+(!flight&&aiming&&cue?`<g transform="translate(${cue[0]} ${cue[1]})" pointer-events="none"><line x1="${Math.cos(angle)*poolRadius}" y1="${Math.sin(angle)*poolRadius}" x2="${Math.cos(angle)*aimLength}" y2="${Math.sin(angle)*aimLength}" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="5 5"/>${poolCueMarkup(angle*180/Math.PI)}</g>`:'');
    $('poolRunoutFind').disabled=$('poolRunoutDemo').disabled=!!flight;
    const board=flight?flight.filter(b=>!b.out).map(b=>[b.id,[b.x,b.y]]):Object.entries(game);
-   g.innerHTML=board.map(([n,[x,y]])=>`<g transform="translate(${x} ${y})" data-pool-ball="${n}">${poolBall(Number(n),poolRadius,'on-table-'+n)}</g>`).join('');
+   g.innerHTML=board.map(([n,[x,y]])=>`<g transform="translate(${x} ${y})" data-pool-ball="${n}">${poolBall(Number(n),poolRadius,'on-table-'+n)}${numberBadge(n)}</g>`).join('');
    mode.setAttribute('aria-pressed',String(aiming));mode.textContent=aiming?'Прицел':'Расстановка';
    shot.disabled=!!flight||!game[0];cueKey.disabled=!!flight;mode.disabled=!!flight;
    $('poolSelection').textContent=aiming?'Нажмите на стол, чтобы навести кий.':'Выбрано: '+(selected===0?'биток':'шар №'+selected);
    for(const b of palette.children)b.setAttribute('aria-pressed',String(Number(b.dataset.ball)===selected));
    return;
   }
-  ghost.innerHTML=reference?Array.from({length:7},(_,i)=>`<circle cx="${balls[3][0]}" cy="${balls[3][1]-(i+1)*2*poolRadius}" r="${poolRadius}" fill="#bce9f5" opacity=".27"/>`).join('')+`<circle cx="${balls[3][0]}" cy="${balls[3][1]}" r="${poolRadius*5.2}" fill="#bce9f5" opacity=".16"/>`:'';g.innerHTML=Object.entries(balls).map(([n,[x,y]])=>`<g transform="translate(${x} ${y})" data-pool-ball="${n}">${poolBall(Number(n),poolRadius,'on-table-'+n)}</g>`).join('');for(const b of palette.children)b.setAttribute('aria-pressed',String(Number(b.dataset.ball)===selected));$('poolSelection').textContent=selected===0?'Биток':'Шар №'+selected;}
+  ghost.innerHTML=reference?Array.from({length:7},(_,i)=>`<circle cx="${balls[3][0]}" cy="${balls[3][1]-(i+1)*2*poolRadius}" r="${poolRadius}" fill="#bce9f5" opacity=".27"/>`).join('')+`<circle cx="${balls[3][0]}" cy="${balls[3][1]}" r="${poolRadius*5.2}" fill="#bce9f5" opacity=".16"/>`:'';g.innerHTML=Object.entries(balls).map(([n,[x,y]])=>`<g transform="translate(${x} ${y})" data-pool-ball="${n}">${poolBall(Number(n),poolRadius,'on-table-'+n)}${numberBadge(n)}</g>`).join('');for(const b of palette.children)b.setAttribute('aria-pressed',String(Number(b.dataset.ball)===selected));$('poolSelection').textContent=selected===0?'Биток':'Шар №'+selected;}
  for(const n of poolKeys){const b=document.createElement('button');b.type='button';b.dataset.ball=n;b.setAttribute('aria-label',n?'Выбрать шар '+n:'Выбрать биток');b.innerHTML=`<svg viewBox="-16 -16 32 32" aria-hidden="true">${poolBall(n,14,'palette-'+n)}</svg><span>${n||'Биток'}</span>`;b.onclick=()=>{if(flight)return;selected=n;if(training)aiming=false;draw()};palette.append(b);}
  svg.addEventListener('click',e=>{
  if(flight)return;
@@ -162,6 +164,12 @@ export function mountPool(){
  $('poolRemove').onclick=()=>{if(!flight){if(training)changedPosition();delete (training?game:balls)[selected];reference=false;draw();}};
  $('poolClear').onclick=()=>{if(!flight){if(training){changedPosition();game={};}else balls={};reference=false;draw();}};
  $('poolReference').onclick=()=>{if(!flight){if(training)resetRack();else{balls=poolLayoutPreview();reference=true;draw();}}};
- draw();return {setSimulator};
+ function loadPhotoLayout(layout){
+  if(!validPoolPhotoLayout(layout))return false;
+  game=structuredClone(layout);changedPosition();selected=0;aiming=true;angle=0;cueKey.value='0';
+  result.textContent='Расстановка перенесена по вручную отмеченным шарам.';$('poolReplay').disabled=true;restore();
+  return true;
+ }
+ draw();return {setSimulator,loadPhotoLayout};
 }
 

@@ -52,3 +52,24 @@ test('recorded under-iron pot meets the drawn rim on all six pockets and recoils
   assert.equal(fall.phase,'sink');assert.ok(fall.scale<1);assert.deepEqual(fall.point,drop.settle);
  }
 });
+
+test('quiet two-jaw pot shows a readable fall after the original contacts',()=>{
+ const c={...MODEL};
+ const w=makeWorld([{id:'cue',x:1.76,y:.24},{id:'one',x:1.76,y:.14}],c);
+ strike(w,'cue',-Math.PI/2,.8,0,0);run(w);
+ const events=w.events.filter(e=>e.ids.includes('one'));
+ const pot=events.find(e=>e.kind==='pocket'),jaws=events.filter(e=>e.kind==='jaw');
+ assert.equal(jaws.length,2);
+ assert.ok(jaws[0].nx*jaws[1].nx<0&&jaws[1].time<pot.time);
+ assert.equal(pot.pocket,'TM');assert.equal(pot.iron,false);
+ assert.ok(pot.entrySpeed<.6);
+ const p=pocketGeometry(c).find(p=>p.id===pot.pocket);
+ const coords=b=>[b.x*200,b.y*200],drop=makePocketDrop(pot,p,coords,.5,0,c.radius);
+ const frames=[.25,.5,.75,.9].map(t=>pocketDropFrame(drop,drop.travel+drop.fall*t));
+ assert.ok(frames.every(f=>f.phase==='sink'&&!f.clip));
+ assert.ok(frames[0].scale>.9&&frames[0].opacity>.89);
+ assert.ok(frames[1].depthM>.025&&frames[1].opacity>=.49);
+ assert.ok(frames[2].depthM>frames[1].depthM*2&&frames[3].depthM>frames[2].depthM);
+ assert.equal(pocketDropFrame(drop,drop.duration),null);
+ assert.deepEqual(events.filter(e=>e.kind==='pocket').map(e=>e.pocket),['TM']);
+});

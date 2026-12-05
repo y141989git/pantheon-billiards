@@ -31,3 +31,15 @@
  .yura-table-picture{max-height:69px}
 }
 @media(max-width:340px){.yura-comment:not(.yura-text-only){grid-template-columns:minmax(0,1fr)}.yura-example{width:min(185px,100%)}}
+
+.yura-coach-reply{margin:.65rem 0 .1rem;border-inline-start:3px solid var(--blue);border-radius:.46rem;padding:.45rem .6rem;background:var(--bg)}
+.yura-coach-reply h4{margin:0 0 .24rem;display:flex;align-items:center;gap:.32rem .55rem;flex-wrap:wrap;font-size:.88rem;color:var(--text)}
+.yura-coach-kind,.yura-coach-basis,.yura-coach-vote-status{font-size:.76rem;color:var(--muted)}
+.yura-coach-kind{font-weight:550}
+.yura-coach-basis{display:block;margin-top:.25rem}
+.yura-coach-votes{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem;margin-top:.45rem}
+.yura-coach-votes button,.yura-coach-export{min-height:36px;border:1px solid var(--rim);border-radius:.44rem;background:var(--panel);color:var(--text);font:inherit;font-weight:650;font-size:.78rem;padding:.18rem .46rem;cursor:pointer}
+.yura-coach-votes button:hover,.yura-coach-export:hover,.yura-coach-votes button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.yura-coach-votes button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue)}
+.yura-coach-export{margin:.1rem 0 .5rem}.yura-coach-export[hidden]{display:none}
+@media(max-width:600px){.yura-coach-votes button,.yura-coach-export{min-height:42px}}

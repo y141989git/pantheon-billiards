@@ -26,19 +26,3 @@
 #labExtras .labMobileMenu button[hidden]{display:none!important}
 @media(min-width:651px) and (max-width:880px){.onbSiteHeader .onbSearchButton span{display:none}}
 @media(max-width:650px){.onbSiteHeader .onbSearchButton{margin-left:auto;max-width:40px;padding:5px 8px;min-height:34px}.onbSiteHeader .onbSearchButton span{display:none}#labFocusMenu .labFocusMenuGroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* The main page has an icon-only launcher aligned to the header corner. */
-.siteHeader.onbSiteHeader{padding-inline-end:57px}
-.siteHeader.onbSiteHeader>.onbSearchButton{
- position:absolute;top:7px;inset-inline-end:9px;justify-content:center;align-items:center;
- width:40px;height:40px;min-height:0;padding:0;max-width:none;
-}
-@media(max-width:650px){
- .siteHeader.onbSiteHeader{padding-inline-end:12px}
- .siteHeader.onbSiteHeader .brandRow{max-width:calc(100% - 45px);min-height:40px}
- .siteHeader.onbSiteHeader>.onbSearchButton{width:37px;height:37px}
-}
-
-@media (min-width:651px){body.labActive:not(.labImmersive)>.siteHeader.onbSiteHeader{padding-inline-end:57px}}
-
-@media (max-width:720px), (pointer:coarse) and (max-width:1000px){body:not(.labImmersive)>.siteHeader.onbSiteHeader{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "simulators";padding-inline-end:max(8px,env(safe-area-inset-right))}body:not(.labImmersive)>.siteHeader.onbSiteHeader .brandRow{grid-area:brand;width:calc(100% - 45px);max-width:100%;min-height:40px}body:not(.labImmersive)>.siteHeader.onbSiteHeader .onbSimulatorButtons{grid-area:simulators;width:100%;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}

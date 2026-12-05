@@ -11,8 +11,9 @@ def check_engine_compare(browser, url):
         try:
             if width == 1440:
                 page.goto(url)
-                entry = page.locator("a.engineCompareEntry:visible").first
-                expect(entry).to_have_text("Версии движка")
+                page.get_by_role("button", name="Меню сайта").click()
+                entry = page.get_by_role("navigation", name="Разделы OnBill").get_by_role("link", name="Версии движка", exact=True)
+                expect(entry).to_be_visible()
                 entry.click()
             else:
                 page.goto(url + "engine-compare.html?case=volodin-mironova-11554")

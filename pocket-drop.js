@@ -64,7 +64,7 @@ export function makePocketDrop(event,p,coords,rate=1,now=0,radius=.034,visualGeo
  const travel=sinkAt>d+1e-8?clamp(1000*(sinkAt-d)/Math.max(.15,speed),14,65)*timeScale:0;
  const settledDepth=Math.max(sinkAt,Math.min(back,Math.max(depth+.012,radius*.92)));
  const settle=towardBowl(settledDepth,lateral);
- const fall=(210+35/(1+speed*3))*timeScale;
+ const fall=(245+55/(1+speed*3))*timeScale;
  return {start:now,duration:travel+fall,travel,hold:0,fall,from,wall,settle,pocket:p.id,iron,spin};
 }
 
@@ -79,7 +79,12 @@ export function pocketDropFrame(d,now){
   return {point:mix(d.wall,d.settle,1-(1-u)**2),scale:1,shade:.045*u,opacity:1,clip:false,phase:'iron'};
  }
  const u=clamp((elapsed-d.travel-d.hold)/d.fall,0,1),z=u*u*(3-2*u),ease=1-(1-u)**2;
- return {point:d.iron?d.settle:mix(d.wall,d.settle,ease),scale:1-.86*z,shade:d.iron?.045+.765*z:.78*z,opacity:1-z,clip:false,phase:'sink'};
+ // After capture, show the ball falling before occluding it. Gravity-like
+ // acceleration is a drawing coordinate only; no new cloth or jaw event.
+ const fade=d.iron?z:u*u*u*(10+u*(-15+6*u));
+ return {point:d.iron?d.settle:mix(d.wall,d.settle,ease),scale:1-.86*fade,
+  shade:d.iron?.045+.765*z:.62*z+.16*fade,opacity:1-fade,clip:false,phase:'sink',
+  depthM:d.iron?.0774*z:.103*u*u};
 }
 
 // Closed form makes both cameras sample the same orientation even when frames

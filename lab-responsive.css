@@ -902,6 +902,13 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailReplay:not([h
  content:"▶";display:grid;place-items:center;flex:0 0 auto;width:14px;height:14px;
  font-size:8px;line-height:1;border-radius:50%;background:#ead29a;color:#173c31;
 }
+#labPanel :is(.labRailReplay,.labLiveReplay)[data-pocket-entry-speed][data-rail-pocket]{gap:5px}
+#labPanel :is(.labRailReplay,.labLiveReplay)[data-pocket-entry-speed][data-rail-pocket]::before{display:none}
+#labPanel :is(.labRailReplay,.labLiveReplay)>.labRailSpeed{
+ display:inline-block;flex:0 0 auto;padding-inline-end:5px;border-inline-end:1px solid #fff4d975;
+ color:#ffeac0;font-variant-numeric:tabular-nums;
+}
+#labPanel :is(.labRailReplay,.labLiveReplay)>.labRailSpeed[hidden]{display:none}
 #labPanel :is(.labRailReplay,.labLiveReplay)[data-rail-pocket]:hover{
  background:linear-gradient(180deg,#33775d,#18493a);border-color:#ffe8b5;
 }
@@ -1883,7 +1890,7 @@ body.labImmersive #labPanel.labQuiet[data-replay-lenses]:not([hidden]) #labGameT
  --look-help:var(--muted);
  --look-line:var(--line);
  --look-control:var(--surface-eef7fc,var(--panel));
- z-index:34;width:min(390px,calc(100% - 16px));overflow-x:hidden;overscroll-behavior:contain;
+ z-index:60;width:min(390px,calc(100% - 16px));overflow-x:hidden;overscroll-behavior:contain;
 }
 #labPanel.labQuiet #labClothMenu{
  --look-bg:#152327;--look-text:#f0f7f3;--look-help:#c4d2cc;
@@ -2783,7 +2790,7 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) #labLandscapeDock>.labShelfWr
 #labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav{
  display:flex!important;justify-content:flex-end;gap:0!important;padding:0!important;
 }
-#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav>button:not(#labMenuToggle){
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav>button:not(:is(#labMenuToggle,#labQuietToggleMobile,#labExitFullscreen)){
  display:none!important;
 }
 #labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav>#labMenuToggle{
@@ -2825,3 +2832,146 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) #labLandscapeDock>.labShelfWr
  font-weight:750;font-size:clamp(14px,4vmin,19px);padding:3px 6px!important;
  touch-action:none;
 }
+
+/* Phone console: separate table/exit from settings without taking a second row. */
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav{
+ justify-content:stretch;gap:4px!important;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav>#labQuietToggleMobile:not([hidden]){
+ display:inline-flex!important;justify-content:center;flex:1 1 0;width:auto!important;
+ min-height:34px!important;height:34px!important;order:0;font-size:13px!important;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav>#labExitFullscreen:not([hidden]){
+ display:inline-flex!important;justify-content:center;align-items:center;width:32px!important;
+ min-width:32px!important;min-height:34px!important;height:34px!important;order:2;font-size:16px!important;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labFocusMenu :is([data-focus-action=labQuietToggleMobile],[data-focus-action=labExitFullscreen]){display:none!important}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labFocusMenu{
+ box-sizing:border-box;inset:calc(env(safe-area-inset-top,0px) + 44px) calc(env(safe-area-inset-right,0px) + 5px) auto auto;
+ width:min(320px,calc(100dvw - 12px));max-height:calc(100dvh - 52px - env(safe-area-inset-bottom,0px));padding:8px;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labFocusMenu::backdrop{background:#10223026}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labFocusMenu .labFocusMenuGroups{grid-template-columns:minmax(0,1fr);gap:5px}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labFocusMenu .labFocusMenuHead{margin-bottom:4px}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labFocusMenuClose{min-width:28px;min-height:28px;padding:1px 4px;font-size:17px}
+@media (orientation:portrait){
+ #labPanel.labLandscape.labPhone:not(.labQuiet) #labFocusMenu{
+  inset:auto calc(env(safe-area-inset-right,0px) + 6px) calc(env(safe-area-inset-bottom,0px) + 42px) auto;
+  max-height:min(450px,calc(100dvh - 56px));
+ }
+}
+body.labImmersive #labPanel.labLandscape.labPhone:not(.labQuiet) .labGameBody{
+ --lab-power-height:32px;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labShotHistory :is(#labShotBack,#labShotForward){
+ inline-size:clamp(34px,10vmin,44px);min-inline-size:clamp(34px,10vmin,44px);
+ min-height:var(--lab-power-height)!important;height:var(--lab-power-height);font-size:16px!important;
+ touch-action:manipulation;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) .labGameBottom .labShotRow:not(:has(>#labStrike)){
+ grid-template-columns:minmax(0,1fr)!important;
+}
+
+/* On a phone the table is unobstructed; refresh remains in the menu. */
+body.labImmersive #labPanel.labLandscape.labPhone #labFullscreenVersion{display:none!important}
+
+/* Phone play view: history stays in a single short row; power and side view
+   no longer consume a permanent strip. Slow Mo retains its existing layout. */
+body.labImmersive #labPanel.labLandscape.labPhone:not(.labQuiet,[data-replay-lenses],[data-session-type=sandbox]) .labGameBody{
+ --lab-bottom-height:calc(var(--lab-power-height) + 4px);
+ --lab-right-min:clamp(148px,20%,190px);
+}
+body.labImmersive #labPanel.labLandscape.labPhone:not(.labQuiet,[data-replay-lenses],[data-session-type=sandbox]) .labLeftColumn .labGameBottom{
+ height:calc(var(--lab-power-height) + 2px)!important;
+ grid-template-rows:var(--lab-power-height)!important;
+}
+body.labImmersive #labPanel.labLandscape.labPhone:not(.labQuiet,[data-replay-lenses],[data-session-type=sandbox]) #labQuietConsole>:is(.labPullShot,#labMouseStrokePanel,.labControls){
+ display:none!important;
+}
+body.labImmersive #labPanel.labLandscape.labPhone:not(.labQuiet,[data-replay-lenses],[data-session-type=sandbox]) #labTipPopup:has(>#labStrike){
+ grid-template-columns:minmax(53px,1fr) minmax(62px,1fr);
+}
+body.labImmersive #labPanel.labLandscape.labPhone:not(.labQuiet,[data-replay-lenses],[data-session-type=sandbox]) #labTipPopup>#labStrike{
+ min-height:54px!important;height:54px!important;
+}
+
+/* Compact, native AI menu worked into the existing simulator toolbar. */
+#labAutoMenu>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;list-style:none;padding:3px 0;
+}
+#labAutoMenu>summary::-webkit-details-marker{display:none}
+#labAutoMenu>summary span{font-size:.875rem;font-weight:780}
+#labAutoMenu>summary span::before{content:'▸';display:inline-block;margin-inline-end:.42rem}
+#labAutoMenu[open]>summary span::before{content:'▾'}
+#labAutoMenu>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#labAutoPyramid .labAutoPyramidOptions{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:5px;margin:6px 0}
+#labAutoPyramid :is(.labAutoPyramidOptions label,.labAutoPyramidOptions select){font-size:.72rem}
+.labAutoPyramidStats{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:6px 0;font-size:.73rem}
+.labAutoPyramidStats div{display:flex;align-items:center;gap:5px}
+.labAutoPyramidStats dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}
+.labAutoPyramidHistory{display:grid;grid-template-columns:auto minmax(0,1fr) auto max-content;gap:4px;align-items:center;margin-top:5px}
+#labAutoHistoryStatus{text-align:center;font-size:.72rem}
+#labAutoPyramidExit{font-weight:750}
+
+#labAutoMoscowNote{font-size:.72rem;line-height:1.35;margin:.35rem 0}
+
+
+/* AI controls are above the table; the instrument column stays available. */
+#labPanel #labAutoPyramid:not([hidden]){
+ display:grid;grid-row:1;align-self:start;min-width:0;gap:3px;margin:0;
+ padding:4px 7px;border-color:var(--line,#70847b);position:relative;z-index:4;
+}
+#labPanel[data-session-type=auto] .labGameBody>.labLeftColumn{grid-template-rows:auto auto auto!important}
+body.labImmersive #labPanel[data-session-type=auto]:not(.labQuiet) .labGameBody>.labLeftColumn,
+#labPanel[data-session-type=auto]:fullscreen:not(.labQuiet) .labGameBody>.labLeftColumn{
+ grid-template-rows:auto minmax(0,1fr) max-content!important;
+}
+#labPanel[data-session-type=auto] .labGameBody>.labLeftColumn>.labBoardWrap{grid-row:2!important}
+#labPanel[data-session-type=auto] .labGameBody>.labLeftColumn>.labGameBottom{grid-row:3!important}
+body.labImmersive #labPanel[data-session-type=auto].labLandscape:not(.labQuiet) .labGameBody>.labLeftColumn>.labBoardWrap{
+ height:100%!important;aspect-ratio:auto!important;
+}
+#labPanel #labAutoMenu{position:relative;flex:none}
+#labPanel #labAutoMenu>summary{white-space:nowrap;margin:0;padding:4px 1px}
+#labPanel #labAutoMenu>summary span{font-size:.77rem}
+#labPanel #labAutoMenu .labAutoSetupFlyout{
+ position:absolute;z-index:2;inset:calc(100% + 5px) auto auto -6px;width:min(292px,calc(100vw - 24px));
+ box-sizing:border-box;padding:7px 8px;border:1px solid var(--line,#70847b);
+ border-radius:9px;background:var(--panel,#fff);color:var(--text);box-shadow:0 10px 24px #10292334;
+}
+#labPanel #labAutoPyramid .labAutoTopRow{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap}
+#labPanel #labAutoPyramid :is(.labAutoPyramidActions,.labAutoPyramidHistory){display:flex;align-items:center;gap:4px;margin:0}
+#labPanel #labAutoPyramid #labAutoPyramidScore{font-size:.84rem;white-space:nowrap}
+#labPanel #labAutoPyramid button{min-height:31px;padding:3px 6px;font-size:.73rem;line-height:1.15;white-space:nowrap}
+#labPanel #labAutoPyramid :is(#labAutoHistoryPrev,#labAutoHistoryNext){min-width:30px;font-size:17px}
+#labPanel #labAutoPyramid #labAutoPyramidExit{margin-inline-start:auto}
+#labPanel #labAutoPyramid #labAutoHistoryStatus{font-size:.68rem;white-space:nowrap}
+#labPanel #labAutoPyramid .labAutoProgress{display:flex;align-items:start;gap:3px 10px;justify-content:space-between;font-size:.68rem}
+#labPanel #labAutoPyramid .labAutoPyramidStats{display:flex;gap:8px;white-space:nowrap;margin:0;font-size:inherit}
+#labPanel #labAutoPyramid[data-active=false] .labAutoPyramidStats{display:none}
+#labPanel #labAutoPyramidPhase{overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:720px),(pointer:coarse){
+ #labPanel #labAutoPyramid button{min-height:36px}
+ #labPanel #labAutoPyramid :is(#labAutoHistoryPrev,#labAutoHistoryNext){min-width:36px}
+}
+@media(max-width:492px){
+ #labPanel #labAutoPyramid .labAutoProgress{flex-wrap:wrap}
+ #labPanel #labAutoPyramid #labAutoPyramidExit{margin-inline-start:0}
+}
+
+
+/* Rim reminders share the same lower edge as the pocket badges. */
+#labPanel #labRailLiftCue[hidden]{display:none}
+#labPanel #labRailLiftCue:not([hidden]){
+ position:absolute;z-index:16;min-height:0;padding:0 6px;box-sizing:border-box;
+ border:1px solid #e6ca88;border-radius:20px;white-space:nowrap;line-height:1;
+ color:#302513;background:linear-gradient(180deg,#f8e1a3,#d5a750);
+ font-size:clamp(10px,1vw,12px);font-weight:770;
+}
+#labPanel #labRailLiftCue:focus-visible{outline:2px solid #fff3bf;outline-offset:1px}
+#labPanel .labRailReplay[data-speed-near="right"]>.labRailSpeed{
+ order:2;padding-inline-end:0;border-inline-end:0;
+ padding-inline-start:5px;border-inline-start:1px solid #fff4d975;
+}
+
+#labPanel [data-parked-bridge]{pointer-events:none!important}

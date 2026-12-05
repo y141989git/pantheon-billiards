@@ -21,8 +21,19 @@ const url=(process.env.APP_URL||'http://127.0.0.1:8769/')+'?test=french-jaw#lab'
   await tag.waitFor();
   assert.match(await tag.textContent(),/Француз!/);
   await p.waitForFunction(()=>document.querySelector('#labRailReplay').dataset.jawPot==='true'&&!document.querySelector('#labRailReplay').hidden);
-  assert.match(await replay.textContent(),/Slow Mo · губка/);
+  assert.match(await replay.textContent(),/см\. в Slow Mo/);
   assert.equal(await replay.getAttribute('data-rail-pocket'),'BR');
+ assert.equal(await replay.getAttribute('data-speed-near'),'right');
+ const hint=p.locator('#labRailLiftCue');
+ await hint.waitFor();
+ const bounds=await p.evaluate(()=>{
+  const a=document.querySelector('#labRailReplay'),h=document.querySelector('#labRailLiftCue');
+  const box=e=>e.getBoundingClientRect(),r=box(a),n=box(h),speed=box(a.querySelector('.labRailSpeed')),title=box(a.querySelector('.labRailReplayCaption'));
+  const board=document.querySelector('#labTable'),edge=new DOMPoint(736,395).matrixTransform(board.getScreenCTM());
+  return {r:r.height,n:n.height,clear:r.right<n.left||n.right<r.left||r.bottom<n.top||n.bottom<r.top,
+   speed:speed.left,title:title.right,wood:Math.min(r.top,n.top)>=edge.y};
+ });
+ assert(bounds.r<=22&&bounds.n<=22&&bounds.clear&&bounds.speed>=bounds.title&&bounds.wood,JSON.stringify(bounds));
   await p.waitForTimeout(5400);
   assert.equal(await replay.isVisible(),true,'scored jaw replay is not dismissed by the ordinary pot timeout');
   await replay.click();

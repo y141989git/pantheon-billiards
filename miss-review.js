@@ -22,16 +22,22 @@ export function firstShotContact(world,striker){
 
 // A near-pocket failure can be reviewed without a called pocket or a
 // completed preview. This identifies an observed event, not an intention.
-function observedNearPocket(world,shot,hit){
- const ids=new Set([shot.striker,shot.target,hit?.ids?.find(id=>id!==shot.striker)]);
+function observedNearPocket(world,shot,hit,only=null){
+ const ids=new Set(only?[only]:[shot.striker,shot.target,hit?.ids?.find(id=>id!==shot.striker)]);
  const events=world.events??[],pockets=world.pockets??[];
- for(const kind of ['jaw','rail'])for(const event of events){
-  if(event.kind!==kind||hit&&event.time<hit.time)continue;
+ const options=[];
+ for(const event of events){
+  if(!['jaw','rail','pocket-entry'].includes(event.kind)||hit&&event.time<hit.time)continue;
   const id=event.ids?.[0];if(!id||!ids.has(id)||events.some(e=>e.kind==='pocket'&&e.ids?.includes(id)))continue;
-  const near=kind==='jaw'?pockets.find(p=>p.id===event.pocket):pockets
-   .map(p=>({p,d:dist(point(event),[p.x,p.y])})).filter(x=>x.d<=.16).sort((a,b)=>a.d-b.d)[0]?.p;
-  if(near)return {id,pocket:near.id};
+  const at=point(event);
+  const near=event.pocket?pockets.find(p=>p.id===event.pocket):pockets
+   .map(p=>({p,d:dist(at,[p.x,p.y])})).filter(x=>x.d<=.16).sort((a,b)=>a.d-b.d)[0]?.p;
+  if(!near)continue;
+  const d=dist(at,[near.x,near.y]),v=event.before?.[id];
+  if(event.kind==='rail'&&v&&(near.x-event.x)*v.vx+(near.y-event.y)*v.vy<=0)continue;
+  options.push({id,pocket:near.id,d:Number.isFinite(d)?d:0,weight:event.pocket?0:.055,time:event.time??0});
  }
+ if(options.length)return options.sort((a,b)=>a.d+a.weight-b.d-b.weight||a.time-b.time)[0];
  if(world.termination==='rest'){
   const r=world.c?.radius??.034;
   for(const ball of world.balls??[]){
@@ -49,9 +55,10 @@ export function diagnoseMiss(world,shot){
  // Prefer the selected object when the preview predicts more than one pot.
  const misses=goals.filter(g=>!events.some(e=>e.kind==='pocket'&&e.ids?.includes(g.id)&&e.pocket===g.pocket));
  const contact=firstShotContact(world,shot.striker),hit=contact?.event,cut=contact?.cut??null;
- const guessed=shot.reviewIntent?.ball&&shot.reviewIntent?.pocket?{id:shot.reviewIntent.ball,pocket:shot.reviewIntent.pocket}:null;
- const want=misses.find(g=>g.id===shot.target)??misses[0]??(!goals.length?
-  observedNearPocket(world,shot,hit)??(guessed&&!events.some(e=>e.kind==='pocket'&&e.ids?.includes(guessed.id)&&e.pocket===guessed.pocket)?guessed:null):null);
+ const called=shot.goalPocket&&shot.goalTarget?{id:shot.goalKind==='self'?shot.striker:shot.goalTarget,pocket:shot.goalPocket}:
+  shot.intent?.ball&&shot.intent?.pocket?{id:shot.intent.ball,pocket:shot.intent.pocket}:null;
+ const scored=g=>events.some(e=>e.kind==='pocket'&&e.ids?.includes(g.id)&&e.pocket===g.pocket);
+ const want=called?(scored(called)?null:called):misses.find(g=>g.id===shot.target)??misses[0]??(!goals.length?observedNearPocket(world,shot,hit):null);
  const p=world.pockets?.find(x=>x.id===want?.pocket);if(!p)return null;
  const pocket=[p.x,p.y],id=want.id,striker=shot.striker,has=(e,k)=>e.ids?.includes(k);
  // The first measured collision is relevant only to this ball/pocket.
@@ -68,8 +75,9 @@ export function diagnoseMiss(world,shot){
  const cutText=cutPercent.actual===null
   ?(cutPercent.planned===null?'':'Резка: задано '+cutPercent.planned+'% · при ударе не измерена.')
   :cutPercent.planned===null?'Фактическая резка: '+cutPercent.actual+'%.':
-   'Резка: задано '+cutPercent.planned+'%, при ударе '+cutPercent.actual+'%'+(Math.abs(difference)>.025?(difference>0?' (тоньше)':' (толще)'):'')+'.';
- const result=(reason,e=null,at=pocket,kind=null,more='')=>({id,pocket:want.pocket,reason,kind,cutPercent,
+   'Резка: задано '+cutPercent.planned+'%, при ударе '+cutPercent.actual+'%'+(Math.abs(difference)>.025?(difference>0?' (перерезал относительно прицела)':' (недорезал относительно прицела)'):'')+'.';
+ const actualPocket=events.find(e=>e.kind==='pocket'&&has(e,id))?.pocket??observedNearPocket(world,shot,hit,id)?.pocket??null;
+ const result=(reason,e=null,at=pocket,kind=null,more='')=>({id,pocket:want.pocket,actualPocket,reason,kind,cutPercent,pocketSource:called?'called':goals.length?'preview':'observed',
   detail:[cutText,more].filter(Boolean).join(' '),center:at,time:Number.isFinite(e?.time)?e.time:null,contactTime:hit?.time??0});
  const wrong=events.find(e=>e.kind==='pocket'&&has(e,id));
  if(wrong)return result('Шар ушёл в другую лузу.',wrong,point(wrong)??pocket);
@@ -80,7 +88,7 @@ export function diagnoseMiss(world,shot){
  const jaw=contactNear.find(e=>e.kind==='jaw'&&e.pocket===p.id);
  if(jaw){
   const v=jaw.before?.[id],speed=Math.hypot(v?.vx??0,v?.vy??0);
-  const approach=hit?.centers?.[id]??hit?.centers?.[striker]??(speed>.01?[jaw.x-.12*v.vx/speed,jaw.y-.12*v.vy/speed]:null);
+  const approach=(p.id.endsWith('M')&&speed>.01?[jaw.x-.18*v.vx/speed,jaw.y-.18*v.vy/speed]:null)??hit?.centers?.[id]??hit?.centers?.[striker]??(speed>.01?[jaw.x-.12*v.vx/speed,jaw.y-.12*v.vy/speed]:null);
   const left=[p.x-p.tx*p.m,p.y-p.ty*p.m],right=[p.x+p.tx*p.m,p.y+p.ty*p.m];
   const l=dist(approach,left),r=dist(approach,right);
   const face=e=>Number.isFinite(l+r)&&Math.abs(l-r)>.012?((off(e)<0)===(l<r)?'ближнюю':'дальнюю'):(off(e)<0?'левую':'правую');
@@ -99,6 +107,19 @@ export function diagnoseMiss(world,shot){
   const side=Math.abs(along)>(world.c?.radius??.034)*.7?
    (long?(along<0?' левее':' правее'):(along<0?' выше':' ниже'))+' лузы':' рядом с лузой';
   const face=long?'длинный':'короткий';
+  const corner=!p.id.endsWith('M'),v=rail.before?.[id];
+  if(corner&&v){
+   const axis=long?'x':'y',speed=long?v.vx:v.vy,delta=p[axis]-rail[axis];
+   if(long&&Math.abs(delta)>.045&&delta*speed>0)
+    return result('Шар попал в длинный борт перед угловой лузой.',rail,pocket,'miss');
+   const radius=world.c?.radius??.034;
+   if(!long&&id===striker&&relevantContact&&dist(point(rail),pocket)<=radius*6&&
+      Math.abs(v.vx)>Math.max(.05,Math.abs(v.vy)*2.8)&&v.vx*p.nx>0&&v.vy*p.ny>0)
+    return result('Перебросил свояк: биток прошёл мимо углового створа и попал в короткий борт.',
+     rail,pocket,'miss','Траектория показывает проход мимо лузы; избыток силы не подтверждён.');
+   if(!long&&Math.abs(delta)>.045)
+    return result('Шар прошёл мимо углового створа и попал в короткий борт'+side+'.',rail,pocket,'miss');
+  }
   return result('Шар попал в '+face+' борт'+side+'.',rail,pocket,'miss');
  }
  if(!hit&&id!==striker)return result('Биток не коснулся прицельного шара.');
@@ -112,6 +133,20 @@ export function diagnoseMiss(world,shot){
  if(close&&dist(close,pocket)<.24){
   const u=(close[0]-p.x)*p.tx+(close[1]-p.y)*p.ty;
   if(Math.abs(u)>Math.max(.018,(p.m??.036)-(world.c?.radius??.034)))return result('Шар прошёл '+(u<0?'левее':'правее')+' створа лузы.');
+ }
+ // A force diagnosis requires the final contact-free leg to be aimed
+ // through the opening, not merely for the ball to end short in space.
+ if(id===striker&&!p.id.endsWith('M')&&world.termination==='rest'&&final&&relevantContact){
+  const leg=world.trails?.[id]?.at(-1)?.points??[];
+  const from=leg.findLast(q=>dist(q,final)>.045);
+  if(from){
+   const dx=final[0]-from[0],dy=final[1]-from[1],speed=Math.hypot(dx,dy);
+   const forward=dx*p.nx+dy*p.ny,d=(final[0]-p.x)*p.nx+(final[1]-p.y)*p.ny;
+   const lateral=(final[0]-p.x)*p.tx+(final[1]-p.y)*p.ty;
+   const entry=lateral-d*(dx*p.tx+dy*p.ty)/forward;
+   if(speed>.04&&forward>speed*.28&&d<-.035&&dist(final,pocket)<.52&&Math.abs(entry)<Math.min(.009,p.m*.26))
+    return result('Не добил по силе: биток остановился на линии створа.',{time:world.time},final,'near');
+  }
  }
  if(final&&dist(final,pocket)>.10&&world.termination!=='time-limit')return result('Шар остановился, не дойдя до лузы.');
  return result('Шар не упал. Однозначной причины по событиям удара нет.');

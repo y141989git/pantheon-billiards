@@ -9,3 +9,35 @@
 #exercise-cards .academyPreviewZoom img{display:block;width:100%;height:auto;aspect-ratio:1600/884;background:transparent}
 #academyPreviewDialog img{display:block;width:100%;height:auto;max-height:calc(100dvh - 127px);object-fit:contain;min-height:0;border-radius:8px}
 #academyPreviewDialog p{margin:6px 0 0;font-size:.81rem;color:#486475}
+
+
+#academy-exercise-note{
+ position:absolute;z-index:5;right:clamp(8px,2vw,24px);top:clamp(60px,12vh,118px);
+ width:min(390px,calc(100vw - 20px));max-height:calc(100dvh - 90px);
+ display:flex;flex-direction:column;overflow:auto;box-sizing:border-box;
+ border:1px solid var(--line,#779994);border-radius:13px;
+ background:var(--panel,#f7fcff);color:var(--text,#1b3039);box-shadow:0 10px 38px #091a2b48;
+}
+#academy-exercise-note>header{
+ display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+ position:static;min-height:0;padding:12px 13px;border:0;border-bottom:1px solid var(--line,#9ab9bb);
+ background:none;color:inherit;box-shadow:none;
+}
+#academy-exercise-note>header h2{margin:0;font:750 clamp(17px,2.1vw,21px)/1.2 system-ui,sans-serif}
+#academy-exercise-note [data-academy-note-close]{flex:none;width:32px;height:32px;min-height:0;padding:0;border-radius:8px;font-size:21px}
+#academy-exercise-note[data-popup-collapsed]>header{align-items:center;padding:7px 10px;border-bottom:0}
+#academy-exercise-note[data-popup-collapsed]>header h2{font-size:15px}
+.academyExerciseNoteBody{padding:10px 13px 14px}
+#academy-exercise-note [data-academy-note-body]{margin:0;font-size:clamp(17px,1.4vw,20px);line-height:1.48}
+#academy-exercise-note [data-academy-note-source]{display:block;margin-top:8px;color:var(--muted,#667b82);font-size:.87rem}
+#academy-exercise-note [data-academy-note-return]{margin-top:12px;min-height:40px;padding:7px 13px;font-size:17px;font-weight:720}
+html[data-theme=dark] #academy-exercise-note{background:#1b2b38;color:#eef7ff;border-color:#466178}
+html[data-theme=dark] #academy-exercise-note [data-academy-note-source]{color:#a7c3d6}
+@media(max-width:680px){
+ #academy-exercise-note{top:72px;width:min(315px,calc(100vw - 18px));max-height:42dvh}
+}
+@media(max-height:500px){
+ #academy-exercise-note{top:46px;max-height:68dvh;width:min(315px,67vw)}
+}
+
+html[data-popup-pointer-drag] #academy-simulator iframe{pointer-events:none}

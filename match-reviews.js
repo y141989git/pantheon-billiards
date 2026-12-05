@@ -1,4 +1,3 @@
-import {searchButton} from './site-search.js?v=265';
 import {clock,filters,matches,metricNames,sampleStats} from './match-reviews-data.js?v=1';
 
 const $ = id => document.getElementById(id);
@@ -19,8 +18,7 @@ function card(title) {
  const node=el('section','mr-card');node.append(el('h3',null,title));return node;
 }
 const selected=$('mr-matches'),root=$('mr-review');
-let positions={}, lastMatch='', filter='all', assetsReady=false;
-$('mr-site-search').replaceChildren(searchButton('onbSearchButton','icon'));
+let positions={}, localMatches={}, lastMatch='', filter='all', assetsReady=false;
 
 function renderCatalog() {
  selected.hidden=true;
@@ -45,7 +43,7 @@ function overview(m) {
  const notes=card(m.story.title);
  notes.append(el('p',null,m.story.body),el('p',null,m.story.read));
  if(m.story.caveat)notes.append(el('p','mr-note',m.story.caveat));
- const coverage=card('Что проверено');
+ const coverage=card('Что проверено');coverage.dataset.firstRackAnchor='';
  const list=el('ul','mr-coverage');
  for(const [value,detail] of [[m.coverage.index,m.coverage.indexDetail],[m.coverage.checked,m.coverage.checkedDetail]]){
   const li=el('li');li.append(el('strong',null,value),el('small',null,detail));list.append(li);
@@ -61,6 +59,40 @@ function overview(m) {
  }
  score.append(el('p','mr-muted','Контрольные отметки по записи. Слева '+m.players[0][1]+', справа '+m.players[1][1]+'.'),times);
  return [intro,notes,coverage,score];
+}
+
+const pointPair = value => Array.isArray(value)&&value.length===2&&value.every(n=>Number.isSafeInteger(n)&&n>=0);
+const firstRackClock = seconds => clock(seconds)+(seconds%1?','+Math.round((seconds%1)*10):'');
+function showFirstRack(m) {
+ if(root.querySelector('[data-first-rack]'))return;
+ const anchor=root.querySelector('[data-first-rack-anchor]');
+ const r=Object.hasOwn(localMatches,m.id)?localMatches[m.id]?.firstRack:null;
+ if(!anchor||!r||!pointPair(r.points)||!pointPair(r.games))return;
+ const panel=card('Первая партия · '+r.points.join(':'));panel.dataset.firstRack='';
+ const early=r.leadByMironova;
+ if(pointPair(early?.points)&&Number.isFinite(early.time)&&Number.isFinite(r.finalTime)){
+  panel.append(el('p',null,'Миронова повела '+early.points[1]+':'+early.points[0]+' ('+firstRackClock(early.time)+'). Сталев выиграл '+r.points.join(':')+' ('+firstRackClock(r.finalTime)+'). По партиям '+r.games.join(':')+'.'));
+ }
+ if(typeof r.scope==='string')panel.append(el('p','mr-muted',r.scope));
+ if(Array.isArray(r.verifiedShots)){
+  const shots=el('ul','mr-coverage');
+  for(const entry of r.verifiedShots){
+   if(!Number.isFinite(entry?.time)||typeof entry.text!=='string')continue;
+   const li=el('li');li.append(el('strong',null,firstRackClock(entry.time)),el('small',null,entry.text));
+   shots.append(li);
+  }
+  if(shots.children.length)panel.append(shots);
+ }
+ if(Array.isArray(r.scoreboard)){
+  const stamps=el('ol','mr-score');
+  for(const entry of r.scoreboard){
+   if(!Number.isFinite(entry?.time)||!pointPair(entry.points))continue;
+   const li=el('li');li.append(el('small',null,firstRackClock(entry.time)),el('strong',null,entry.points.join(':')),el('small',null,'очки'));
+   stamps.append(li);
+  }
+  if(stamps.children.length)panel.append(stamps);
+ }
+ anchor.after(panel);
 }
 
 function statTable(m) {
@@ -167,6 +199,7 @@ function route({moveFocus=false}={}) {
  const analysis=episodes(match,current);
  if(current)analysis.firstElementChild.after(episodeEvidence(match,current));
  root.replaceChildren(...overview(match),statTable(match),analysis);
+ showFirstRack(match);
  if(moveFocus||current)requestAnimationFrame(()=>focusHeading(current?root.querySelector('.mr-episode-open'): $('mr-title')));
 }
 function focusHeading(node){
@@ -178,10 +211,12 @@ route();
 // Local-only frames/positions are supplied by the local preview, not in the release or offline cache.
 fetch('./match-reviews-local.json',{cache:'no-store'}).then(response=>response.ok?response.json():null).then(local=>{
  if(local?.positions&&typeof local.positions==='object')positions=local.positions;
+ if(local?.matches&&typeof local.matches==='object')localMatches=local.matches;
 }).catch(()=>{}).finally(()=>{
  assetsReady=true;
  const m=matches.find(item=>item.id===lastMatch);
  if(!m)return;
+ showFirstRack(m);
  for(const box of root.querySelectorAll('[data-episode-asset]')){
   const e=m.episodes.find(item=>item.id===box.dataset.episodeAsset);
   if(e)fillAsset(box,m,e);

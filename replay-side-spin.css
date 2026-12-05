@@ -116,12 +116,41 @@
  text-align:end;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
 }
 #labPanel #labReplayDock .labReplayScrub input{grid-column:1/-1}
-#labPanel #labReplayDock .labMissLens .labInteriorContactLabel{
- position:absolute;z-index:1;right:4px;left:auto;bottom:calc(1.2em + 7px);
- max-width:calc(100% - 8px);padding:1px 5px;
- background:#122126e8;color:#daeee6;border-radius:4px;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+/* Pocket telemetry lives below the view. Empty slots still occupy one row,
+   so a jaw hit, fall or checkbox never changes panel/slider coordinates. */
+#labPanel #labReplayDock #labMissLens{grid-template-rows:auto auto auto}
+#labPanel #labReplayDock .labPocketReplayReadouts{
+ grid-row:3;display:grid;grid-template-columns:minmax(0,1fr);padding:3px 6px 4px;
+ background:#142429;color:#daeee6;border-top:1px solid #536775;min-width:0;
+ font-size:clamp(11px,.87vw,12px);line-height:1.2;container-type:inline-size;
 }
-#labPanel #labReplayDock .labMissLens [data-pocket-overflight]{
- bottom:calc(2.5em + 9px);
+#labPanel #labReplayDock .labPocketReplayReadouts :is(.labInteriorContactLabel,.labReplayPaneStatus){
+ display:block;position:static;inset:auto;min-width:0;max-width:none;box-sizing:border-box;
+ line-height:inherit;block-size:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ padding:0;border-radius:0;background:none;color:inherit;font-size:inherit;
+}
+#labPanel #labReplayDock .labPocketReplayReadouts .labReplayPaneStatus{color:#b4d2cc}
+@container (max-width:245px){
+ #labPanel #labReplayDock .labPocketReplayReadouts .labInteriorContactLabel{
+  white-space:normal;overflow-wrap:anywhere;block-size:2.4em;
+ }
+}
+@container (max-width:143px){
+ #labPanel #labReplayDock .labPocketReplayReadouts .labInteriorContactLabel{block-size:3.6em}
+}
+#labPanel #labReplayDock .labPocketReplayReadouts [hidden]{display:block!important;visibility:hidden}
+#labPanel #labReplayDock .labReplayRateRow{display:flex;justify-content:flex-end;align-items:center;gap:6px;min-width:0;margin:0}
+#labPanel #labReplayDock .labReplayRateRow select{
+ color:#f0f8f6;background:#203641;border:1px solid #536775;border-radius:4px;
+ min-width:0;max-width:100%;
+}
+#labPanel[data-replay-lenses] #labReplayRate{display:none!important}
+/* Neither the gear menu nor transport should cover a lower camera.
+   Narrow/short devices keep larger previews and scroll this lane. */
+#labPanel #labReplayDock[data-cue-eye] .labReplayControls{position:static;bottom:auto}
+@media(min-width:840px) and (min-height:640px) and (pointer:fine){
+ #labPanel #labReplayDock:has(.labReplayCueEyeLens:not([hidden])){
+  --replay-camera-height:clamp(65px,calc((100dvh - 510px) / 4),130px);
+  --replay-cue-camera-height:var(--replay-camera-height);
+ }
 }

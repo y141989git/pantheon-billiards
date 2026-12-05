@@ -111,9 +111,9 @@ function tableRailLayers(d,free,models){
 }
 function pocketOpeningAttrs(g){return g.openingMm;}
 const pocketLabelModes={
- rim:{size:8.5,weight:730,fill:'#f3dfb9',stroke:'#211910',edge:.95},
- inside:{size:12,weight:750,fill:'#f3deb7',stroke:'#13120f',edge:1.15},
- felt:{size:11,weight:750,fill:'#8fb9a2',stroke:'none',edge:0}
+ rim:{size:8.5,weight:730,fill:'#fffaf0',stroke:'#211910',edge:.95},
+ inside:{size:12,weight:750,fill:'#fffaf0',stroke:'#13120f',edge:1.15},
+ felt:{size:11,weight:780,fill:'#f6fff9',stroke:'#183d33',edge:.8}
 };
 function pocketLabelPositions(g){
  // Project points, not glyphs: lower/right labels remain upright.
@@ -131,14 +131,12 @@ function pocketLabelPositions(g){
 const coordinateAttrs=coords=>Object.entries(coords).map(([mode,xy])=>'data-label-'+mode+'="'+xy.join(' ')+'"').join(' ');
 const labelLayerAttrs=({size,weight,fill,stroke,edge})=>`fill="${fill}" stroke="${stroke}" stroke-width="${edge}" font-size="${size}" font-weight="${weight}"`;
 function feltLabelTone(svg,lower){
- const suffix=svg.dataset.tableModel===legendCoronaModel?'legend-corona-felt':svg.dataset.tableModel===startTableModel?'start-felt':svg.dataset.tableModel===matchTvModel?'match-tv-felt':svg.dataset.tableModel===liverpoolModel?'liverpool-felt':'cloth';
+ const model=svg.dataset.tableModel;
+ const suffix=model===legendCoronaModel?'legend-corona-felt':model===startTableModel?'start-felt':model===matchTvModel?'match-tv-felt':model===liverpoolModel?'liverpool-felt':'cloth';
  const stops=svg.querySelectorAll(`[id="${suffix}"] stop,[id$="-${suffix}"] stop`);
- const color=(lower?stops[stops.length-1]:stops[0])?.getAttribute('stop-color')??'#176b50';
- const hex=color.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i)?.[1];
+ const hex=(lower?stops[stops.length-1]:stops[0])?.getAttribute('stop-color')?.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i)?.[1];
  const rgb=hex?.match(hex.length===3?/./g:/../g).map(s=>parseInt(s.length===1?s+s:s,16))??[23,107,80];
- const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2], toward=light<136?255:0;
- // Tint/shade the actual selected cloth instead of drawing a fixed white numeral.
- return `rgb(${rgb.map(c=>Math.round(c+(toward-c)*.29)).join(',')})`;
+ return 'rgb('+rgb.map(c=>Math.round(c+(255-c)*.84)).join(',')+')';
 }
 export function setPocketLabels(svg,mode='rim'){
  if(!Object.hasOwn(pocketLabelModes,mode))mode='rim';
@@ -152,8 +150,7 @@ export function setPocketLabels(svg,mode='rim'){
   const [x,y]=node.getAttribute('data-label-'+mode).split(' ');
   node.setAttribute('x',x);node.setAttribute('y',y);
   node.textContent=String(POCKET_NUMBERS[id]);
-  if(mode==='felt')node.setAttribute('fill',feltLabelTone(svg,['BL','BM','BR'].includes(id)));
-  else node.removeAttribute('fill');
+  if(mode==='felt')node.setAttribute('fill',feltLabelTone(svg,['BL','BM','BR'].includes(id)));else node.removeAttribute('fill');
  }
 }
 export function updateTablePocketGeometry(svg,config,prefix='lab-'){
@@ -202,7 +199,7 @@ const {x,y,w,h}=field;
 const geometry=options.free===true?options.pocketGeometry:undefined,dimensions=pocketDimensions(geometry);
 const free=options.free===true, models=free&&options.models===true,detail=free&&options.closeup===true;
 const layers=(standard,liverpool,matchTv,start,legendCorona)=>tableLayers(models,standard,liverpool,matchTv,start,legendCorona);
-const defs=`<defs><linearGradient id="wood" x2="0.8" y2="1"><stop stop-color="#88542c"/><stop offset="1" stop-color="#422417"/></linearGradient><linearGradient id="cloth" x2=".3" y2="1"><stop stop-color="#167cae"/><stop offset="1" stop-color="#075582"/></linearGradient><linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#085075"/><stop offset="1" stop-color="#0e6c95"/></linearGradient><radialGradient id="white" cx=".31" cy=".24" r=".82"><stop stop-color="#fffffb"/><stop offset=".26" stop-color="#fffdec"/><stop offset=".53" stop-color="#faf4d5"/><stop offset=".77" stop-color="#eae1aa"/><stop offset=".94" stop-color="#b9ac74"/><stop offset="1" stop-color="#827747"/></radialGradient>${burgundyGradient("burgundy")}<radialGradient id="red" cx=".31" cy=".24" r=".82"><stop stop-color="#fff5df"/><stop offset=".23" stop-color="#ee7764"/><stop offset=".60" stop-color="#bb3127"/><stop offset="1" stop-color="#681913"/></radialGradient><radialGradient id="yellow" cx=".29" cy=".23" r=".83"><stop stop-color="#fffbd0"/><stop offset=".23" stop-color="#ffe78a"/><stop offset=".58" stop-color="#efc23d"/><stop offset=".81" stop-color="#cda023"/><stop offset=".94" stop-color="#9e7419"/><stop offset="1" stop-color="#705413"/></radialGradient><radialGradient id="ballShadow"><stop stop-color="#07130e" stop-opacity=".48"/><stop offset=".57" stop-color="#07130e" stop-opacity=".32"/><stop offset="1" stop-color="#07130e" stop-opacity="0"/></radialGradient><linearGradient id="railShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#dcf8ba"/></marker></defs>`;
+const defs=`<defs><linearGradient id="wood" x2="0.8" y2="1"><stop stop-color="#88542c"/><stop offset="1" stop-color="#422417"/></linearGradient><linearGradient id="cloth" x2=".3" y2="1"><stop stop-color="#167cae"/><stop offset="1" stop-color="#075582"/></linearGradient><linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#085075"/><stop offset="1" stop-color="#0e6c95"/></linearGradient><radialGradient id="white" cx=".34" cy=".23" r=".82"><stop stop-color="#ffffff"/><stop offset=".23" stop-color="#fffdf3"/><stop offset=".53" stop-color="#f6eddb"/><stop offset=".77" stop-color="#ded0b3"/><stop offset=".94" stop-color="#a59576"/><stop offset="1" stop-color="#72664f"/></radialGradient>${burgundyGradient("burgundy")}<radialGradient id="red" cx=".31" cy=".24" r=".82"><stop stop-color="#fff5df"/><stop offset=".23" stop-color="#ee7764"/><stop offset=".60" stop-color="#bb3127"/><stop offset="1" stop-color="#681913"/></radialGradient><radialGradient id="yellow" cx=".29" cy=".23" r=".83"><stop stop-color="#fffbd0"/><stop offset=".23" stop-color="#ffe78a"/><stop offset=".58" stop-color="#efc23d"/><stop offset=".81" stop-color="#cda023"/><stop offset=".94" stop-color="#9e7419"/><stop offset="1" stop-color="#705413"/></radialGradient><radialGradient id="ballShadow"><stop stop-color="#07130e" stop-opacity=".48"/><stop offset=".57" stop-color="#07130e" stop-opacity=".32"/><stop offset="1" stop-color="#07130e" stop-opacity="0"/></radialGradient><linearGradient id="railShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#dcf8ba"/></marker></defs>`;
 const wear=free?feltWearMarkup(field):'';
 const markings=free&&typeof options.fieldMarkings==='boolean'?fieldMarkingsMarkup(field,options.fieldMarkings):free?'<path d="M223 53V395 M565 53V395" stroke="#fff" opacity=".29" stroke-width="1"/>'+[[223,224],[394,224],[565,224]].map(([cx,cy])=>'<circle cx="'+cx+'" cy="'+cy+'" r="2.35" fill="#e1e6e1" opacity=".46"/>').join(''):'<path d="M223 53V395 M394 53V395 M565 53V395 M52 224H736" stroke="#c3e6ee" opacity=".21" stroke-width="1.5"/>';const shadows=free?'<g data-table-pocket-shadows="" pointer-events="none">'+tableRailShadows(dimensions)+'</g>':'';
 const pockets=['TL','TR','BL','BR','TM','BM'].map(id=>{
@@ -218,5 +215,5 @@ return defs+(detail?closeupDefs():'')+tableLightingDefs({x,y,w,h})+(free?tournam
 +tableWoodLighting(field)+pockets+rail+numbers
 +`<rect id="zone" fill="#b3df79" fill-opacity=".2" stroke="#def5a9" stroke-dasharray="5 4"/><polyline id="path" stroke="#dcf8ba" opacity=".65" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>`
 +playerMarkup(cueMarkup())
-+keys.map((k,i)=>`<g id="${k}" data-ball="${k}"><circle r="15" fill="transparent"/><ellipse cx="${ballRadius*.28}" cy="${ballRadius*.46}" rx="${ballRadius*1.40}" ry="${ballRadius*1.22}" fill="url(#ballShadow)" pointer-events="none"/><circle r="${ballRadius}" fill="url(#${i?'white':'yellow'})" stroke="${i?ballEdge.white:ballEdge.yellow}" stroke-width=".28"/><path d="M ${-ballRadius*.66} ${-ballRadius*.17} Q ${-ballRadius*.65} ${-ballRadius*.65} ${-ballRadius*.16} ${-ballRadius*.72}" stroke="#fff" stroke-width="${ballRadius*.10}" stroke-linecap="round" opacity=".47" fill="none" pointer-events="none"/><ellipse data-small-ball-gloss="1" cx="${-ballRadius*.30}" cy="${-ballRadius*.35}" rx="${ballRadius*.24}" ry="${ballRadius*.14}" fill="#fff" opacity=".75" pointer-events="none"/><path d="M ${ballRadius*.25} ${ballRadius*.83} Q ${ballRadius*.70} ${ballRadius*.65} ${ballRadius*.83} ${ballRadius*.27}" stroke="#fff" opacity=".17" stroke-width=".35" fill="none" pointer-events="none"/><path data-burgundy-gloss="1" d="M ${-ballRadius*.70} ${-ballRadius*.26} Q ${-ballRadius*.53} ${-ballRadius*.68} ${-ballRadius*.07} ${-ballRadius*.73} Q ${ballRadius*.14} ${-ballRadius*.70} ${ballRadius*.43} ${-ballRadius*.53} L ${ballRadius*.18} ${-ballRadius*.16} Q ${-ballRadius*.19} ${-ballRadius*.37} ${-ballRadius*.55} ${-ballRadius*.19} Z" fill="#ffe5f0" opacity=".58" display="none" pointer-events="none"/>${detail?closeupBall(ballRadius):''}<text data-ball-number="1" y="-12" fill="#fff" stroke="#17445f" stroke-width="2.5" paint-order="stroke" font-size="14" font-weight="700" text-anchor="middle" pointer-events="none">${i||''}</text></g>`).join('');
++keys.map((k,i)=>`<g id="${k}" data-ball="${k}"><circle r="15" fill="transparent"/><ellipse cx="${ballRadius*.28}" cy="${ballRadius*.46}" rx="${ballRadius*1.40}" ry="${ballRadius*1.22}" fill="url(#ballShadow)" pointer-events="none"/><circle r="${ballRadius}" fill="url(#${i?'white':'yellow'})" stroke="${i?ballEdge.white:ballEdge.yellow}" stroke-width=".28"/><path d="M ${-ballRadius*.66} ${-ballRadius*.17} Q ${-ballRadius*.65} ${-ballRadius*.65} ${-ballRadius*.16} ${-ballRadius*.72}" stroke="#fff" stroke-width="${ballRadius*.056}" stroke-linecap="round" opacity=".41" fill="none" pointer-events="none"/><ellipse data-small-ball-gloss="1" cx="${-ballRadius*.30}" cy="${-ballRadius*.35}" rx="${ballRadius*.17}" ry="${ballRadius*.095}" fill="#fff" opacity=".86" pointer-events="none"/><path d="M ${ballRadius*.25} ${ballRadius*.83} Q ${ballRadius*.70} ${ballRadius*.65} ${ballRadius*.83} ${ballRadius*.27}" stroke="#fff" opacity=".17" stroke-width=".35" fill="none" pointer-events="none"/><path data-burgundy-gloss="1" d="M ${-ballRadius*.70} ${-ballRadius*.26} Q ${-ballRadius*.53} ${-ballRadius*.68} ${-ballRadius*.07} ${-ballRadius*.73} Q ${ballRadius*.14} ${-ballRadius*.70} ${ballRadius*.43} ${-ballRadius*.53} L ${ballRadius*.18} ${-ballRadius*.16} Q ${-ballRadius*.19} ${-ballRadius*.37} ${-ballRadius*.55} ${-ballRadius*.19} Z" fill="#ffe5f0" opacity=".58" display="none" pointer-events="none"/>${detail?closeupBall(ballRadius):''}<text data-ball-number="1" y="-12" fill="#fff" stroke="#17445f" stroke-width="2.5" paint-order="stroke" font-size="14" font-weight="700" text-anchor="middle" pointer-events="none">${i||''}</text></g>`).join('');
 }

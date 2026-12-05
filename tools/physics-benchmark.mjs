@@ -2,9 +2,9 @@
 // Run the candidate physics against v1 fixed video observations. Frontend/animation
 // code is intentionally outside this execution path.
 import {createHash} from 'node:crypto';
-import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
-import {fileURLToPath,pathToFileURL} from 'node:url';
+import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {makeWorld,step,strikeAtSpeed} from '../physics.js';
 import {MATCH_TABLE_PROFILE_50} from '../match-table-profile.js';
@@ -292,6 +292,6 @@ function main(argv){
   }
   if(argv.includes('--strict')&&!report.passed)process.exitCode=1;
 }
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+if(process.argv[1]&&existsSync(process.argv[1])&&realpathSync(process.argv[1])===realpathSync(fileURLToPath(import.meta.url))){
   try{main(process.argv.slice(2));}catch(e){console.error(e.message);process.exitCode=2;}
 }

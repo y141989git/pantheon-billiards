@@ -12,7 +12,7 @@ export function guideIntersectsLabel(segment,rect,pad=0){
  }
  return true;
 }
-export function placeCutLabel(anchor,size,field,{guides=[],balls=[],labels=[]}={}){
+export function placeCutLabel(anchor,size,field,{guides=[],balls=[],labels=[],preferBelow=false}={}){
  const [x,y]=anchor,[width,height]=size;
  if(![x,y,width,height].every(Number.isFinite)||width<=0||height<=0)return null;
  const w=width+7,h=height+6,margin=3;
@@ -21,7 +21,7 @@ export function placeCutLabel(anchor,size,field,{guides=[],balls=[],labels=[]}={
  const order=[0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8];
  for(const radius of [18,25,34,47,63,83,106]){
   for(const k of order){
-   const a=-Math.PI/2+k*TAU/16,cx=x+radius*Math.cos(a),cy=y+radius*Math.sin(a),b=box(cx,cy,w,h);
+   const a=(preferBelow?Math.PI/2:-Math.PI/2)+k*TAU/16,cx=x+radius*Math.cos(a),cy=y+radius*Math.sin(a),b=box(cx,cy,w,h);
    if(b.l<field.x+margin||b.r>field.x+field.w-margin||b.t<field.y+margin||b.b>field.y+field.h-margin)continue;
    if(labels.some(l=>overlap(b,l)))continue;
    if(balls.some(([bx,by,r])=>{

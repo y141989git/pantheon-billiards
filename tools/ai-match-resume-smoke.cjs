@@ -1,0 +1,48 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_REQUIRE||'playwright');
+(async()=>{
+const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try{
+ const p=await b.newPage({viewport:{width:1440,height:950},serviceWorkers:'block'});
+ const fail=[];p.on('pageerror',e=>fail.push(e.message));
+ await p.goto((process.env.APP_URL||'http://127.0.0.1:8874/')+'#lab');
+ await p.waitForFunction(()=>document.documentElement.dataset.onbillAppReady==='true');
+ const auto=()=>p.locator('[data-session-type=auto]:visible').first().click({force:true});
+ const s=p.locator('#labAutoPyramidScore'),choose=p.locator('#labAutoPyramidReality'),start=p.locator('#labAutoPyramidStart');
+ const positions=()=>p.locator('#labTable [data-ball]').evaluateAll(es=>es.filter(e=>e.id.startsWith('lab-')&&getComputedStyle(e).display!=='none'&&e.getAttribute('transform')).map(e=>[e.id,e.getAttribute('transform')]));
+ const finished=n=>p.waitForFunction(n=>JSON.parse(localStorage.getItem('pantheon-shots-v1')||'[]').length===n,n,{timeout:26000});
+ await auto();
+ assert.equal(await choose.inputValue(),'mixed');
+ await p.locator('#labAutoRules').selectOption('moscow');
+ await choose.selectOption('exact');
+ await start.click();
+ await p.locator('#labAutoPyramidSkip:enabled').waitFor({state:'visible',timeout:12000});
+ await p.locator('#labAutoPyramidPause').click();
+ await p.locator('#labAutoPyramidSkip').click();
+ await finished(1);
+ assert.equal(await s.textContent(),'1 / 8');
+ const before=await positions();
+ await p.locator('#labAutoPyramidExit').click();
+ await p.locator('#labAutoPyramid').waitFor({state:'hidden'});
+ assert.deepEqual(await positions(),before);
+ await p.locator('#labStrike').click();
+ await finished(2);
+ const afterManual=await positions();
+ await auto();
+ assert.match(await start.textContent(),/Продолжить партию/);
+ assert.equal(await p.locator('#labAutoRules').inputValue(),'moscow');
+ assert.equal(await choose.inputValue(),'exact');
+ assert.deepEqual(await positions(),afterManual);
+ await p.waitForTimeout(850);
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('pantheon-shots-v1')).length),2);
+ assert.equal(await p.locator('#labAutoHistoryStatus').textContent(),'Удар 1 / 1');
+ await start.click();
+ await p.locator('#labAutoPyramidSkip:enabled').waitFor({state:'visible',timeout:20000});
+ await p.locator('#labAutoPyramidPause').click();
+ await p.locator('#labAutoPyramidSkip').click();
+ await finished(3);
+ assert.equal(await p.locator('#labAutoHistoryStatus').textContent(),'Удар 2 / 2');
+ assert.deepEqual(fail,[]);
+ console.log('Mixed default, Moscow score, same position after actual human stroke, AI history excludes the human, resume with no rerack PASS');
+}finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

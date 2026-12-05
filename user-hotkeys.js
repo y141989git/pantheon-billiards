@@ -25,6 +25,7 @@ const commands=Object.freeze({
  labLegacyAddBall:{key:'KeyH',title:'Убрать один шар (тренировка)'},
  labCueAimLock:{key:'KeyZ',title:'Удерживать привязку прицела'},
  labTargetAimLock:{key:'KeyX',title:'Перемещать прицельный шар с сохранением резки'},
+ labShowBallNumbers:{key:'KeyY',title:'Показать номера шаров (удерживать)'},
  labLiftCue:{key:'MetaLeft',title:'Поднять кий со стола'},
  labShotBack:{key:'BracketLeft',title:'Предыдущий удар'},
  labShotForward:{key:'BracketRight',title:'Следующий удар'},
@@ -104,7 +105,7 @@ const migrateHotkeys=raw=>migrateAimHotkey(migrateShotHotkeys(migrateTableHotkey
 export function loadHotkeyChoices(raw,ids){
  const result={},used=new Set(),options=migrateHotkeys(raw)??{};
  const configured=id=>Object.hasOwn(options,id);
- const newDefault=id=>['labStrikeAlt','labAimCorrection','labRepeatShot','labReplay','labReset','labGuideModeCycle','labTableMode','labTargetAimLock'].includes(id)&&!configured(id);
+ const newDefault=id=>['labStrikeAlt','labAimCorrection','labRepeatShot','labReplay','labReset','labGuideModeCycle','labTableMode','labTargetAimLock','labShowBallNumbers'].includes(id)&&!configured(id);
  for(const id of [...ids.filter(id=>!newDefault(id)),...ids.filter(newDefault)]){
   const value=configured(id)&&!pocketDigits.test(options[id])?options[id]:(defaultHotkeys[id]??'');
   const code=allowedAssignment(id,value)&&!used.has(value)?value:'';
@@ -188,7 +189,7 @@ export function mountUserHotkeys(root,{onAction}){
    el.dataset.shortcutHelp=title;
    el.title=title+' · '+([label,escape?'Esc':''].filter(Boolean).join(' / ')||'Нет отдельной горячей клавиши');
   }
-  const g=codes.labContactGuides,cycle=codes.labGuideModeCycle,display=formatHotkey(cycle),guideButton=get('labQuickGuides'),guideHint=get('labGuideShortcutHint');
+  const g=codes.labContactGuides,cycle=codes.labGuideModeCycle,display=formatHotkey(cycle)+(cycle==='KeyL'&&!byKey.has('KeyK')?' / Л':''),guideButton=get('labQuickGuides'),guideHint=get('labGuideShortcutHint');
   if(guideMenu)updateHintText(guideMenu,'labGuideModeCycle',display);
   if(guideButton)guideButton.textContent=g?keySymbol(g):'↔';
   if(guideHint)guideHint.textContent=display?display+' стрелки':'стрелки в настройках';

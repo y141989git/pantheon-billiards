@@ -375,8 +375,20 @@ const hasPocketInteriors=c=>c.pocketInterior===POCKET_INTERIORS_EXPERIMENTAL;
 const pocketDepth=(p,x,y)=>(x-p.x)*p.nx+(y-p.y)*p.ny;
 const pocketSide=(p,x,y)=>(x-p.x)*p.tx+(y-p.y)*p.ty;
 const pocketPoint=(p,depth,side)=>[p.x+p.nx*depth+p.tx*side,p.y+p.ny*depth+p.ty*side];
-// Export the same solid cavity geometry for a renderer or a research lens.
-// Coordinates are metres on the cloth plane; not a measured vertical bowl.
+// A shallow shot that rattles between strict corner lips still has shelf
+// support near the throat. This is a planar approximation, not a measured
+// take/reject threshold. Clean entries continue to use the ordinary rule.
+const strictCorner=(c,p)=>c.pocketProfile==='strict'&&p.id[1]!=='M';
+const SOFT_POCKET_FORWARD=.55; // existing transition into speed-dependent overflight
+function noteStrictJawPass(b,p,jawX,jawY){
+ const side=pocketSide(p,jawX,jawY)<0?1:2,saved=b.strictJawPass;
+ if(saved?.pocket===p.id){saved.sides|=side;return;}
+ const forward=b.vx*p.nx+b.vy*p.ny,tangent=b.vx*p.tx+b.vy*p.ty;
+ b.strictJawPass={pocket:p.id,sides:side,
+  shallow:forward>0&&Math.abs(tangent)*p.depth>forward*p.m};
+}
+const strictRattle=(b,p)=>b.strictJawPass?.pocket===p.id&&b.strictJawPass.shallow&&b.strictJawPass.sides===3;
+const pocketFallFloor=(b,p)=>strictRattle(b,p)?Math.min(p.depth-b.radius,p.supportDepth+b.radius/2):p.supportDepth;
 export function pocketInteriorSurfaces(p){
  const k=p.flare/p.depth,L=Math.hypot(1,k);
  const side=sign=>({surface:sign<0?'inside-left':'inside-right',
@@ -388,8 +400,8 @@ export function pocketInteriorSurfaces(p){
 }
 const axialRPM=(wz,r)=>wz/r*60/(2*Math.PI);
 // Passage telemetry belongs to the ball so a replay checkpoint can clone it.
-// No state is added to the default simulation. A return to the cloth ends
-// this passage; a later attempt gets a separate entry/capture pair.
+// The experiment records the full passage. The ordinary model tracks its
+// mouth speed silently and does not emit extra events.
 function pocketPassage(b,p){
  if(b.pocketPassage?.pocket!==p.id)b.pocketPassage={pocket:p.id,contacts:[],contactCount:0,hadJawContact:false,hadBackContact:false};
  return b.pocketPassage;
@@ -492,8 +504,33 @@ function interiorSideWalls(b,w,p){
 
 function rail(b,w){const c=w.c,r=b.radius;for(const {s:[x,y,X,Y],kind:segmentKind,pocket:segmentPocket,minX,maxX,minY,maxY} of w.railsGeometry){if(b.x<minX||b.x>maxX||b.y<minY||b.y>maxY)continue;const dx=X-x,dy=Y-y,u=clamp(((b.x-x)*dx+(b.y-y)*dy)/(dx*dx+dy*dy),0,1),qx=x+u*dx,qy=y+u*dy,nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=r||d<1e-10)continue;const tip=segmentKind==='rail'&&(u<=1e-8||u>=1-1e-8),kind=tip?'jaw':segmentKind,pocket=tip?w.pockets.reduce((best,p)=>Math.hypot(p.x-qx,p.y-qy)<Math.hypot(best.x-qx,best.y-qy)?p:best).id:segmentPocket,well=kind==='jaw'&&hasPocketInteriors(c)?w.pockets.find(p=>p.id===pocket):null;
  if(well&&segmentKind==='jaw'&&pocketDepth(well,b.x,b.y)>=well.supportDepth&&pocketDepth(well,qx,qy)>=well.supportDepth)continue;
-const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){const beforeMotion=w.events.length<500?ballMotion(b):null;const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz','slideOverride'])b[k]=response[k];}}else applyJawImpulse(b,c,a,z,v,before);w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length>=500&&well)notePocketContact(b,well,{kind,surface:jawSurface(well,qx,qy),time:w.time});if(w.events.length<500){const event={kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,...(well?wallTelemetry(well,qx,qy,b,beforeMotion,b,a,z):{}),impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),before:{[b.id]:beforeMotion},after:{[b.id]:ballMotion(b)},sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)};if(well)notePocketContact(b,well,event);w.events.push(event);}}}}
+const a=nx/d,z=ny/d,v=b.vx*a+b.vy*z,compression=kind==='jaw'?jawIndentation(-v,c.rubberCompression):rubberIndentation(-v,c.rubberCompression),contactRadius=r-compression;if(c.rubberCompression>0&&v>=0&&Math.hypot(b.vx,b.vy)>.002)continue;if(d>=contactRadius)continue;b.x+=a*(contactRadius-d+1e-8);b.y+=z*(contactRadius-d+1e-8);if(v<0){if(kind==='jaw'&&c.pocketProfile==='strict'){const p=well??w.pockets.find(p=>p.id===pocket);if(p&&strictCorner(c,p))noteStrictJawPass(b,p,qx,qy);}const beforeMotion=w.events.length<500?ballMotion(b):null;const before=Math.hypot(b.vx,b.vy),sideBefore=b.wz,vt=b.vx*(-z)+b.vy*a;let response=null;if(kind==='rail'){response=cushionResponse(b,a,z,c);if(response){for(const k of ['vx','vy','rx','ry','wz','slideOverride'])b[k]=response[k];}}else applyJawImpulse(b,c,a,z,v,before);w.rails++;if(w.trails){const list=w.trails[b.id],pt=[b.x,b.y];list.at(-1).points.push(pt);list.push({leg:list.length,points:[pt.slice()]});}if(w.events.length>=500&&well)notePocketContact(b,well,{kind,surface:jawSurface(well,qx,qy),time:w.time});if(w.events.length<500){const event={kind,time:w.time,ids:[b.id],x:b.x,y:b.y,pocket,...(well?wallTelemetry(well,qx,qy,b,beforeMotion,b,a,z):{}),impact:-v,speedBefore:before,speedAfter:Math.hypot(b.vx,b.vy),before:{[b.id]:beforeMotion},after:{[b.id]:ballMotion(b)},sideAfter:b.wz,nx:a,ny:z,spin:response?.spin,english:response?.english,sideBefore:response?.sideBefore??sideBefore,tangentBefore:response?.tangentBefore??vt,tangentAfter:response?.tangentAfter??(b.vx*(-z)+b.vy*a),reversed:response?.reversed??(vt*(b.vx*(-z)+b.vy*a)<0),inAngle:response?.inAngle??Math.atan2(Math.abs(vt),-v)*180/Math.PI,outAngle:response?.outAngle??Math.atan2(Math.abs(b.vx*(-z)+b.vy*a),b.vx*a+b.vy*z)*180/Math.PI,compression,contactSlip:response?.contactSlip??(vt-sideBefore)};if(well)notePocketContact(b,well,event);w.events.push(event);}}}}
 
+function resolvePocketRearWall(b,w,p,t,forward,speedBefore,before=ballMotion(b)){
+ const {x,y}=b,c=w.c,a=-p.nx,z=-p.ny,vt=b.vx*(-z)+b.vy*a;
+ applyJawImpulse(b,c,a,z,-forward,speedBefore);
+ const after=ballMotion(b),speedAfter=Math.hypot(b.vx,b.vy);
+ const tangentAfter=b.vx*(-z)+b.vy*a,[wx,wy]=pocketPoint(p,p.depth,t);
+ const wall={kind:'pocket-wall',time:w.time,ids:[b.id],x,y,pocket:p.id,
+  ...wallTelemetry(p,wx,wy,b,before,after,a,z,'back'),
+  impact:forward,nx:a,ny:z,speedBefore,speedAfter,
+  before:{[b.id]:before},after:{[b.id]:after},
+  sideBefore:before.wz,sideAfter:after.wz,tangentBefore:vt,tangentAfter,reversed:vt*tangentAfter<0,
+  inAngle:Math.atan2(Math.abs(vt),forward)*180/Math.PI,outAngle:Math.atan2(Math.abs(tangentAfter),b.vx*a+b.vy*z)*180/Math.PI,
+  compression:0,contactSlip:vt-before.wz};
+ if(hasPocketInteriors(c))notePocketContact(b,p,wall);
+ w.events.push(wall);
+ if(w.trails)w.trails[b.id].at(-1).points.push([x,y]);
+}
+function holdStrictRattle(b,w,p,d,t,forward,speed){
+ if(!strictRattle(b,p)||forward>=SOFT_POCKET_FORWARD)return false;
+ const back=p.depth-b.radius;
+ if(d>=back&&forward>0){
+  [b.x,b.y]=pocketPoint(p,back-1e-8,t);
+  resolvePocketRearWall(b,w,p,t,forward,speed);
+ }
+ return true;
+}
 function approachPocketInterior(b,w,p,previous){
  const c=w.c,r=b.radius,backDepth=p.depth-r,k=p.flare/p.depth,L=Math.hypot(1,k);
  interiorSideWalls(b,w,p);
@@ -501,11 +538,11 @@ function approachPocketInterior(b,w,p,previous){
  const width=p.m+p.flare*clamp(d/p.depth,0,1);
  const forward=b.vx*p.nx+b.vy*p.ny,tangent=b.vx*p.tx+b.vy*p.ty,entrySpeed=Math.hypot(b.vx,b.vy);
  const hard=forward>=1.45&&entrySpeed>=1.8;
- const fallDepth=hard?backDepth:p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-.55)/.90,0,.93);
+ const fallDepth=hard?backDepth:Math.max(pocketFallFloor(b,p),p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-SOFT_POCKET_FORWARD)/.90,0,.93));
  // The narrowed apparent gap is the distance-to-line of each sloping wall,
  // rather than subtracting the disk radius horizontally from the width.
  const clear=width-Math.abs(t)>=r*L-1e-7;
- if(d<p.supportDepth||d>p.depth+r||!clear||d<fallDepth||forward < -1e-8){
+ if(d<p.supportDepth||d>p.depth+r||!clear||holdStrictRattle(b,w,p,d,t,forward,entrySpeed)||d<fallDepth||forward < -1e-8){
   trackPocketOverflight(b,w,p,previous);
   return false;
  }
@@ -517,33 +554,26 @@ function approachPocketInterior(b,w,p,previous){
  const before=ballMotion(b),entryAngle=Math.atan2(tangent,forward)*180/Math.PI;
  [b.x,b.y]=pocketPoint(p,captureDepth,t);
  trackPocketOverflight(b,w,p,previous);
- if(iron){
-  const {x,y}=b;
-  const a=-p.nx,z=-p.ny,vt=b.vx*(-z)+b.vy*a;
-  // Resolve the rear impact while the ball still has dynamics. No modelled
-  // shelf remains behind it: the pocket captures it in this solver step.
-  applyJawImpulse(b,c,a,z,-forward,entrySpeed);
-  const after=ballMotion(b),speedAfter=Math.hypot(b.vx,b.vy);
-  const tangentAfter=b.vx*(-z)+b.vy*a,[wx,wy]=pocketPoint(p,p.depth,t);
-  const wall={kind:'pocket-wall',time:w.time,ids:[b.id],x,y,pocket:p.id,
-   ...wallTelemetry(p,wx,wy,b,before,after,a,z,'back'),
-   impact:forward,nx:a,ny:z,speedBefore:entrySpeed,speedAfter,
-   before:{[b.id]:before},after:{[b.id]:after},
-   sideBefore:before.wz,sideAfter:after.wz,tangentBefore:vt,tangentAfter,reversed:vt*tangentAfter<0,
-   inAngle:Math.atan2(Math.abs(vt),forward)*180/Math.PI,outAngle:Math.atan2(Math.abs(tangentAfter),b.vx*a+b.vy*z)*180/Math.PI,
-   compression:0,contactSlip:vt-before.wz};
-  notePocketContact(b,p,wall);w.events.push(wall);
-  if(w.trails)w.trails[b.id].at(-1).points.push([x,y]);
- }
+ if(iron)resolvePocketRearWall(b,w,p,t,forward,entrySpeed,before);
  const captureMotion=ballMotion(b);
- b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);
+ delete b.strictJawPass;b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);
  w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,
   entrySpeed,entryAngle,entrySpin:before.wz,before:{[b.id]:captureMotion},entryOffset:t,iron,captureDepth,
   backWallDepth:iron?backDepth:null,...pocketOverflight(b,w,p,Math.hypot(captureMotion.vx,captureMotion.vy))});
  return true;
 }
-function pocket(b,w,previous){const c=w.c,W=c.width,H=c.height,r=b.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);const near=d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r;
- if(near)corridor=true; // corridor is not itself a capture condition
+// Standard model: record an actual inward crossing before rail correction
+// can push the center over the plane. Report it only if that passage drops.
+function trackStandardMouth(b,p,d,x0,y0,x1,y1,vx,vy){
+ if(d < -1e-8){if(b.standardMouth?.pocket===p.id)delete b.standardMouth;return;}
+ if(b.standardMouth?.pocket===p.id)return;
+ const start=pocketDepth(p,x0,y0),end=pocketDepth(p,x1,y1);
+ if(start>0||end<0||end<=start||vx*p.nx+vy*p.ny<=0)return;
+ const f=-start/(end-start),x=x0+f*(x1-x0),y=y0+f*(y1-y0);
+ if(Math.abs(pocketSide(p,x,y))<=p.m)b.standardMouth={pocket:p.id,speed:Math.hypot(vx,vy)};
+}
+function pocket(b,w,previous,x0,y0,x1,y1,vx,vy){const c=w.c,W=c.width,H=c.height,r=b.radius;let corridor=false,mouthActive=false,strictPassActive=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);const near=d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r;
+ if(near){corridor=true;strictPassActive||=b.strictJawPass?.pocket===p.id;} // corridor is not itself a capture condition
  if(previous){
   if(near){
    if(d>=p.supportDepth){if(approachPocketInterior(b,w,p,previous))return;}
@@ -551,10 +581,13 @@ function pocket(b,w,previous){const c=w.c,W=c.width,H=c.height,r=b.radius;let co
   }
   continue;
  }
+if(x0!==undefined&&near){trackStandardMouth(b,p,d,x0,y0,x1,y1,vx,vy);mouthActive ||= b.standardMouth?.pocket===p.id;}
 // Speed-dependent unsupported travel: the center cannot pass the rear wall minus its radius.
 
-const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=p.supportDepth&&d<=p.depth+r&&clear&&forward>=-1e-8){const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-.55)/.90,0,.93);if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz,before=ballMotion(b);b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,entrySpeed,entryAngle,entrySpin,before:{[b.id]:before},entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}
+const forward=b.vx*p.nx+b.vy*p.ny,entrySpeed=Math.hypot(b.vx,b.vy),clear=Math.abs(t)<=width-r+1e-5,backDepth=p.depth-r; if(d>=p.supportDepth&&d<=p.depth+r&&clear&&forward>=-1e-8){if(holdStrictRattle(b,w,p,d,t,forward,entrySpeed))continue;const hard=forward>=1.45&&entrySpeed>=1.8,fallDepth=hard?backDepth:Math.max(pocketFallFloor(b,p),p.supportDepth+(backDepth-p.supportDepth)*clamp((forward-SOFT_POCKET_FORWARD)/.90,0,.93));if(d<fallDepth)continue;const iron=hard&&d>=backDepth,depth=Math.min(d,backDepth);if(d>backDepth){b.x-=p.nx*(d-backDepth);b.y-=p.ny*(d-backDepth);}const entryAngle=Math.atan2(b.vx*p.tx+b.vy*p.ty,forward)*180/Math.PI,entrySpin=b.wz,before=ballMotion(b);const mouthSpeed=b.standardMouth?.pocket===p.id?b.standardMouth.speed:null;delete b.standardMouth;delete b.strictJawPass;b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,...(mouthSpeed===null?{}:{mouthSpeed}),entrySpeed,entryAngle,entrySpin,before:{[b.id]:before},entryOffset:t,iron,captureDepth:depth,backWallDepth:iron?backDepth:null});return;}}
 if(previous&&b.pocketPassage&&!corridor)delete b.pocketPassage;
+if(!mouthActive&&b.standardMouth)delete b.standardMouth;
+if(!strictPassActive&&b.strictJawPass)delete b.strictJawPass;
 if(corridor)return; // Prevent numerical escape outside the modelled pocket corridors.
 if(b.x<0||b.x>W){b.x=clamp(b.x,r,W-r);b.vx=b.x<=r?Math.abs(b.vx)*c.railRestitution:-Math.abs(b.vx)*c.railRestitution;}if(b.y<0||b.y>H){b.y=clamp(b.y,r,H-r);b.vy=b.y<=r?Math.abs(b.vy)*c.railRestitution:-Math.abs(b.vy)*c.railRestitution;}}
 // Subdivide fast contacts to limit penetration to about 2 mm; preserve the external 1 ms clock.
@@ -575,7 +608,7 @@ function recordCueSpeed(w){
  t.sampleAt=w.time;
  if(!w.running)t.done=true;
 }
-function substep(w,dt){if(!w.running)return;const c=w.c,balls=w.balls.filter(b=>!b.potted),cue=w.tableCue?tableCueActive(w,w.time+dt):null;if(cue)prepareTableCue(w,cue);for(const b of balls){friction(b,c,dt);if(c.recordVisuals!==false){advanceOrientation(b,dt);b.distance+=Math.hypot(b.vx,b.vy)*dt;}const previous=hasPocketInteriors(c)?[b.x,b.y]:null;b.x+=b.vx*dt;b.y+=b.vy*dt;if(cue)collideWithTableCue(w,b,cue,w.time+dt);rail(b,w);pocket(b,w,previous);}const contactBalls=w.templateRackContacts??balls;for(let pass=0;pass<4;pass++){let overlap=false;for(let i=0;i<contactBalls.length;i++){const a=contactBalls[i];if(a.potted)continue;for(let j=i+1;j<contactBalls.length;j++){const b=contactBalls[j],D=a.radius+b.radius;if(b.potted||Math.abs(b.x-a.x)>=D||Math.abs(b.y-a.y)>=D)continue;overlap=true;collide(a,b,w,D);}}if(!overlap)break;}w.time+=dt;if(w.trails&&w.time-w.trailSample>=.039999){w.trailSample=w.time;recordTrail(w);}if(w.time>=c.maxTime||w.balls.every(b=>b.potted||Math.hypot(b.vx,b.vy,b.rx,b.ry,b.wz)<.002)){w.termination=w.time>=c.maxTime?'time-limit':'rest';w.running=false;if(w.trails)recordTrail(w);for(const b of w.balls)b.vx=b.vy=b.rx=b.ry=b.wz=0;}}
+function substep(w,dt){if(!w.running)return;const c=w.c,balls=w.balls.filter(b=>!b.potted),cue=w.tableCue?tableCueActive(w,w.time+dt):null;if(cue)prepareTableCue(w,cue);for(const b of balls){friction(b,c,dt);if(c.recordVisuals!==false){advanceOrientation(b,dt);b.distance+=Math.hypot(b.vx,b.vy)*dt;}const x0=b.x,y0=b.y,vx=b.vx,vy=b.vy,previous=hasPocketInteriors(c)?[x0,y0]:null;const x1=b.x+=vx*dt,y1=b.y+=vy*dt;if(cue)collideWithTableCue(w,b,cue,w.time+dt);rail(b,w);pocket(b,w,previous,c.recordVisuals!==false?x0:undefined,y0,x1,y1,vx,vy);}const contactBalls=w.templateRackContacts??balls;for(let pass=0;pass<4;pass++){let overlap=false;for(let i=0;i<contactBalls.length;i++){const a=contactBalls[i];if(a.potted)continue;for(let j=i+1;j<contactBalls.length;j++){const b=contactBalls[j],D=a.radius+b.radius;if(b.potted||Math.abs(b.x-a.x)>=D||Math.abs(b.y-a.y)>=D)continue;overlap=true;collide(a,b,w,D);}}if(!overlap)break;}w.time+=dt;if(w.trails&&w.time-w.trailSample>=.039999){w.trailSample=w.time;recordTrail(w);}if(w.time>=c.maxTime||w.balls.every(b=>b.potted||Math.hypot(b.vx,b.vy,b.rx,b.ry,b.wz)<.002)){w.termination=w.time>=c.maxTime?'time-limit':'rest';w.running=false;if(w.trails)recordTrail(w);for(const b of w.balls)b.vx=b.vy=b.rx=b.ry=b.wz=0;}}
 function recordTrail(w){for(const b of w.balls){const a=w.trails[b.id].at(-1).points,last=a.at(-1);if(Math.hypot(b.x-last[0],b.y-last[1])>1e-6)a.push([b.x,b.y]);}}
 export function run(w){while(w.running)step(w);return w;}
 

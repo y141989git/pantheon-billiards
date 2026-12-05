@@ -1,5 +1,5 @@
 import {correctSelectedPocket} from './pocket-solver.js?v=enter2';
-import {planPocketShots,planBallAutoAim,planPocketSelfModes} from './pocket-shot-planner.js?v=full-tip';
+import {planPocketShots,planBallAutoAim,planPocketSelfModes} from './pocket-shot-planner.js?v=285';
 import {planUnusualPocketShot} from './pocket-unusual.js?v=2';
 
 self.onmessage = async ({data: {id, kind, args}}) => {
