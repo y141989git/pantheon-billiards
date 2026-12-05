@@ -16,7 +16,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=4';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {inferEnterPocket,guidedPocketHeading,relevantPocketPots,POCKET_ASSIST_NEAR_DISTANCE} from './pocket-aim-assist.js?v=259';
-import {releases} from './history.js?v=267';
+import {releases} from './history.js?v=268';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {academyPosition,classifyAcademyContact} from './academy-shots.js?v=pocket-audit';
@@ -68,7 +68,7 @@ import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-dro
 import {mountReferenceLab} from './lab-reference.js?v=155';
 import {mountPocketLab} from './lab-pocket.js?v=155';
 import {mountShotPowerPalette} from './shot-power-palette.js?v=gradient';
-import {preparedStrokePlan,preparedStrokeAt,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance,IN_OFF_BRIDGE_PAUSE_MS} from './cue-stroke.js?v=knuckles';
+import {preparedStrokePlan,preparedStrokeAt,aiPreparedStroke,strokeDistance,strokeGeometry,chargeDistance,chargeTravel,cuePose,mountCueHands,aimedBallDistance,IN_OFF_BRIDGE_PAUSE_MS} from './cue-stroke.js?v=ai-waggles';
 import {createImpactAudio} from './impact-audio.js?v=183';
 import {mountChalk} from './chalk-effects.js?v=063';
 import {createShotClock} from './shot-analysis.js?v=188';
@@ -4561,6 +4561,11 @@ $('labAutoPyramidStart').onclick=()=>{
  $('labSource').textContent='Авторежим · свободная пирамида';
  autoStatus('Пирамида расставлена. Скоро разбой.');
  shelf();draw();queueAutoShot();
+ requestAnimationFrame(()=>{
+  if(sessionType!=='auto'||!autoRun||$('labPanel').hidden)return;
+  const r=svg.getBoundingClientRect();
+  if(r.bottom<=0||r.top>=innerHeight)svg.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ });
 };
 $('labAutoPyramidPause').onclick=()=>{
  const r=autoRun;if(!r||r.complete)return;
@@ -4647,7 +4652,7 @@ $('labSquirt').onchange=()=>{prepareAim();goalPocket=goalTarget=null;resetPredic
  return true;
 }
 $('labRemove').onclick=()=>{const id=removableBall();if(id)removeTableBalls([id]);};function cancelStroke(){if(!strokeRun)return;const s=strokeRun;strokeRun=null;cancelAnimationFrame(s.raf);s.resolve(false);}
-function animateStroke(force,held=0,fromRelease=false,matchBreak=false,bridgePauseMs=0){const p=layout[$('labStriker').value];if(!p)return Promise.resolve(false);const speed=launchSpeed(force),maxTravel=mouseStroke.tightBackswingMM(),distance=Math.max(1,Math.min(held,maxTravel));const plan=fromRelease?{from:distance,travel:distance,backMs:0,forwardMs:clamp(2.35*distance/Math.max(.3,speed),145,340)}:(matchBreak?matchBreakMotion(preparedStrokePlan(force,speed,held||5,mouseStroke.manualBridgeMM(),maxTravel),mouseStroke.strokeLimitMM()):preparedStrokePlan(force,speed,held||5,mouseStroke.manualBridgeMM(),maxTravel,bridgePauseMs));return new Promise(resolve=>{const s={force,distance:plan.from,raf:0,resolve,start:performance.now()};strokeRun=s;draw();function frame(now){if(strokeRun!==s)return;s.distance=Math.min((fromRelease?strokeDistance:preparedStrokeAt)(plan,now-s.start),mouseStroke.strokeLimitMM());mouseStroke.setAutoTravel(s.distance/1000);const tip=accessibleTip({x:(p[0]-field.x)/S,y:(p[1]-field.y)/S},heading,side,vertical,config());paintCueHands(p,heading,ballRadius,tip.side,s.distance*scale,true,!restEnabled);if(now-s.start>=(plan.contactMs??plan.backMs+plan.forwardMs)){strokeRun=null;resolve(true);}else s.raf=requestAnimationFrame(frame);}s.raf=requestAnimationFrame(frame);});}
+function animateStroke(force,held=0,fromRelease=false,matchBreak=false,bridgePauseMs=0,aiPreparation=false){const p=layout[$('labStriker').value];if(!p)return Promise.resolve(false);const speed=launchSpeed(force),maxTravel=mouseStroke.tightBackswingMM(),distance=Math.max(1,Math.min(held,maxTravel));const basePlan=fromRelease?{from:distance,travel:distance,backMs:0,forwardMs:clamp(2.35*distance/Math.max(.3,speed),145,340)}:(matchBreak?matchBreakMotion(preparedStrokePlan(force,speed,held||5,mouseStroke.manualBridgeMM(),maxTravel),mouseStroke.strokeLimitMM()):preparedStrokePlan(force,speed,held||5,mouseStroke.manualBridgeMM(),maxTravel,bridgePauseMs));const plan=aiPreparation&&!fromRelease?aiPreparedStroke(basePlan):basePlan;return new Promise(resolve=>{const s={force,distance:plan.from,raf:0,resolve,start:performance.now()};strokeRun=s;draw();function frame(now){if(strokeRun!==s)return;s.distance=Math.min((fromRelease?strokeDistance:preparedStrokeAt)(plan,now-s.start),mouseStroke.strokeLimitMM());mouseStroke.setAutoTravel(s.distance/1000);const tip=accessibleTip({x:(p[0]-field.x)/S,y:(p[1]-field.y)/S},heading,side,vertical,config());paintCueHands(p,heading,ballRadius,tip.side,s.distance*scale,true,!restEnabled);if(now-s.start>=(plan.contactMs??plan.backMs+plan.forwardMs)){strokeRun=null;resolve(true);}else s.raf=requestAnimationFrame(frame);}s.raf=requestAnimationFrame(frame);});}
 const KEY_CHARGE_IDLE_MS=6500;
 let chargeWatchdog=0;
 function watchChargeRelease(){
@@ -5213,7 +5218,7 @@ async function executeStrike(held=0,repeatExact=false,previousExecution=null,man
  const trainingBreak=!!previousExecution?.trainingBreak||(!previousExecution&&!manualStroke&&force>=3.5&&inLowerRightBreak());
  const preparedBreak=!!(options.matchBreak||previousExecution?.matchBreak||trainingBreak);
  const bridgePauseMs=!manualStroke&&!options.release&&!preparedBreak&&calledPocket&&goalKind==='self'?IN_OFF_BRIDGE_PAUSE_MS:0;
- if((!manualStroke&&!await animateStroke(force,held,!!options.release,preparedBreak,bridgePauseMs))||token!==calcEpoch||$('labPanel').hidden)return;clearRuler();lastShot={...workspaceSnapshot(),pocketVariant:attempt.pocketVariant,power:force,held,pocketMode,fineOpen,restEnabled,expectedCut:attempt.expectedCut,expectedTarget:attempt.expectedTarget,
+ if((!manualStroke&&!await animateStroke(force,held,!!options.release,preparedBreak,bridgePauseMs,sessionType==='auto'&&options.autoplay===true))||token!==calcEpoch||$('labPanel').hidden)return;clearRuler();lastShot={...workspaceSnapshot(),pocketVariant:attempt.pocketVariant,power:force,held,pocketMode,fineOpen,restEnabled,expectedCut:attempt.expectedCut,expectedTarget:attempt.expectedTarget,
  stopShot:isStopShotPosition(inputLayout(),config()),presentation:{bridgeMM:mouseStroke.manualBridgeMM(),bridgePauseMs,closedBridge,railBridgeKind:activeRailBridge?.kind??null,gapMM:mouseStroke.setupGap()*1000,cueFinish,cueSkin}};const realistic=!options.matchBreak&&$('labReality').value==='realistic'&&!demoRunning&&mode!=='reference',execution=previousExecution?{...previousExecution,tableCue:options.favorite?previousExecution.tableCue:undefined}:sampleExecution(heading,force,vertical,side,config(),Math.floor(Math.random()*4294967296),realistic,manualStroke?{...riskFactors(),execution:false}:riskFactors());execution.power=limitStrokePower(execution.power,execution.angle,execution.side);if(options.matchBreak){execution.recordedSpeed=MATCH_BREAK.launchSpeed;execution.matchBreak=true;}if(trainingBreak)execution.trainingBreak=true;lastShot.execution=execution;lastShot.rackAudio=mode==='pyramid'||!!execution.matchBreak||!!execution.trainingBreak;lastShot.historyId=(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random());lastShot.historyReplace=replaceShotIndex??(historyCursor<shotHistory.length?historyCursor:null);replaceShotIndex=null;lastShot.manualStroke=manualStroke?{speed:manualStroke.speed,scalePower:manualStroke.scalePower}:null;lastShot.reality=execution.matchBreak?'exact':$('labReality').value;if(lastShot.reality==='realistic'&&!demoRunning&&mode!=='reference'){const call=manualStroke?.call??(goalPocket&&goalTarget?{ball:goalKind==='self'?lastShot.striker:goalTarget,pocket:goalPocket}:null);const preview=!call&&Number($('labPower').value)===force?(plannedPreview??getExitReport(aimGeometry())):null;const g=plannedGeometry;
  const p0=g&&layout[g.id],from=p0?.map((v,i)=>(v-(i?field.y:field.x))/S);
  const direction=p0?[(p0[0]-g.ghost[0])/(2*ballRadius),(p0[1]-g.ghost[1])/(2*ballRadius)]:null;

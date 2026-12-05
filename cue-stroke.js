@@ -38,16 +38,39 @@ export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE
  const contactMs=setupPauseMs+warmupMs+backMs+holdMs+forwardMs;
  return {from,travel,featherDistanceMM,featherMs,warmupMs,backMs,holdMs,forwardMs,setupPauseMs,contactMs,totalMs:contactMs};
 }
+// Only the automated player uses this presentation. The last draw and
+// acceleration remain exactly the selected base stroke and never change
+// the launch parameters. The existing bridge clearance also limits waggles.
+export function aiPreparedStroke(plan){
+ const range=Math.max(0,plan.travel-plan.from),longMM=Math.min(68,range*.8),shortMM=Math.min(25,longMM*.42);
+ const setupPauseMs=Math.max(140,plan.setupPauseMs??0),tipPauseMs=175;
+ const practiceWaggles=[
+  {distance:longMM,ms:410},{distance:shortMM,ms:245},
+  {distance:longMM*.9,ms:380},{distance:shortMM*.9,ms:225}
+ ];
+ const warmupMs=practiceWaggles.reduce((sum,w)=>sum+w.ms,0);
+ const contactMs=setupPauseMs+warmupMs+tipPauseMs+plan.backMs+plan.holdMs+plan.forwardMs;
+ return {...plan,setupPauseMs,tipPauseMs,practiceWaggles,warmupMs,contactMs,totalMs:contactMs};
+}
 export function preparedStrokeAt(plan,tMs){
  const elapsed=Math.max(0,Number(tMs)||0),setup=plan.setupPauseMs??0;
  if(elapsed>=plan.contactMs)return 0;
  if(elapsed<setup)return plan.from;
  const t=elapsed-setup;
  if(t<plan.warmupMs){
+  if(plan.practiceWaggles){
+   let local=t;
+   for(const waggle of plan.practiceWaggles){
+    if(local<waggle.ms)return plan.from+waggle.distance*(.5-.5*Math.cos(2*Math.PI*local/waggle.ms));
+    local-=waggle.ms;
+   }
+   return plan.from;
+  }
   const cycle=(t%plan.featherMs)/plan.featherMs;
   return plan.from+plan.featherDistanceMM*(.5-.5*Math.cos(2*Math.PI*cycle));
  }
- const afterWarmup=t-plan.warmupMs;
+ const afterWarmup=t-plan.warmupMs-(plan.tipPauseMs??0);
+ if(afterWarmup<0)return plan.from;
  if(afterWarmup<plan.backMs){
   const u=afterWarmup/plan.backMs;
   return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*u));
