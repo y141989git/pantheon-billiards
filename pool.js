@@ -89,11 +89,11 @@ export function mountPool(){
  }
  const layout=training?game:balls;const old=e.target.closest('[data-pool-ball]');if(old){selected=Number(old.dataset.poolBall);draw();return;}const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),r=poolRadius,{x,y,w,h}=poolField;if(p.x<x+r||p.x>x+w-r||p.y<y+r||p.y>y+h-r)return;if(Object.entries(layout).some(([n,q])=>Number(n)!==selected&&Math.hypot(q[0]-p.x,q[1]-p.y)<2*r)){ $('poolSelection').textContent='Шары не должны пересекаться';return;}layout[selected]=[p.x,p.y];reference=false;draw();});
  document.addEventListener('keydown',e=>{
-  if(training||$('poolPanel').hidden||$('poolWorkspace').hidden||!isNewBallKey(e)||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||document.querySelector('dialog[open]'))return;
-  e.preventDefault();const n=poolKeys.find(id=>!Object.hasOwn(balls,id));
+  if(flight||$('poolPanel').hidden||$('poolWorkspace').hidden||!isNewBallKey(e)||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||document.querySelector('dialog[open]'))return;
+  e.preventDefault();const layout=training?game:balls,n=poolKeys.find(id=>!Object.hasOwn(layout,id));
   if(n===undefined){$('poolSelection').textContent='Все шары уже на столе';return;}
-  const p=randomBallSpot(poolField,poolRadius,balls);
-  if(p){balls[n]=[p.x,p.y];selected=n;reference=false;draw();}
+  const p=randomBallSpot(poolField,poolRadius,layout);
+  if(p){layout[n]=[p.x,p.y];selected=n;reference=false;draw();}
  });
  $('poolRemove').onclick=()=>{if(!flight){delete (training?game:balls)[selected];reference=false;draw();}};
  $('poolClear').onclick=()=>{if(!flight){if(training)game={};else balls={};reference=false;draw();}};
