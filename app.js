@@ -12,7 +12,7 @@ mountPopupFloat(document);
 let historyReady=false,engineReady=false,mastersView=null,mastersLoading=null;
 
 import {mountLabMusic} from './lab-music.js?v=290';
-import {mountLab} from './lab.js?v=295-sync';
+import {mountLab} from './lab.js?v=294';
 import {mountPool} from './pool.js?v=285';
 import {sample,keys,validate,at,tags,exerciseTags,matches,mergeLibrary,attemptCount,difficultyOf,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js?v=155';
 import {tableMarkup,scale} from './table.js?v=285';
@@ -600,4 +600,4 @@ if(poolPhotoTrigger){
 document.addEventListener('onbill:table-photo-history',()=>{if(page==='lab')photoImport?.openHistory?.();});
 document.documentElement.dataset.onbillAppReady='true';
 try{sessionStorage.removeItem('onbill-load-retry-v1');}catch(_){}
-window.addEventListener('hashchange',()=>{if(location.hash!=='#lab')saveExerciseOrigin(null);routeSite(location.hash||'#lab');});if(!window.__onbillOfflineRenderer&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
+window.addEventListener('hashchange',()=>{if(location.hash!=='#lab')saveExerciseOrigin(null);routeSite(location.hash||'#lab');});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);

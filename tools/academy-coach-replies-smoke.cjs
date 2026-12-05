@@ -39,3 +39,4 @@ const app = process.env.APP_URL || 'http://127.0.0.1:8769/';
   console.log('Coach replies: desktop and phone, vote, reload, export, live refresh, search passed');
  } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
+

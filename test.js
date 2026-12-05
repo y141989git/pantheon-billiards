@@ -530,7 +530,7 @@ test('iron pot crosses the drawn rear rim at full size, briefly recoils, then si
 });
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
-  const entry=load('./index.html').match(/<script id="onbillAppModule" type="module" src="(app\.js\?v=[^"]+)"/)?.[1];
+  const entry=load('./index.html').match(/<script type="module" src="(app\.js\?v=[^"]+)"/)?.[1];
   const build=JSON.parse(load('./package.json')).version.split('.')[1];
   assert.ok(entry==='app.js?v='+build||entry?.startsWith('app.js?v='+build+'-'),entry);
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
