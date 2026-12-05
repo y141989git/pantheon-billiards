@@ -2,7 +2,7 @@
 .gameCategories[hidden],#poolPlayControls[hidden]{display:none}
 .gameCategories span{font-size:.78rem;color:var(--muted);margin-inline-end:4px}
 .gameCategories button{flex:0 0 auto;padding:5px 10px;border:1px solid var(--line);border-radius:20px;color:var(--text);background:var(--panel);font-size:.85rem}
-.gameCategories button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+.gameCategories button[aria-pressed=true]{border-color:var(--accent);color:var(--text);font-weight:700}
 body.labImmersive #labPanel>.gameCategories{display:none}
 #poolCueInfo{display:none}#poolWorkspace[data-simulator=true] #poolCueInfo{display:inline}
 #poolWorkspace[data-simulator=true] #poolTable .poolGrid,
