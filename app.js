@@ -96,6 +96,8 @@ function showPool(p='library'){const sim=p==='pool-sim';poolView?.setSimulator(s
 function switchDiscipline(mode){discipline=mode;document.body.dataset.discipline=mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));try{localStorage.setItem('pantheon-discipline',mode)}catch(_){}if(mode==='pool')showPool();else{setPage('library');window.scrollTo(0,0);}}
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(page==='lab'||page==='pool-sim')openSimulatorCategory(b.dataset.mode);else switchDiscipline(b.dataset.mode);};
 function openSimulatorCategory(mode){
+ const focusMenu=$('labFocusMenu');if(focusMenu.open)focusMenu.close();
+ if(!$('labExtras').hidden)$('labExtrasClose').click();
  if(discipline!==mode)switchDiscipline(mode);
  if(mode==='pool'){showPool('pool-sim');}
  else{setPage('lab');lab.free();}

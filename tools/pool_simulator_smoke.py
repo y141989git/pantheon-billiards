@@ -18,7 +18,12 @@ def test_pool(browser, url, mobile):
     page.goto(url)
     expect(page.locator("#labTable")).to_be_visible()
     expect(page.locator("#labGameCategoryRussian")).to_have_attribute("aria-pressed","true")
-    page.locator("#labGameCategoryPool").click()
+    if mobile:
+        page.locator('header [data-mode="pool"]').click()
+    else:
+        page.locator("#labSettingsToggle").click()
+        expect(page.locator("#labGameCategoryPool")).to_be_visible()
+        page.locator("#labGameCategoryPool").click()
     expect(page.locator("#poolHeading")).to_contain_text("Американский пул")
     expect(page.locator("#labTable")).to_be_hidden()
     expect(page.locator("#poolObjects [data-pool-ball]")).to_have_count(16)
