@@ -73,6 +73,7 @@ from table_zoom_smoke import check_table_zoom
 from theme_palettes_smoke import check_theme_palettes
 from start_skin_popup_smoke import check_start_skin_popup
 from window_desk_smoke import check_window_desk
+from engine_compare_smoke import check_engine_compare
 from fullscreen_release_travel_smoke import check_fullscreen_release_travel
 from phone_modes_smoke import check_phone_modes
 from auto_pyramid_smoke import check_auto_pyramid
@@ -95,6 +96,7 @@ output.mkdir(parents=True, exist_ok=True)
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=root)) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+    check_engine_compare(browser, f"http://127.0.0.1:{server.server_port}/")
     check_window_desk(browser, f"http://127.0.0.1:{server.server_port}/")
     for width, height in [(1440, 900), (390, 844)]:
         page = browser.new_page(viewport={"width": width, "height": height}, has_touch=width < 1024)

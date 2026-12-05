@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d4367">
+  <meta name="description" content="Синхронное сравнение эпизодов до и после изменений физического движка OnBill.">
+  <title>Версии движка · OnBill</title>
+  <link rel="stylesheet" href="./engine-compare.css">
+  <script src="./engine-compare.js" defer></script>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="site-bar-inner">
+      <a class="site-brand" href="./" aria-label="OnBill, главная">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        OnBill
+      </a>
+      <a class="site-back" href="./"><span aria-hidden="true">←</span> На главную</a>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span aria-hidden="true"></span> Лаборатория OnBill</p>
+      <h1 id="page-title">Версии движка</h1>
+      <p>Два расчёта одного эпизода на общей шкале времени. Сравни траекторию и скорость шара до и после правки.</p>
+    </section>
+
+    <div id="ec-load" class="load-card" role="status">
+      <span id="ec-load-message">Загружаю сравнения…</span>
+      <button id="ec-retry" type="button" hidden>Загрузить снова</button>
+    </div>
+    <noscript><p class="load-card">Для интерактивных повторов нужно включить JavaScript.</p></noscript>
+
+    <section id="ec-viewer" class="viewer" aria-labelledby="ec-case-title" hidden>
+      <header class="viewer-head">
+        <div class="case-copy">
+          <p class="eyebrow" id="ec-case-kind"></p>
+          <h2 id="ec-case-title"></h2>
+          <p id="ec-case-subtitle"></p>
+          <span class="case-stamp" id="ec-simulation-label" hidden></span>
+        </div>
+        <div class="case-control">
+          <label for="ec-case">Выбрать эпизод</label>
+          <select id="ec-case"></select>
+        </div>
+      </header>
+
+      <div class="playback" aria-label="Управление синхронным повтором">
+        <div class="playback-actions">
+          <button type="button" class="primary" id="ec-play"><span id="ec-play-icon" aria-hidden="true">▶</span> <span id="ec-play-text">Воспроизвести</span></button>
+          <button type="button" id="ec-restart"><span aria-hidden="true">↺</span> Сначала</button>
+          <button type="button" id="ec-impact">К касанию</button>
+        </div>
+        <div class="rate-control">
+          <label for="ec-rate">Скорость повтора</label>
+          <select id="ec-rate">
+            <option value="0.25" selected>0,25×</option>
+            <option value="0.5">0,5×</option>
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+        <div class="timeline">
+          <div class="timeline-meta">
+            <label for="ec-time">Общая шкала</label>
+            <span id="ec-phase"></span>
+            <output id="ec-clock" for="ec-time"></output>
+          </div>
+          <div class="time-wrap">
+            <input id="ec-time" type="range" min="0" value="0" step="any">
+            <i id="ec-impact-mark" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="comparison">
+        <article class="replay replay-before" aria-labelledby="ec-before-title">
+          <div class="replay-head">
+            <p class="replay-tag"><i aria-hidden="true"></i> Было</p>
+            <strong id="ec-before-title"></strong>
+            <span class="replay-metric" id="ec-before-speed"></span>
+          </div>
+          <div class="board" id="ec-before-board" aria-hidden="true"></div>
+        </article>
+        <article class="replay replay-after" aria-labelledby="ec-after-title">
+          <div class="replay-head">
+            <p class="replay-tag"><i aria-hidden="true"></i> Стало</p>
+            <strong id="ec-after-title"></strong>
+            <span class="replay-metric" id="ec-after-speed"></span>
+          </div>
+          <div class="board" id="ec-after-board" aria-hidden="true"></div>
+        </article>
+      </div>
+
+      <aside class="takeaway" aria-labelledby="ec-details-title">
+        <div>
+          <h3 id="ec-details-title">Что изменилось</h3>
+          <ul id="ec-details"></ul>
+          <p class="observation" id="ec-observation" hidden></p>
+          <a class="case-source" id="ec-source" target="_blank" rel="noopener noreferrer" hidden>Замеры и источник <span aria-hidden="true">↗</span></a>
+        </div>
+        <a class="simulator-link" id="ec-simulator" href="./#lab">Открыть симулятор <span aria-hidden="true">↗</span></a>
+      </aside>
+    </section>
+
+    <section id="ec-versions" class="release-section" aria-labelledby="ec-versions-title" hidden>
+      <h2 id="ec-versions-title">Что менялось в версиях</h2>
+      <div id="ec-release-cards" class="releases"></div>
+    </section>
+    <footer><p id="ec-notes" hidden></p>OnBill · Повторы траекторий из расчёта симулятора</footer>
+  </main>
+</body>
+</html>
+
