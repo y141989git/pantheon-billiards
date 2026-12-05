@@ -4,3 +4,7 @@
 :root[data-lamp-style=three] [data-lamp-layout=three],
 :root[data-lamp-style=four] [data-lamp-layout=four],
 :root[data-lamp-style=perimeter] [data-lamp-layout=perimeter]{display:inline}
+
+:root[data-lamp-style=three] [data-table-lamp=rubber]{opacity:.79}
+:root[data-lamp-style=four] [data-table-lamp=rubber]{opacity:.87}
+:root[data-lamp-style=perimeter] [data-table-lamp=rubber]{opacity:1}

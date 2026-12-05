@@ -944,11 +944,13 @@ body.labImmersive #labPanel.labLandscape .labBoardWrap:has(.labRailNotice:not([h
 #labPanel .labRailNotice[data-notice-kind=auto]::before{
  content:"";width:.54em;height:.54em;border-radius:50%;background:#ffe5a0;
 }
-#labPanel .labGameTools>.labMissReview.labDockReview{
- position:relative;inset:auto;z-index:1;max-width:none;box-shadow:none;
- flex:none;order:-2;margin:0;
+#labPanel>.labMissReview.labFloatingReview{
+ position:fixed;inset:auto auto max(14px,env(safe-area-inset-bottom)) clamp(12px,4vw,36px);
+ z-index:62;width:min(310px,calc(100% - 24px));max-width:none;box-sizing:border-box;
+ max-height:calc(100dvh - 54px);overflow:auto;font-size:clamp(12px,1vw,15px);
 }
-#labPanel .labGameTools>.labMissReview.labDockReview::after{display:none}
+#labPanel>.labMissReview.labFloatingReview::after{display:none}
+#labPanel>.labMissReview.labFloatingReview #labMissClose{min-width:28px;min-height:28px}
 
 /* Sandbox is a hand-only table. These selectors leave the layout and controls
    in Game and Training intact, including their original guide preferences. */
@@ -1588,10 +1590,11 @@ body.labImmersive #labPanel.labQuiet .labGameBottom #labDeskToolsScroll:not([hid
 }
 
 @media(pointer:fine){
- :is(dialog,[role=dialog],#labExtras,#labClothMenu,#labAnchorMenu,#labExercisePicker,#labHotkeys,#labStrokeDetails,#labReadyPositions,#labPhoneModes,#labMissReview)
- :is(header,.labExtrasHead,.labFocusMenuHead,.labStrokeDetailsHead,.labReadyHead,.labPhoneModesHead,.labMissHead,.labPlanHeading,.labSoundHead,.labFavoriteShotsHead,.onbillManualHeader,[data-popup-grip]),
- #labPanel.labQuietRight #labCutPanel .shelfTitle strong,#labPanel.labQuietBottom .labPullShot .shelfTitle strong{cursor:grab}
- [data-popup-dragging]{cursor:grabbing!important;user-select:none!important}
+ :is(dialog,[role=dialog],#labExtras,#labClothMenu,#labAnchorMenu,#labExercisePicker,#labHotkeys,#labStrokeDetails,#labReadyPositions,#labPhoneModes,#labMissReview,#labThemePicker,#labTrainingRailReview,#labMixedShelf,[data-popup-window])
+ :is(header,.labExtrasHead,.labFocusMenuHead,.labStrokeDetailsHead,.labReadyHead,.labPhoneModesHead,.labMissHead,.labPlanHeading,.labSoundHead,.labFavoriteShotsHead,.labMixedHead,.onbillManualHeader,[data-popup-grip]),
+ #labPanel.labQuietRight #labCutPanel .shelfTitle strong,#labPanel.labQuietBottom .labPullShot .shelfTitle strong,
+ #labPhoneTipPopup{cursor:grab}
+ [data-popup-dragging],[data-popup-dragging] [data-popup-grip]{cursor:grabbing!important;user-select:none!important}
 }
 
 /* Table-only view: dark glass, independent lower instruments, no hidden SVG bleed. */
@@ -1987,14 +1990,13 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labBoardWrap 
  width:27px;height:26px;margin:0;padding:0!important;border-radius:6px;line-height:1;font-size:17px;
 }
 #labQuietMenu svg{width:15px;height:15px}
-#labQuietCommandStrip{display:none}
 #labPanel.labQuiet #labQuietConsole :is(.labPowerKeyHint,.labPowerTouchTitle,.labPowerLabels,#labMouseStroke text){display:none!important}
 #labPanel.labQuiet #labQuietConsole .labQuietSideTitle>span,
 #labPanel.labQuiet #labQuietConsole .labPullShot .shelfTitle>strong{display:none!important}
 @media (min-width:650px) and (min-height:520px){
  body.labImmersive #labPanel.labQuiet:not([hidden]){
   --quiet-gap:5px;--quiet-pad:clamp(7px,1vw,15px);
-  --quiet-dock-height:clamp(105px,17vh,153px);
+  --quiet-dock-height:clamp(112px,18dvh,158px);
  }
  body.labImmersive #labPanel.labQuiet:not([hidden]) .labGameBody{inset:30px 0 4px!important}
  body.labImmersive #labPanel.labQuiet:is(.labFitDesk.labOrganizerActive,.labLandscape,:not(.labLandscape)):not([hidden]) .labLeftColumn .labBoardWrap:has(>#labTable),
@@ -2003,22 +2005,22 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labBoardWrap 
   max-height:calc(100dvh - 34px - var(--quiet-dock-height) - var(--quiet-gap))!important;
  }
  body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([hidden]) .labLeftColumn #labQuietConsole.labGameBottom[id="labQuietConsole"]{
-  box-sizing:border-box;width:auto!important;inset:auto var(--quiet-pad) 0!important;max-height:none!important;
-  height:var(--quiet-dock-height)!important;display:grid!important;
+  box-sizing:border-box;width:auto!important;inset:auto var(--quiet-pad) 0 calc(var(--quiet-pad) + 39px)!important;
+  max-height:none!important;height:var(--quiet-dock-height)!important;display:grid!important;
   grid-template-columns:minmax(0,21fr) minmax(0,21fr) minmax(0,58fr)!important;
-  grid-template-rows:minmax(0,1.05fr) minmax(0,1fr) 28px!important;
+  grid-template-rows:minmax(0,1.05fr) minmax(0,1fr)!important;
   align-items:stretch!important;align-content:stretch!important;gap:var(--quiet-gap)!important;
   overflow:visible!important;visibility:visible!important;opacity:1!important;transform:none!important;
   pointer-events:auto!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;
  }
  body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([hidden]) .labLeftColumn #labQuietConsole.labGameBottom>.labQuietMini{
   display:grid!important;place-items:center;position:relative;
-  grid-area:1 / 1 / 4 / 2;height:100%;max-height:none;min-width:0;padding:3px;box-sizing:border-box;
+  grid-area:1 / 1 / 3 / 2;height:100%;max-height:none;min-width:0;padding:3px;box-sizing:border-box;
   background:#381a20e6;border:1px solid #a6636c;border-radius:9px;color:#fff4f4;
   font-size:clamp(12px,1.6vw,19px);font-weight:750;pointer-events:auto;
  }
  body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([hidden]) .labLeftColumn #labQuietConsole.labGameBottom>#labQuietTip{
-  grid-area:1 / 2 / 4 / 3;background:#122e4ce6;border-color:#5a9bd0;color:#eaf6ff;
+  grid-area:1 / 2 / 3 / 3;background:#122e4ce6;border-color:#5a9bd0;color:#eaf6ff;
  }
  #labPanel #labQuietCutValue{
   position:absolute;top:3px;right:6px;pointer-events:none;z-index:1;
@@ -2066,21 +2068,9 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labBoardWrap 
  #labPanel.labQuiet #labQuietConsole .labPullShot #labStrike{
   grid-area:1 / 2 / 2 / 3!important;min-height:0!important;height:100%!important;white-space:nowrap;
  }
- #labPanel.labQuiet #labQuietConsole.labGameBottom #labQuietCommandStrip{
-  grid-area:3 / 3 / 4 / 4;display:flex!important;align-items:stretch;gap:3px;min-width:0;overflow:auto;scrollbar-width:none;pointer-events:auto;
- }
- #labPanel.labQuiet #labQuietConsole #labQuietCommandStrip :is(#labQuietGuides,#labQuietHistory,#labQuietBottom){
-  position:static!important;inset:auto!important;margin:0;transform:none!important;flex:none;
- }
- #labPanel.labQuiet #labQuietConsole #labQuietCommandStrip #labQuietHistory{margin-left:auto;display:flex;gap:3px}
- #labPanel.labQuiet #labQuietConsole #labQuietCommandStrip button{
-  height:100%!important;min-height:0!important;min-width:0;padding:0 clamp(4px,.65vw,9px)!important;
-  white-space:nowrap;font-size:clamp(9px,1vw,12px);touch-action:manipulation;
- }
- #labPanel.labQuiet[data-quiet-focus=power] #labQuietConsole#labQuietConsole #labMouseStrokePanel#labMouseStrokePanel,
  #labPanel.labQuiet[data-quiet-focus=tip] #labQuietConsole#labQuietConsole #labMouseStrokePanel#labMouseStrokePanel,
- #labPanel.labQuiet[data-quiet-focus=power] #labQuietConsole :is(.labQuietMini,#labQuietCommandStrip),
- #labPanel.labQuiet[data-quiet-focus=tip] #labQuietConsole :is(#labQuietCut,#labQuietCommandStrip,.labPullShot){
+ #labPanel.labQuiet[data-quiet-focus=power] #labQuietConsole .labQuietMini,
+ #labPanel.labQuiet[data-quiet-focus=tip] #labQuietConsole :is(#labQuietCut,.labPullShot){
   visibility:hidden!important;opacity:0!important;pointer-events:none!important;
  }
  body.labImmersive #labPanel.labQuiet[data-replay-lenses]:is(.labLandscape,:not(.labLandscape)):not([hidden]) .labLeftColumn #labQuietConsole.labGameBottom[id="labQuietConsole"]{
@@ -2131,18 +2121,41 @@ body.labImmersive #labPanel.labQuiet:not([hidden]) .labLeftColumn .labBoardWrap 
 #labPanel[data-upper-bridge-blocked] #labPullCaption{visibility:hidden!important}
 
 /* These are display preferences: neither changes the shot or the freeze timing. */
+#labPanel .labCutReadouts{position:relative;display:flex;text-align:right;margin-inline-start:auto;min-width:0;flex:none}
+#labPanel #labCutPanel .shelfTitle #labCutValue{font-size:clamp(15px,1.3vw,20px)!important;line-height:1;padding-block:0;font-variant-numeric:tabular-nums}
+#labPanel .labCutDistanceValue{
+ position:absolute;right:1px;top:100%;z-index:1;pointer-events:none;
+ font-size:clamp(10px,.85vw,13px);line-height:1.15;font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap;
+ padding:1px 3px;border-radius:4px;background:var(--surface-eef7fc,#eef7fc);color:var(--text);
+}
+#labPanel .labCutDistanceValue[hidden]{display:none}
+#labPanel #labQuietCut .labCutReadouts{position:absolute;display:block;top:3px;right:5px;z-index:1;pointer-events:none}
+#labPanel #labQuietCut #labQuietCutValue{
+ position:static;display:block;padding:0 2px;font-size:clamp(17px,1.7vw,25px);line-height:1;
+ background:transparent;font-variant-numeric:tabular-nums;
+}
+#labPanel #labQuietCut .labCutDistanceValue{
+ position:static;padding:0 2px;background:rgba(10,27,26,.42);color:inherit;
+}
 #labPanel .labCutProjection{
  display:flex;justify-content:center;align-items:center;gap:3px 8px;flex-wrap:wrap;
- width:100%;margin:2px 0 5px;color:inherit;font-size:clamp(10px,.87vw,14px);line-height:1.1;
+ width:100%;margin:5px 0 2px;color:inherit;font-size:clamp(9px,.73vw,11px);line-height:1.1;
 }
 #labPanel .labCutProjection label{
  display:inline-flex;align-items:center;gap:3px;padding:3px 1px;cursor:pointer;white-space:nowrap;margin:0;
+ font-size:clamp(9px,.73vw,11px)!important;
+ min-height:calc(max(12px,clamp(11px,.957vw,15.4px)) + 6px);
 }
 #labPanel .labCutProjection input{width:12px;height:12px;margin:0;accent-color:#eaa6b0;cursor:pointer}
 #labPanel #labQuietCut .labCutProjection{
- position:absolute;inset:auto 2px 2px;width:auto;margin:0;gap:1px 5px;
+ position:absolute;inset:auto 2px 0;width:auto;margin:0;gap:1px 5px;
 }
-#labPanel #labQuietCut .labCutProjection label{padding:2px 0;font-size:clamp(8px,1vw,12px)}
+#labPanel #labQuietCut .labCutProjection label{padding:2px 0;min-height:0;font-size:clamp(8px,.83vw,11px)!important}
+@media(max-width:560px) and (orientation:portrait){
+ /* The former oversized labels wrapped in two rows on the narrow card.
+    Keep that reserved space, with the smaller one-line options at its foot. */
+ #labPanel #labCutPanel .labCutProjection{min-height:calc(2 * (17.424px + 6px) + 3px);align-content:flex-end}
+}
 #labPanel #labQuietCut #labQuietCutGraphic{height:calc(100% - 23px);align-self:start}
 #labPanel #labReplayDock .labReplayContactOptions{
  grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;column-gap:4px;
@@ -2469,3 +2482,346 @@ body.labImmersive #labPanel.labQuiet:is(.labLandscape,:not(.labLandscape)):not([
 #labPanel #labTrainingQuick small{grid-column:1/-1}
 #labPanel #labTrainingQuick[hidden],#labPanel #labTrainingQuick small[hidden],
 #labPanel #labTrainingTray[hidden]{display:none!important}
+
+/* Explicit pocket selection for Ё / 1–4, without changing collision geometry. */
+#labTable [data-pocket-hotkey-selected]{stroke:#9bfbef;stroke-opacity:.9;stroke-width:1.55;stroke-dasharray:3 2}
+
+/* Refresh next to the explicit simulator version, without intercepting the cloth. */
+#labPanel .labVersionStack{
+ display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;flex:none;
+}
+#labPanel .labGameMeta:has(>.labVersionStack){align-items:flex-start}
+#labPanel .labGameMeta:has(>.labVersionStack)>small{padding-block-start:1px}
+#labPanel .labSiteRefresh{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-height:20px;min-width:0;margin:0;padding:1px 5px;
+ border:1px solid var(--line,#c8dde7);border-radius:4px;
+ background:var(--panel,#fff);color:var(--text,#17374b);
+ font:650 10px/1.1 system-ui,sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:auto;
+}
+#labPanel .labSiteRefresh:not(:disabled):hover{border-color:currentColor}
+#labPanel .labSiteRefresh:focus-visible{outline:2px solid var(--accent,#2f987b);outline-offset:1px}
+#labPanel .labSiteRefresh:disabled{opacity:.55;cursor:not-allowed}
+#labPanel #labFocusBar :is(.labSiteRefresh){font-size:10px!important}
+#labPanel #labFullscreenVersion .labVersionStack{padding-block:2px}
+@media (pointer:coarse){
+ #labPanel>.labGameTop .labSiteRefresh{min-height:24px}
+}
+/* Training: actual cushion contacts and compact measurements. */
+#labTable [data-training-rail-contact]{cursor:pointer;outline:none}
+#labTable [data-rail-dot="hit"]{fill:transparent;stroke:transparent;stroke-width:17px;vector-effect:non-scaling-stroke;pointer-events:all}
+#labTable [data-rail-dot="ring"]{fill:#322015;stroke:#ffeac0;stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.92;pointer-events:none}
+#labTable [data-rail-dot="center"]{fill:#ffcf72;pointer-events:none}
+#labTable [data-rail-dot="count"]{fill:#fff2c7;stroke:#211710;stroke-width:2;paint-order:stroke;font:700 10px system-ui,sans-serif;pointer-events:none}
+#labTable [data-training-rail-contact]:is(:hover,:focus-visible,[aria-expanded="true"]) [data-rail-dot="ring"]{stroke:#fff;stroke-width:2px}
+#labTable [data-training-rail-contact]:is(:hover,:focus-visible) [data-rail-dot="center"],#labTable [data-rail-selected]{fill:#fff5c9;stroke:#fff;stroke-width:1px}
+#labPanel .labBoardWrap:has(>.labTrainingRailReview:not([hidden])){position:relative}
+body.labImmersive #labPanel.labLandscape .labBoardWrap:has(>.labTrainingRailReview:not([hidden])),
+#labPanel.labLandscape:fullscreen .labBoardWrap:has(>.labTrainingRailReview:not([hidden])){position:absolute}
+#labPanel .labTrainingRailReview[hidden],#labPanel .labTrainingRailReview [hidden]{display:none}
+#labPanel .labTrainingRailReview{
+ position:absolute;z-index:24;inset:auto 8px 8px auto;box-sizing:border-box;
+ width:min(340px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;
+ color:#fff6dd;background:#211d18;border:1px solid #aa8751;border-radius:12px;
+ box-shadow:0 6px 22px #0008;padding:9px 11px;font-size:12px;line-height:1.25;touch-action:pan-y
+}
+#labPanel .labTrainingRailReviewHead,#labPanel .labTrainingRailReview [data-rail-nav]{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#labPanel .labTrainingRailReview h3{margin:0;color:#fff1c8;font-size:14px;font-weight:750}
+#labPanel .labTrainingRailReview button{box-sizing:border-box;min-width:28px;min-height:28px;margin:0;padding:0 7px;border:1px solid #9b814f;border-radius:6px;color:#fff2ce;background:#473722;cursor:pointer;font-size:16px}
+#labPanel .labTrainingRailReview button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#labPanel .labTrainingRailReview p{margin:0 0 5px;color:#ebd8a8}
+#labPanel .labTrainingRailReview table{width:100%;border-collapse:collapse;line-height:1.17;margin:3px 0 6px}
+#labPanel .labTrainingRailReview :is(th,td){padding:4px 6px 4px 0;border:0;border-bottom:1px solid #654e35;background:none;color:inherit;text-align:left}
+#labPanel .labTrainingRailReview thead{color:#ffdfa0}
+#labPanel .labTrainingRailReview small{display:block;color:#ead2a4;font-size:10px}
+@media(max-width:640px){
+ #labPanel .labTrainingRailReview{width:min(330px,calc(100% - 12px));inset:auto 6px 6px auto;max-height:calc(100% - 12px);padding:6px 8px}
+ #labPanel .labTrainingRailReview :is(th,td){padding-top:3px;padding-bottom:3px}
+}
+#labPanel .labTrainingRailReview[data-anchor="top"]{top:8px;bottom:auto}
+@media(max-width:640px){#labPanel .labTrainingRailReview[data-anchor="top"]{top:6px}}
+#labPanel .labRailSpinDetails{margin:0 0 5px}
+#labPanel .labRailSpinDetails summary{color:#ffdfa0;cursor:pointer}
+#labPanel .labRailSpinDetails p{margin:2px 0 0}
+#labPanel #labDupletTag[data-notice-kind="triplet"]:not([hidden]){white-space:normal;line-height:1.04;padding-inline:5px}
+#labPanel #labDupletTag[data-pot-phrase="true"]:not([hidden]){white-space:normal;line-height:1.04;padding-inline:5px}
+#labPanel #labDupletTag[data-notice-kind="fluke"]{background:#4a3921;border-color:#ffc575;color:#fff4d2}
+#labPanel #labDupletTag[data-notice-kind="iron"]{background:#203d39;border-color:#e4c078;color:#fff4bb}
+#labPanel .labRailReplay[data-fluke="true"][data-rail-pocket]::before{display:grid}
+
+/* Windowed training desk: use the same playing-surface scale as the
+   fullscreen desk. Control heights never feed back into the board size. */
+@media(min-width:840px) and (pointer:fine){
+ #labPanel:is(.labWindowDesk,.labFitDesk.labOrganizerActive){
+  --lab-desk-rail-width:clamp(220px,21dvw,330px);
+  --lab-desk-frame-width:24px;
+  --lab-desk-frame-height:67px;
+  --lab-desk-console-height:clamp(163px,19dvh,184px);
+  --lab-desk-board-height:min(
+   calc((100dvw - var(--lab-desk-frame-width) - var(--lab-desk-rail-width)) * 422 / 764),
+   max(150px,calc(100dvh - var(--lab-desk-frame-height) - var(--lab-desk-console-height)))
+  );
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape):not([hidden]) .labGameBody{
+  /* The board track keeps its own aspect ratio; extra width belongs to the tools. */
+  grid-template-columns:min(calc(100% - var(--lab-desk-rail-width) - 8px),calc(var(--lab-desk-board-height) * 764 / 422)) minmax(0,1fr)!important;
+  grid-template-rows:auto!important;align-items:start!important;gap:8px!important;overflow:visible!important;
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape) .labLeftColumn .labBoardWrap{
+  width:100%!important;height:auto!important;max-height:none!important;
+  aspect-ratio:764 / 422!important;
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape) #labTable{
+  width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape):not([hidden]) #labGameTools{
+  position:relative!important;inset:auto!important;grid-column:2!important;grid-row:1!important;
+  display:flex!important;flex-direction:column;justify-content:flex-start;align-items:stretch;
+  gap:8px!important;width:100%!important;max-width:none!important;
+  height:auto!important;max-height:max(220px,calc(100dvh - clamp(105px,9vw,122px) - 8px))!important;
+  overflow:auto!important;scrollbar-width:thin;
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape) #labGameTools>*{flex:none}
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape) .labLeftColumn .labGameBottom{
+  width:100%!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape) .labGameBottom>.labPullShot{
+  grid-column:1/-1!important;grid-row:1!important;
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape) .labGameBottom>#labMouseStrokePanel{
+  grid-column:1/-1!important;grid-row:2!important;
+ }
+ body.labActive:not(.labImmersive) #labPanel.labWindowDesk:not(.labLandscape) .labGameBottom>.labShelfWrap{
+  grid-row:auto!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labQuiet):not(.labLandscape):not(.labDeskHeaderOpen) .labLeftColumn{
+  grid-template-rows:min(var(--lab-desk-board-height),max(0px,calc(100% - var(--lab-desk-console-height)))) minmax(0,1fr)!important;
+ }
+}
+@media(min-width:840px) and (max-width:1000px) and (pointer:fine){
+ #labPanel:is(.labWindowDesk,.labFitDesk.labOrganizerActive){--lab-desk-rail-width:clamp(220px,22dvw,310px)}
+}
+@media(min-width:840px) and (max-width:1000px) and (max-height:550px) and (pointer:fine){
+ #labPanel:is(.labWindowDesk,.labFitDesk.labOrganizerActive){
+  --lab-desk-rail-width:clamp(210px,25dvw,280px);
+  --lab-desk-frame-width:16px;
+  --lab-desk-frame-height:55px;
+ }
+}
+
+/* Keep the chosen shot visible rather than centring the dialog on the cloth. */
+#labPocketPlans{
+ position:fixed;inset:clamp(12px,12dvh,110px) max(8px,env(safe-area-inset-right)) auto auto;
+ margin:0;width:min(var(--plan-width,290px),calc(100dvw - 16px));
+ max-height:calc(100dvh - clamp(12px,12dvh,110px) - 12px);
+ overflow:auto;overscroll-behavior:contain;padding:7px;
+ font-size:clamp(12px,1.1vw,15px);line-height:1.24;
+ box-shadow:0 6px 24px #10273640;
+}
+#labPocketPlans::backdrop{background:#142c3a16}
+#labPocketPlans .labPlanHeading button{flex:none;min-height:26px;height:26px;line-height:1}
+#labPocketPlans .labPlanChoices{gap:3px}
+#labPocketPlans .labPlanChoices button{padding:4px 6px;white-space:normal;line-height:1.2}
+#labPocketPlans .labPlanChoices small{font-size:.85em;margin-top:1px}
+#labPocketPlans>small{display:block;margin-top:5px;font-size:.81em}
+@media(max-width:839px){
+ #labPocketPlans{top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(270px,calc(100dvw - 16px));max-height:calc(72dvh - 8px)}
+ #labPocketPlans[data-pocket-half=bottom]{top:max(8px,env(safe-area-inset-top));bottom:auto}
+}
+
+#labPocketPlans .labPlanRowTitle{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 6px}
+#labPocketPlans .labPlanChoices button[data-plan-status]:disabled{opacity:1;color:var(--text);background:var(--surface-f6fbff,#f6fbff)}
+#labPocketPlans .labPlanChoices button[data-plan-status]:disabled small{color:var(--muted,#526e81)}
+#labPocketPlans [data-plan-badge]{flex:none;font-size:.73em;padding:1px 5px;border:1px solid currentColor;border-radius:999px;color:var(--muted,#526e81)}
+#labPocketPlans [data-plan-status=found] [data-plan-badge]{color:#1e6b48}
+#labPocketPlans [data-plan-status=checking] [data-plan-badge]{color:#785915}
+:root[data-theme=dark] #labPocketPlans .labPlanChoices button[data-plan-status]:disabled{color:#d9e7ef;background:#172831}
+:root[data-theme=dark] #labPocketPlans .labPlanChoices button[data-plan-status]:disabled small,
+:root[data-theme=dark] #labPocketPlans [data-plan-badge]{color:#afc5d0}
+:root[data-theme=dark] #labPocketPlans [data-plan-status=found] [data-plan-badge]{color:#99edbb}
+:root[data-theme=dark] #labPocketPlans [data-plan-status=checking] [data-plan-badge]{color:#f3d37e}
+
+/* The changelog may shorten; the mode pills and their text must never shrink
+   into one another at desktop zoom levels. */
+body.labImmersive #labPanel.labFitDesk:not(.labLandscape)>#labFocusBar{
+ flex-wrap:wrap;
+}
+#labPanel #labFocusBar :is(.labFocusModes,.labFocusMode,.labFocusSession){
+ flex:0 0 max-content;
+}
+#labPanel #labFocusBar :is([data-reality],[data-session-type]){
+ flex:none;min-inline-size:max-content;white-space:nowrap;
+}
+#labPanel #labFocusBar #labFullscreenVersion{flex:1 1 5.4rem;min-width:5.4rem}
+
+/* Warm accent identifies the selected realistic mode, not the strength of the shot. */
+#labPanel :is([data-reality="realistic"],#labFocusRealistic)[aria-pressed="true"]{
+ background:linear-gradient(145deg,#ffc57e 0%,#f79846 52%,#de6a22 100%)!important;
+ color:#351606!important;border-color:#a64b13!important;
+ box-shadow:inset 0 1px 0 #fff8,0 1px 3px #a6542933;
+}
+#labPanel :is([data-reality="realistic"],#labFocusRealistic)[aria-pressed="true"]:focus-visible{
+ outline:2px solid #a34a15;outline-offset:2px;
+}
+
+/* A compact fullscreen desk: recover a few pixels for the table without
+   scaling its coordinate system, narrowing the HUD, or touching phone modes. */
+@media(min-width:840px) and (pointer:fine){
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labQuiet):not(.labLandscape)>#labFocusBar button{
+  min-height:20px!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labQuiet):not(.labLandscape) #labFullscreenVersion .labVersionStack{
+  padding-block:1px;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labQuiet):not(.labLandscape) #labFullscreenVersionNumber{
+  padding-block:1.5px;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labQuiet):not(.labLandscape){
+  --lab-desk-power-track:clamp(27.5px,4.18dvh,36.1px);
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labQuiet):not(.labLandscape) #labPull{
+  height:var(--lab-desk-power-track)!important;
+ }
+ body.labImmersive #labPanel.labFitDesk.labOrganizerActive:not(.labQuiet):not(.labLandscape) #labStrike{
+  height:var(--lab-desk-power-track)!important;min-height:var(--lab-desk-power-track)!important;
+ }
+}
+
+/* The fourth Slow Mo pane is opt-in. Keep its controls reachable even in a
+   short desktop window and allow the same right lane to scroll independently. */
+#labPanel #labReplayDock[data-cue-eye]{
+ --replay-camera-height:clamp(49px,calc((100dvh - 425px) / 4),112px);
+ --replay-cue-camera-height:var(--replay-camera-height);
+}
+#labPanel #labReplayDock .labCueEyePane:has(details[open]){position:relative;z-index:29}
+#labPanel #labReplayDock[data-cue-eye] .labReplayControls{position:sticky;bottom:0;z-index:28}
+#labPanel #labReplayDock .labReplayTransport button[aria-controls="labReplayCueEyeLens"][aria-pressed=true]{background:#2e6b56;border-color:#a6c798;color:#fff8df}
+@media(max-width:620px){
+ #labPanel #labReplayDock[data-cue-eye]{--replay-camera-height:clamp(63px,18vmin,111px)}
+}
+
+/* Table-only actions live in one anchored drawer. Only live instruments share
+   the lower dock; the ordinary simulator toolbar and shelf stay untouched. */
+#labPanel.labQuiet #labQuietActions #labQuietCommandStrip{
+ position:absolute;bottom:max(4px,env(safe-area-inset-bottom,0px));
+ left:max(4px,env(safe-area-inset-left,0px));z-index:3;pointer-events:auto;
+}
+#labPanel.labQuiet #labQuietCommandToggle{
+ display:grid;place-items:center;min-height:34px!important;min-width:34px!important;
+ padding:0!important;border-radius:8px;
+}
+#labPanel.labQuiet #labQuietCommandToggle:focus-visible,
+#labPanel.labQuiet #labQuietCommandPopup button:focus-visible{
+ outline:2px solid #ffe394;outline-offset:1px;
+}
+#labPanel.labQuiet #labQuietCommandPopup[hidden],
+#labPanel.labQuiet #labQuietCommandPopup [hidden]{display:none!important}
+#labPanel.labQuiet #labQuietCommandPopup{
+ position:absolute;inset:auto auto calc(100% + 6px) 0;width:min(283px,calc(100dvmin - 16px));
+ max-height:min(350px,64dvmin);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+ display:grid;gap:7px;padding:8px;border:1px solid var(--lab-quiet-line);
+ border-radius:11px;background:#111f22f5;color:var(--lab-quiet-ink);box-shadow:0 10px 24px #0007;
+ scrollbar-width:thin;
+}
+#labPanel.labQuiet #labQuietCommandButtons{
+ display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#labPanel.labQuiet #labQuietActions #labQuietCommandPopup :is(#labQuietHistory,#labQuietGuides,#labQuietBottom){
+ position:static!important;inset:auto!important;margin:0!important;transform:none!important;
+ width:auto!important;max-width:none!important;height:auto!important;pointer-events:auto!important;
+}
+#labPanel.labQuiet #labQuietActions #labQuietCommandPopup #labQuietHistory{
+ grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#labPanel.labQuiet #labQuietActions #labQuietCommandPopup #labQuietBottom{
+ grid-column:1/-1;
+}
+#labPanel.labQuiet #labQuietActions #labQuietCommandPopup button:not(.shelfSlot){
+ min-width:0!important;min-height:29px!important;height:auto!important;
+ padding:4px!important;white-space:normal!important;
+ font-size:clamp(11px,.96vw,13px)!important;line-height:1.15!important;
+}
+#labPanel.labQuiet #labQuietCommandPopup button:disabled{opacity:.52}
+#labPanel.labQuiet #labQuietCommandShelf #labShelf{
+ display:grid;grid-template-columns:minmax(0,1fr)!important;gap:3px;
+}
+#labPanel.labQuiet #labQuietCommandShelf .labWoodRack{
+ width:100%;box-sizing:border-box;grid-template-columns:repeat(8,minmax(0,1fr))!important;
+ justify-items:center;gap:2px;
+}
+#labPanel.labQuiet #labQuietActions #labQuietCommandShelf .shelfSlot{
+ min-width:0!important;min-height:0!important;padding:0!important;
+}
+body.labImmersive #labPanel.labQuiet:not([hidden]) #labLandscapeDock>.labShelfWrap,
+#labPanel.labQuiet :is(#labQuietConsole,#labDeskToolsScroll)>:is(.labShelfWrap,.labControls,#labRouteSequence,#labAutoAimStatus){
+ display:none!important;
+}
+#labPanel.labQuiet #labQuietConsole #labStatus{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;
+ margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;
+}
+@media(min-width:650px) and (min-height:520px){
+ #labPanel.labQuiet #labQuietActions #labQuietCommandPopup #labQuietBottom{display:none!important}
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietCommandStrip{
+ left:calc(var(--lab-safe-left,0px) + var(--quiet-lane-inset,4px));
+ bottom:calc(var(--quiet-phone-base,5px) + var(--quiet-lane-width,34px) + 6px);
+}
+#labPanel.labQuiet.labLandscape.labPhone #labQuietActions #labQuietCommandToggle{
+ width:var(--quiet-lane-width,34px);height:var(--quiet-phone-button,34px);min-height:28px!important;min-width:28px!important;
+}
+
+/* Phone workspace: reserve one short menu row, then the two playing controls. */
+#labPanel .labPhoneMenuActions{display:none}
+#labPanel.labLandscape.labPhone:not(.labQuiet) .labPhoneMenuActions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-block:4px;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop{
+ position:static;order:-3;flex:none;padding:0!important;min-height:0!important;
+ border:0;background:transparent;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav{
+ display:flex!important;justify-content:flex-end;gap:0!important;padding:0!important;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav>button:not(#labMenuToggle){
+ display:none!important;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop .labGameNav>#labMenuToggle{
+ width:38px!important;min-width:38px!important;min-height:34px!important;height:34px!important;margin:0;padding:0!important;font-size:0!important;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labGameTools>.labGameTop #labMenuToggle::after{
+ content:"☰";font:700 18px/1 system-ui;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labCutPanel:not(.labFloating){
+ padding:4px!important;gap:2px;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labCutGraphic{
+ height:clamp(44px,calc(var(--lab-short-edge) * .16),72px)!important;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labTipPopup.labTipDock{
+ padding:4px;gap:2px;
+}
+#labPanel.labLandscape.labPhone:not(.labQuiet) #labTipLarge{
+ width:min(100%,clamp(66px,calc(var(--lab-short-edge) * .25),102px))!important;
+ height:auto!important;max-height:none!important;
+}
+
+/* One touch strike control, moved (not copied) so tap and hold share the
+   existing physics input, color feedback and pointer capture. */
+#labPanel.labTouchPower.labPhone:not(.labQuiet) #labTipPopup .labTipLengthPresets{
+ display:none!important;
+}
+#labPanel.labTouchPower.labPhone:not(.labQuiet) #labTipPopup:has(>#labStrike){
+ grid-template-columns:minmax(70px,1fr) minmax(68px,1fr);
+ align-items:center;
+}
+#labPanel.labTouchPower.labPhone:not(.labQuiet) #labTipPopup:has(>#labStrike)>*{grid-column:1/-1}
+#labPanel.labTouchPower.labPhone:not(.labQuiet) #labTipPopup:has(>#labStrike)>#labTipLarge{
+ grid-column:1;grid-row:2;max-width:100%;
+}
+#labPanel.labTouchPower.labPhone:not(.labQuiet) #labTipPopup>#labStrike{
+ grid-column:2;grid-row:2;justify-self:stretch;
+ min-height:48px!important;height:48px!important;min-width:0;
+ font-weight:750;font-size:clamp(14px,4vmin,19px);padding:3px 6px!important;
+ touch-action:none;
+}

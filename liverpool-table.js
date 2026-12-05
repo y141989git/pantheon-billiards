@@ -1,4 +1,4 @@
-import {tableLightingMarkup} from './table-lighting.js?v=136';
+import {tableLightingMarkup,tableRubberLighting} from './table-lighting.js?v=256';
 // Top-down interpretation of new «Ливерпуль III». Only SVG styling belongs here;
 // mouth tips and playing field are supplied by the common table renderer.
 export const liverpoolModel='liverpool-iii';
@@ -63,7 +63,7 @@ export function liverpoolRails({x,y,w,h},{a,m,j,f,round},theme={id:"liverpool",a
       '<path data-'+theme.id+'-cushion="1" d="'+d+'" fill="url(#'+theme.id+'-cushion)" stroke="' +theme.edge+ '" stroke-width=".46" stroke-linejoin="round"/>'+
       '<path d="'+d+'" fill="url(#clothWeave)" opacity=".35"/>'+
       '<path d="M1 -.75 H'+(length-1)+'" stroke="' +theme.highlight+ '" stroke-opacity=".24" stroke-width=".62" stroke-linecap="round"/>'+
-      '<path d="M'+(outerStart+2)+' -11.2 H'+(outerEnd-2)+'" stroke="' +theme.seam+ '" stroke-opacity=".7" stroke-width=".78"/>';
+      '<path d="M'+(outerStart+2)+' -11.2 H'+(outerEnd-2)+'" stroke="' +theme.seam+ '" stroke-opacity=".7" stroke-width=".78"/>'+tableRubberLighting(d);
   };
   const nose=(plan,offset)=>plan?.points.map(([x,y])=>[x-offset,y]);
   const corner={dx:(f-j)*Math.SQRT1_2,depth:(f+j)*Math.SQRT1_2,points:nose(round?.corner[0],a)};
@@ -94,10 +94,6 @@ export function setTableModel(svg,model){
   for(const node of svg.querySelectorAll('[data-table-decor]')){
     if(node.dataset.tableDecor===model)node.removeAttribute('display');
     else node.setAttribute('display','none');
-  }
-  for(const node of svg.querySelectorAll('[data-table-sight]')){
-    if(model!=='standard')node.setAttribute('display','none');
-    else node.removeAttribute('display');
   }
   for(const node of svg.querySelectorAll('[data-table-match-extra]')){
     if(model==='match-tv')node.setAttribute('display','none');else node.removeAttribute('display');

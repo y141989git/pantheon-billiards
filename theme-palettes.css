@@ -65,3 +65,56 @@ body:not(.labImmersive) #labPanel #labThemeCompact{display:none!important}
 #labPanel.labLandscape #labGameTools>.labGameTop .labGameNav #labThemeCompact{order:2}
 
 #labThemePicker [data-theme-choice="system"]{grid-column:1/-1}
+
+/* A dedicated table-only action, separate from the active session buttons. */
+#labPanel #labQuietToggleMobile:not([hidden]),
+#labPanel #labQuietToggle:not([hidden]){
+ color:#332202!important;background:linear-gradient(164deg,#fff1b6 0%,#f8d575 48%,#dda742 100%)!important;
+ border-color:#aa731e!important;box-shadow:inset 0 1px #fff3cc,0 1px 5px #1f120844;
+ font-weight:800;
+}
+#labPanel #labQuietToggleMobile:not([hidden]):is(:hover,:focus-visible),
+#labPanel #labQuietToggle:not([hidden]):is(:hover,:focus-visible){
+ background:linear-gradient(164deg,#fff5c8,#ffdf81 48%,#ecb859)!important;
+}
+#labPanel :is(#labQuietToggle,#labQuietToggleMobile):focus-visible{outline:2px solid #be7826;outline-offset:2px}
+#labPanel :is(#labQuietToggle,#labQuietToggleMobile) .quietGlassIcon{
+ color:#533509;border-color:#80590e78;background:radial-gradient(ellipse at 32% 14%,#fff5ce,transparent 58%),linear-gradient(145deg,#ffe6a4,#f3bd55);
+ box-shadow:inset 0 1px 2px #fff8dfbb,0 1px 2px #7046114d;
+}
+
+/* Style both the actual settings and their searchable on/off shortcuts.
+   Only the dark theme changes its on/off design. */
+:root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]{
+ -webkit-appearance:none;appearance:none;display:inline-grid;place-content:center;
+ inline-size:16px;block-size:16px;min-inline-size:16px;flex-shrink:0;
+ box-sizing:border-box;padding:0;vertical-align:middle;border:1px solid #87939e;
+ border-radius:4px;background:#2c3540;color:#d4dde6;cursor:pointer;
+}
+:root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]::after{
+ content:"";display:block;width:6px;height:2px;border-radius:1px;background:currentColor;
+}
+:root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]:checked{
+ border-color:#9ae1b2;background:#94dbaa;color:#173927;
+}
+:root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]:checked::after{
+ width:8px;height:4px;background:none;border:solid currentColor;border-width:0 0 2px 2px;
+ border-radius:0;transform:translateY(-1px) rotate(-45deg);
+}
+:root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]:indeterminate::after{
+ width:7px;height:2px;border:0;border-radius:1px;background:currentColor;transform:none;
+}
+:root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]:disabled{opacity:.55;cursor:not-allowed}
+:root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]:focus-visible{
+ outline:2px solid #ffdc91;outline-offset:2px;
+}
+:root[data-theme=dark] #labPanel :is(#labClothMenu .labAppearanceCheck,.labSearchControl button.labSearchQuick,[data-session-type],[data-reality]):not(:disabled)[aria-pressed=false]{
+ color:#e4ebf3;background:#2c3540;border-color:#87939e;box-shadow:none;
+}
+:root[data-theme=dark] #labPanel :is(#labClothMenu .labAppearanceCheck,.labSearchControl button.labSearchQuick,[data-session-type],[data-reality]):not(:disabled)[aria-pressed=true]{
+ color:#183828;background:#94dbaa;border-color:#b3edc6;box-shadow:inset 0 -2px #317b5466;font-weight:800;
+}
+@media (forced-colors:active){
+ :root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]{appearance:auto}
+ :root[data-theme=dark] :is(#labPanel,#siteSettings) input[type=checkbox]::after{display:none}
+}

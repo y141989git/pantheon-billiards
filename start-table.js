@@ -1,4 +1,4 @@
-import {tableLightingMarkup} from './table-lighting.js?v=136';
+import {tableLightingMarkup} from './table-lighting.js?v=256';
 
 export const startTableModel='start-classic';
 export const startFelt=Object.freeze(['#087f71','#076d63','#054e48']);

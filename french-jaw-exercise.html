@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
+<title>Француз: винт и губка · OnBill</title><link rel="stylesheet" href="./french-jaw-exercise.css?v=academy-light">
+<link rel="stylesheet" href="./site-nav.css?v=light-menu"><link rel="stylesheet" href="./site-search.css?v=253"><script type="module" src="./site-nav.js?v=253"></script></head><body>
+<main>
+ <nav aria-label="OnBill"><span data-site-nav></span><a href="./academy.html#methods">← Методички Академии</a><a href="./#lab">Симулятор OnBill ↗</a></nav>
+ <header><span class="kicker">Тренировка · Русский бильярд</span><h1>Француз: что меняет винт у губки</h1>
+ <p class="theory">В режиме «Одинаковый подвод к губке» положение, скорость и продольное вращение одинаковы: меняется только боковой винт. Так можно увидеть, как винт влияет на отскок от губки. В режиме «Полный удар кием» винт может изменить и сам подход к лузе, поэтому результат не обязан совпадать.</p></header>
+ <section class="workspace" aria-label="Упражнение">
+  <div class="drawing">
+   <fieldset id="mode"><legend>Режим</legend>
+    <label><input type="radio" name="mode" value="lab">Одинаковый подвод к губке</label>
+    <label><input type="radio" name="mode" value="cue" checked>Полный удар кием</label>
+   </fieldset>
+   <div class="table-wrap">
+    <svg id="table" role="img" aria-labelledby="diagram-title diagram-desc"><title id="diagram-title">Траектории битка у угловой лузы</title><desc id="diagram-desc">Цветные линии отчёрчивают расчётные пути; точки обозначают касания губок.</desc></svg>
+   </div>
+   <div class="legend" id="legend"></div>
+  </div>
+  <div class="controls">
+   <fieldset id="variation"><legend>Какой вариант проиграть</legend>
+    <label><input type="radio" name="variation" value="reverse" checked>Обратный винт</label>
+    <label><input type="radio" name="variation" value="zero">Без бокового</label>
+    <label><input type="radio" name="variation" value="opposite">Противоположный винт</label>
+   </fieldset>
+   <p id="method" class="method"></p>
+   <div class="buttons"><button id="play" class="primary" type="button">Проиграть выбранный вариант</button><button id="reset" type="button">Сначала</button></div>
+   <label class="seek" for="seek">Момент повтора <output id="time">0,00 с</output></label><input id="seek" type="range" min="0" max="0" value="0" step="1">
+   <p id="outcome" class="outcome" role="status">Нажмите «Проиграть выбранный вариант».</p>
+   <dl class="facts" id="facts"></dl>
+  </div>
+ </section>
+ <section class="instructions">
+  <h2>Как повторить в симуляторе</h2>
+  <p>Выберите «Полный удар кием», затем нужный вариант и откройте расстановку. Сила и точка на битке выставлены. Если открыта «Песочница», переключитесь на «Тренировка». Нажмите <kbd>Пробел</kbd> для удара или <kbd>R</kbd> для Slow Mo после него.</p>
+  <p>Ссылка всегда открывает полную расстановку для выбранного варианта, а не запуск шара у губки. В полном ударе винт может изменить и сам подход к лузе. Только в лабораторном сравнении стартовые положение, скорость и продольное вращение одинаковы.</p>
+  <button id="open-sim" class="link-button" type="button">В симулятор без удара</button><p id="handoff-error" role="status" hidden></p>
+ </section>
+</main><script type="module" src="./french-jaw-exercise.js?v=pocket-audit"></script>
+<section id="academy-simulator" role="dialog" aria-modal="true" aria-label="Симулятор OnBill" hidden>
+ <button type="button" data-academy-exit-loading>Назад к уроку</button>
+ <iframe allow="fullscreen 'none'" title="Упражнение в симуляторе OnBill"></iframe>
+</section>
+<script type="module" src="./academy.js?v=253-preview"></script>
+</body></html>

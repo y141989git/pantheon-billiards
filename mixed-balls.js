@@ -1,3 +1,4 @@
+import {CUE_FINISHES} from './ball-finish.js?v=263';
 import {BALL_SETS,EQUIPMENT_SCALE} from './equipment-profiles.js?v=133';
 
 export const POOL_TRAINING_BALL='pool-57';
@@ -16,7 +17,8 @@ export function safeMixedBall(value){
  const n=Number(value.number);
  return value.profile===POOL_TRAINING_BALL
   ?Number.isInteger(n)&&n>=0&&n<=15?{profile:value.profile,number:n}:null
-  :typeof value.cue==='boolean'?{profile:value.profile,cue:value.cue}:null;
+  :typeof value.cue==='boolean'?{profile:value.profile,cue:value.cue,
+   ...(value.cue&&Object.hasOwn(CUE_FINISHES,value.finish)?{finish:value.finish}:{})}:null;
 }
 export function normalizeMixedBalls(saved,positions){
  if(!saved||typeof saved!=='object')return {};

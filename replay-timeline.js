@@ -1,13 +1,13 @@
-import {makeWorld,setTableCue,step} from './physics-russian.js?v=245';
+import {makeWorld,setTableCue,step} from './physics-russian.js?v=pocket-audit';
 import {strikeExecution} from './break-2615.js?v=236';
-import {launchFromHand} from './sandbox-throw.js?v=176';
+import {launchSandboxAction} from './sandbox-throw.js?v=live';
 
 export function makeReplayTimeline({balls,striker,params,execution,orientations},onProgress){
  const w=makeWorld(balls,{...params,recordTrails:false,recordSpeed:false});
  for(const b of w.balls)if(orientations?.[b.id])b.q=orientations[b.id].slice();
  if(execution.tableCue)setTableCue(w,execution.tableCue);
  const h=execution.handThrow;
- if(h)launchFromHand(w,striker,h.vx,h.vy,h.curve,h.spin);
+ if(h)launchSandboxAction(w,striker,h);
  else strikeExecution(w,striker,execution);
  const {c,pockets,railsGeometry}=w,frames=[];
  const rackOrder=w.templateRackContacts?.map(b=>b.id)??null;

@@ -34,7 +34,7 @@ function tableContact(b){
  if(b.x<x-r*.7||b.x>X+r*.7||b.y<y-r*.7||b.y>Y+r*.7){b.out=true;b.vx=0;b.vy=0;}
 }
 export const poolTimeStep=1/480;
-export function stepPool(balls){
+export function stepPool(balls,events){
  for(const b of balls){
   if(b.out)continue;
   const speed=Math.hypot(b.vx,b.vy),next=Math.max(0,speed-68*poolTimeStep);
@@ -50,7 +50,7 @@ export function stepPool(balls){
    if(d>=2*r||d<1e-8)continue;
    const nx=dx/d,ny=dy/d,sep=(2*r-d)/2+.0001,closing=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
    a.x-=nx*sep;a.y-=ny*sep;b.x+=nx*sep;b.y+=ny*sep;
-   if(closing>0){const impulse=closing*.965;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}
+   if(closing>0){if(events&&events.first===null&&(a.id==='0'||b.id==='0'))events.first=a.id==='0'?b.id:a.id;const impulse=closing*.965;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}
   }
   for(const b of balls)if(!b.out)tableContact(b);
  }

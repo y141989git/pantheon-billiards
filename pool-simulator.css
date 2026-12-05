@@ -14,3 +14,14 @@ body.labImmersive #labPanel>.gameCategories{display:none}
 .poolSliders input{max-width:115px}
 #poolPlayResult{color:var(--muted);min-height:1.2em;font-size:.85rem;margin:.2rem 0}
 @media(max-width:760px){#poolPanel>.gameCategories{margin-inline:10px}}
+
+#poolRunout{display:grid;gap:7px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
+#poolRunout[hidden]{display:none}#poolRunout :is(p,h2,ol){margin:0}
+#poolRunout small,#poolRunout p{color:var(--muted)}
+#poolRunout h2 small{font-size:.6em;margin-inline-start:5px}
+.poolRunoutActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.poolRunoutActions label{display:inline-flex;align-items:center;gap:5px}
+#poolRunoutList{display:grid;gap:5px;padding-inline-start:1.4em}
+#poolRunoutList small{display:inline-block;margin-inline:6px}
+#poolRunoutList button[aria-pressed=true]{outline:2px solid var(--accent)}
+#poolRunoutApply{justify-self:start}

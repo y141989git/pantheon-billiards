@@ -47,7 +47,7 @@ def check_mixed_balls(browser,url):
         page.keyboard.press("Space")
         expect(page.locator("#labStatus")).to_contain_text("Начальная скорость",timeout=12000)
         expect(cue).to_have_attribute("data-ball-equipment","pool-57")
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         expect(cue).to_have_attribute("data-ball-equipment","pool-57")
         page.locator("#labToolbarSession [data-session-type=game],.labToolbarSession [data-session-type=game]").first.evaluate("e=>e.click()")
         expect(root).to_have_attribute("data-session-type","game")

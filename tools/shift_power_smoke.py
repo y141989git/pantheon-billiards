@@ -38,7 +38,7 @@ def check_shift_power(browser, url):
         expect(status).to_contain_text("Начальная скорость", timeout=5000)
         final = float(page.evaluate("window.lastPowerDraw"))
         assert get_power() == final
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         assert get_power() == final
 
         page.keyboard.down("Space")

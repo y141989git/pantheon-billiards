@@ -177,7 +177,7 @@ def check_pocket_profiles(browser,url):
         expect(page.locator("#labNext")).to_be_enabled(timeout=22000)
         assert page.evaluate("window.applauseBursts.length")==1
         table.focus()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(table).to_have_attribute("data-replay-phase",__import__("re").compile(r"setup|flight"))
         expect(badge).to_be_hidden()
         page.wait_for_function("document.querySelector('#labTable').dataset.replayPotPhase==='fallen'",timeout=22000)

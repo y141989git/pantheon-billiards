@@ -1,0 +1,9 @@
+.videoExercisesHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.videoExercisesGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.videoExerciseCard{min-width:0;padding:14px;border:1px solid var(--line,#daddd2);border-radius:16px}
+.videoExerciseCard h2{margin:.65rem 0 .4rem}
+.videoExerciseCard p{margin:.35rem 0}
+.videoExerciseCard figure{display:grid;justify-items:center;gap:6px;margin:0}
+.videoExerciseCard figure img,.videoExerciseCard figure svg{display:block;width:100%;height:auto;max-height:390px;object-fit:contain}
+.videoExerciseCard figure img[hidden]{display:none}
+.videoExerciseCard figcaption{font-size:.875rem;opacity:.8}

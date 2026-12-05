@@ -16,6 +16,7 @@ export function randomPracticeLayout(count,model,pockets=[],random=Math.random){
 
 // Targeted two-ball layouts. All coordinates in metres; only positions are returned to UI.
 // Archive text categories are inspiration, not digitized coordinates.
+import {automaticObjectStroke} from './cue-equipment.js?v=full-tip';
 import {makeWorld,strike,step,pocketAim,tipOffset,accessibleTip} from './physics-russian.js?v=184';
 const rot=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
 const add=(a,b,s=1)=>[a[0]+s*b[0],a[1]+s*b[1]];
@@ -122,6 +123,13 @@ function potPreset(candidate,c,validate){
  if(candidate.seedPreset)return check(candidate.seedPreset)?candidate.seedPreset:null;
  const {balls,angle,suggestedPower}=candidate,map=Object.fromEntries(balls.map(b=>[b.id,[b.x,b.y]]));
  const base=pocketAim(map,'cue','one',candidate.center,c.radius).angle??angle;
+ if(candidate.kind==='object'){
+  const preferred=automaticObjectStroke(c.radius,c.cueTipDiameter);
+  for(const shift of [0,-.002,.002,-.004,.004,-.006,.006,-.009,.009]){
+   const h=base+shift,preset={heading:Math.atan2(Math.sin(h),Math.cos(h)),...preferred};
+   if(check(preset))return preset;
+  }
+ }
  for(const shift of [0,-.004,.004,-.009,.009])for(const power of [suggestedPower,
    roundPower(Math.max(.68,suggestedPower-.29)),roundPower(Math.min(3.8,suggestedPower+.35))]){
   const h=base+shift,preset={heading:Math.atan2(Math.sin(h),Math.cos(h)),power,vertical:0,side:0};

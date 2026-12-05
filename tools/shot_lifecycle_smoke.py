@@ -48,7 +48,7 @@ def check_shot_lifecycle(browser, url):
                 page.locator("#labAnalysisPause").evaluate("el=>el.click()")
                 expect(analysis).to_contain_text("Пауза")
             if scenario == "replay":
-                page.keyboard.press("s")
+                page.keyboard.press("r")
                 expect(table).to_have_attribute("data-replay-phase", "setup")
                 page.evaluate("document.exitFullscreen()")
                 expect(table).to_have_attribute("data-replay-phase", "flight")
@@ -83,7 +83,7 @@ def check_shot_lifecycle(browser, url):
             elif scenario in ("restore", "p"):
                 expect(restore).to_be_enabled()
                 if scenario == "p":
-                    page.keyboard.press("p")
+                    page.keyboard.press("q")
                 else:
                     restore.click()
                 expect(page.locator("#labStrike")).to_be_enabled()

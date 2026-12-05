@@ -1,4 +1,4 @@
-import {tableLightingMarkup} from './table-lighting.js?v=136';
+import {tableLightingMarkup} from './table-lighting.js?v=256';
 
 // Original vector reconstruction from the overhead broadcast reference.
 // All playable coordinates come from table.js, not the photograph.

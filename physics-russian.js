@@ -539,7 +539,7 @@ function approachPocketInterior(b,w,p,previous){
  b.potted=true;b.vx=b.vy=b.rx=b.ry=b.wz=0;w.potted.push(b.id);
  w.events.push({kind:'pocket',pocket:p.id,time:w.time,ids:[b.id],x:b.x,y:b.y,
   entrySpeed,entryAngle,entrySpin:before.wz,before:{[b.id]:captureMotion},entryOffset:t,iron,captureDepth,
-  backWallDepth:iron?backDepth:null,...pocketOverflight(b,w,p,entrySpeed)});
+  backWallDepth:iron?backDepth:null,...pocketOverflight(b,w,p,Math.hypot(captureMotion.vx,captureMotion.vy))});
  return true;
 }
 function pocket(b,w,previous){const c=w.c,W=c.width,H=c.height,r=b.radius;let corridor=false;for(const p of w.pockets){const dx=b.x-p.x,dy=b.y-p.y,d=dx*p.nx+dy*p.ny,t=dx*p.tx+dy*p.ty,width=p.m+p.flare*clamp(d/p.depth,0,1);const near=d>=-r&&d<=p.depth+r&&Math.abs(t)<=width+r;

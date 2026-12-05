@@ -1,0 +1,11 @@
+#exercise-cards .academyPreviewZoom{display:block;width:100%;padding:0;position:relative;cursor:zoom-in;border:0;border-radius:9px;background:transparent;color:#fff}
+#exercise-cards .academyPreviewZoom::after{content:'＋';position:absolute;inset:auto 6px 6px auto;display:grid;place-items:center;width:25px;height:25px;border:1px solid #ffffffa2;border-radius:6px;background:#102e24e0;font-weight:750}
+#exercise-cards .academyPreviewZoom:focus-visible{outline:2px solid #117da5;outline-offset:3px}
+#academyPreviewDialog{width:min(900px,calc(100% - 22px));max-height:calc(100dvh - 26px);box-sizing:border-box;padding:13px;border:1px solid var(--rim,#c1d9e8);border-radius:13px;background:#fff;color:#17364d;box-shadow:0 12px 50px #122c4570}
+#academyPreviewDialog::backdrop{background:#102637b8}
+#academyPreviewDialog header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#academyPreviewDialog h2{margin:0;font:750 clamp(1.05rem,3vw,1.35rem)/1.16 system-ui}
+#academyPreviewDialog button{border:1px solid #bbd4e4;border-radius:8px;min-width:36px;height:36px;background:#edf7ff;color:inherit;font-size:23px;cursor:pointer}
+#exercise-cards .academyPreviewZoom img{display:block;width:100%;height:auto;aspect-ratio:1600/884;background:transparent}
+#academyPreviewDialog img{display:block;width:100%;height:auto;max-height:calc(100dvh - 127px);object-fit:contain;min-height:0;border-radius:8px}
+#academyPreviewDialog p{margin:6px 0 0;font-size:.81rem;color:#486475}

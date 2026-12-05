@@ -9,7 +9,7 @@ test('table markup includes all balls and zone',()=>{const s=tableMarkup(['cue',
 test('table skins preserve all six standard mouth outlines',()=>{
   const svg=tableMarkup(['cue','one'],{free:true,models:true});
   const paths=[...svg.matchAll(/data-pocket-surface="1" d="([^"]+)"/g)].map(m=>m[1]);
-  const skins=['standard','liverpool','match-tv','start'];
+  const skins=['standard','liverpool','match-tv','start','legend-corona'];
   assert.equal(paths.length,6*skins.length);
   for(let i=0;i<paths.length;i+=skins.length){
     for(let j=1;j<skins.length;j++)assert.equal(paths[i+j],paths[i],skins[j]);
@@ -20,6 +20,10 @@ test('table skins preserve all six standard mouth outlines',()=>{
   assert.ok(svg.includes('id="match-tv-oak"'));
   assert.equal((svg.match(/data-match-tv-cushion=/g)||[]).length,6);
   assert.ok(svg.includes('data-table-decor="start-classic" display="none"'));
+  assert.ok(svg.includes('data-rail-furniture="legend-corona"'));
+  assert.ok(svg.includes('id="legend-corona-felt"'));
+  assert.equal((svg.match(/data-legend-corona-cushion=/g)||[]).length,6);
+  assert.equal((svg.match(/data-legend-corona-pocket-rim=/g)||[]).length,6);
   assert.equal((svg.match(/data-felt-wear-pocket=/g)||[]).length,6);
   assert.ok(!tableMarkup(['cue'],{free:true}).includes('liverpool-felt'));
 });
@@ -78,7 +82,7 @@ import {cueVisibility} from './player.js';
 test('cue is hidden under athlete while rear and front windows follow stroke',()=>{const a=cueVisibility({gap:0},scale),b=cueVisibility({gap:300*scale},scale),c=cueVisibility({gap:-170*scale},scale);assert.equal(a.rearWidth,110);assert.equal(a.frontX,-680);assert.equal(b.frontX,-380);assert.equal(c.frontX,-850);for(const [v,g] of [[a,0],[b,300],[c,-170]]){assert.equal(v.frontX-g,-680);assert.equal(v.rearX,-1550);assert.ok(v.frontWidth>=0);}assert.ok(cueMarkup().includes('id="athleteCueClip"'));});
 
 import {shotPower,shotIndicator} from './motion.js';
-test('default 2.5 and live per-shot indicator',()=>{assert.equal(shotPower(sample,sample.shots[0]),2.5);assert.equal(shotPower(basicInOff,basicInOff.shots[0]),1.25);const e=structuredClone(sample);e.shots[1].power=4;const p=playbackTimeline(e),[a,b]=p.shots;assert.equal(shotIndicator(p,a.start).progress,0);assert.equal(shotIndicator(p,a.hit).progress,1);assert.equal(shotIndicator(p,b.start).power,4);assert.equal(shotIndicator(p,b.start).progress,0);assert.equal(shotIndicator(p,b.start).ball,'two');});
+test('calibrated power, 2.5 fallback and live per-shot indicator',()=>{assert.equal(shotPower(sample,sample.shots[0]),1.2);const fallback=structuredClone(sample);delete fallback.shots[0].power;assert.equal(shotPower(fallback,fallback.shots[0]),2.5);assert.equal(shotPower(basicInOff,basicInOff.shots[0]),1.25);const e=structuredClone(sample);e.shots[1].power=4;const p=playbackTimeline(e),[a,b]=p.shots;assert.equal(shotIndicator(p,a.start).progress,0);assert.equal(shotIndicator(p,a.hit).progress,1);assert.equal(shotIndicator(p,b.start).power,4);assert.equal(shotIndicator(p,b.start).progress,0);assert.equal(shotIndicator(p,b.start).ball,'two');});
 test('attached ball numbers validate',()=>{const e=structuredClone(sample);e.ballNumbers={cue:4,one:null,two:3};assert.equal(validate(e).ballNumbers.cue,4);e.ballNumbers.cue=16;assert.throws(()=>validate(e));assert.ok(tableMarkup(['cue','one','two']).includes('data-ball-number'));});
 
 import {keys,ballAt,zonesOf,shelfKeys,newLayout} from './exercises.js';
@@ -387,7 +391,7 @@ import {targetedPracticeLayout,trainingPositionValid} from './practice-layout.js
 test('096 targeted layouts are physically bounded, nonoverlapping and have varied pockets',()=>{let seed=96;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};const pockets=pocketGeometry();for(const kind of ['object','self']){const seen=new Set();let last='';for(let i=0;i<80;i++){const q=targetedPracticeLayout(kind,MODEL,pockets,rand,{verify:false,exclude:last});assert.ok(trainingPositionValid(q.balls,MODEL,pockets));assert.equal(q.kind,kind);assert.notEqual(q.signature,last);last=q.signature;seen.add(q.pocket);}assert.equal(seen.size,6);}});
 
 import {readFileSync as readDesktopSource} from 'node:fs';
-test('Single fullscreen entry with CSS fallback; pocket gestures preserved',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(s.includes('await nativeFullscreenRoot.requestFullscreen()'));assert.ok(!h.includes('id="labNativeFullscreen"'));assert.ok(s.includes("if(immersive)exitImmersive();else void openImmersive();"));assert.match(s,/svg\.addEventListener\('contextmenu',e=>\{[^\n]*?const id=pocketHit\(e\)/);assert.ok(s.includes("openPocketPlans(id)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.ok(s.includes("window.addEventListener('pagehide',()=>{if(!changingBallSet&&immersive"));});
+test('Single fullscreen entry with CSS fallback; pocket gestures preserved',()=>{const s=readDesktopSource(new URL('./lab.js',import.meta.url),'utf8'),h=readDesktopSource(new URL('./index.html',import.meta.url),'utf8');assert.ok(s.includes('await nativeFullscreenRoot.requestFullscreen()'));assert.ok(!h.includes('id="labNativeFullscreen"'));assert.match(s,/if\(immersive\)exitImmersive\(true,true\);else void openImmersive\(\);/);assert.ok(s.includes("onbill:exercise-exit"));assert.match(s,/svg\.addEventListener\('contextmenu',e=>\{[^\n]*?const id=pocketHit\(e\)/);assert.ok(s.includes("openPocketPlans(id)"));assert.ok(s.includes("!cutOnly&&$('labPocketAdjust').checked"));assert.match(s,/window\.addEventListener\('pagehide',\(\)=>\{if\(!simulatorReloadPending&&\!changingBallSet&&immersive/);});
 
 import {strikeAtSpeed} from './physics.js';
 
@@ -526,9 +530,9 @@ test('iron pot crosses the drawn rear rim at full size, briefly recoils, then si
 });
 test('099 HTML and offline cache use the same current application entry point',()=>{
   const load=name=>readMatchFile(new URL(name,import.meta.url),'utf8');
-  const entry=load('./index.html').match(/<script type="module" src="([^"]+)"/)?.[1];
+  const entry=load('./index.html').match(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="(app\.js\?v=[^"]+)"/)?.[1];
   const build=JSON.parse(load('./package.json')).version.split('.')[1];
-  assert.equal(entry,'app.js?v='+build);
+  assert.ok(entry==='app.js?v='+build||entry?.startsWith('app.js?v='+build+'-'),entry);
   assert.ok(load('./sw.js').includes("'./"+entry+"'"));
   const pocketImport=load('./physics-jobs.js').match(/['"](\.\/pocket-lab\.js(?:\?v=\d+)?)[\x27\x22]/)?.[1];
   if(pocketImport)assert.ok(load('./sw.js').includes("'"+pocketImport+"'"));
@@ -864,13 +868,18 @@ test('unmodified vertical arrows hold power, while horizontal arrows and tip mod
  assert.ok(powerHoldTravel(1016)-powerHoldTravel(1000)<.02);
 });
 
-test('practice presets return exact centre-ball pots and one-tip in-offs without side spin',()=>{
+test('practice presets verify preferred low object pots or a centre fallback, and one-tip in-offs',()=>{
  let seed=783;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const model={...MODEL,cueElevation:0,railCueAssist:true},pockets=pocketGeometry();
  for(const kind of ['object','self'])for(let i=0;i<3;i++){
   const q=targetedPracticeLayout(kind,model,pockets,rand),p=q.preset,id=kind==='object'?'one':'cue';
   assert.ok(q.verified&&p, JSON.stringify(q));assert.equal(p.side,0);
-  assert.ok(Math.abs(p.vertical-(kind==='self'?verticalTipPreset(1):0))<1e-10);
+  if(kind==='self')assert.ok(Math.abs(p.vertical-verticalTipPreset(1,model.radius))<1e-10);
+  else {
+   const low=verticalTipPreset(-1,model.radius);
+   assert.ok(Math.abs(p.vertical-low)<1e-10||p.vertical===0);
+   if(i===0)assert.ok(Math.abs(p.vertical-low)<1e-10,'prefer the low tip when the pot is verified');
+  }
   const w=makeWorld(q.balls,model);strike(w,'cue',p.heading,p.power,p.vertical,p.side);
   while(w.running&&!w.potted.includes(id))step(w);
   const firstContact=w.events.findIndex(e=>e.kind==='ball'&&e.ids.includes('cue')&&e.ids.includes('one'));
@@ -924,6 +933,19 @@ test('rail miss compares planned and measured overlap only for the relevant cont
  const measured=diagnoseMiss(world,{...shot,expectedCut:undefined});
  assert.equal(railMissCutLabel(measured),'Резка: при ударе 75%');
  assert.equal(railMissCutLabel({cutPercent:{planned:null,actual:0}}),'Резка: при ударе 0%');
+});
+
+test('straight rail miss direction uses the table axes for both middle pockets',()=>{
+ const pockets=pocketGeometry(),shot={striker:'cue',reality:'exact'};
+ for(const id of ['TM','BM']){
+  const p=pockets.find(p=>p.id===id);
+  for(const [delta,text] of [[-.075,'левее'],[.075,'правее']]){
+   const event={kind:'rail',ids:['cue'],x:p.x+delta,y:p.y-MODEL.radius*p.ny,time:1,ny:-p.ny};
+   const world={c:MODEL,events:[event],pockets,balls:[{id:'cue',x:1,y:.3}]};
+   const info=diagnoseMiss(world,{...shot,intent:{ball:'cue',pocket:id}});
+   assert.equal(info.reason,'Шар попал в длинный борт '+text+' лузы.');
+  }
+ }
 });
 
 test('review finds an observed cue jaw without treating it as a predicted pot or a miscued aim',()=>{

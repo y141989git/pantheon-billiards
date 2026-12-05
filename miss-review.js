@@ -92,8 +92,13 @@ export function diagnoseMiss(world,shot){
  }
  const rail=contactNear.find(e=>e.kind==='rail');
  if(rail){
-  const side=Math.abs(off(rail))>(world.c?.radius??.034)*.7?(off(rail)<0?' левее':' правее')+' лузы':' рядом с лузой';
-  const face=Math.abs(rail.ny??0)>=Math.abs(rail.nx??0)?'длинный':'короткий';
+  const long=Math.abs(rail.ny??0)>=Math.abs(rail.nx??0);
+  // A pocket's tangent follows its own orientation; at BM it points
+  // left on the table. Use table axes when speaking about screen sides.
+  const along=long?rail.x-p.x:rail.y-p.y;
+  const side=Math.abs(along)>(world.c?.radius??.034)*.7?
+   (long?(along<0?' левее':' правее'):(along<0?' выше':' ниже'))+' лузы':' рядом с лузой';
+  const face=long?'длинный':'короткий';
   return result('Шар попал в '+face+' борт'+side+'.',rail,pocket,'miss');
  }
  if(!hit&&id!==striker)return result('Биток не коснулся прицельного шара.');

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Онлайн-академия OnBill: разберите клапштос и попробуйте урок в симуляторе русского бильярда.">
+  <title>Онлайн-академия · OnBill</title>
+  <link rel="stylesheet" href="./academy.css?v=255">
+  <link rel="stylesheet" href="./academy-menu.css?v=255">
+  <script type="module" src="./academy-menu.js?v=1"></script>
+  <script type="module" src="./academy.js?v=255-cue"></script>
+<link rel="stylesheet" href="./site-header.css?v=255"><link rel="stylesheet" href="./site-nav.css?v=light-menu"><script type="module" src="./site-nav.js?v=265"></script><link rel="stylesheet" href="./academy-comments.css?v=positions"><script type="module" src="./academy-comments.js?v=positions"></script>
+<style>
+#academy-simulator[hidden],#academy-simulator [hidden]{display:none!important}
+#academy-simulator{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#142429;color:#fbfbef}
+#academy-simulator:fullscreen{width:100%;height:100%}
+#academy-simulator iframe{display:block;width:100%;height:100%;border:0}
+#academy-simulator [data-academy-exit-loading]{position:absolute;z-index:1;right:12px;top:12px;border:1px solid #749084;
+ border-radius:8px;background:#213a33;color:#fff;padding:.45rem .75rem;min-height:44px;font:inherit;cursor:pointer}
+html:has(#academy-simulator:not([hidden])){overflow:hidden}
+</style>
+<link rel="stylesheet" href="./site-search.css?v=253"><link rel="stylesheet" href="./academy-words.css?v=252"><link rel="stylesheet" href="./academy-preview.css?v=254"></head>
+<body>
+  <a class="skip" href="#lesson">К уроку</a>
+  <header class="siteHeader onbSiteHeader"><div class="brandRow"><div data-site-nav></div><span class="siteBrand"><img src="onbill-logo.svg?v=120" alt="OnBill" width="103" height="32"><span class="siteTagline">ИИ-симулятор бильярда</span></span><span class="headerVersion" aria-label="Версия 0.266">0.266</span></div>
+ <div class="onbSimulatorButtons" aria-label="Выбор симулятора">
+  <a id="onbRussian" href="./#lab"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#eab746" stroke="#ffe997"/><ellipse cx="11" cy="9" rx="4" ry="3" fill="#fff3b3"/><circle cx="19" cy="11" r="1.5" fill="#b3332e"/><circle cx="12" cy="21" r="1.5" fill="#b3332e"/></svg>Симулятор русского</a>
+  <a id="onbPool" href="./#pool"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff8e6" stroke="#b7c8d8"/><path d="M4 10Q16 7 28 10L28 22Q16 25 4 22Z" fill="#2c5bd2"/><circle cx="16" cy="16" r="5.6" fill="#fff8e6"/><text x="16" y="19" text-anchor="middle" fill="#102139" style="font:700 8px system-ui">10</text></svg>Симулятор пула</a>
+ </div><span data-site-search-slot></span>
+</header>
+  <main>
+    <section class="intro" aria-labelledby="academy-title">
+      <p class="eyebrow"><span aria-hidden="true"></span> Русский бильярд · учимся по шагам</p>
+      <div class="academy-title-row"><h1 id="academy-title">Онлайн-академия</h1>
+    <div class="academy-menu-actions">
+      <button class="academy-menu-toggle" id="academyMenuToggle" type="button" aria-label="Разделы Академии" aria-expanded="false" aria-controls="academyMenu">
+        <svg class="academy-menu-ball" viewBox="0 0 52 52" aria-hidden="true">
+          <defs>
+            <radialGradient id="academyCueBallTint" cx="32%" cy="24%" r="76%">
+              <stop stop-color="#fffef9"/>
+              <stop offset=".48" stop-color="#fff5dc"/>
+              <stop offset=".82" stop-color="#e4bc83"/>
+              <stop offset="1" stop-color="#b7834e"/>
+            </radialGradient>
+            <radialGradient id="academyCueSpots" cx="28%" cy="18%" r="80%">
+              <stop stop-color="#e1543a"/><stop offset="1" stop-color="#832d23"/>
+            </radialGradient>
+          </defs>
+          <circle cx="26" cy="26" r="22.5" fill="url(#academyCueBallTint)" stroke="#b48557" stroke-width=".75"/>
+          <path d="M12 17c3.5-6 8.5-8.5 15-8" fill="none" stroke="#fffdf3" stroke-width="2.1" stroke-linecap="round" opacity=".8"/>
+          <ellipse cx="22" cy="16.5" rx="3.3" ry="3" transform="rotate(-18 22 16.5)" fill="url(#academyCueSpots)"/>
+          <ellipse cx="14" cy="31" rx="2.9" ry="3.2" transform="rotate(-24 14 31)" fill="url(#academyCueSpots)"/>
+          <circle cx="33.1" cy="31.8" r="3.9" fill="url(#academyCueSpots)"/>
+          <ellipse cx="42" cy="20.1" rx="1.7" ry="2.45" transform="rotate(-15 42 20.1)" fill="url(#academyCueSpots)" opacity=".8"/>
+        </svg>
+        <span class="academy-menu-label" aria-hidden="true">Разделы <span class="academy-menu-caret">⌄</span></span>
+      </button>
+      <nav class="academy-cue-menu" id="academyMenu" aria-label="Разделы Академии" hidden>
+        <p>Меню Академии</p>
+        <ul>
+          <li><a href="#masters-training"><span class="academy-menu-index">01</span><strong>Упражнения</strong><small>Позиции мастеров и уроки Академии</small></a></li>
+          <li><a href="#yura-comments"><span class="academy-menu-index">02</span><strong>Мои комментарии</strong><small>Рекомендации и разборы ударов</small></a></li>
+          <li><a href="#methods"><span class="academy-menu-index">03</span><strong>Методички</strong><small>Техника, физика и настройки</small></a></li>
+          <li><a href="#official-rules"><span class="academy-menu-index">04</span><strong>Официальные правила</strong><small>Документы федераций</small></a></li>
+          <li><a href="#words"><span class="academy-menu-index">05</span><strong>Словечки</strong><small>Бильярдные выражения</small></a></li>
+        </ul>
+      </nav>
+    </div>
+      </div>
+      <p>Разберите удар, посмотрите его в движении, затем повторите на той же позиции. Собрали упражнения мастеров и чемпионов мира, разборы игровых эпизодов и упражнения Юры.</p>
+    </section>
+    <section class="academy-sources" id="masters-training" aria-labelledby="sources-title">
+      <p class="eyebrow">Материалы для тренировки</p>
+      <h2 id="sources-title">Упражнения и удары от мастеров</h2>
+      <p>Оригинальные позиции и игровые эпизоды мастеров спорта и чемпионов мира, а также отдельный каталог для тренировки.</p>
+      <div class="source-grid">
+        <a href="./#masters"><strong>Удары мастеров</strong><span>Открыть коллекцию разборов →</span></a>
+        <a href="./#video-exercises"><strong>Упражнения из видео</strong><span>Восстановленные позиции из матчей →</span></a>
+        <a href="./#exercises"><strong>Все упражнения</strong><span>Открыть тренировочный каталог →</span></a>
+      </div>
+    </section>
+    <section id="lesson" aria-labelledby="lesson-title">
+      <div class="lesson-heading">
+        <div class="lesson-titlebar">
+          <div><p class="eyebrow">Упражнения от Юры · 01 / Базовая техника</p>
+          <h2 id="lesson-title">Клапштос: остановка и касательная</h2></div>
+          <div class="view-switch" role="group" aria-label="Вид упражнений" hidden>
+            <button type="button" data-view="list" aria-label="Списком" title="Списком" aria-pressed="true" aria-controls="exercise-cards"><span aria-hidden="true">☰</span></button>
+            <button type="button" data-view="tiles" aria-label="Плитками" title="Плитками" aria-pressed="false" aria-controls="exercise-cards"><span aria-hidden="true">▦</span></button>
+          </div>
+        </div>
+        <p>Когда биток подходит без заметного наката или оттяжки и попадает в полный шар, он почти останавливается. На резке тот же принцип даёт другой результат: сразу после соударения биток уходит примерно по касательной, перпендикулярной линии центров, а не под 90° к самой касательной.</p>
+        <p>В первых трёх примерах расстояние от центра битка до центра прицельного шара одинаковое: <strong>64,7 см</strong>. Меняются сила по шкале OnBill и высота точки удара. Пунктир в четвёртом примере описывает начальное направление; дальнейший путь движок считает с учётом остаточного вращения и трения сукна.</p>
+      </div>
+      <div class="cards" id="exercise-cards" data-view="list">
+        <article class="card" data-shot="stop-soft" id="stop-soft">
+          <div class="card-number">01 <span>Полный шар</span></div>
+          <h3>Мягкий клапштос</h3>
+          <figure class="figure" data-preview="soft"><div class="diagram" aria-hidden="true"></div><figcaption>Схема положения</figcaption></figure>
+          <p>На меньшей скорости точка ниже: сравните, как биток доходит до соударения.</p>
+          <dl class="card-metrics"><div class="power-metric"><dt>Сила по шкале</dt><dd>1,27</dd></div><div class="tip-metric"><dt>Точка на битке</dt><dd>−20,1 мм</dd></div></dl>
+          <div class="actions"><a href="./?academyShot=stop-soft">В симулятор</a><a href="./?academyShot=stop-soft&amp;play=1">▶ Смотреть как выполнить</a></div>
+        </article>
+        <article class="card" data-shot="stop-medium" id="stop-medium">
+          <div class="card-number">02 <span>Полный шар</span></div>
+          <h3>Средний клапштос</h3>
+          <figure class="figure" data-preview="medium"><div class="diagram" aria-hidden="true"></div><figcaption>Схема положения</figcaption></figure>
+          <p>Базовый вариант для сравнения. Обратите внимание, где останавливается биток.</p>
+          <dl class="card-metrics"><div class="power-metric"><dt>Сила по шкале</dt><dd>2,16</dd></div><div class="tip-metric"><dt>Точка на битке</dt><dd>−8,7 мм</dd></div></dl>
+          <div class="actions"><a href="./?academyShot=stop-medium">В симулятор</a><a href="./?academyShot=stop-medium&amp;play=1">▶ Смотреть как выполнить</a></div>
+        </article>
+        <article class="card" data-shot="stop-strong" id="stop-strong">
+          <div class="card-number">03 <span>Полный шар</span></div>
+          <h3>Сильный клапштос</h3>
+          <figure class="figure" data-preview="strong"><div class="diagram" aria-hidden="true"></div><figcaption>Схема положения</figcaption></figure>
+          <p>Биток движется быстрее, а точка удара ближе к центру. Сравните с мягким вариантом.</p>
+          <dl class="card-metrics"><div class="power-metric"><dt>Сила по шкале</dt><dd>3,66</dd></div><div class="tip-metric"><dt>Точка на битке</dt><dd>−4,7 мм</dd></div></dl>
+          <div class="actions"><a href="./?academyShot=stop-strong">В симулятор</a><a href="./?academyShot=stop-strong&amp;play=1">▶ Смотреть как выполнить</a></div>
+        </article>
+        <article class="card cut" data-shot="stop-cut" id="stop-cut">
+          <div class="card-number">04 <span>Резка</span></div>
+          <h3>Клапштос на резке</h3>
+          <figure class="figure" data-preview="cut"><div class="diagram" aria-hidden="true"></div><figcaption>Схема начального выхода</figcaption></figure>
+          <p>Сила и точка те же, что в сильном варианте. Резка влево 83%: прицельный шар идёт по линии центров, а биток выходит примерно по касательной.</p>
+          <dl class="card-metrics"><div class="power-metric"><dt>Сила по шкале</dt><dd>3,66</dd></div><div class="tip-metric"><dt>Точка на битке</dt><dd>−4,7 мм</dd></div></dl>
+          <div class="actions"><a href="./?academyShot=stop-cut">В симулятор</a><a href="./?academyShot=stop-cut&amp;play=1">▶ Смотреть как выполнить</a></div>
+        </article>
+      </div>
+      <p class="caption">Минус означает миллиметры ниже центра битка. Во всех четырёх примерах боковое смещение точки удара равно нулю.</p>
+    </section>
+    <section class="academy-resources" id="methods" aria-labelledby="academy-methods-title">
+      <p class="eyebrow">Практика и теория</p>
+      <h2 id="academy-methods-title">Методички</h2>
+      <p>Справочные материалы OnBill: как настраивать удар, пользоваться симулятором и сверять расчёты со своим столом.</p>
+      <div class="source-grid">
+        <a href="./#manual"><strong>Инструкция по симулятору</strong><span>Режимы, прицел, точка удара и клавиши →</span></a>
+        <a href="./#theory"><strong>Теория удара</strong><span>Материалы о движении шаров →</span></a>
+        <a href="#lesson"><strong>Клапштос</strong><span>Теория, показ выполнения и готовые позиции →</span></a>
+        <a href="./french-jaw-exercise.html"><strong>Француз: винт и губка</strong><span>Теория, интерактивный повтор и та же расстановка в симуляторе →</span></a>
+        <a href="#close-ball-rule"><strong>Близкие шары</strong><span>Чем пропих отличается от двойного удара →</span></a>
+        <a href="./#calibration-guide"><strong>Калибровка</strong><span>Как сравнить симулятор со своим столом →</span></a>
+      </div>
+    </section>
+    <section class="academy-resources" id="official-rules" aria-labelledby="academy-rules-title">
+      <p class="eyebrow">Документы федераций</p>
+      <h2 id="academy-rules-title">Официальные правила</h2>
+      <p>Оригиналы правил с указанием дисциплины, редакции и федерации.</p>
+      <ul class="academy-rule-list">
+        <li><strong>Россия</strong><span><a href="https://fbsrf.ru/rules">Правила Минспорта на сайте ФБСР</a> · <a href="https://www.fbsrf.ru/node/182">Общие правила пирамиды</a></span></li>
+        <li><strong>Международная пирамида</strong><span><a href="https://www.fbsrf.ru/sites/default/files/redakciya_pravil_piramidy_2026-03.pdf#page=17">Международная редакция 2026 года, п. 17–19</a></span></li>
+        <li><strong>Казахстан</strong><span>Документы ещё не добавлены</span></li>
+      </ul>
+      <article id="close-ball-rule">
+        <h3>Близкие шары: пропих и двойной удар</h3>
+        <p><strong>Двойной удар:</strong> наклейка повторно касается битка после того, как он от неё отделился. <strong>Пропих:</strong> наклейка продолжает толкать биток в момент контакта с прицельным шаром. Оба нарушения штрафуются.</p>
+        <p>В общих правилах ФБСР 45° отсчитывают <strong>в сторону от линии центров шаров</strong>, а не вверх от сукна. Для почти соприкасающихся шаров предусмотрен и вариант, когда биток не проходит вслед за прицельным. В международной редакции 2026 года отдельного порога 45° нет: важны фактические контакты и движение битка.</p>
+        <p>По одному стоп-кадру штраф не определяется. В OnBill угол наклона кия не служит автоматической проверкой пропиха.</p>
+      </article>
+    </section>
+    <section id="yura-comments" aria-labelledby="yura-comments-title">
+      <div class="yura-heading">
+        <div><p class="eyebrow">Техника и тактика</p><h2 id="yura-comments-title">Мои комментарии</h2>
+          <p>Рекомендации по игре и наблюдения из матчей. Схемы показывают примерные позиции для тренировки, а не точные расстановки из записей.</p>
+        </div>
+        <label class="yura-search" hidden>Поиск по комментариям
+          <input id="yura-comment-search" type="search" placeholder="Например, свояк в середину" aria-controls="yura-comments-list">
+        </label>
+      </div>
+      <p class="yura-comments-count" id="yura-comments-status" role="status">Коллекция заметок.</p>
+      <ul class="yura-comment-list" id="yura-comments-list"></ul>
+    </section>
+    <section class="words" id="words" aria-labelledby="words-title">
+      <p class="eyebrow">Не только термины из учебника</p>
+      <h2 id="words-title">Бильярдные словечки</h2>
+      <p class="words-deck">У каждого удара две версии: что увидели шары и что расскажет игрок.</p>
+      <dl>
+        <div class="word-card" id="word-stop-force" data-word-kind="tech">
+          <dt><span class="word-emoji" aria-hidden="true">🎯</span>Сила клапштоса</dt>
+          <dd><span class="word-label">Что произошло</span>Сила, при которой с выбранной точкой и дистанцией биток подходит к соударению без заметного наката или оттяжки. Универсального числа нет.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Чужой поехал. Биток сказал: «Я здесь подожду».»</dd>
+          <a href="#lesson">Посмотреть клапштос →</a>
+        </div>
+        <div class="word-card" id="word-double" data-word-kind="bank">
+          <dt><span class="word-emoji" aria-hidden="true">↪️</span>Айда дуплетик</dt>
+          <dd><span class="word-label">Что произошло</span>Шар идёт в лузу после отскока от одного борта.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Прямой дороги нет? Борт знает короткий путь.»</dd>
+        </div>
+        <div class="word-card" id="word-triple" data-word-kind="bank">
+          <dt><span class="word-emoji" aria-hidden="true">🎩</span>Триплетик, так и хотел!</dt>
+          <dd><span class="word-label">Что произошло</span>Шар забит после двух отскоков от бортов. Касания губок не считаются.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Первый борт для прицела, второй для алиби.»</dd>
+        </div>
+        <div class="word-card" id="word-fluke" data-word-kind="bants">
+          <dt><span class="word-emoji" aria-hidden="true">🍀</span>Дурачок тоже считается</dt>
+          <dd><span class="word-label">Что произошло</span>Шар случайно упал в лузу, в которую не целились. Засчитывается ли он, зависит от правил игры.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Луза не та, зато лицо такое, будто всё по плану.»</dd>
+        </div>
+        <div class="word-card" id="word-spikes" data-word-kind="tech">
+          <dt><span class="word-emoji" aria-hidden="true">⚡</span>Спайки</dt>
+          <dd><span class="word-label">Что произошло</span>В словаре OnBill так называется сильный удар приподнятым кием с обратным винтом. Наклон кия и резка между шарами не одно и то же.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Кий смотрит сверху. Биток всё равно разворачивается и идёт домой.»</dd>
+        </div>
+        <div class="word-card" id="word-french" data-word-kind="bank">
+          <dt><span class="word-emoji" aria-hidden="true">🥐</span>Француз!</dt>
+          <dd><span class="word-label">Что произошло</span>В OnBill так отмечен удар вдоль борта, где боковой винт помогает шару после касания губки упасть в угловую.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«У двери было узко. Шар вошёл боком.»</dd>
+          <a href="./french-jaw-exercise.html">Разобрать удар →</a>
+        </div>
+        <div class="word-card" id="word-iron" data-word-kind="bank">
+          <dt><span class="word-emoji" aria-hidden="true">🔔</span>Под железо</dt>
+          <dd><span class="word-label">Что произошло</span>Шар глубоко заходит в лузу, касается дальней стенки и падает. Это не отскок от губки обратно на стол.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Не просто забил: ещё и в дальнюю стенку постучал.»</dd>
+        </div>
+        <div class="word-card" id="word-chak" data-word-kind="bants">
+          <dt><span class="word-emoji" aria-hidden="true">🥁</span>Жди чак-чак</dt>
+          <dd><span class="word-label">Что произошло</span>Предупреждение OnBill: после первого соударения эти два шара могут встретиться снова.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Первое «чак» уже было. За вторым далеко не уходи.»</dd>
+        </div>
+        <div class="word-card" id="word-foul" data-word-kind="bants">
+          <dt><span class="word-emoji" aria-hidden="true">🫣</span>Штрафчик</dt>
+          <dd><span class="word-label">Что произошло</span>Так OnBill отмечает касание движущимся шаром кия, оставленного на столе.</dd>
+          <dd class="word-quip"><span class="word-label">У стола говорят</span>«Шары играют. Кий решил выйти на замену.»</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+  <footer><span>OnBill · Онлайн-академия</span><a href="#lesson">К началу урока ↑</a></footer>
+  <section id="academy-simulator" role="dialog" aria-modal="true" aria-label="Симулятор OnBill" hidden>
+    <button type="button" data-academy-exit-loading>Назад в академию</button>
+    <iframe allow="fullscreen 'none'" title="Упражнение в симуляторе OnBill"></iframe>
+  </section>
+</body>
+</html>

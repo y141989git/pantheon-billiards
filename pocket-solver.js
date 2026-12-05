@@ -1,13 +1,13 @@
 import {MODEL,makeWorld,strike,step,cutAim,pocketAim,firstAimContact,pocketGeometry,compensateCueHeading,tipOffset} from './physics-russian.js?v=155';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,power,vertical=0,side=0,params={},allowAdjust=false,{directOnly=false}={}){
+export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,power,vertical=0,side=0,params={},allowAdjust=false,{directOnly=false,maxHeadingDelta=Infinity}={}){
  const c={...MODEL,...params},map=Object.fromEntries(layout.map(b=>[b.id,[b.x,b.y]])),p=pocketGeometry(c).find(x=>x.id===pocketId),a=map[striker],b=map[object],ball=layout.find(x=>x.id===striker);
  if(!p||!a||!b||object===striker||!(power>0)||!['object','self'].includes(mode))return null;
  const self=mode==='self',potId=self?striker:object,base=pocketAim(map,striker,object,[p.x,p.y],c.radius),current=firstAimContact(map,striker,heading,c.radius),nominal=current?.id===object?current.offset:0,central=!base.error?base.offset:nominal;
  let attempts=0;const maxAttempts=self?520:180,seen=new Set();
  function trial(offset,force,v,h,exactAngle=null){
   if(attempts>=maxAttempts)return null;const aim=cutAim(a,b,c.radius,clamp(offset,-.994,.994)),g=firstAimContact(map,striker,aim.angle,c.radius);if(exactAngle===null&&(!g||g.id!==object))return null;
-  const angle=exactAngle??compensateCueHeading(ball,aim.angle,g?.distance??0,force,v,h,c),key=[angle,force,v,h].map(x=>x.toFixed(7)).join('/');if(seen.has(key))return null;seen.add(key);attempts++;
+  const angle=exactAngle??compensateCueHeading(ball,aim.angle,g?.distance??0,force,v,h,c),key=[angle,force,v,h].map(x=>x.toFixed(7)).join('/');if(Math.abs(Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading)))>maxHeadingDelta||seen.has(key))return null;seen.add(key);attempts++;
   const w=makeWorld(layout,{...params,recordTrails:false});strike(w,striker,angle,force,v,h);let checked=0,first=null;
   let cutAngle=null;
   while(w.running){
@@ -55,4 +55,10 @@ export function solveSelectedPocket(layout,striker,object,pocketId,mode,heading,
  const shortlist=self?offsets.filter((_,i)=>i<13||i%3===0):offsets;
  for(const [h,v] of spins)for(const force of powers)for(const off of shortlist){if(attempts>=maxAttempts)return null;found=trial(off,force,v,h);if(found)return found;}
  return null;
+}
+
+// Preserve tip and power. Only modest changes to the chosen direct object's aim
+// are eligible; a bank or a changed destination is not a correction.
+export function correctSelectedPocket(layout, striker, object, pocket, heading, power, vertical, side, params){
+ return solveSelectedPocket(layout,striker,object,pocket,'object',heading,power,vertical,side,params,false,{directOnly:true,maxHeadingDelta:4*Math.PI/180});
 }

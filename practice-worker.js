@@ -1,5 +1,5 @@
-import {planReadyVariant} from './ready-variants.js?v=212-random';
-import {targetedPracticeLayout} from './practice-layout.js?v=212-random';
+import {planReadyVariant} from './ready-variants.js?v=full-tip';
+import {targetedPracticeLayout} from './practice-layout.js?v=full-tip';
 self.onmessage=({data:{id,kind,args}})=>{
  try{
   if(kind==='ready-variant'){

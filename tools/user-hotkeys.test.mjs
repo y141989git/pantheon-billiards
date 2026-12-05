@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {keyCodeFor,formatHotkey,loadHotkeyChoices,allowedCode,defaultHotkeys} from '../user-hotkeys.js';
+import {keyCodeFor,formatHotkey,loadHotkeyChoices,allowedCode,allowedAssignment,defaultHotkeys,cueTipLetterArrow} from '../user-hotkeys.js';
 
 test('physical letters, punctuation and digits are stable across Latin and Russian keyboards',()=>{
  assert.equal(keyCodeFor({code:'KeyG',key:'п'}),'KeyG');
@@ -20,22 +20,23 @@ test('physical letters, punctuation and digits are stable across Latin and Russi
  assert.equal(formatHotkey('Digit2'),'2');
 });
 
-test('one-key commands and presets can be edited; arrows and modifiers remain structural',()=>{
+test('one-key commands can be edited, except digits reserved for pocket options',()=>{
  for(const key of ['KeyF','KeyN','KeyP','KeyS','KeyZ','KeyJ','Digit1','Digit5','Space','BracketLeft','BracketRight'])assert.equal(allowedCode(key),true,key);
+ for(let n=1;n<=5;n++)assert.equal(allowedAssignment('labStrike','Digit'+n),false);
  for(const key of ['Tab','Escape','ArrowLeft','ControlLeft','ShiftRight','AltLeft','Tab','F1','Ctrl+KeyP','xKeyP','undefined',null,7])assert.equal(allowedCode(key),false,key);
 });
 
 test('migration fills missing core defaults but retains custom settings and explicit removals',()=>{
  const ids=['labStrike','labFullscreen','labShotBack','labPreset3','labContactGuides','labSpeedMode','labLampToggle'];
  assert.deepEqual(loadHotkeyChoices({labContactGuides:'KeyK',labSpeedMode:'KeyG'},ids),{
-  labStrike:'Space',labFullscreen:'KeyF',labShotBack:'BracketLeft',labPreset3:'Digit3',
+  labStrike:'Space',labFullscreen:'KeyF',labShotBack:'BracketLeft',labPreset3:'',
   labContactGuides:'KeyK',labSpeedMode:'KeyG',labLampToggle:'',
  });
  assert.equal(loadHotkeyChoices({labStrike:''},ids).labStrike,'');
  assert.equal(loadHotkeyChoices({},['labReplay']).labReplay,defaultHotkeys.labReplay);
 });
 
-test('conflicts are deterministic across commands, toggles, and presets',()=>{
+test('conflicts are deterministic across commands and toggles',()=>{
  const ids=['labStrike','labFullscreen','labPreset1','labContactGuides','labSpeedMode','labLampToggle'];
  assert.deepEqual(loadHotkeyChoices({
   labStrike:'KeyJ',labFullscreen:'KeyJ',labPreset1:'BracketLeft',labContactGuides:'BracketLeft',
@@ -62,18 +63,17 @@ test('only cue lifting can use the physical left Command key',()=>{
  assert.equal(loadHotkeyChoices({labLiftCue:''},ids).labLiftCue,'');
 });
 
-test('alternate strike and repeat share conflict detection without stealing saved R',()=>{
- const ids=['labStrike','labStrikeAlt','labRepeatShot','labSpeedMode'];
+test('Enter corrects the shot; existing non-default assignments are retained',()=>{
+ const ids=['labStrike','labStrikeAlt','labAimCorrection','labRepeatShot','labSpeedMode'];
  assert.equal(keyCodeFor({key:'Enter'}),'Enter');
  assert.equal(keyCodeFor({code:'NumpadEnter',key:'Enter'}),'Enter');
- assert.equal(keyCodeFor({code:'KeyR',key:'к'}),'KeyR');
- assert.equal(formatHotkey('Enter'),'Enter');
  assert.deepEqual(loadHotkeyChoices(null,ids),{
-  labStrike:'Space',labStrikeAlt:'Enter',labRepeatShot:'KeyR',labSpeedMode:'',
+  labStrike:'Space',labStrikeAlt:'',labAimCorrection:'Enter',labRepeatShot:'KeyE',labSpeedMode:'',
  });
- assert.deepEqual(loadHotkeyChoices({labSpeedMode:'KeyR'},ids),{
-  labStrike:'Space',labStrikeAlt:'Enter',labRepeatShot:'',labSpeedMode:'KeyR',
- });
+ assert.equal(loadHotkeyChoices({labStrikeAlt:'Enter',_shotHotkeyV1:true},ids).labStrikeAlt,'');
+ assert.equal(loadHotkeyChoices({labStrikeAlt:'KeyJ'},ids).labStrikeAlt,'KeyJ');
+ assert.equal(loadHotkeyChoices({labSpeedMode:'Enter'},ids).labAimCorrection,'');
+ assert.equal(loadHotkeyChoices({labSpeedMode:'KeyE'},ids).labRepeatShot,'');
 });
 
 test('L cycles guide modes by default without stealing an existing custom L',()=>{
@@ -88,4 +88,37 @@ test('G opens Table and migration preserves explicit settings and conflicts',()=
  assert.equal(loadHotkeyChoices({labContactGuides:'KeyK'},ids).labContactGuides,'KeyK');
  assert.equal(loadHotkeyChoices({labSpeedMode:'KeyG'},ids).labTableMode,'');
  assert.equal(loadHotkeyChoices({labTableMode:'',labContactGuides:'KeyG',_tableHotkeyV2:true},ids).labContactGuides,'KeyG');
+});
+
+test('WASD moves the cue tip by physical position, never overriding a custom key',()=>{
+ for(const [code,key,a] of [['KeyW','ц','ArrowUp'],['KeyA','ф','ArrowLeft'],['KeyS','ы','ArrowDown'],['KeyD','в','ArrowRight']]){
+  assert.equal(cueTipLetterArrow({code,key}),a);
+  assert.equal(cueTipLetterArrow({code,key},'labRemove'),null);
+  for(const flag of ['ctrlKey','metaKey','altKey','isComposing'])assert.equal(cueTipLetterArrow({code,key,[flag]:true}),null);
+ }
+});
+test('default E normal repeat, R Slow Mo and Q restore; migrate old defaults without taking manual keys',()=>{
+ const ids=['labReplay','labRepeatShot','labReset','labRemove'];
+ const base={labReplay:'KeyS',labRepeatShot:'KeyR',labReset:'KeyP'};
+ const next={labReplay:'KeyR',labRepeatShot:'KeyE',labReset:'KeyQ',labRemove:'KeyB'};
+ assert.deepEqual(loadHotkeyChoices(null,ids),next);
+ assert.deepEqual(loadHotkeyChoices(base,ids),next);
+ assert.deepEqual(loadHotkeyChoices({...base,labRemove:'KeyE'},ids),{...base,labReset:'KeyQ',labRemove:'KeyE'});
+ assert.deepEqual(loadHotkeyChoices({...base,labReplay:'KeyK',labRemove:'KeyQ'},ids),{...base,labReplay:'KeyK',labRemove:'KeyQ'});
+ assert.equal(loadHotkeyChoices({...base,_shotHotkeyV1:true},ids).labReplay,'KeyS');
+ assert.equal(loadHotkeyChoices({labReplay:''},ids).labReplay,'');
+});
+
+test('legacy digit bindings cannot change the table or start a shot',()=>{
+ assert.deepEqual(loadHotkeyChoices({labStrike:'Digit2',labPreset1:'Digit1',labSpeedMode:'Digit5'},['labStrike','labPreset1','labSpeedMode']),{labStrike:'Space',labPreset1:'',labSpeedMode:''});
+});
+
+test('X / Ч locks the selected target without taking any old custom X binding',()=>{
+ const ids=['labTargetAimLock','labFullscreen','labContactGuides'];
+ assert.equal(keyCodeFor({key:'ч'}),'KeyX');
+ assert.equal(formatHotkey('KeyX'),'X / Ч');
+ assert.equal(loadHotkeyChoices(null,ids).labTargetAimLock,'KeyX');
+ assert.equal(loadHotkeyChoices({labContactGuides:'KeyX'},ids).labContactGuides,'KeyX');
+ assert.equal(loadHotkeyChoices({labContactGuides:'KeyX'},ids).labTargetAimLock,'');
+ assert.equal(loadHotkeyChoices({labTargetAimLock:''},ids).labTargetAimLock,'');
 });

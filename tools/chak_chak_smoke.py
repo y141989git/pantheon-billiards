@@ -41,7 +41,7 @@ def check_chak_chak(browser, url):
         page.keyboard.press("Space")
         expect(alert).to_have_css("display","none")
         expect(page.locator("#labLiveReplay")).to_be_visible(timeout=5000)
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(page.locator("#labTable")).to_have_attribute("data-replay-phase", "setup", timeout=5000)
         expect(alert).to_have_css("display","none")
     finally:

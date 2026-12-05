@@ -37,15 +37,30 @@ test('opposite rails mirror, pocket mouths and jaws are not used as supports',()
  assert.equal(cue(.12,.05),null);
  assert.equal(cue(.05,.05,Math.PI/4),null);
 });
+test('the drawn bridge saddle rests on the wooden rail for all four faces',()=>{
+ const shots=[[.08,.87,0,-1,0],[3.42,.87,Math.PI,1,0],[1,.08,Math.PI/2,0,-1],[1,1.67,-Math.PI/2,0,1]];
+ for(const [x,y,a,nx,ny] of shots){
+  const g=railBridgeGeometry([x,y],a,0,.25,config);
+  assert.ok(g&&g.fingerPoint);
+  const wood=(nx?g.fingerPoint[0]-(nx>0?config.width:0):g.fingerPoint[1]-(ny>0?config.height:0))*(nx||ny);
+  assert.ok(wood>=.08&&wood<=.09,g.edge);
+  assert.equal(g.kind,'open');
+ }
+ assert.match(railBridgeHandMarkup(.195,'open'),/data-rail-hand-orientation="knuckles-up"/);
+ assert.match(railBridgeHandMarkup(.195,'open'),/data-rail-hand-back/);
+ assert.match(railBridgeHandMarkup(.195,'open'),/data-rail-knuckles/);
+});
+
 test('open bridge has separate fingers; closed has a separate loop drawn over shaft, with matching side art',()=>{
  const open=railBridgeHandMarkup(.195,'open'),closed=railBridgeHandMarkup(.195,'closed');
- for(const name of ['index','middle','ring','little'])assert.match(open,new RegExp('data-rail-finger="'+name+'"'));
- assert.doesNotMatch(open,/data-rail-finger="thumb"/);
+ for(const name of ['index','middle','ring','little','thumb'])assert.match(open,new RegExp('data-rail-finger="'+name+'"'));
+ assert.match(open,/data-rail-palm/);assert.match(open,/data-rail-wrist/);
  assert.match(closed,/data-rail-bridge-art="closed"/);
  assert.doesNotMatch(closed,/data-rail-finger="index"/);
  assert.match(railBridgeLoopMarkup(.195),/data-rail-bridge-index-loop/);
  assert.match(railBridgeSideMarkup('closed'),/data-rail-side-index/);
  assert.match(railBridgeSideMarkup('open'),/data-rail-side-fingers/);
+ assert.match(railBridgeSideMarkup('open'),/data-rail-side-wrist/);
  assert.notEqual(open,closed);
 });
 
@@ -93,7 +108,7 @@ test('very tight open bridge is a full palm on the actual cue line with its own 
  const top=railBridgeHandMarkup(.195,'open',true),side=railBridgeSideMarkup('open',true);
  assert.match(top,/data-rail-palm/);assert.match(top,/data-rail-index-saddle/);assert.match(side,/data-rail-side-index-saddle/);
  for(const finger of ['index','middle','ring','little','thumb'])assert.match(top,new RegExp('data-rail-finger="'+finger+'"'));
- assert.doesNotMatch(railBridgeHandMarkup(.195,'open'),/data-rail-palm/);
+ assert.doesNotMatch(railBridgeHandMarkup(.195,'open'),/data-rail-tight-hand/);
 });
 
 test('tight bridge limits charge, the warm-up and automatic approach, and Slow Mo without changing normal travel',()=>{

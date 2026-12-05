@@ -34,7 +34,7 @@ def check_replay_cue_hold(browser,url):
           }).observe(board,{attributes:true,subtree:true,attributeFilter:['data-replay-phase','data-replay-pot-phase','data-pocket-fall','style']});
         }""")
         table.focus()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(table).to_have_attribute("data-replay-phase","setup")
         expect(table).to_have_attribute("data-replay-phase","flight",timeout=5500)
         page.wait_for_function("window.replayCueCheck.closed",timeout=14500)

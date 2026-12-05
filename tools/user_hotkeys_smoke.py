@@ -99,7 +99,18 @@ def check_strike_and_repeat_keys(browser, url):
         expect(board).to_be_visible()
         expect(strike).to_have_attribute("aria-keyshortcuts","Space Enter")
         board.focus()
-        page.keyboard.press("r")
+        tip = page.locator("#labTipLargeDot")
+        read_tip = lambda: tip.evaluate("(dot) => [Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy'))]")
+        center = read_tip()
+        page.keyboard.press("a")
+        assert read_tip()[0] < center[0]
+        page.keyboard.press("d")
+        assert read_tip() == center
+        board.dispatch_event("keydown", {"code":"KeyW","key":"ц","bubbles":True,"cancelable":True})
+        assert read_tip()[1] < center[1]
+        page.keyboard.press("s")
+        assert read_tip() == center
+        page.keyboard.press("e")
         expect(status).to_have_text("Сначала выполните удар.")
 
         force.evaluate("e=>{e.value=0.61;e.dispatchEvent(new Event('input'))}")
@@ -112,7 +123,7 @@ def check_strike_and_repeat_keys(browser, url):
         assert before["power"] == 0.61
 
         force.evaluate("e=>{e.value=0.32;e.dispatchEvent(new Event('input'))}")
-        page.keyboard.press("r")
+        page.keyboard.press("e")
         expect(status).to_contain_text("Повтор последнего удара",timeout=6000)
         expect(force).to_have_value("0.61")
         page.keyboard.press("Space")
@@ -129,15 +140,15 @@ def check_strike_and_repeat_keys(browser, url):
         page.wait_for_timeout(410)
         page.keyboard.up("Enter")
         expect(status).to_contain_text("Начальная скорость",timeout=6000)
-        page.keyboard.press("p")
-        expect(status).to_contain_text("R — повтор")
+        page.keyboard.press("q")
+        expect(status).to_contain_text("E — повтор")
 
         # Menus keep native Enter; never run a stroke from an open modal.
         page.locator("#labInstruction").click()
         dialog=page.locator("#labSimulatorManual")
         expect(dialog).to_be_visible()
         old=status.text_content()
-        page.keyboard.press("r")
+        page.keyboard.press("e")
         expect(status).to_have_text(old)
         close=dialog.get_by_role("button",name="Закрыть инструкцию")
         close.focus()
@@ -148,7 +159,7 @@ def check_strike_and_repeat_keys(browser, url):
         page.locator("#labCustomKeys summary").click()
         repeat=page.locator('[data-custom-key-for="labRepeatShot"]')
         repeat.select_option("Enter")
-        expect(repeat).to_have_value("KeyR")
+        expect(repeat).to_have_value("KeyE")
         expect(page.locator("#labCustomKeysStatus")).to_contain_text("Удар (вторая клавиша)")
     finally:
         page.close()

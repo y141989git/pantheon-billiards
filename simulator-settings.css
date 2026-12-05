@@ -1,0 +1,19 @@
+/* Let the words lead; keep the native checkbox and the full clickable label. */
+#labPanel label.onbSettingToggle,#poolPanel label.onbSettingToggle,#homeSettings label.onbSettingToggle{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between;gap:.55rem;min-width:0;cursor:pointer;
+}
+.onbSettingToggleText{min-width:0;overflow-wrap:anywhere}
+#labPanel label.onbSettingToggle>input[type=checkbox],#poolPanel label.onbSettingToggle>input[type=checkbox],#homeSettings label.onbSettingToggle>input[type=checkbox]{
+ order:1;flex:0 0 auto;inline-size:1.05em;block-size:1.05em;margin:0 0 0 auto;
+}
+.onbSettingFocusTip{
+ position:fixed;z-index:2147483640;box-sizing:border-box;pointer-events:none;
+ width:max-content;max-width:min(28rem, calc(100vw - 16px));padding:.47rem .6rem;
+ border:1px solid var(--line,#547887);border-radius:8px;
+ background:var(--panel,#fff);color:var(--text,#1d3043);
+ box-shadow:0 4px 14px #0005;font:600 .8rem/1.35 system-ui;
+}
+.onbSettingFocusTip[hidden]{display:none}
+/* One row per option in the shot settings group, including narrow popups. */
+#labPanel .labSettings:has(>label>#labTrace){grid-template-columns:minmax(0,1fr)!important}

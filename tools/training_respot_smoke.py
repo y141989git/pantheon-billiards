@@ -62,11 +62,11 @@ def check_training_respot(browser, url):
         assert sorted(live["layout"])==["cue","two"]
         assert snap["after"]["layout"]["cue"]==live["layout"]["cue"]
         board.focus()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(board).to_have_attribute("data-replay-phase","setup")
         expect(page.locator("#lab-one")).to_be_visible()
         expect(page.locator("#lab-two")).to_be_hidden()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(page.locator("#lab-two")).to_be_visible()
 
         fixture("any-self")

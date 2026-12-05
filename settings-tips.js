@@ -1,5 +1,17 @@
 export const FAST_MODE_TIP='Нажмите пробел ещё раз, пока шары катятся: движок досчитает удар до конца. Затем ищет прямого чужого: учитывает резку, ход битка и расстояние до лузы. Предлагает только вариант, который движок проверил при текущей силе и винте.';
 const tips={
+ labSidebarSpeed:FAST_MODE_TIP,
+ labSidebarGuides:'Показывает продолжение движения после соударения или отскока. При скрытии стрелок сам удар не меняется.',
+ labCueOnCloth:'Оставляет кий на сукне после завершения удара. Чтобы убрать его, воспользуйтесь командой «Поднять и перенести кий».',
+ labPocketInteriorExperiment:'Включает опытный расчёт контактов с боковой и задней стенками лузы. Вертикальная глубина в повторе условная.',
+ labAimAssist:'У луз прицел становится точнее за счёт замедления наведения. Двойной щелчок по лузе подбирает удар.',
+ labPersonalSound:'Использует загруженные на этом устройстве записи ударов; недостающие звуки остаются встроенными.',
+ labTrainingRespot:'В тренировке с двумя шарами ставит новый шар после одного забития и наводит на него кий.',
+ labKeepImpact:'Оставляет в окне соударения стоп-кадр касания, пока остальные камеры продолжают повтор.',
+ labContactSpin:'Рисует стрелки вращения в окне соударения. Само вращение не меняется.',
+ labPocketInteriorLens:'Показывает поясняющую отметку контакта внутри лузы в замедленном повторе.',
+ labReplayPocketLabels:'Подписывает вход в лузу, контакты и пролёт, когда движок их зарегистрировал.',
+ labReplaySideMetrics:'Показывает численные обороты шара вдоль хода, сбоку и поперёк в боковом повторе.',
  labTableMarkings:'Показывает тонкие линии домов и центра на столе и в Slow Mo. На физику не влияет.',
  labSpeedMode:FAST_MODE_TIP,
  labReplayZoom:'В Slow Mo удваивает масштаб у касания шаров или у лузы, не меняя скорость повтора.',
@@ -13,13 +25,14 @@ const tips={
  labPower:'Выбирает силу следующего удара. Вверх прибавляет, вниз убавляет.',
  labSpinEffect:'Показывает направление и наклон оси бокового вращения во время движения и в Slow Mo. Не меняет физику.',
  labMotionTrail:'Показывает короткий шлейф за движущимися шарами. Он исчезает после остановки.',
- labTrace:'Оставляет линии пройденных траекторий после удара.',
- labAuthor:'Показывает размеченные автором линии упражнения поверх расчёта движка.',
+ labTrace:'Оставляет на столе линии, по которым шары действительно прошли в последнем ударе. Это не прогноз.',
+ labAuthor:'Показывает путь шаров из заранее размеченных кадров упражнения. Нужны включённые направляющие. На свободном столе ничего не добавляет.',
  labMatchProfile:'Подставляет параметры сукна и бортов, оценённые по указанному матчу.',
  labSpeedScale:'Множитель начальной скорости битка при той же силе на шкале.',
  labRoll:'Меняет замедление уже катящихся шаров.',
  labClothRoll:'Регулирует сопротивление качению отдельно от цвета и изображения сукна.',
  labSlide:'Меняет замедление при скольжении и переход от скольжения к качению.',
+ labCushionPreset:'Выбирает отскок от прямых бортов: нормальный, более живой или приглушённый.',
  labRail:'Меняет, сколько скорости остаётся у шара после контакта с бортом.',
  labMouseStrokeEnabled:'Показывает боковой профиль и позволяет наносить удар мышью в этом профиле.',
  labBridgeLength:'Базовое расстояние от наклейки до опоры кия. На сильном ударе мост может отойти дальше.',
@@ -182,12 +195,12 @@ const shortcuts={
  labFullscreen:'F',labExitFullscreen:'F / Esc',labFocusExit:'F / Esc',
  labFocusMenuClose:'Esc',labFocusStay:'Esc',
  labQuietToggle:'G / П',labQuietToggleMobile:'G / П',labGuideMode:'L / Д',labStrike:'Пробел',
- labReplay:'S / Ы',labMissReplay:'S / Ы',labPower:'↑ / ↓',labAngle:'← / →',
- labReset:'P / З',labShotBack:'[',labShotForward:']',
+ labReplay:'R / К',labMissReplay:'R / К',labPower:'↑ / ↓',labAngle:'← / →',
+ labReset:'Q / Й',labShotBack:'[',labShotForward:']',
  labMarkDelete:'Delete / Backspace',labClothClose:'Esc',labHotkeysClose:'Esc',
  labExtrasClose:'Esc',labStrokeDetailsClose:'Esc',labArchiveClose:'Esc',closeWide:'Esc'
 };
-const names={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Пробел',Escape:'Esc',Backspace:'Backspace',Enter:'Enter',p:'P / З',n:'N / Т',s:'S / Ы'};
+const names={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Пробел',Escape:'Esc',Backspace:'Backspace',Enter:'Enter',q:'Q / Й',n:'N / Т',r:'R / К',e:'E / У'};
 const buttonSelector='button, input[type=button], input[type=submit], [role=button]';
 const state=new WeakMap(),installed=new WeakSet();
 const actionText=item=>item.getAttribute('aria-label')||item.value||item.textContent?.trim().replace(/\s+/g,' ');
@@ -247,11 +260,49 @@ function applyButtonTip(item){
  if(id==='labPocketMode')item.removeAttribute('aria-keyshortcuts');
 }
 
+const toggleSelector='#labPanel label, #poolPanel label, #homeSettings label';
+function arrangeSettingToggle(label){
+ if(label.classList.contains('onbSettingToggle'))return;
+ const control=label.control;
+ if(!control||control.type!=='checkbox'||control.parentElement!==label||
+    label.querySelector('button,a,select,textarea,input:not([type="checkbox"])'))return;
+ const help=control.dataset.settingHelp||tips[control.id]||trimmed(label.title||control.title);
+ if(help){label.title=help;label.dataset.settingHelp=help;control.setAttribute('aria-description',help);}
+ const children=[...label.childNodes].filter(child=>child!==control);
+ if(!children.some(child=>child.textContent?.trim()))return;
+ const words=label.ownerDocument.createElement('span');
+ words.className='onbSettingToggleText';words.append(...children);
+ label.prepend(words);
+ label.classList.add('onbSettingToggle');
+}
+function installSettingFocusTips(root,doc){
+ let note;
+ const hide=()=>{if(note)note.hidden=true;};
+ root.addEventListener('focusin',event=>{
+  const item=event.target;
+  const label=item.labels?.[0]??item.closest?.('label');
+  const help=item.dataset?.settingHelp??label?.dataset.settingHelp
+   ??(item.matches?.('#labPanel :is(input,select,summary)')?(label?.title||item.title):'');
+  if(!help||!item.matches?.(':focus-visible'))return;
+  const host=item.closest('dialog[open]')??doc.fullscreenElement??doc.body;
+  if(!note){note=doc.createElement('div');note.className='onbSettingFocusTip';note.setAttribute('aria-hidden','true');}
+  host.append(note);note.textContent=help;note.hidden=false;
+  const a=(label??item).getBoundingClientRect(),width=note.offsetWidth,height=note.offsetHeight;
+  const w=doc.documentElement.clientWidth,h=doc.documentElement.clientHeight;
+  note.style.left=Math.max(8,Math.min(w-width-8,a.left))+'px';
+  note.style.top=(a.bottom+height+14>h?Math.max(8,a.top-height-6):a.bottom+6)+'px';
+ });
+ root.addEventListener('focusout',hide);
+ root.addEventListener('scroll',hide,true);
+ root.addEventListener('keydown',event=>{if(event.key==='Escape')hide();},true);
+}
+
 export function applySettingTips(root=document){
  for(const [id,help] of Object.entries(tips)){
   const item=root.getElementById?.(id)??root.querySelector('[id="'+id+'"]');if(!item)continue;
   const title=help+' · '+(Object.hasOwn(item.dataset,'customShortcut')?(item.dataset.customShortcut||noShortcut):(shortcuts[id]??noShortcut));
-  item.title=title;const label=item.closest('label')??root.querySelector('label[for="'+id+'"]');if(label)label.title=title;
+  item.title=title;item.dataset.settingHelp=help;item.setAttribute('aria-description',help);
+  const label=item.closest('label')??root.querySelector('label[for="'+id+'"]');if(label){label.title=title;label.dataset.settingHelp=help;}
  }
  for(const item of root.querySelectorAll('#labExtras input[name="labCueFinish"]')){
   const label=item.closest('label');
@@ -260,17 +311,21 @@ export function applySettingTips(root=document){
  for(const item of root.querySelectorAll('#labPanel summary')){
   const help=sections[item.textContent.trim()];if(help)item.title=help+' · '+noShortcut;
  }
+ root.querySelectorAll(toggleSelector).forEach(arrangeSettingToggle);
  root.querySelectorAll(buttonSelector).forEach(applyButtonTip);
  if(installed.has(root))return;
  installed.add(root);
  // Buttons inserted with archive rows, pocket plans, Masters and editor
  // badges must receive tips before hover, including disabled buttons.
  const doc=root.nodeType===9?root:root.ownerDocument,observe=root.nodeType===9?root.documentElement:root;
+ installSettingFocusTips(root,doc);
  const Observer=doc.defaultView?.MutationObserver;
  if(Observer){new Observer(records=>{
   for(const record of records){
    if(record.type==='attributes'){if(record.target.matches(buttonSelector))applyButtonTip(record.target);continue;}
    for(const node of record.addedNodes)if(node.nodeType===1){
+    if(node.matches(toggleSelector))arrangeSettingToggle(node);
+    node.querySelectorAll(toggleSelector).forEach(arrangeSettingToggle);
     if(node.matches(buttonSelector))applyButtonTip(node);
     node.querySelectorAll(buttonSelector).forEach(applyButtonTip);
    }

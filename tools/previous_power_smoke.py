@@ -21,7 +21,7 @@ def check_previous_power(browser,url):
         expect(mark).to_be_visible()
         expect(pull).to_have_attribute("aria-valuetext",re.compile("Предыдущий удар: 1,25"))
         assert "72.222" in mark.evaluate("el=>el.style.left")
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         expect(mark).to_be_visible()
         expect(pull).to_have_attribute("aria-valuetext",re.compile("Предыдущий удар: 1,25"))
         choose(.6)

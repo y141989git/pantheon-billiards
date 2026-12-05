@@ -1,11 +1,12 @@
+import {automaticObjectStroke} from './cue-equipment.js?v=full-tip';
 import {tightRailPower} from './rail-bridge.js?v=224';
 import {MODEL,MAX_POWER, makeWorld, strike, step, pocketGeometry, cutAim, pocketAim,
-  firstAimContact, compensateCueHeading, tipOffset} from './physics-russian.js?v=224';
+  firstAimContact, compensateCueHeading, tipOffset, accessibleTip, resolveBallEquipment} from './physics-russian.js?v=224';
 
 // Positions in metres, aim in radians, tip in the simulator's side/vertical units.
 // Call from a worker. A null result means the bounded search found no verified shot.
 export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
-  force, tip, aim, physicsOptions = {}, onlyTarget = false, auto = false, autoKind = 'either'}, onObjectReady) {
+  force, tip, aim, physicsOptions = {}, onlyTarget = false, auto = false, autoKind = 'either', objectCueTipDiameter}, onObjectReady) {
   const plans = {object: null, inOffThick: null, inOffThin: null};
   if (gameKey === 'pool' || !Array.isArray(balls) || !Number.isFinite(aim)
       || !(force >= 0 && force <= MAX_POWER) || !Number.isFinite(tip?.side)
@@ -14,19 +15,22 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
   const cue = active.find(b => b.id === strikerId);
   if (!cue || active.length < 2) return plans;
   const config = {...MODEL, ...physicsOptions, recordTrails: false, recordVisuals: false};
+  const manualMenu=autoKind==='object'&&!auto;
   const [horizontal, vertical] = tipOffset(tip.side, tip.vertical);
   tip = {side: horizontal, vertical};
   const pocket = pocketGeometry(config).find(p => p.id === pocketId);
   const layout = Object.fromEntries(active.map(b => [b.id, [b.x, b.y]]));
   const from = layout[strikerId];if(!pocket)return plans;
-  const nearest=active.filter(b=>b.id!==strikerId&&Math.hypot(cue.x-b.x,cue.y-b.y)>=2*config.radius-1e-8)
+  const radii=manualMenu?Object.fromEntries(active.map(b=>[b.id,resolveBallEquipment(b,config).radius])):null;
+  const nearest=active.filter(b=>b.id!==strikerId&&Math.hypot(cue.x-b.x,cue.y-b.y)>=(radii?radii[strikerId]+radii[b.id]:2*config.radius)-1e-8)
     .sort((a,b)=>Math.hypot(a.x-pocket.x,a.y-pocket.y)-Math.hypot(b.x-pocket.x,b.y-pocket.y));
   const selected=nearest.find(b=>b.id===targetId);
   if((onlyTarget&&!selected)||!nearest.length)return plans;
   let target=selected??nearest[0],to=layout[target.id];
   const verifications = new Map();
 
-  function verify(angle, power, point, kind, pairOnly=false) {
+  function verify(angle, power, point, kind, pairOnly=false, exactTip=false) {
+    if(exactTip&&config.railCueAssist&&accessibleTip({...cue,radius:radii[strikerId]},angle,point.side,point.vertical,config).limited)return null;
     if(config.railPowerLimit)power=Math.min(power,tightRailPower(cue,angle,point.side,config,MAX_POWER));
     const key=JSON.stringify([target.id,angle,power,point.side,point.vertical,kind,pairOnly]);
     if(verifications.has(key))return verifications.get(key);
@@ -38,11 +42,11 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     const world = makeWorld(pairOnly?[cue,target]:active, config);
     strike(world, strikerId, angle, power, point.vertical, point.side);
     const wanted = kind === 'object' ? target.id : strikerId;
-    const moving = world.balls.find(b=>b.id===wanted);
+    const moving = world.balls.find(b=>b.id===wanted),struck=world.balls.find(b=>b.id===strikerId);
     let contact = false, cursor = 0, jaws = 0;
-    // A slow direct pot can spend most of four seconds reaching a distant
-    // object ball, then still needs time to reach and clear the jaws.
-    const maxSeconds = kind === 'object' ? 6.5 : 4;
+    // A slow direct pot can take several seconds before the first hit,
+    // with an additional long roll to the pocket after contact.
+    const maxSeconds = kind === 'object' ? (manualMenu?9:6.5) : 4;
     const maxSteps = Math.ceil(maxSeconds / MODEL.dt);
     for (let n = 0; n < maxSteps && world.running && world.time < maxSeconds; n++) {
       step(world);
@@ -50,6 +54,7 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
         const e = world.events[cursor];
         if (!e.ids.includes(strikerId) && !e.ids.includes(wanted)) continue;
         if (e.kind === 'jaw' && e.ids.includes(wanted)) jaws++;
+        if(manualMenu&&kind==='object'&&!contact&&e.kind==='jaw'&&e.ids.includes(strikerId))return null;
         if (e.kind === 'pocket' && e.ids.includes(wanted))
           return contact && e.pocket === pocketId ? {aim: angle, force: power, tip: {...point}, targetId:target.id,jaws} : null;
         if (e.kind === 'rail' && (!contact || e.ids.includes(wanted))) return null;
@@ -64,40 +69,77 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
       }
       // The selected ball already settled. Any later ball collision would
       // invalidate the direct route, so don't simulate unrelated rolling.
-      if(contact && moving.vx===0 && moving.vy===0 && moving.rx===0 &&
-         moving.ry===0 && moving.wz===0) return null;
+      if(manualMenu&&kind==='object'){
+        const advancing=contact?moving:struck;
+        if(advancing.potted||advancing.vx===0&&advancing.vy===0&&advancing.rx===0&&advancing.ry===0)return null;
+      }else if(contact&&moving.vx===0&&moving.vy===0&&moving.rx===0&&moving.ry===0&&moving.wz===0)return null;
     }
     return null;
   }
 
-  function candidate(offset, power, point, kind) {
+  function candidate(offset, power, point, kind, exactTip=false) {
     if (Math.abs(offset) >= .995 || !(power > 0)) return null;
-    const angle = cutAim(from,to,config.radius,offset).angle;
-    const hit = firstAimContact(layout,strikerId,angle,config.radius);
+    const direct=manualMenu&&kind==='object';
+    const angle = cutAim(from,to,direct?radii[strikerId]:config.radius,offset,direct?radii[target.id]:config.radius).angle;
+    const hit = firstAimContact(layout,strikerId,angle,config.radius,direct?radii:null);
     if (hit?.id !== target.id) return null;
     const heading = compensateCueHeading(cue,angle,hit.distance,power,point.vertical,point.side,config);
     // A direct in-off with no second contact can be rejected quickly using
     // the pair alone. A two-ball success still needs the entire layout.
     if(kind!=='object'&&active.length>2&&!verify(heading,power,point,kind,true))return null;
-    return verify(heading,power,point,kind);
+    return verify(heading,power,point,kind,false,exactTip);
   }
 
   const clampPower=n=>Math.round(Math.max(.15,Math.min(MAX_POWER,n))*100)/100;
-  const directTargets=autoKind==='self'?[]:onlyTarget?[selected]:selected?[selected,...nearest.filter(b=>b!==selected)]:nearest;
-  const directOffsets=[0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
-  // Prefer the nearest viable object when there is no explicit selection,
-  // trying current power first for each ball. Preserve the legacy ranked
-  // search for callers passing a soft target; the UI now passes hard locks.
-  const powers=[force,...(force>0?[force+.10,force+.20].map(clampPower):[]),...(auto?[1.6,2.1,2.7,3.3,4]:[])];
-  const directs=directTargets.map(ball=>({ball,geometry:pocketAim(layout,strikerId,ball.id,[pocket.x,pocket.y],config.radius)}))
-    .filter(({geometry})=>!geometry.error);
-  const powerChoices=[...new Set(powers)],points=auto&&(tip.side!==0||tip.vertical!==0)?[{side:0,vertical:0},tip]:[tip];
-  const directAttempts=selected&&!onlyTarget?powerChoices.flatMap(power=>directs.map(({ball,geometry})=>({ball,geometry,power}))):
+  const aimed=manualMenu?firstAimContact(layout,strikerId,aim,config.radius,radii):null;
+  const preferred=selected??nearest.find(b=>b.id===aimed?.id);
+  const directTargets=autoKind==='self'?[]:onlyTarget?[selected]:preferred?[preferred,...nearest.filter(b=>b!==preferred)]:nearest;
+  const directOffsets=manualMenu?[0,...[.0025,.005,.01,.015,.02,.025,.03,.035,.04,.05,.06,.075,.09,.12].flatMap(d=>[d,-d])]:
+    [0,.005,-.005,.01,-.01,.025,-.025,.05,-.05,.08,-.08];
+  // The straight-to-centre pocket line is only a seed. Throw at the first
+  // collision and the mouth geometry may favor a slightly different cut.
+  // With a blocker on that exact ray, still test neighbouring unobstructed
+  // cuts, then require the actual first hit and pot on the full table.
+  const directs=directTargets.map(ball=>{
+    const goal=[pocket.x,pocket.y];
+    let geometry=pocketAim(layout,strikerId,ball.id,goal,config.radius,radii);
+    if(geometry.error&&manualMenu)geometry=pocketAim({[strikerId]:from,[ball.id]:layout[ball.id]},strikerId,ball.id,goal,config.radius,radii);
+    return {ball,geometry};
+  });
+  const preferredPowers=[force,...(force>0?[force+.10,force+.20].map(clampPower):[]),
+    ...(auto||manualMenu&&force>0?[1.6,2.1,2.7,3.3,4]:[])];
+  const powerChoices=[...new Set(preferredPowers)];
+  const centre={side:0,vertical:0};
+  const points=(auto||manualMenu)&&(tip.side!==0||tip.vertical!==0)?(auto?[centre,tip]:[tip,centre]):[tip];
+  // For the pocket menu, exhaust fixed power on all legal candidates before
+  // suggesting a change in force. At each power prefer the player's tip.
+  const directAttempts=manualMenu||selected&&!onlyTarget?powerChoices.flatMap(power=>directs.map(({ball,geometry})=>({ball,geometry,power}))):
     directs.flatMap(({ball,geometry})=>powerChoices.map(power=>({ball,geometry,power})));
-  directSearch: for(const {ball,geometry,power} of directAttempts){
+  function tryDirect(ball,geometry,power,point,tryCurrent=false,exactTip=false){
     target=ball;to=layout[target.id];
-    for(const point of points)for(const delta of directOffsets){
-      plans.object=candidate(geometry.offset+delta,power,point,'object');
+    if(tryCurrent&&(onlyTarget||aimed?.id===ball.id)){
+      const exact=verify(aim,power,point,'object',false,exactTip);
+      if(exact)return exact;
+    }
+    if(!geometry.error)for(const delta of directOffsets){
+      const adjusted=candidate(geometry.offset+delta,power,point,'object',exactTip);
+      if(adjusted)return adjusted;
+    }
+    return null;
+  }
+  if(manualMenu&&Number.isFinite(objectCueTipDiameter)){
+    const {power,side,vertical}=automaticObjectStroke(radii[strikerId],objectCueTipDiameter);
+    // The menu asks the engine to verify this trainer preset; it is not shown
+    // when the ball does not really enter the called pocket with that stroke.
+    for(const {ball,geometry} of directs){
+      plans.object=tryDirect(ball,geometry,power,{side,vertical},true,true);
+      if(plans.object)break;
+    }
+  }
+  if(!plans.object)directSearch: for(const {ball,geometry,power} of directAttempts){
+    if(!(power>0))continue;
+    for(const point of points){
+      plans.object=tryDirect(ball,geometry,power,point,manualMenu&&power===force);
       if(plans.object)break directSearch;
     }
   }
@@ -244,6 +286,147 @@ export function planPocketShots({balls, strikerId, targetId, pocketId, gameKey,
     }
   }
   return plans;
+}
+
+// The tip's right side is clockwise from the travel direction on the top
+// view (+y down). A pocket clockwise from the line of centres calls for a
+// right tip for running side, and a left tip for reverse. This is a label
+// for the selected in-off, not the "running" state at a later cushion.
+export function pocketSpinSide(cue, target, pocket){
+ const dx=target.x-cue.x,dy=target.y-cue.y,px=pocket.x-target.x,py=pocket.y-target.y;
+ const length=Math.hypot(dx,dy)*Math.hypot(px,py);
+ const cross=dx*py-dy*px;
+ return length>0&&Math.abs(cross)>1e-6*length?Math.sign(cross):0;
+}
+const SELF_MODES=['inOffNoSide','inOffReverse','inOffRunning'];
+const limitPower=power=>Math.round(Math.max(.15,Math.min(MAX_POWER,power))*100)/100;
+export function planPocketSelfModes({balls, strikerId, targetId, pocketId, gameKey,
+ force, tip, aim, physicsOptions={}, selfModes=SELF_MODES},onModeReady){
+ const result=Object.fromEntries(SELF_MODES.map(kind=>[kind,null]));
+ if(gameKey==='pool'||!Array.isArray(balls)||!Number.isFinite(aim)||!Number.isFinite(force)
+    ||!Number.isFinite(tip?.side)||!Number.isFinite(tip?.vertical))return result;
+ const active=balls.filter(b=>!b.potted);
+ const cue=active.find(b=>b.id===strikerId),target=active.find(b=>b.id===targetId);
+ const config={...MODEL,...physicsOptions,recordTrails:false,recordVisuals:false};
+ const pocket=pocketGeometry(config).find(p=>p.id===pocketId);
+ const radius=b=>b.radius>0?b.radius:config.radius;
+ if(!cue||!target||cue===target||!pocket)return result;
+ const gap=Math.hypot(target.x-cue.x,target.y-cue.y),diameter=radius(cue)+radius(target);
+ if(gap<diameter-1e-8)return result;
+ const layout=Object.fromEntries(active.map(b=>[b.id,[b.x,b.y]]));
+ const radii=Object.fromEntries(active.map(b=>[b.id,radius(b)]));
+ const from=layout[strikerId],to=layout[targetId];
+ const tangentSign=pocketSpinSide(cue,target,pocket);
+ const direction=Math.atan2(target.y-cue.y,target.x-cue.x);
+ const bearing=Math.atan2(pocket.y-target.y,pocket.x-target.x)-direction;
+ const goalOffset=Math.max(.08,Math.min(.975,Math.abs(Math.cos(bearing))));
+ const aimed=firstAimContact(layout,strikerId,aim,config.radius,radii);
+ const towardSign=tangentSign||1;
+ const back=Math.cos(bearing)<-.08;
+ const powers=[...new Set([force,force*.82,force*1.14,2.1,2.65,3.35,1.55,3.9,1.1,4.4].map(limitPower))];
+ const mainPowers=powers.slice(0,5);
+ const offsetSeeds=[...(aimed?.id===targetId?[aimed.offset]:[]),
+   ...[.428,.5,goalOffset,.32,.6,.73,.86,.94,.18,.08,.985,0].map(x=>towardSign*x)];
+ const point=(side,vertical)=>{
+   const [x,y]=tipOffset(side,vertical);
+   return {side:x,vertical:y};
+ };
+ const orderVert=back?[-.42,-.50,0,.37,.52,-.22,.18]:[.37,.52,0,-.42,.18,-.22,-.52];
+
+ function probe(angle,power,q,sign,pairOnly,near=false){
+   const w=makeWorld(pairOnly?[cue,target]:active,config);
+   strike(w,strikerId,angle,power,q.vertical,q.side);
+   const moving=w.balls.find(b=>b.id===strikerId);
+   let contact=false,jaws=0,cursor=0,miss=Infinity;
+   // The short rejected pair paths are cheap; the accepted route must
+   // still pot on the full layout with the specified ball as first contact.
+   const maxSeconds=5.5;
+   while(w.running&&w.time<maxSeconds){
+     step(w);
+     for(;cursor<w.events.length;cursor++){
+       const e=w.events[cursor];
+       if(!e.ids.includes(strikerId))continue;
+       if(e.kind==='ball'){
+         if(contact||!e.ids.includes(targetId))return {miss};
+         if(sign&&Math.sign(e.before[strikerId].wz)!==-sign)return {miss};
+         contact=true;
+       }
+       if(e.kind==='jaw'&&contact)jaws++;
+       if(e.kind==='rail')return {miss};
+       if(e.kind==='pocket'){
+         if(contact&&e.pocket===pocketId)return {plan:{aim:angle,force:power,tip:q,targetId,jaws}};
+         return {miss};
+       }
+     }
+     if(contact&&near)miss=Math.min(miss,(moving.x-pocket.x)**2+(moving.y-pocket.y)**2);
+     if(contact&&moving.vx===0&&moving.vy===0&&moving.rx===0&&moving.ry===0)return {miss};
+   }
+   return {miss};
+ }
+ const requested=SELF_MODES.filter(kind=>selfModes?.includes(kind));
+ for(const kind of requested){
+   const sign=kind==='inOffNoSide'?0:kind==='inOffRunning'?tangentSign:-tangentSign;
+   if(kind!=='inOffNoSide'&&!sign){onModeReady?.(kind,null);continue;}
+   const q0=point(tip.side,tip.vertical);
+   const points=sign?[
+     ...(Math.sign(q0.side)===sign&&Math.abs(q0.side)>=.07?[q0]:[]),
+     // Current vertical first if there is genuinely selected side, then
+     // follow or draw according to the shape. Lower & right is not forced.
+     ...orderVert.map(v=>point(sign*.35,v)),
+     ...[.22,.50,.12,.58].flatMap(a=>[orderVert[0],orderVert[1],0,-.35,.35].map(v=>point(sign*a,v)))
+   ]:[point(0,tip.vertical),...orderVert.map(v=>point(0,v)),point(0,.63),point(0,-.63)];
+   const tested=new Set(),nearMisses=[];
+   let best=null,successes=0;
+   function tryIt(offset,power,q,collect=false,actualAim){
+     if(tested.size>=1050||Math.abs(offset)>=.995)return false;
+     const key=[offset,power,q.side,q.vertical,actualAim].map(x=>x?.toFixed(5)??'auto').join('/');
+     if(tested.has(key))return false;
+     tested.add(key);
+     const shot=cutAim(from,to,radius(cue),offset,radius(target)).angle;
+     const ghost=firstAimContact(layout,strikerId,shot,config.radius,radii);
+     if(ghost?.id!==targetId)return false;
+     const angle=actualAim??compensateCueHeading(cue,shot,ghost.distance,power,q.vertical,q.side,config);
+     const limited=config.railCueAssist?accessibleTip(cue,angle,q.side,q.vertical,config):q;
+     if(sign&&Math.abs(limited.side)<.07)return false;
+     const cap=config.railPowerLimit?tightRailPower(cue,angle,q.side,config,MAX_POWER):MAX_POWER;
+     const launch=power>cap?Math.floor(cap*100)/100:power;
+     const pair=active.length>2;
+     const trial=probe(angle,launch,q,sign,pair,collect);
+     if(!trial.plan){
+       // Refine angularly close approaches before using the broad fallback.
+       if(collect&&trial.miss<.0196){
+         nearMisses.push({offset,power,q,miss:trial.miss});
+         nearMisses.sort((a,b)=>a.miss-b.miss);
+         if(nearMisses.length>16)nearMisses.length=16;
+       }
+       return false;
+     }
+     const plan=pair?probe(angle,launch,q,sign,false).plan:trial.plan;
+     if(!plan)return false;
+     plan.toleranceHits=[-.003,.003].filter(delta=>
+       probe(angle+diameter/gap*delta,launch,q,sign,false).plan).length;
+     if(!best||plan.toleranceHits>best.toleranceHits||
+        (plan.toleranceHits===best.toleranceHits&&plan.jaws<best.jaws))best=plan;
+     return (++successes>=4)||(plan.toleranceHits===2&&!plan.jaws);
+   }
+   search: {
+     if(aimed?.id===targetId&&Math.sign(q0.side)===sign&&(!sign||Math.abs(q0.side)>=.07)
+       &&tryIt(aimed.offset,limitPower(force),q0,true,aim))break search;
+     for(const q of points.slice(0,sign?8:points.length))
+       for(const power of mainPowers)for(const off of offsetSeeds)
+         if(tryIt(off,power,q,true))break search;
+     for(const {offset,power,q} of nearMisses.slice())
+       for(const spread of [.012,-.012,.025,-.025,.045,-.045,.066,-.066,.006,-.006])
+         if(tryIt(offset+spread,power,q))break search;
+     for(const q of points)for(const power of powers)for(const off of offsetSeeds){
+       if(tryIt(-off,power,q)||tryIt(off,power,q))break search;
+       if(tested.size>=1050)break search;
+     }
+   }
+   result[kind]=best;
+   onModeReady?.(kind,best);
+ }
+ return result;
 }
 
 // Automatic aim is limited to the ball the player actually double-clicked.

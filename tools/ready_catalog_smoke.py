@@ -3,6 +3,10 @@ from playwright.sync_api import expect
 
 def assert_compact_catalog(page, dialog, columns, mobile=False):
     tabs=dialog.locator(".labReadyGrid")
+    tiles=dialog.get_by_role("button", name="Плитками")
+    if tiles.get_attribute("aria-pressed") != "true":
+        tiles.click()
+        dialog.locator(".labReadyCatalogClose").focus()
     assert tabs.evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==columns
     close=dialog.locator(".labReadyCatalogClose")
     expect(close).to_be_visible()

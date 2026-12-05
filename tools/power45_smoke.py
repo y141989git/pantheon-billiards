@@ -22,7 +22,7 @@ def check_power45(browser, url):
         page.locator("#labStrike").click()
         expect(page.locator("#labStatus")).to_have_text(re.compile(r"Начальная скорость 5\.24 м/с"), timeout=10000)
         page.locator("#labTable").focus()
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         expect(power).to_have_value("4.5")
         assert not failures, failures
     finally:

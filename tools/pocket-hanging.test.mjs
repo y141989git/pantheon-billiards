@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {makeWorld,run,strikeAtSpeed} from '../physics-russian.js';
 import {pocketProfileParams} from '../pocket-profiles.js';
 import {equipmentPhysics} from '../equipment-profiles.js';
-import {dupletBank,flukePots,hangingBalls} from '../shot-outcome.js';
+import {dupletBank,tripletBank,unintendedPocketPot,flukePots,hangingBalls} from '../shot-outcome.js';
 import {diagnoseMiss} from '../miss-review.js';
 import {replayPocketResolution,replayResolutionReached} from '../replay-zoom.js';
 
@@ -92,4 +92,22 @@ test('duplet requires one cushion on the potted object after its last ball conta
  for(const events of [[hit,jaw,pot],[hit,pot],[hit,rail,rail,pot],[hit,rail,hit,pot],[rail,pot],[hit,{kind:'rail',ids:['two']},pot]])
   assert.equal(dupletBank(events,pot,'cue'),null);
  assert.equal(dupletBank([hit,rail,pot],pot,'one'),null);
+});
+
+test('triplet requires exactly two cushions after the last contact, never a scratch',()=>{
+ const hit={kind:'ball',ids:['cue','one']},rail={kind:'rail',ids:['one']},other={kind:'rail',ids:['one']},jaw={kind:'jaw',ids:['one']},pot={kind:'pocket',ids:['one'],pocket:'BL'};
+ assert.equal(tripletBank([hit,rail,other,jaw,pot],pot,'cue'),other);
+ for(const events of [[rail,other,pot],[hit,rail,jaw,pot],[hit,rail,other,rail,pot],[hit,rail,hit,other,pot]])assert.equal(tripletBank(events,pot,'cue'),null);
+ const c={kind:'rail',ids:['cue']},self={kind:'pocket',ids:['cue'],pocket:'BL'};
+ assert.equal(tripletBank([hit,c,c,self],self,'cue'),c);
+ assert.equal(tripletBank([c,c,self],self,'cue'),null);
+});
+
+test('fluke phrase refers to the unintended pocket, not a different ball in the called pocket',()=>{
+ const pot={kind:'pocket',ids:['two'],pocket:'BL'};
+ assert.equal(unintendedPocketPot(pot,{goalPocket:'TM'}),true);
+ assert.equal(unintendedPocketPot(pot,{intent:{ball:'one',pocket:'BL'}}),false);
+ assert.equal(unintendedPocketPot(pot,{pocketVariant:{id:'TR'},intent:{nominal:[{pocket:'BL'}]}}),true);
+ assert.equal(unintendedPocketPot(pot,{intent:{nominal:[{pocket:'BL'},{pocket:'BR'}]}}),false);
+ assert.equal(unintendedPocketPot(pot,{}),false);
 });

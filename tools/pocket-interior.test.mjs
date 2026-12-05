@@ -75,6 +75,10 @@ test('each ball radius reaches its own rear contact plane; slow entries never hi
   assert.ok(fall.entrySpeed>gentle.w.events[1].entrySpeed);
   assert.ok(entry.time<wall.time);assert.equal(wall.time,fall.time);
   near(fall.overflight.distanceM,fall.captureDepth);
+  near(fall.entrySpeed,wall.speedBefore);
+  near(fall.overflight.endSpeed,wall.speedAfter);
+  assert.ok(fall.overflight.endSpeed<fall.entrySpeed);
+  near(gentle.w.events[1].overflight.endSpeed,gentle.w.events[1].entrySpeed);
   assert.equal(fall.overflight.hadBackContact,true);
   assert.equal(strong.w.balls[0].vx,0);assert.equal(strong.w.balls[0].vy,0);
  }

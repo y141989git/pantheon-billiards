@@ -67,7 +67,7 @@ def check_game_training(browser, url):
         page.keyboard.press("Space")
         expect(page.locator("#labStatus")).to_contain_text("Начальная скорость",timeout=10000)
         table.focus()
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         expect(page.locator("#labStriker")).to_have_value("one")
         expect(game).to_have_attribute("aria-pressed","true")
         page.reload()

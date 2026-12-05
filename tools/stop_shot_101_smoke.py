@@ -24,7 +24,7 @@ def check_stop_shot_101(browser, url):
         expect(page.locator("#lab-cue")).to_be_visible()
         expect(page.locator("#labReplay")).to_be_enabled(timeout=7000)
         table.focus()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         telemetry = page.locator("#labStopSpinReadout")
         expect(telemetry).to_contain_text("обратное вращение", timeout=8000)
         expect(telemetry).to_have_attribute("data-phase", "before")

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makePocketDrop} from '../pocket-drop.js';
+import {makePocketDrop,pocketDropFrame} from '../pocket-drop.js';
+import {MODEL,POCKET_INTERIORS_EXPERIMENTAL,makeWorld,pocketGeometry,strike,run} from '../physics-russian.js';
+import {field,scale,pocketVisualGeometry} from '../table.js';
 import {pocketOverflightLabel,pocketEventAudio} from '../pocket-entry-presentation.js';
 
 test('clean entrance reports its physically travelled path, not a fictional wall hit',()=>{
@@ -20,7 +22,7 @@ test('mouth jaw, internal wall and drop have separate events, without a duplicat
  assert.equal(pocketEventAudio({kind:'pocket',iron:true}),'iron');
 });
 
-test('recorded rear collision does not generate a second visual approach',()=>{
+test('recorded rear collision without a painted rim has no visual extension',()=>{
  const p={id:'TR',x:3.5,y:0,nx:1,ny:0,tx:0,ty:1,depth:.087};
  const impact={kind:'pocket-wall',surface:'back'};
  const capture={kind:'pocket',iron:true,x:3.553,y:0,entrySpeed:2,overflight:{contacts:[impact]}};
@@ -29,4 +31,24 @@ test('recorded rear collision does not generate a second visual approach',()=>{
  assert.deepEqual(drop.from,drop.wall);
  assert.ok(drop.settle[0]<drop.wall[0]);
  assert.equal(pocketEventAudio(capture,true),'pocket');
+});
+
+test('recorded under-iron pot meets the drawn rim on all six pockets and recoils before shrinking',()=>{
+ const c={...MODEL,pocketInterior:POCKET_INTERIORS_EXPERIMENTAL},units=1000*scale;
+ const coords=b=>[field.x+b.x*units,field.y+b.y*units];
+ for(const p of pocketGeometry(c)){
+  const w=makeWorld([{id:'cue',x:p.x-p.nx*.30,y:p.y-p.ny*.30}],c);
+  strike(w,'cue',Math.atan2(p.ny,p.nx),4);run(w);
+  const event=w.events.find(e=>e.kind==='pocket'),walls=w.events.filter(e=>e.kind==='pocket-wall'&&e.surface==='back');
+  assert.equal(event.pocket,p.id);assert.equal(event.iron,true);assert.equal(walls.length,1);
+  const drop=makePocketDrop(event,p,coords,.25,0,c.radius,pocketVisualGeometry(p.id,c));
+  assert.ok(drop.travel>0,p.id);
+  assert.ok(Math.abs(Math.hypot(drop.wall[0]-drop.wallContact[0],drop.wall[1]-drop.wallContact[1])-(c.radius*units-.35))<.08,p.id);
+  const atWall=pocketDropFrame(drop,drop.travel),recoil=pocketDropFrame(drop,drop.travel+drop.hold*.95);
+  const fall=pocketDropFrame(drop,drop.travel+drop.hold+drop.fall*.5);
+  assert.equal(atWall.phase,'iron');assert.equal(atWall.scale,1);assert.deepEqual(atWall.point,drop.wall);
+  assert.equal(recoil.scale,1);assert.ok(Math.hypot(recoil.point[0]-drop.wall[0],recoil.point[1]-drop.wall[1])/units>=.0019);
+  assert.ok(Math.hypot(recoil.point[0]-drop.wall[0],recoil.point[1]-drop.wall[1])/units<=.0032);
+  assert.equal(fall.phase,'sink');assert.ok(fall.scale<1);assert.deepEqual(fall.point,drop.settle);
+ }
 });

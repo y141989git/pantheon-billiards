@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gestureVelocity,elasticLaunch,gestureRotation,launchFromHand,scatterForSandbox,MAX_HAND_SPEED} from '../sandbox-throw.js';
+import {gestureVelocity,elasticLaunch,gestureRotation,launchFromHand,scatterForSandbox,sandboxMotion,sandboxScatterAction,launchSandboxAction,arrestSandboxBall,MAX_HAND_SPEED} from '../sandbox-throw.js';
 import {makeWorld,step,MODEL,ballEnergy} from '../physics-russian.js';
+import {makeReplayTimeline,replayWorldAt} from '../replay-timeline.js';
 import {keys} from '../exercises.js';
 
 test('recent drag becomes table-space velocity; a pause places rather than launches',()=>{
@@ -107,4 +108,29 @@ test('a closed circular gesture rotates in place, and a curved release combines 
   assert.equal(Math.sign(ball.wz),dir);
   assert.equal(ball.vx,2);
  }
+});
+
+
+test('scatter rolls all supplied balls, and saved throws retain unrelated motion in replay',()=>{
+ const rng=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ const balls=scatterForSandbox(['one','cue','two'],MODEL,rng(13));
+ const action=sandboxScatterAction(balls,rng(8)),different=sandboxScatterAction(balls,rng(9)),w=makeWorld(balls);
+ assert.deepEqual(balls.map(b=>b.id),['one','cue','two']);
+ assert.notDeepEqual(action,different);
+ launchSandboxAction(w,action.id,action.h);
+ assert.equal(w.running,true);
+ assert.ok(w.balls.every(b=>Math.hypot(b.vx,b.vy)>=.55));
+ for(let k=0;k<200;k++)step(w);
+ assert.ok(w.balls.every((b,i)=>Math.hypot(b.x-balls[i].x,b.y-balls[i].y)>.045));
+ arrestSandboxBall(w.balls[0]);
+ assert.equal(w.balls[0].vx,0);
+ assert.equal(w.balls[0].wz,0);
+ const moved=w.balls.map(({id,x,y})=>({id,x,y}));
+ const h={vx:.8,vy:.32,curve:0,spin:0,motion:sandboxMotion(w.balls,action.id)};
+ const after=makeWorld(moved);
+ launchSandboxAction(after,action.id,h);
+ for(let k=0;k<200;k++)step(after);
+ const timeline=makeReplayTimeline({balls:moved,striker:action.id,params:{},execution:{handThrow:h}});
+ const frame=replayWorldAt(timeline,after.time);
+ for(const [i,b] of frame.balls.entries())assert.ok(Math.hypot(b.x-after.balls[i].x,b.y-after.balls[i].y)<1e-8);
 });

@@ -43,7 +43,7 @@ def check_mixed_replay(browser, url):
         expect(board.locator('[data-ball="one"] [data-pool-number]')).to_have_attribute("data-pool-number", "11")
         expect(board.locator('[data-ball="cue"]')).not_to_have_attribute("data-ball-equipment", "pool-57")
         board.focus()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         dock = page.locator("#labReplayDock")
         contact = dock.locator("#labContactLens")
         pocket = dock.locator("#labMissLens")
@@ -109,7 +109,7 @@ def check_mixed_replay(browser, url):
         move_to('setup')
         expect(board).to_have_attribute("data-replay-phase","setup")
         match_static(board)
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(dock).to_be_hidden()
         expect(board.locator('[data-ball="one"] [data-pool-number]')).to_have_attribute("data-pool-number", "11")
         assert not errors, errors

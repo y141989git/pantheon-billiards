@@ -27,7 +27,7 @@ def check_replay_zoom(browser, url, output):
         page.keyboard.press("Space")
         expect(page.locator("#labMissReview")).to_have_attribute("data-outcome", "pot", timeout=12000)
         expect(page.locator("#labRailReplay")).to_be_visible()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(table).to_have_attribute("data-replay-phase", "setup")
         for ball, saved in zip(balls, initial):
             expect(ball).to_be_visible()
@@ -48,7 +48,7 @@ def check_replay_zoom(browser, url, output):
           return p.left>=t.right-1&&c.left>=t.right-1&&p.bottom<=c.top;
         }""")
         assert docking
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(table).not_to_have_attribute("data-replay-phase", "setup")
         page.evaluate("""() => {
             const lens=document.querySelector('#labMissLens');
@@ -81,7 +81,7 @@ def check_replay_zoom(browser, url, output):
                     window.shownPocketFrames.push([lens.dataset.focus,lens.querySelector('figcaption').textContent]);
             }).observe(lens,{attributeFilter:['hidden','data-focus','data-replay-time']});
         }""")
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(table).to_have_attribute("data-replay-phase", "setup")
         expect(table).to_have_attribute("data-replay-phase", "flight", timeout=5000)
         assert table.locator("[data-replay-aim]").evaluate("el=>getComputedStyle(el).display") == "none"
@@ -142,12 +142,12 @@ def check_replay_zoom(browser, url, output):
         expect(lens).to_be_hidden()
         expect(contact).to_be_hidden()
         expect(table).not_to_have_attribute("data-replay-phase", "flight")
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(lens).to_have_attribute("data-focus", "approach", timeout=8500)
         page.locator("#labMissLensClose").click(timeout=2500)
         expect(lens).to_be_hidden()
         expect(page.locator("#labReplay")).to_contain_text("Завершить")
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         page.locator("#labSettingsToggle").click()
         zoom.uncheck()
         expect(zoom).not_to_be_checked()
@@ -213,7 +213,7 @@ def check_replay_zoom(browser, url, output):
             [contact,lens].forEach(pane=>observe.observe(pane,{attributeFilter:['data-focus','hidden','data-replay-time']}));
 
         }""")
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         lens = page.locator("#labMissLens")
         page.wait_for_function("window.replayLensScenes.includes('jaw')", timeout=14000)
         frame=page.evaluate("window.nearLensFrame")
@@ -291,16 +291,16 @@ def check_fullscreen_replay_dock(browser, url):
         board.focus()
         page.keyboard.press("Space")
         expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(pocket).to_be_visible(timeout=12000)
         expect(contact).to_be_visible()
         for quiet in (False,True):
             if quiet:
-                page.keyboard.press("s")
+                page.keyboard.press("r")
                 expect(dock).to_be_hidden()
                 page.locator("#labQuietToggle").click()
                 board.focus()
-                page.keyboard.press("s")
+                page.keyboard.press("r")
                 expect(dock).to_be_visible()
             page.wait_for_function("""()=>{
                 const board=document.querySelector('#labTable').getBoundingClientRect();
@@ -334,7 +334,7 @@ def check_contact_spin_toggle(browser, url):
         page.locator("#labTable").focus()
         page.keyboard.press("Space")
         expect(page.locator("#labReplay")).to_be_enabled(timeout=12000)
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         contact=page.locator("#labContactLens")
         expect(contact).to_have_attribute("data-frozen","true",timeout=12000)
         page.locator("#labLensPause").click()

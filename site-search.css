@@ -1,0 +1,44 @@
+.onbSearchButton,.onbNavSearch{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.onbSearchButton svg,.onbNavSearch svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;flex:none}
+.onbSiteHeader .onbSearchButton{white-space:nowrap;min-height:36px;padding:5px 10px;color:#f6fbff;background:#164662;border:1px solid #8eb6cd;border-radius:9px;font-weight:680}
+.onbSiteHeader .onbSearchButton:hover{background:#236082;border-color:#def4ff}
+.onbSiteMenu .onbNavSearch{width:100%;margin-bottom:5px;padding:9px 10px;color:inherit;background:var(--surface-edf7ff,#edf7ff);border:1px solid var(--line,#bed6e6);border-radius:8px;text-align:left;font-weight:740}
+.onbSearchDialog{width:min(650px,calc(100% - 24px));max-height:calc(100dvh - 28px);box-sizing:border-box;margin:auto;padding:17px;border:1px solid var(--line,#c9dbe8);border-radius:15px;background:var(--panel,#fff);color:var(--text,#123048);box-shadow:0 20px 70px #112c4266;overscroll-behavior:contain}
+.onbSearchDialog::backdrop{background:#0b263e88}
+.onbSearchHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.onbSearchHead h2{color:inherit;margin:0;font:750 1.43rem/1.16 system-ui}
+.onbSearchClose{border:1px solid var(--line,#c9dbe8);min-width:36px;height:36px;font-size:23px;border-radius:8px;background:var(--surface-edf7ff,#edf7ff);color:inherit;line-height:1;cursor:pointer}
+.onbSearchForm{margin:13px 0 0}
+.onbSearchLabel{display:block;color:var(--muted,#547084);margin:0 0 5px}
+.onbSearchForm input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 11px;font-size:16px;background:var(--panel,#fff);border:1px solid var(--line,#c9dbe8);color:inherit;border-radius:8px}
+.onbSearchForm input:focus-visible,.onbSearchDialog a:focus-visible,.onbSearchDialog button:focus-visible,.onbNavSearch:focus-visible{outline:2px solid var(--accent,#138eb6);outline-offset:2px}
+.onbSearchStatus{margin:10px 0 6px;font-size:.86rem;color:var(--muted,#547084)}
+.onbSearchResults{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.onbSearchResults a{display:grid;gap:2px;text-decoration:none;padding:8px 11px;border:1px solid var(--line,#c9dbe8);border-radius:8px;color:inherit;overflow-wrap:anywhere;line-height:1.3}
+.onbSearchResults a:hover,.onbSearchResults a:focus-visible{background:var(--surface-edf7ff,#edf7ff)}
+.onbSearchResults small{font-size:.77rem;color:var(--muted,#547084)}
+.onbSearchSnippet{font-size:.87rem}
+.onbSearchMore,.labFocusSiteBack{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:8px;border:1px solid var(--line,#c9dbe8);border-radius:8px;padding:5px 10px;background:var(--surface-edf7ff,#edf7ff);color:inherit;cursor:pointer}
+.onbSearchMore[hidden]{display:none}
+.onbSearchFocus{outline:3px solid var(--accent,#138eb6)!important;outline-offset:3px;scroll-margin-block:14px}
+#labFocusMenu .labFocusFooter{margin:10px 0 0;padding-top:6px;border-top:1px solid var(--line,#c9dbe8);display:flex;justify-content:flex-start}
+#labFocusMenu .labFocusFooter button{font-weight:730;margin-top:0}
+#labExtras .labMobileMenu button[hidden]{display:none!important}
+@media(min-width:651px) and (max-width:880px){.onbSiteHeader .onbSearchButton span{display:none}}
+@media(max-width:650px){.onbSiteHeader .onbSearchButton{margin-left:auto;max-width:40px;padding:5px 8px;min-height:34px}.onbSiteHeader .onbSearchButton span{display:none}#labFocusMenu .labFocusMenuGroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The main page has an icon-only launcher aligned to the header corner. */
+.siteHeader.onbSiteHeader{padding-inline-end:57px}
+.siteHeader.onbSiteHeader>.onbSearchButton{
+ position:absolute;top:7px;inset-inline-end:9px;justify-content:center;align-items:center;
+ width:40px;height:40px;min-height:0;padding:0;max-width:none;
+}
+@media(max-width:650px){
+ .siteHeader.onbSiteHeader{padding-inline-end:12px}
+ .siteHeader.onbSiteHeader .brandRow{max-width:calc(100% - 45px);min-height:40px}
+ .siteHeader.onbSiteHeader>.onbSearchButton{width:37px;height:37px}
+}
+
+@media (min-width:651px){body.labActive:not(.labImmersive)>.siteHeader.onbSiteHeader{padding-inline-end:57px}}
+
+@media (max-width:720px), (pointer:coarse) and (max-width:1000px){body:not(.labImmersive)>.siteHeader.onbSiteHeader{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "simulators";padding-inline-end:max(8px,env(safe-area-inset-right))}body:not(.labImmersive)>.siteHeader.onbSiteHeader .brandRow{grid-area:brand;width:calc(100% - 45px);max-width:100%;min-height:40px}body:not(.labImmersive)>.siteHeader.onbSiteHeader .onbSimulatorButtons{grid-area:simulators;width:100%;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}

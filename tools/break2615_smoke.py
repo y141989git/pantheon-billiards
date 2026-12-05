@@ -24,7 +24,7 @@ def check_break2615(browser, url):
         page.locator("#labBreak2615Play").click()
         expect(page.locator("#labStatus")).to_have_text(re.compile(r"5\.05 м/с \(оценка по видео\)"),timeout=10000)
         page.locator("#labTable").focus()
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         expect(page.locator("#labPower")).to_have_value("4.5")
         assert not errors, errors
     finally:

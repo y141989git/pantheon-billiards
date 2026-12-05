@@ -1,4 +1,4 @@
-import {READY_VARIANTS,readyVariantPreview} from './ready-variants.js?v=212-random';
+import {READY_VARIANTS,readyVariantPreview} from './ready-variants.js?v=full-tip';
 import {cutAim,firstAimContact,MAX_POWER,pocketGeometry} from './physics-russian.js?v=184';
 import {straightSetup} from './straight-setups.js?v=155';
 import {frenchSpinPosition} from './french-spin.js?v=155';
@@ -145,10 +145,39 @@ export function readyPreview(scene,c,style={}){
  return svg;
 }
 
+const readySynonyms={
+ 'stop-top':'остановка стоп шот stop shot клапштос', 'stop-bottom':'остановка стоп шот stop shot клапштос',
+ 'iron-finish':'железо забитие губка сильный',
+ 'any-duplet':'дуплетик рикошет от борта',
+ 'any-abricol':'абриколь свояк от борта',
+ 'any-self':'свой свояк', 'half-top':'свой свояк половина пол шара', 'half-bottom':'свой свояк половина пол шара',
+ 'french-left':'свояк француз винт', 'french-right':'свояк француз винт'
+};
+const searchText=value=>String(value??'').replace(/№/g,' ').normalize('NFKC').toLowerCase().replace(/ё/g,'е')
+ .replace(/клап[ -]?ш?тос|клоп[ -]?ш?тос|клапстос/gu,'клапштос')
+ .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+export function matchesReadySearch(query,...fields){
+ const words=searchText(query).split(' ').filter(Boolean);
+ const index=searchText(fields.flat(2).join(' '));
+ return words.every(word=>/^\d+$/.test(word)?index.split(' ').includes(word):index.includes(word));
+}
+
+const READY_VIEW_KEY='onbill-ready-catalog-view-v1';
+const readyViewIcon={
+ list:'<path d="M5.5 4h7M5.5 7.5h7M5.5 11h7M2.5 4h.3M2.5 7.5h.3M2.5 11h.3"/>',
+ grid:'<rect x="2.5" y="2.5" width="4" height="4" rx=".7"/><rect x="8.5" y="2.5" width="4" height="4" rx=".7"/><rect x="2.5" y="8.5" width="4" height="4" rx=".7"/><rect x="8.5" y="8.5" width="4" height="4" rx=".7"/>'
+};
+function readyViewButton(view,label){
+ return '<button type="button" class="labReadyViewButton" data-ready-view="'+view+'" title="'+label+'" aria-label="'+label+'" aria-controls="labReadyCards" aria-pressed="false"><svg viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true" focusable="false">'+readyViewIcon[view]+'</svg></button>';
+}
+
 export function mountReadyCards(root,trigger,actions){
  const dialog=document.createElement('dialog');dialog.id='labReadyCatalog';dialog.setAttribute('aria-labelledby','labReadyCatalogTitle');
- dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Схемы в масштабе; у подбираемых ударов показан пример.</p><label class="labReadyAddMode"><input id="labReadyAddExisting" type="checkbox"> Добавлять к текущей расстановке</label><small class="labReadyAddHint">Новая расстановка заменяет текущую.</small></div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></header><div class="labReadyCatalogBody"><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid"></div></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
+ dialog.innerHTML='<header><div><h2 id="labReadyCatalogTitle">Готовые расстановки</h2><p>Схемы в масштабе; у подбираемых ударов показан пример.</p><label class="labReadyAddMode"><input id="labReadyAddExisting" type="checkbox"> Добавлять к текущей расстановке</label><small class="labReadyAddHint">Новая расстановка заменяет текущую.</small></div><div class="labReadyHeaderTools"><div class="labReadyViewToggle" role="group" aria-label="Вид готовых расстановок">'+readyViewButton('list','Списком')+readyViewButton('grid','Плитками')+'</div><button type="button" class="labReadyCatalogClose" aria-label="Закрыть готовые расстановки" autofocus>×</button></div></header><div class="labReadySearch"><label for="labReadySearchInput">Поиск по расстановкам и упражнениям</label><div><input id="labReadySearchInput" type="search" placeholder="Например: клапштос, свояк, №109" autocomplete="off" aria-controls="labReadyCards"><button type="button" class="labReadySearchClear" aria-label="Очистить поиск" hidden>×</button></div><small class="labReadySearchCount" aria-live="polite" hidden></small></div><div class="labReadyCatalogBody"><p class="labReadyCatalogStatus" role="status" hidden></p><div class="labReadyGrid" id="labReadyCards" data-view="list"></div></div><footer><button type="button" data-ready-action="series" hidden>Серия по всему столу</button><button type="button" data-ready-action="advanced" title="Некоторые точные расстановки заменяют текущую позицию">Точные расстановки и инструменты</button></footer>';
  root.append(dialog);
+ const search=dialog.querySelector('#labReadySearchInput'),clearSearch=dialog.querySelector('.labReadySearchClear'),searchCount=dialog.querySelector('.labReadySearchCount');
+ const catalogBody=dialog.querySelector('.labReadyCatalogBody');
+ let readyRows=[],exerciseRows=new Map();
  const triggers=[trigger,actions.secondaryTrigger].filter(Boolean);
  for(const t of triggers){t.setAttribute('aria-haspopup','dialog');t.setAttribute('aria-controls',dialog.id+' labReadyPositions');t.setAttribute('aria-expanded','false');}
  const grid=dialog.querySelector('.labReadyGrid'),status=dialog.querySelector('[role=status]'),series=dialog.querySelector('[data-ready-action=series]');
@@ -160,28 +189,63 @@ export function mountReadyCards(root,trigger,actions){
    button.disabled=additive.checked&&Number(button.dataset.readyBalls)>slots;
    button.title=button.disabled?'Мало свободных шаров. Снимите флажок, чтобы открыть позицию на чистом столе.':button.dataset.readyTip;
   }
+  for(const button of grid.querySelectorAll('button[data-ready-exercise]')){button.disabled=additive.checked;button.title=button.disabled?'Упражнение заменяет позицию. Снимите флажок, чтобы открыть его.':'';}
  }
  additive.addEventListener('change',()=>{status.hidden=true;syncAddMode();});
  const viewport=root.ownerDocument.defaultView,board=root.querySelector('#labTable');
+ const viewButtons=[...dialog.querySelectorAll('[data-ready-view]')];
+ let savedView='list';
+ try{if(viewport.localStorage.getItem(READY_VIEW_KEY)==='grid')savedView='grid';}catch(_){}
+ function setView(view){
+  grid.dataset.view=view==='grid'?'grid':'list';
+  for(const button of viewButtons)button.setAttribute('aria-pressed',String(button.dataset.readyView===grid.dataset.view));
+ }
+ setView(savedView);
+ for(const button of viewButtons)button.addEventListener('click',()=>{
+  setView(button.dataset.readyView);
+  try{viewport.localStorage.setItem(READY_VIEW_KEY,grid.dataset.view);}catch(_){}
+ });
  const fit=()=>dialog.style.setProperty('--ready-board-half',Math.round((board?.getBoundingClientRect().width??0)*.52)+'px');
  viewport.addEventListener('resize',()=>{if(dialog.open)viewport.requestAnimationFrame(fit);},{passive:true});
  let opening=0,pending=false;
  function close(){if(dialog.open){opening++;dialog.close();}}
+ function renderSearch(){
+  const query=search.value.trim();
+  clearSearch.hidden=!search.value;searchCount.hidden=!query;
+  const results=readyRows.filter(({d})=>matchesReadySearch(query,d.title,d.copy,readySynonyms[d.id]));
+  const exercises=query?(actions.searchExercises?.()??[]).filter(e=>matchesReadySearch(query,e.id,e.title,e.description,e.category,e.tags,e.features,e.goal)):[];
+  exerciseRows=new Map();
+  const shown=exercises.map(e=>{
+   const button=document.createElement('button');button.type='button';button.dataset.readyExercise=String(e.id);exerciseRows.set(button.dataset.readyExercise,e);
+   const preview=actions.exercisePreview?.(e);
+   if(preview)button.append(preview);
+   const text=document.createElement('span'),title=document.createElement('strong'),copy=document.createElement('small');
+   text.className='labReadyCardText';title.textContent='№'+e.id+' · '+e.title;copy.textContent=e.description||'Упражнение из библиотеки';
+   text.append(title,copy);button.append(text);return button;
+  });
+  const count=results.length+shown.length;
+  grid.replaceChildren(...results.map(row=>row.button),...shown);
+  searchCount.textContent=count?'Найдено: '+count:'Ничего не найдено. Попробуйте другое слово или номер.';
+  catalogBody.scrollTop=0;syncAddMode();
+ }
+ search.addEventListener('input',renderSearch);
+ search.addEventListener('keydown',e=>{if(e.key==='Escape'&&search.value){e.preventDefault();e.stopPropagation();search.value='';renderSearch();}});
+ clearSearch.onclick=()=>{search.value='';renderSearch();search.focus();};
  function open(){
   if(dialog.open)return;
-  opening++;pending=false;additive.disabled=false;grid.removeAttribute('aria-busy');actions.beforeOpen();
+  opening++;pending=false;additive.disabled=false;search.disabled=false;grid.removeAttribute('aria-busy');actions.beforeOpen();
   const c=actions.config(),style=actions.style?.();
   fit();
-  dialog.querySelector('.labReadyCatalogBody').scrollTop=0;
   series.hidden=!actions.hasSeries?.();
-  status.hidden=true;status.textContent='';
-  grid.replaceChildren(...readyCards.map(d=>{
+  status.hidden=true;status.textContent='';search.value='';
+  readyRows=readyCards.map(d=>{
    const button=document.createElement('button');button.type='button';button.dataset.readyCard=d.id;button.title=d.copy+(d.variant==='checked'?' · Повторное нажатие предлагает другую проверенную позицию.':'');
    const scene=d.make(c);button.dataset.readyBalls=d.id==='exercises'?0:d.id==='scatter'?1:scene.balls.length;button.dataset.readyTip=button.title;
    const title=document.createElement('strong'),copy=document.createElement('small');title.textContent=d.title;copy.textContent=d.copy;
-   button.append(readyPreview(scene,c,style),title,copy);return button;
-  }));
-  syncAddMode();for(const t of triggers)t.setAttribute('aria-expanded','true');dialog.showModal();
+   const text=document.createElement('span');text.className='labReadyCardText';text.append(title,copy);
+   button.append(readyPreview(scene,c,style),text);return {d,button};
+  });
+  renderSearch();for(const t of triggers)t.setAttribute('aria-expanded','true');dialog.showModal();
  }
  dialog.querySelector('.labReadyCatalogClose').onclick=close;
  dialog.addEventListener('close',()=>{if(!actions.advancedOpen?.())for(const t of triggers)t.setAttribute('aria-expanded','false');});
@@ -190,19 +254,20 @@ export function mountReadyCards(root,trigger,actions){
   const action=e.target.closest('button')?.dataset;
   if(!action)return;
   if(action.readyAction){close();actions[action.readyAction]?.();return;}
+  if(action.readyExercise&&!pending&&!additive.checked){const exercise=exerciseRows.get(action.readyExercise);if(exercise){close();actions.openExercise?.(exercise);}return;}
   if(action.readyCard==='exercises'){close();actions.exercises();return;}
   if(!action.readyCard||pending)return;
   const token=opening,current=()=>dialog.open&&opening===token;
   let error;
   if(Object.hasOwn(READY_VARIANTS,action.readyCard)){
-   pending=true;additive.disabled=true;grid.setAttribute('aria-busy','true');
+   pending=true;additive.disabled=true;search.disabled=true;grid.setAttribute('aria-busy','true');
    status.textContent='Подбираю проверенный удар…';status.hidden=false;
    status.scrollIntoView({block:'nearest'});
   }
   try{error=await actions.insert(action.readyCard,current,false,additive.checked);}
   catch(_){error='Не удалось проверить расстановку. Попробуйте ещё раз.';}
   if(!current())return;
-  pending=false;additive.disabled=false;grid.removeAttribute('aria-busy');
+  pending=false;additive.disabled=false;search.disabled=false;grid.removeAttribute('aria-busy');
   if(!error){close();actions.focus();return;}
   status.textContent=error;status.hidden=false;status.scrollIntoView({block:'nearest'});
  });

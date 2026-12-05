@@ -235,11 +235,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.keyboard.press("Space")
             expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
             expect(page.locator("[data-session-cloth] [data-cloth-launch]")).to_have_count(0)
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             page.locator("#labPower").evaluate("el=>{el.value=4;el.dispatchEvent(new Event('input'))}")
             page.keyboard.press("Space")
             expect(page.locator("[data-session-cloth] [data-cloth-launch]")).to_have_count(1)
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             expect(page.locator("[data-session-cloth] [data-cloth-launch]")).to_have_count(1)
             page.reload()
             expect(page.locator("[data-session-cloth] [data-cloth-launch]")).to_have_count(0)
@@ -275,7 +275,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         # The catalog Play action launches a real shot. Return to its start
         # on both viewports before independent tests of the aiming controls.
         page.locator("#labTable").focus()
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         expect(page.locator("#labReality")).to_be_enabled()
         if width >= 1024:
             expect(page.locator("#labNativeFullscreen")).to_have_count(0)
@@ -522,7 +522,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert preset['power'] == '3.6' and preset['elevation'] == '4' and '12.5' in preset['tip'], preset
             page.locator("#labStrike").click()
             expect(page.locator("#labStatus")).to_contain_text("Начальная скорость")
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
             assert shot_settings() == preset, [shot_settings(), preset]
             manual = page.locator("#labMouseStroke")
@@ -540,7 +540,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labStatus")).to_contain_text("Удар мышью")
             gesture_power = page.locator("#labPower").input_value()
             assert 0 < float(gesture_power) <= 4
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
             assert shot_settings() == {**preset, "power": gesture_power}, [shot_settings(), preset, gesture_power]
         side_menu=page.locator("#labStrokeMenuButton")
@@ -594,7 +594,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 sessionStorage.setItem('pantheon-lab-reload-v1',JSON.stringify({layout,initial:layout,heading:0,mode:'free',power:2,striker:'cue',target:'one',side:0,vertical:0,reality:'exact'}));
             }""")
             page.reload()
-            expect(page.locator("#labMouseStroke [data-side-distance]")).to_have_text("Биток → чужой: 10.0 см")
+            expect(page.locator("#labMouseStroke [data-side-distance]")).to_have_text("Биток → чужой: 10 см (1,5 шаров)")
             near=page.locator("#labMouseStroke [data-side-target]")
             expect(near).to_be_visible()
             info=page.evaluate("""() => {
@@ -686,7 +686,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 expect(page.locator("#labTipMM")).to_contain_text(f"{tip_mm} мм по вертикали")
                 page.keyboard.press("Space")
                 expect(page.locator(f"#lab-{potted}")).to_be_hidden(timeout=12000)
-                page.keyboard.press("p")
+                page.keyboard.press("q")
                 expect(page.locator("#labStatus")).to_contain_text("восстановлены")
         if width >= 1024:
             page.evaluate("""async () => {
@@ -724,7 +724,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             slow_button.hover()
             expect(slow_button).to_have_attribute("aria-keyshortcuts","S")
             expect(slow_button).to_have_attribute("title",re.compile(r"Slow Mo.*(?:S|Ы)",re.IGNORECASE))
-            page.keyboard.press("s")
+            page.keyboard.press("r")
             expect(review).to_be_hidden()
             lens=page.locator("#labMissLens")
             expect(lens).to_be_visible(timeout=12000)
@@ -798,7 +798,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.mouse.move(*points[4],steps=4);page.mouse.up();page.keyboard.up("Alt")
             expect(page.locator("#labStatus")).to_contain_text("Удар мышью")
             expect(page.locator("#labAngle")).to_have_value(aim)
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             expect(page.locator("#labStatus")).to_contain_text("восстановлены")
             gesture=page.locator("#labTableStrokeMode")
             expect(gesture).to_have_value("manual")
@@ -830,7 +830,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             page.mouse.up();page.keyboard.up("Alt")
             expect(page.locator("#labStatus")).to_contain_text("Отпускание кия · сила по шкале 2,42")
             expect(force).to_have_value("2.42")
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             expect(page.locator("#labStatus")).to_contain_text("восстановлены")
             page.reload()
             expect(gesture).to_have_value("release")
@@ -898,7 +898,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             expect(page.locator("#labStatus")).to_contain_text("прицел, сила и точка выставлены")
             page.keyboard.press("Space")
             expect(page.locator("#lab-cue")).to_be_hidden(timeout=12000)
-            page.keyboard.press("p")
+            page.keyboard.press("q")
         if width >= 1024:
             def load_pocket_fixture():
                 page.evaluate("""async () => {
@@ -940,7 +940,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
                 expect(locate_ball(potted)).to_be_hidden(timeout=10000)
                 expect(page.locator("#labStatus")).to_contain_text("Забито:", timeout=18000)
                 page.locator("#labTable").focus()
-                page.keyboard.press("p")
+                page.keyboard.press("q")
                 assert centers == [locate_ball(k).get_attribute("transform") for k in ("cue","one")]
         else:
             page.locator("#labFreeMode").click()
@@ -999,7 +999,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             def set_force(v):
                 power.evaluate("(el,v) => { el.value=v; el.dispatchEvent(new Event('input')); }",str(v))
             def rollback():
-                page.keyboard.press("p")
+                page.keyboard.press("q")
                 expect(page.locator("#labStatus")).to_contain_text("настройки перед последним ударом восстановлены")
             set_force(3.2)
             shot.click()

@@ -22,8 +22,9 @@ def check_window_desk(browser, url):
                 const rail=b('#labTable [data-rail-furniture]>rect'), board=b('.labBoardWrap');
                 const force=b('.labPullShot'), side=b('#labMouseStrokePanel');
                 const bar=b('.labAimToolbar'), header=b('.siteHeader'), hit=b('#labStrike');
-                return {headerGap:board.top-header.bottom, fill:rail.width/board.width,
-                        order:board.bottom<=force.top&&force.bottom<=side.top&&side.bottom<=innerHeight+1,
+                const tools=b('#labGameTools');
+                return {toolsBelow:tools.top>=board.bottom,headerGap:board.top-header.bottom, fill:rail.width/board.width,
+                        order:board.bottom<=force.top&&force.bottom<=side.top,
                         hit:hit.top>=force.top&&hit.right<=force.right,
                         clientWidth:document.documentElement.clientWidth,innerWidth,
                         scrollWidth:document.scrollingElement.scrollWidth,
@@ -32,7 +33,7 @@ def check_window_desk(browser, url):
                             .map(e=>[e.id||e.textContent.trim(),e.getBoundingClientRect().right,bar.right])};
             }""")
             assert 0 < layout["headerGap"] < 65 and layout["fill"] > .8, (width, height, layout)
-            assert layout["order"] and layout["hit"], (width, height, layout)
+            assert layout["order"] and layout["toolsBelow"] and layout["hit"], (width, height, layout)
             assert layout["scrollWidth"] <= layout["clientWidth"] and not layout["toolbarOverflow"], (width, height, layout)
 
             force = panel.locator("#labPull")

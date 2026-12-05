@@ -23,6 +23,39 @@ export function launchFromHand(world,id,x,y,curve=0,gestureSpin=0){
  return speed;
 }
 
+const motionKeys=['vx','vy','rx','ry','wz'];
+export function arrestSandboxBall(ball){
+ if(!ball||ball.potted)return;
+ for(const k of motionKeys)ball[k]=0;
+ ball.slideOverride=null;
+}
+export function sandboxMotion(balls,except){
+ return Object.fromEntries(balls.filter(b=>!b.potted&&b.id!==except&&
+  motionKeys.some(k=>Math.abs(b[k])>.0001)).map(b=>[b.id,motionKeys.map(k=>b[k])]));
+}
+export function launchSandboxAction(world,id,h){
+ const speed=launchFromHand(world,id,h.vx,h.vy,h.curve,h.spin);
+ for(const b of world.balls){
+  const motion=h.motion?.[b.id];
+  if(b.id===id||!Array.isArray(motion)||motion.length!==motionKeys.length||!motion.every(Number.isFinite))continue;
+  motionKeys.forEach((k,i)=>b[k]=motion[i]);
+  world.running ||= motion.some(v=>Math.abs(v)>.002);
+ }
+ return speed;
+}
+export function sandboxScatterAction(balls,rand=Math.random){
+ if(!balls.length)return null;
+ const direction=rand()*Math.PI*2;
+ const values=balls.map((b,i)=>{
+  const angle=direction+i*2.399963+(rand()-.5)*.8,speed=.55+rand()*.65;
+  const vx=Math.cos(angle)*speed,vy=Math.sin(angle)*speed;
+  return {id:b.id,vx,vy};
+ });
+ const [{id,vx,vy},...rest]=values;
+ return {id,h:{vx,vy,curve:0,spin:0,kind:'scatter',motion:Object.fromEntries(rest.map(b=>
+  [b.id,[b.vx,b.vy,b.vx*.78,b.vy*.78,0]]))}};
+}
+
 // Signed turn in a table coordinate system with y pointing down. Reject a
 // plain swipe, a zigzag and abrupt reversals; only coherent circular motion
 // charges rotation. A completed loop with no final swipe rotates in place.

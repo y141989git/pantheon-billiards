@@ -39,12 +39,12 @@ def check_early_replay(browser, url):
                 if touch:
                     live.tap()
                 else:
-                    page.keyboard.press("s")
+                    page.keyboard.press("r")
                 expect(table).to_have_attribute("data-replay-phase", "setup", timeout=4000)
                 expect(live).to_be_hidden()
                 expect(primary).to_contain_text("Завершить")
                 expect(page.locator("#lab-cue")).to_have_attribute("transform", start)
-                page.keyboard.press("s")
+                page.keyboard.press("r")
                 expect(table).not_to_have_attribute("data-replay-phase", "setup")
             expect(page.locator("#labMissReview")).to_have_attribute("data-outcome", "pot", timeout=12000)
             expect(live).to_be_hidden()
@@ -56,7 +56,7 @@ def check_early_replay(browser, url):
             else:
                 assert outcome == original
             expect(page.locator("#lab-one")).to_have_css("display", "none", timeout=8000)
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             expect(page.locator("#lab-one")).to_be_visible()
             assert page.evaluate("JSON.parse(localStorage.getItem('pantheon-shots-v1')).length") == 1
         finally:

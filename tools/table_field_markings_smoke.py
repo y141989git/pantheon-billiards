@@ -58,7 +58,7 @@ def check_table_field_markings(browser, url):
         table.focus()
         page.keyboard.press("Space")
         expect(page.locator("#labMissReview")).to_have_attribute("data-outcome", "pot", timeout=12000)
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         lens = page.locator("#labContactLens")
         expect(lens).to_be_visible(timeout=7000)
         lens_marks = lens.locator(SELECTOR)

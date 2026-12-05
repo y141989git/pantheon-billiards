@@ -100,7 +100,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
  let radius=ballRadiusPx(evidenceSet)/(scale*1000);
  root.classList.add('masters');
  root.tabIndex=-1;
- root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1 class="masters-heading"></h1><p class="masters-intro-text"></p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Матч на Rutube ↗</a></div>
+ root.innerHTML=`<div class="masters-intro"><div><p class="masters-eyebrow">РЕАЛЬНЫЕ МАТЧИ · СВОБОДНАЯ ПИРАМИДА</p><h1 class="masters-heading"></h1><p class="masters-intro-text"></p></div><a class="masters-source" target="_blank" rel="noopener noreferrer">Открыть запись матча ↗</a></div>
  <nav class="masters-catalog" aria-label="Каталоги ударов"><a class="masters-catalog-masters" href="#masters">Удары мастеров</a><a class="masters-catalog-overhead" href="#master-overhead">Верхние ракурсы</a><a class="masters-catalog-reference" href="#master-references">Эталонные удары</a></nav>
  <section class="masters-overhead" aria-label="Каталог верхних ракурсов" hidden></section>
  <p class="masters-overhead-back" hidden><a href="#master-overhead">← Все верхние ракурсы</a></p>
@@ -113,7 +113,14 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
  <p class="masters-empty" hidden>В этом разделе пока нет эпизодов.</p>
  <div class="masters-layout"><div class="masters-picker"><h2 class="masters-list-heading">Эпизоды</h2><label><span class="masters-select-label">Выберите эпизод</span><select class="masters-select" aria-label="Выберите эпизод"></select></label><div class="masters-options" role="group" aria-label="Эпизоды матча"></div></div>
  <div class="masters-main"><article class="masters-card masters-stage"><div class="masters-shothead"><div><div class="masters-chapter"></div><h2 class="masters-title"></h2></div><div class="masters-scope"></div></div>
- <p class="masters-benchmark" hidden></p><p class="masters-evidence"></p>
+ <p class="masters-benchmark" hidden></p>
+ <section class="masters-reading" aria-labelledby="masters-reading-heading">
+  <h3 id="masters-reading-heading">Что видно в этом эпизоде</h3>
+  <p class="masters-result-summary"></p>
+  <p class="masters-evidence"></p>
+  <dl><div><dt>Время в записи</dt><dd class="masters-timecode"></dd></div><div><dt>Точки на схеме</dt><dd class="masters-coverage"></dd></div></dl>
+  <p class="masters-limits"></p>
+ </section>
  <aside class="masters-broadcast" aria-labelledby="masters-broadcast-title" hidden>
  <div class="masters-broadcast-head"><h3 id="masters-broadcast-title">Комментарий трансляции</h3><span class="masters-broadcast-time masters-commentary-time"></span></div>
  <p class="masters-broadcast-summary"></p><p class="masters-broadcast-note">Короткий пересказ. Это контекст из трансляции, а не замер скорости, винта или результата.</p></aside>
@@ -338,7 +345,10 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
   $('legend-match').hidden=$('legend-gap').hidden=alt&&!compare;
   $('legend-ring').hidden=!alt||!compare;
   $('legend-model').classList.toggle('masters-with-reference',alt&&compare);
-  $('mode-note').textContent=alt?'Альтернативный удар, рассчитанный движком. Это не повтор матча.':'Измеренная траектория. Где за шаром нельзя проследить, повтор не додумывает его путь.';
+  $('mode-note').textContent=alt
+   ?(shot.sampleKind==='segment'?'Движок пересчитывает только этот отрезок от размеченного начала. Это не новый расчёт исходного удара кием.':'Движок заново разыгрывает эпизод от размеченной позиции. Это расчёт, а не кадры матча.')
+     +' Вращение задаётся как гипотеза. Включите «Показать след матча», чтобы сравнить с замерами.'
+   :'Это схема по отметкам на видео, не сама запись. Разрывы и отсутствующие линии означают, что положение шара на этих кадрах не измерено.';
  }
  function setMode(next){
   if(mode===next)return;
@@ -386,7 +396,7 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
   $('transfer-status').hidden=true;
   const link=shot.sourceUrl??(section==='overhead'?null:sourceUrl);
   source.hidden=!link;
-  if(link)source.href=link;else source.removeAttribute('href');
+  if(link){source.href=link;source.title='В записи найдите время, указанное в эпизоде';}else source.removeAttribute('href');
   const benchmark=$('benchmark');benchmark.hidden=section!=='reference';
   benchmark.textContent=shot.benchmarkId
    ?'В наборе регрессии: движок автоматически сравнивается с видео по размеченным параметрам. Это не означает, что весь удар совпадает.'
@@ -395,7 +405,17 @@ export function mountMasters(root,{shots,runShot,sourceUrl,onTransfer,match,over
   $('chapter').textContent=shotMatch(shot)+' · '+time(shot.chapterS)+' '+(shot.clockLabel??'в официальном повторе');
   $('title').textContent=shot.title;
   $('scope').textContent=shot.scope??(shot.sampleKind==='launch'?'Запуск с измеренной скорости':'Измеренный отрезок');
+  $('result-summary').textContent=shot.observedOutcome??'Итог по видео надёжно не размечен.';
   $('evidence').textContent=shot.evidence??'';
+  const samples=Object.values(shot.track??{}).map(points=>Array.isArray(points)?points.filter(p=>Array.isArray(p)&&p.length>=3&&p.slice(0,3).every(Number.isFinite)):[]).filter(points=>points.length);
+  const count=samples.reduce((n,points)=>n+points.length,0);
+  const timeCodes=samples.flatMap(points=>points.map(point=>point[0]));
+  const duration=timeCodes.length?Math.max(...timeCodes)-Math.min(...timeCodes):0;
+  $('timecode').textContent=time(shot.chapterS)+' '+(shot.clockLabel??'в официальном повторе');
+  $('coverage').textContent=count?'Отметок: '+count+' · шаров: '+samples.length+(duration>0?' · интервал '+number(duration)+' с':''):'Нет размеченных координат траектории';
+  $('limits').textContent=shot.sampleKind==='segment'
+   ?'На схеме только размеченная часть движения, не весь удар. Скорость в начале отрезка не равна скорости сразу после удара кием. Точка на битке и вращение не следуют из этих координат напрямую.'
+   :'Показаны только размеченные шары и моменты. Если отдельно не указано, точка удара по битку и вращение на видео не измерены.';
   const note=section==='masters'&&Object.hasOwn(matchCommentary,shot.id)?matchCommentary[shot.id]:null;
   $('broadcast').hidden=!note;
   $('broadcast-time').textContent=note?timeRange(note):'';

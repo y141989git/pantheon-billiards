@@ -1,7 +1,8 @@
 import {randomBallSpot,isNewBallKey} from './table-session.js?v=233';
 import {clothNapDef} from './cloth-nap.js?v=122';
 import {poolEquipment,poolField,poolRadius,poolScale} from './pool-geometry.js?v=1';
-import {poolRack,poolCueMarkup,launchPool,stepPool,poolTimeStep} from './pool-shot.js?v=1';
+import {poolRack,poolCueMarkup,launchPool,stepPool,poolTimeStep} from './pool-shot.js?v=266';
+import {poolRunoutPockets,poolRunoutPocketAt,validRunoutLayout} from './pool-runout.js?v=1';
 export {poolEquipment,poolField,poolRadius,poolScale};
 export const poolColors=['#edc52b','#2362be','#d72c31','#663899','#ef8428','#21834c','#81243d','#191d25'];
 export const poolKeys=Array.from({length:16},(_,i)=>i);
@@ -31,19 +32,73 @@ export function mountPool(){
  const $=id=>document.getElementById(id),svg=$('poolTable'),palette=$('poolPalette');let selected=0,balls=poolLayoutPreview(),reference=true;
  svg.innerHTML=poolTableMarkup();const g=svg.querySelector('#poolObjects'),ghost=svg.querySelector('#poolGhosts'),play=$('poolPlayControls'),surface=$('poolWorkspace');
  const cueKey=$('poolAim'),shot=$('poolStrike'),mode=$('poolPlayMode'),power=$('poolForce'),result=$('poolPlayResult');
+ const planner=$('poolRunout'),group=$('poolRunoutGroup'),strategy=$('poolRunoutStrategy'),planList=$('poolRunoutList'),planStatus=$('poolRunoutStatus'),apply=$('poolRunoutApply'),analysis=$('poolRunoutCompare');
+ let plan=null,worker=null,previewStep=0,autoReplan=false;
+ const where=id=>poolRunoutPockets.find(p=>p.id===id)?.label??'луза не определена';
+ function clearPlan(reason=''){
+  worker?.terminate();worker=null;plan=null;previewStep=0;
+  planList.replaceChildren();planStatus.textContent=reason;apply.disabled=true;
+ }
+ function renderPlan(){
+  planList.replaceChildren(...(plan?.steps??[]).map((step,i)=>{
+   const row=document.createElement('li'),button=document.createElement('button'),info=document.createElement('small');
+   button.type='button';button.textContent='№'+step.id+' · '+where(step.pocket);button.setAttribute('aria-pressed',String(i===previewStep));
+   button.onclick=()=>{previewStep=i;renderPlan();planList.children[i].firstChild.focus({preventScroll:true});draw();};
+   info.textContent='Сила '+step.power.toLocaleString('ru-RU')+' · перекрытие ≈'+Math.round(100*(1-Math.sin(step.cut*Math.PI/180)))+'% · центр битка · '+step.checksPassed+'/'+step.checksTotal+' малых отклонений';
+   row.append(button,info);return row;
+  }));
+  apply.disabled=!plan?.steps.length||!!flight;
+ }
+ function searchPlan(){
+  if(!training||flight)return;
+  clearPlan();
+  if(!validRunoutLayout(game)){planStatus.textContent='Нужны биток, восьмёрка и непересекающаяся расстановка.';draw();return;}
+  const job=new Worker(new URL('./pool-runout-worker.js?v=1',import.meta.url),{type:'module'});worker=job;
+  planStatus.textContent='Просчитываю последовательность…';draw();
+  job.onmessage=({data})=>{
+   if(worker!==job)return;
+   worker.terminate();worker=null;plan=data;
+   planStatus.textContent=({complete:'Найдена полная серия',partial:'Найден только фрагмент серии',none:'В пределах поиска серия не найдена',error:'Не удалось рассчитать серию'})[data.status]??'Проверьте расстановку';
+   if(data.tested)planStatus.textContent+=' · '+data.steps.length+'/'+data.total+' ударов · '+data.tested+' проверок';
+   renderPlan();draw();
+  };
+  job.onerror=()=>{if(worker===job){clearPlan('Не удалось запустить расчёт.');draw();}};
+  job.postMessage({layout:game,options:{group:group.value,strategy:strategy.value}});
+ }
+ $('poolRunoutFind').onclick=()=>{autoReplan=true;analysis.textContent='';searchPlan();};
+ $('poolRunoutDemo').onclick=()=>{
+  if(flight)return;
+  const ids=group.value==='stripes'?[11,12]:[3,4];
+  game={0:[390,220],[ids[0]]:[394,135],[ids[1]]:[580,112],8:[634,331]};
+  analysis.textContent='Загружена учебная позиция.';autoReplan=true;restore();searchPlan();
+ };
+ apply.onclick=()=>{
+  const first=plan?.steps[0];if(!first||flight)return;
+  previewStep=0;power.value=String(first.power);aiming=true;inputAngle(first.angle);renderPlan();
+ };
+ for(const selector of [group,strategy])selector.onchange=()=>{analysis.textContent='';if(autoReplan)searchPlan();else{clearPlan();draw();}};
+ function changedPosition(){if(plan||worker)clearPlan('Позиция изменилась. Нажмите «Рассчитать серию».');analysis.textContent='';autoReplan=false;}
+ function plannedPath(){
+  const s=plan?.steps[previewStep];if(!s||flight)return '';
+  const end=s.cueEnd,zone=previewStep<plan.steps.length-1&&s.zoneRadius!==null?
+   `<circle cx="${end[0]}" cy="${end[1]}" r="${Math.max(1,s.zoneRadius)}" fill="#fbe39028" stroke="#fff1af" stroke-width="2" stroke-dasharray="4 4"/>`:'';
+  return `<g pointer-events="none" data-pool-runout-path><polyline points="${s.cuePath.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff0ab" stroke-width="2.6" stroke-dasharray="6 4"/>${zone}<circle cx="${end[0]}" cy="${end[1]}" r="3.5" fill="#fff3ba"/></g>`;
+ }
+
  let training=false,aiming=true,angle=0,game=poolRack(),flight=null,raf=0,previous=0,total=0,accumulator=0;
  function inputAngle(a){angle=a;cueKey.value=String(Math.round(a*180/Math.PI));draw();}
  function restore(){flight=null;cancelAnimationFrame(raf);raftReset();draw();}
  function raftReset(){previous=0;total=0;accumulator=0;}
- function resetRack(){game=poolRack();angle=0;cueKey.value='0';result.textContent='';restore();}
+ function resetRack(){changedPosition();game=poolRack();angle=0;cueKey.value='0';result.textContent='';restore();}
  function strike(){
   if(!training||!game[0]||flight)return;
+  const expected=plan?.steps[0],events={first:null};clearPlan();
   const start=structuredClone(game),shotAngle=angle,shotPower=power.value;flight=launchPool(game,angle,Number(power.value));
   result.textContent='Удар…';raftReset();
   const tick=t=>{
    if(!flight)return;
    accumulator+=previous?Math.min(.04,(t-previous)/1000):0;previous=t;let moving=true;
-   while(accumulator>=poolTimeStep&&moving){moving=stepPool(flight);accumulator-=poolTimeStep;total+=poolTimeStep;}
+   while(accumulator>=poolTimeStep&&moving){moving=stepPool(flight,events);accumulator-=poolTimeStep;total+=poolTimeStep;}
    draw();
    if(moving&&total<17){raf=requestAnimationFrame(tick);return;}
    const made=flight.filter(b=>b.out&&b.id!=='0').map(b=>b.id);
@@ -53,7 +108,15 @@ export function mountPool(){
    $('poolReplay').onclick=()=>{if(flight)return;game=structuredClone(start);inputAngle(shotAngle);power.value=shotPower;strike();};
    $('poolReplay').disabled=false;
    result.textContent=(made.length?'В лузе: '+made.join(', '):'Шары не забиты')+(scratch?'. Биток упал и возвращён на стол.':'.');
+   const proposed=expected&&flight.find(b=>b.id===String(expected.id)&&b.out);
+   if(expected){
+    const same=!!proposed&&!scratch&&+events.first===expected.id&&made.length===1&&poolRunoutPocketAt(proposed.x,proposed.y)===expected.pocket;
+    const error=Math.hypot(flight[0].x-expected.cueEnd[0],flight[0].y-expected.cueEnd[1]);
+    analysis.textContent=same?'Шар и луза совпали. '+(expected.id===8?'Восьмёрка завершила серию.':'Выход отличается от плана на '+Math.round(error/(poolScale*10))+' см.'):'Первый удар не совпал с планом. '+(scratch?'Биток упал.':'Считаю из фактической позиции.');
+   }
    flight=null;draw();
+   if(autoReplan&&!game[8]){autoReplan=false;planStatus.textContent=made.includes('8')&&expected?.id===8&&!scratch?'Восьмёрка забита.':'Восьмёрки на столе больше нет.';}
+   else if(autoReplan&&game[0])searchPlan();
   };
   raf=requestAnimationFrame(tick);draw();
  }
@@ -64,12 +127,13 @@ export function mountPool(){
  function setSimulator(on){
   if(training===on)return;
   if(flight){flight=null;cancelAnimationFrame(raf);raftReset();result.textContent='';}
-  training=on;play.hidden=!on;surface.dataset.simulator=String(on);draw();
+  if(!on){clearPlan();autoReplan=false;}training=on;planner.hidden=!on;play.hidden=!on;surface.dataset.simulator=String(on);draw();
  }
  function draw(){
   if(training){
    const cue=game[0],aimLength=120;
-   ghost.innerHTML=!flight&&aiming&&cue?`<g transform="translate(${cue[0]} ${cue[1]})" pointer-events="none"><line x1="${Math.cos(angle)*poolRadius}" y1="${Math.sin(angle)*poolRadius}" x2="${Math.cos(angle)*aimLength}" y2="${Math.sin(angle)*aimLength}" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="5 5"/>${poolCueMarkup(angle*180/Math.PI)}</g>`:'';
+   ghost.innerHTML=plannedPath()+(!flight&&aiming&&cue?`<g transform="translate(${cue[0]} ${cue[1]})" pointer-events="none"><line x1="${Math.cos(angle)*poolRadius}" y1="${Math.sin(angle)*poolRadius}" x2="${Math.cos(angle)*aimLength}" y2="${Math.sin(angle)*aimLength}" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="5 5"/>${poolCueMarkup(angle*180/Math.PI)}</g>`:'');
+   $('poolRunoutFind').disabled=$('poolRunoutDemo').disabled=!!flight;
    const board=flight?flight.filter(b=>!b.out).map(b=>[b.id,[b.x,b.y]]):Object.entries(game);
    g.innerHTML=board.map(([n,[x,y]])=>`<g transform="translate(${x} ${y})" data-pool-ball="${n}">${poolBall(Number(n),poolRadius,'on-table-'+n)}</g>`).join('');
    mode.setAttribute('aria-pressed',String(aiming));mode.textContent=aiming?'Прицел':'Расстановка';
@@ -87,7 +151,7 @@ export function mountPool(){
   if(cue&&Math.hypot(p.x-cue[0],p.y-cue[1])>2)inputAngle(Math.atan2(p.y-cue[1],p.x-cue[0]));
   return;
  }
- const layout=training?game:balls;const old=e.target.closest('[data-pool-ball]');if(old){selected=Number(old.dataset.poolBall);draw();return;}const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),r=poolRadius,{x,y,w,h}=poolField;if(p.x<x+r||p.x>x+w-r||p.y<y+r||p.y>y+h-r)return;if(Object.entries(layout).some(([n,q])=>Number(n)!==selected&&Math.hypot(q[0]-p.x,q[1]-p.y)<2*r)){ $('poolSelection').textContent='Шары не должны пересекаться';return;}layout[selected]=[p.x,p.y];reference=false;draw();});
+ const layout=training?game:balls;const old=e.target.closest('[data-pool-ball]');if(old){selected=Number(old.dataset.poolBall);draw();return;}const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),r=poolRadius,{x,y,w,h}=poolField;if(p.x<x+r||p.x>x+w-r||p.y<y+r||p.y>y+h-r)return;if(Object.entries(layout).some(([n,q])=>Number(n)!==selected&&Math.hypot(q[0]-p.x,q[1]-p.y)<2*r)){ $('poolSelection').textContent='Шары не должны пересекаться';return;}if(training)changedPosition();layout[selected]=[p.x,p.y];reference=false;draw();});
  document.addEventListener('keydown',e=>{
   if(flight||$('poolPanel').hidden||$('poolWorkspace').hidden||!isNewBallKey(e)||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||document.querySelector('dialog[open]'))return;
   e.preventDefault();const layout=training?game:balls,n=poolKeys.find(id=>!Object.hasOwn(layout,id));
@@ -95,8 +159,8 @@ export function mountPool(){
   const p=randomBallSpot(poolField,poolRadius,layout);
   if(p){layout[n]=[p.x,p.y];selected=n;reference=false;draw();}
  });
- $('poolRemove').onclick=()=>{if(!flight){delete (training?game:balls)[selected];reference=false;draw();}};
- $('poolClear').onclick=()=>{if(!flight){if(training)game={};else balls={};reference=false;draw();}};
+ $('poolRemove').onclick=()=>{if(!flight){if(training)changedPosition();delete (training?game:balls)[selected];reference=false;draw();}};
+ $('poolClear').onclick=()=>{if(!flight){if(training){changedPosition();game={};}else balls={};reference=false;draw();}};
  $('poolReference').onclick=()=>{if(!flight){if(training)resetRack();else{balls=poolLayoutPreview();reference=true;draw();}}};
  draw();return {setSimulator};
 }

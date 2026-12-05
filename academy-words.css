@@ -1,0 +1,11 @@
+#words .words-deck{margin:5px 0 0;color:var(--muted);max-width:62ch}
+#words dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:13px;margin:16px 0 0}
+#words .word-card{--word-tint:#e7f4ee;--word-border:#caddd3;--word-ink:#245540;display:flex;flex-direction:column;min-width:0;gap:8px;padding:13px;border:1px solid var(--word-border);border-radius:13px;background:#fff;color:#1c394b;box-shadow:0 6px 16px #1634480d;scroll-margin-top:12px}
+#words .word-card[data-word-kind=bank]{--word-tint:#edf1fb;--word-border:#d2dcee;--word-ink:#314b79}
+#words .word-card[data-word-kind=bants]{--word-tint:#fff4db;--word-border:#f0d9a8;--word-ink:#6d4715}
+#words dt{display:flex;align-items:center;gap:8px;font-size:1.04rem;line-height:1.17;color:#1c394b}
+#words .word-emoji{display:grid;place-items:center;flex:0 0 33px;height:33px;border-radius:8px;background:var(--word-tint);font-size:19px}
+#words dd{margin:0;line-height:1.37;font-size:.92rem;color:#355063}
+#words .word-label{display:block;color:var(--word-ink);font-size:.71rem;font-weight:800;letter-spacing:.045em;text-transform:uppercase;margin-bottom:3px}
+#words .word-quip{margin-top:auto;border-radius:8px;background:var(--word-tint);padding:7px 9px;color:var(--word-ink)}
+#words a{align-self:flex-start;color:#135b8b;font-size:.82rem;font-weight:700}

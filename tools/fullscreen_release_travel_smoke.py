@@ -33,7 +33,7 @@ def check_fullscreen_release_travel(browser, url):
         assert "8,14 м" not in actual and not actual.endswith("чужой 0,00 м"), actual
         assert page.locator("#labTable").bounding_box() == board
         page.locator("#labTable").focus()
-        page.keyboard.press("p")
+        page.keyboard.press("q")
         expect(page.locator("#labShotTravel")).to_have_text("Путь за удар: биток — · чужой —")
     finally:
         page.close()

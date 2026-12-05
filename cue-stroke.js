@@ -1,4 +1,4 @@
-import {railBridgeHandMarkup,railBridgeLoopMarkup,upperBridgeTopMarkup} from './rail-bridge.js?v=235';
+import {railBridgeHandMarkup,railBridgeLoopMarkup,upperBridgeTopMarkup} from './rail-bridge.js?v=knuckles';
 
 import {MAX_POWER} from './physics-russian.js?v=155';
 // Animation only: the engine still applies its calibrated impulse at tip contact.
@@ -18,10 +18,12 @@ export function chargeDistance(power,baseBridge=BRIDGE_MM,maxTravel=Infinity){re
 export function chargeTravel(power,elapsed,idle=0,baseBridge=BRIDGE_MM,maxTravel=Infinity){idle=Math.min(idle,maxTravel);const t=clamp(elapsed/(260+90*Math.max(0,power-3.5)),0,1);return idle+(chargeDistance(power,baseBridge,maxTravel)-idle)*(.5-.5*Math.cos(Math.PI*t));}
 export function strokePlan(power,speed,heldDistance=0,baseBridge=BRIDGE_MM,maxTravel=Infinity){const travel=chargeDistance(power,baseBridge,maxTravel),from=clamp(Number(heldDistance)||0,0,travel),remain=travel-from;return {travel,from,backMs:remain<1e-8?0:Math.max(85,(210+power*45)*Math.sqrt(remain/travel)),forwardMs:clamp(2.35*travel/Math.max(.3,speed),145,340)};}
 export function strokeDistance(plan,elapsed){if(elapsed>=plan.backMs+plan.forwardMs)return 0;if(elapsed<plan.backMs){const t=clamp(elapsed/plan.backMs,0,1);return plan.from+(plan.travel-plan.from)*(.5-.5*Math.cos(Math.PI*t));}const t=clamp((elapsed-plan.backMs)/plan.forwardMs,0,1);return plan.travel*(1-t*t*(.65+.35*t));}
+export const IN_OFF_BRIDGE_PAUSE_MS=140;
+export function bridgeSettlePause(ms=0){return Number.isFinite(ms)?clamp(ms,0,300):0;}
 // Prepared automatic presentation, in millimetres and milliseconds. Physics
 // still commits at contact. Real gestures and preloaded releases retain their
 // own motion and should not receive these practice strokes.
-export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE_MM,maxTravel=Infinity){
+export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE_MM,maxTravel=Infinity,bridgePauseMs=0){
  const power=clamp(Number(force)||0,0,MAX_POWER);
  const speed=Number.isFinite(actualLaunchSpeed)?Math.max(.3,actualLaunchSpeed):.3;
  const travel=chargeDistance(power,bridgeMM,maxTravel);
@@ -32,12 +34,15 @@ export function preparedStrokePlan(force,actualLaunchSpeed,gap=5,bridgeMM=BRIDGE
  const excess=Math.max(0,power-3.5);
  const backMs=preload.backMs?preload.backMs+155*excess:0,forwardMs=preload.forwardMs/(1+.22*excess);
  const holdMs=power>=3.5?100+130*excess:12;
- const contactMs=warmupMs+backMs+holdMs+forwardMs;
- return {from,travel,featherDistanceMM,featherMs,warmupMs,backMs,holdMs,forwardMs,contactMs,totalMs:contactMs};
+ const setupPauseMs=bridgeSettlePause(bridgePauseMs);
+ const contactMs=setupPauseMs+warmupMs+backMs+holdMs+forwardMs;
+ return {from,travel,featherDistanceMM,featherMs,warmupMs,backMs,holdMs,forwardMs,setupPauseMs,contactMs,totalMs:contactMs};
 }
 export function preparedStrokeAt(plan,tMs){
- const t=Math.max(0,Number(tMs)||0);
- if(t>=plan.contactMs)return 0;
+ const elapsed=Math.max(0,Number(tMs)||0),setup=plan.setupPauseMs??0;
+ if(elapsed>=plan.contactMs)return 0;
+ if(elapsed<setup)return plan.from;
+ const t=elapsed-setup;
  if(t<plan.warmupMs){
   const cycle=(t%plan.featherMs)/plan.featherMs;
   return plan.from+plan.featherDistanceMM*(.5-.5*Math.cos(2*Math.PI*cycle));
@@ -114,9 +119,18 @@ export function mountCueHands(svg,stick,scale){
   const effectiveTravel=Math.min(travel,(rail?.maxBackswing==null?bridgeMM:rail.maxBackswing*1000)*scale);
   const h=cueHandPose(p,a,r,side,effectiveTravel,scale,1550,bridgeMM);
   if(follow>0){const x=Math.cos(a)*follow,y=Math.sin(a)*follow;h.tip[0]+=x;h.tip[1]+=y;h.grip[0]+=x;h.grip[1]+=y;}
-  const point=(rail?.kind==='open'&&!rail.tight?rail.fingerPoint:rail?.point)??h.bridge;
-  bridge.setAttribute('transform',tr(point,rail?.angle??a));
-  loop.setAttribute('transform',tr(point,a));
+  const point=rail?.point??h.bridge;
+  let handPoint=point;
+  if(rail?.fingerPoint){
+   // Seat the bridge on the wood, but let its thumb track the shaft even
+   // when the shaft crosses the rail at an angle. This is purely visual.
+   const origin=cuePose(p,a,r,side),ux=Math.cos(a),uy=Math.sin(a);
+   const nx=Math.cos(rail.angle),ny=Math.sin(rail.angle),rim=rail.fingerPoint;
+   const t=((rim[0]-origin[0])*nx+(rim[1]-origin[1])*ny)/(ux*nx+uy*ny);
+   if(Number.isFinite(t))handPoint=[origin[0]+t*ux,origin[1]+t*uy];
+  }
+  bridge.setAttribute('transform',tr(handPoint,rail?.angle??a));
+  loop.setAttribute('transform',tr(rail?handPoint:point,a));
   grip.setAttribute('transform',tr(h.grip,a));fingers.setAttribute('transform','rotate('+gripRelease(effectiveTravel/scale,bridgeMM)+' -30 16)');
   const swing=flex*.75,pivot=(rail?.setback??bridgeMM)*scale+follow;
   stick.setAttribute('transform',tr(h.tip,a)+(swing?' matrix(1 '+swing+' 0 1 0 '+swing*pivot+')':''));

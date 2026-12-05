@@ -1,12 +1,13 @@
+import {legendCoronaModel,legendCoronaDefs,legendCoronaBase,legendCoronaPocket,legendCoronaRailTheme} from './legend-corona-table.js?v=1';
 import {feltWearDefs,feltWearMarkup} from './felt-wear.js?v=222';
 import {closeupDefs,closeupCloth,closeupCushions,closeupPocket,closeupBall} from './table-closeup.js?v=1';
 import {startTableModel,startTableDefs,startTableBase,startTablePocket,startRailTheme,pocketWearMarkup} from './start-table.js?v=1';
 import {matchTvModel,matchTvDefs,matchTvBase,matchTvPocket,matchTvRailTheme} from './match-tv-table.js?v=186';
 import {roundedPocketJaw} from './pocket-jaws.js?v=155';
-import {tableLightingDefs,tableLightingMarkup} from './table-lighting.js?v=136';
-import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,roundedRailPath,tableDecor,setTableModel} from './liverpool-table.js?v=186';
+import {tableLightingDefs,tableLightingMarkup,tableWoodLighting,tableRubberLighting} from './table-lighting.js?v=256';
+import {liverpoolModel,liverpoolDefs,liverpoolBase,liverpoolRails,liverpoolPocket,roundedRailPath,tableDecor,setTableModel} from './liverpool-table.js?v=256';
 import {clothNapDef} from './cloth-nap.js?v=122';
-import {burgundyGradient,ballEdge} from './ball-finish.js?v=117';
+import {burgundyGradient,ballEdge} from './ball-finish.js?v=263';
 import {playerMarkup} from './player.js?v=058';
 import {ballRadiusPx} from './equipment-profiles.js?v=133';
 // SVG coordinates remain compatible with v1.0 exercise files.
@@ -73,13 +74,13 @@ function pocketBowl(g){
  const edge=g.edge;
  return '<path data-pocket-surface="1" d="'+g.cavity+'" fill="url(#pocketDepth)" stroke="#161a18" stroke-width=".45"/><path d="'+g.wall+'" fill="url(#pocketInnerWall)" opacity=".88"/><path d="'+g.rim+'" stroke="#100e0b" stroke-width="4.2" fill="none" stroke-linecap="round"/><path d="'+g.rim+'" stroke="url(#pocketMetal)" stroke-width="2.7" fill="none" stroke-linecap="round"/><path d="'+g.rim+'" stroke="#f0e2c5" stroke-opacity=".48" stroke-width=".55" fill="none"/><path d="'+edge+'" fill="none" stroke="#111c17" stroke-width="2.2" stroke-linecap="round"/><path d="'+edge+'" fill="none" stroke="#cbb99b" stroke-width="1.1" stroke-opacity=".84" stroke-linecap="round"/><path d="'+edge+'" fill="none" stroke="#fff5da" stroke-width=".32" stroke-opacity=".63"/>';
 }
-const tableLayers=(models,standard,liverpool,matchTv,start)=>models?tableDecor('standard',standard)+tableDecor(liverpoolModel,liverpool)+tableDecor(matchTvModel,matchTv)+tableDecor(startTableModel,start):standard;
+const tableLayers=(models,standard,liverpool,matchTv,start,legendCorona)=>models?tableDecor('standard',standard)+tableDecor(liverpoolModel,liverpool)+tableDecor(matchTvModel,matchTv)+tableDecor(startTableModel,start)+tableDecor(legendCoronaModel,legendCorona):standard;
 function tablePocketLayers(g,free,models){
  const {a,m}=pocketDimensions();
  const standard=free?pocketBowl(g):g.middle?
   '<path data-pocket-surface="1" d="M '+(-m)+' 0 L '+(-m-4)+' -11 Q '+(-m-5)+' -22 0 -22 Q '+(m+5)+' -22 '+(m+4)+' -11 L '+m+' 0 Z" fill="#071b22"/><path d="M '+(-m-4)+' -11 Q '+(-m-5)+' -22 0 -22 Q '+(m+5)+' -22 '+(m+4)+' -11" fill="none" stroke="#cda75c" stroke-width="2.1" stroke-linecap="round"/>':
   '<path data-pocket-surface="1" d="M '+a+' 0 L 3 -13 Q -4 -22 -13 -18 Q -22 -13 -18 -4 L -13 3 L 0 '+a+' Q -3 -3 '+a+' 0Z" fill="#071b22"/><path d="M 3 -13 Q -4 -22 -13 -18 Q -22 -13 -18 -4 L -13 3" fill="none" stroke="#cda75c" stroke-width="2.1" stroke-linecap="round"/><path d="M '+a+' 0 Q '+(a-1)+' -1 '+(a-2)+' -4 M 0 '+a+' Q -1 '+(a-1)+' -4 '+(a-2)+'" fill="none" stroke="#082f43" stroke-width=".7"/>';
- return tableLayers(models,standard,models?liverpoolPocket(g):'',models?matchTvPocket(g):'',models?startTablePocket(g):'');
+ return tableLayers(models,standard,models?liverpoolPocket(g):'',models?matchTvPocket(g):'',models?startTablePocket(g):'',models?legendCoronaPocket(g):'');
 }
 function tableRailShadows({a,m}){
  const {x,y,w,h}=field,X=x+w,Y=y+h,C=x+w/2;
@@ -98,7 +99,7 @@ function tableRailLayers(d,free,models){
  const shortD=free?'M'+x+' '+(y+a)+' V'+(Y-a)+' L'+(x+jawY)+' '+(Y-jawX)+' L'+(x+jawY)+' '+(y+jawX)+'Z':
   'M'+x+' '+(y+a)+' V'+(Y-a)+' Q'+(x-1)+' '+(Y-a)+' '+(x-3)+' '+(Y-a+r)+' L'+(x-14)+' '+(Y-4)+' V'+(y+4)+' L'+(x-3)+' '+(y+a-r)+' Q'+(x-1)+' '+(y+a)+' '+x+' '+(y+a)+'Z';
  const rails=(path,bevel,shine)=>'<path '+(free?'data-standard-cushion="1" ':'')+'d="'+path+'" fill="url(#rubber)" stroke="'+(free?'#172e24':'#073c57')+'" stroke-width=".7"/>'+
-  (free?'<path d="'+path+'" fill="url(#'+bevel+')" pointer-events="none"/><path d="'+path+'" fill="url(#clothWeave)" opacity=".45" pointer-events="none"/><path d="'+shine+'" stroke="#fff" stroke-opacity=".15" stroke-width=".65" fill="none"/>':'');
+  (free?'<path d="'+path+'" fill="url(#'+bevel+')" pointer-events="none"/><path d="'+path+'" fill="url(#clothWeave)" opacity=".45" pointer-events="none"/><path d="'+shine+'" stroke="#fff" stroke-opacity=".15" stroke-width=".65" fill="none"/>':'')+tableRubberLighting(path,bevel==='cushionBevelSide');
  const L=free&&d.round?
   ['<g transform="translate('+(x+a)+' '+y+')">'+rails(roundedRailPath(C-m-x-a,corner,middle),'cushionBevel','M2 -1.1 H'+(C-m-x-a-2))+'</g>',
    '<g transform="translate('+(C+m)+' '+y+')">'+rails(roundedRailPath(X-a-C-m,middle,corner),'cushionBevel','M2 -1.1 H'+(X-a-C-m-2))+'</g>'].join(''):
@@ -106,7 +107,7 @@ function tableRailLayers(d,free,models){
  const Q=free&&d.round?
   '<g transform="translate('+x+' '+(Y-a)+') rotate(-90)">'+rails(roundedRailPath(h-2*a,corner,corner),'cushionBevel','M2 -1.1 H'+(h-2*a-2))+'</g>':
   rails(shortD,'cushionBevelSide','M '+(x-1.1)+' '+(y+a+1)+' V '+(Y-a-1));
- return tableLayers(models,L+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+L+'</g>'+Q+'<g transform="translate('+(x+X)+' 0) scale(-1 1)">'+Q+'</g>',models?liverpoolRails(field,d):'',models?liverpoolRails(field,d,matchTvRailTheme):'',models?liverpoolRails(field,d,startRailTheme):'');
+ return tableLayers(models,L+'<g transform="translate(0 '+(y+Y)+') scale(1 -1)">'+L+'</g>'+Q+'<g transform="translate('+(x+X)+' 0) scale(-1 1)">'+Q+'</g>',models?liverpoolRails(field,d):'',models?liverpoolRails(field,d,matchTvRailTheme):'',models?liverpoolRails(field,d,startRailTheme):'',models?liverpoolRails(field,d,legendCoronaRailTheme):'');
 }
 function pocketOpeningAttrs(g){return g.openingMm;}
 const pocketLabelModes={
@@ -130,7 +131,7 @@ function pocketLabelPositions(g){
 const coordinateAttrs=coords=>Object.entries(coords).map(([mode,xy])=>'data-label-'+mode+'="'+xy.join(' ')+'"').join(' ');
 const labelLayerAttrs=({size,weight,fill,stroke,edge})=>`fill="${fill}" stroke="${stroke}" stroke-width="${edge}" font-size="${size}" font-weight="${weight}"`;
 function feltLabelTone(svg,lower){
- const suffix=svg.dataset.tableModel===startTableModel?'start-felt':svg.dataset.tableModel===matchTvModel?'match-tv-felt':svg.dataset.tableModel===liverpoolModel?'liverpool-felt':'cloth';
+ const suffix=svg.dataset.tableModel===legendCoronaModel?'legend-corona-felt':svg.dataset.tableModel===startTableModel?'start-felt':svg.dataset.tableModel===matchTvModel?'match-tv-felt':svg.dataset.tableModel===liverpoolModel?'liverpool-felt':'cloth';
  const stops=svg.querySelectorAll(`[id="${suffix}"] stop,[id$="-${suffix}"] stop`);
  const color=(lower?stops[stops.length-1]:stops[0])?.getAttribute('stop-color')??'#176b50';
  const hex=color.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i)?.[1];
@@ -158,7 +159,7 @@ export function setPocketLabels(svg,mode='rim'){
 export function updateTablePocketGeometry(svg,config,prefix='lab-'){
  const rail=svg.querySelector('[data-table-pocket-cushions]');
  if(!rail||rail.dataset.tablePocketCushions==='classic')return; // an unopened replay preview has no geometry yet
- const model=[liverpoolModel,matchTvModel,startTableModel].includes(svg.dataset.tableModel)?svg.dataset.tableModel:'standard';
+ const model=[liverpoolModel,matchTvModel,startTableModel,legendCoronaModel].includes(svg.dataset.tableModel)?svg.dataset.tableModel:'standard';
  const models=rail.dataset.tablePocketCushions==='models',d=pocketDimensions(config),detail=!!svg.querySelector('[data-closeup-cloth]');
  const ref=markup=>markup.replace(/url\(#([^)]+)\)/g,(_,id)=>'url(#'+prefix+id+')');
  rail.innerHTML=ref(tableRailLayers(d,true,models)+(detail?closeupCushions(field,d):''));
@@ -200,8 +201,8 @@ const ballRadius=options.ballRadius??ballRadiusPx(options.ballSet);
 const {x,y,w,h}=field;
 const geometry=options.free===true?options.pocketGeometry:undefined,dimensions=pocketDimensions(geometry);
 const free=options.free===true, models=free&&options.models===true,detail=free&&options.closeup===true;
-const layers=(standard,liverpool,matchTv,start)=>tableLayers(models,standard,liverpool,matchTv,start);
-const defs=`<defs><linearGradient id="wood" x2="0.8" y2="1"><stop stop-color="#88542c"/><stop offset="1" stop-color="#422417"/></linearGradient><linearGradient id="cloth" x2=".3" y2="1"><stop stop-color="#167cae"/><stop offset="1" stop-color="#075582"/></linearGradient><linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#085075"/><stop offset="1" stop-color="#0e6c95"/></linearGradient><radialGradient id="white" cx=".31" cy=".24" r=".82"><stop stop-color="#fffffb"/><stop offset=".26" stop-color="#fffdec"/><stop offset=".53" stop-color="#faf4d5"/><stop offset=".77" stop-color="#eae1aa"/><stop offset=".94" stop-color="#b9ac74"/><stop offset="1" stop-color="#827747"/></radialGradient>${burgundyGradient("burgundy")}<radialGradient id="yellow" cx=".29" cy=".23" r=".83"><stop stop-color="#fffbd0"/><stop offset=".23" stop-color="#ffe78a"/><stop offset=".58" stop-color="#efc23d"/><stop offset=".81" stop-color="#cda023"/><stop offset=".94" stop-color="#9e7419"/><stop offset="1" stop-color="#705413"/></radialGradient><radialGradient id="ballShadow"><stop stop-color="#07130e" stop-opacity=".48"/><stop offset=".57" stop-color="#07130e" stop-opacity=".32"/><stop offset="1" stop-color="#07130e" stop-opacity="0"/></radialGradient><linearGradient id="railShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#dcf8ba"/></marker></defs>`;
+const layers=(standard,liverpool,matchTv,start,legendCorona)=>tableLayers(models,standard,liverpool,matchTv,start,legendCorona);
+const defs=`<defs><linearGradient id="wood" x2="0.8" y2="1"><stop stop-color="#88542c"/><stop offset="1" stop-color="#422417"/></linearGradient><linearGradient id="cloth" x2=".3" y2="1"><stop stop-color="#167cae"/><stop offset="1" stop-color="#075582"/></linearGradient><linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#085075"/><stop offset="1" stop-color="#0e6c95"/></linearGradient><radialGradient id="white" cx=".31" cy=".24" r=".82"><stop stop-color="#fffffb"/><stop offset=".26" stop-color="#fffdec"/><stop offset=".53" stop-color="#faf4d5"/><stop offset=".77" stop-color="#eae1aa"/><stop offset=".94" stop-color="#b9ac74"/><stop offset="1" stop-color="#827747"/></radialGradient>${burgundyGradient("burgundy")}<radialGradient id="red" cx=".31" cy=".24" r=".82"><stop stop-color="#fff5df"/><stop offset=".23" stop-color="#ee7764"/><stop offset=".60" stop-color="#bb3127"/><stop offset="1" stop-color="#681913"/></radialGradient><radialGradient id="yellow" cx=".29" cy=".23" r=".83"><stop stop-color="#fffbd0"/><stop offset=".23" stop-color="#ffe78a"/><stop offset=".58" stop-color="#efc23d"/><stop offset=".81" stop-color="#cda023"/><stop offset=".94" stop-color="#9e7419"/><stop offset="1" stop-color="#705413"/></radialGradient><radialGradient id="ballShadow"><stop stop-color="#07130e" stop-opacity=".48"/><stop offset=".57" stop-color="#07130e" stop-opacity=".32"/><stop offset="1" stop-color="#07130e" stop-opacity="0"/></radialGradient><linearGradient id="railShade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#dcf8ba"/></marker></defs>`;
 const wear=free?feltWearMarkup(field):'';
 const markings=free&&typeof options.fieldMarkings==='boolean'?fieldMarkingsMarkup(field,options.fieldMarkings):free?'<path d="M223 53V395 M565 53V395" stroke="#fff" opacity=".29" stroke-width="1"/>'+[[223,224],[394,224],[565,224]].map(([cx,cy])=>'<circle cx="'+cx+'" cy="'+cy+'" r="2.35" fill="#e1e6e1" opacity=".46"/>').join(''):'<path d="M223 53V395 M394 53V395 M565 53V395 M52 224H736" stroke="#c3e6ee" opacity=".21" stroke-width="1.5"/>';const shadows=free?'<g data-table-pocket-shadows="" pointer-events="none">'+tableRailShadows(dimensions)+'</g>':'';
 const pockets=['TL','TR','BL','BR','TM','BM'].map(id=>{
@@ -213,9 +214,8 @@ const numbers=free?'<g aria-hidden="true" pointer-events="none" data-pocket-labe
  return `<text data-pocket-number="${id}" ${coordinateAttrs(coords)} x="${x}" y="${y}">${n}</text>`;
 }).join('')+'</g>':'';
 const rail='<g data-table-pocket-cushions="'+(models?'models':free?'free':'classic')+'" pointer-events="none">'+tableRailLayers(dimensions,free,models)+(detail?closeupCushions(field,dimensions):'')+'</g>';
-return defs+(detail?closeupDefs():'')+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+feltWearDefs()+(models?liverpoolDefs()+matchTvDefs()+startTableDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):'',models?matchTvBase(field):'',models?startTableBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+wear+(models?pocketWearMarkup(['TL','TM','TR','BL','BM','BR'].map(id=>pocketVisualGeometry(id,geometry))):'')+(detail?closeupCloth(field):'')+markings
-+pockets+rail+numbers
-+[1,2,3,5,6,7].flatMap(i=>[free?32:28,free?416:420].map(py=>`<circle cx="${x+w*i/8}" cy="${py}" r="${free?3.1:2.7}" fill="${free?"#fff":"#e1cfb1"}" ${models?'data-table-sight=""':''}/>`)).join('')+[1,2,3].flatMap(i=>[free?32:26,free?756:762].map(px=>`<circle cx="${px}" cy="${y+h*i/4}" r="${free?3.1:2.7}" fill="${free?"#fff":"#e1cfb1"}" ${models?'data-table-sight=""':''}/>`)).join('')
+return defs+(detail?closeupDefs():'')+tableLightingDefs({x,y,w,h})+(free?tournamentDefs()+feltWearDefs()+(models?liverpoolDefs()+matchTvDefs()+startTableDefs()+legendCoronaDefs():'')+layers(tournamentBase(x,y,w,h),models?liverpoolBase(field):'',models?matchTvBase(field):'',models?startTableBase(field):'',models?legendCoronaBase(field):''):`<defs>${clothNapDef('classicClothNap')}</defs><rect x="${free?20:12}" y="${free?21:13}" width="${free?748:764}" height="${free?406:422}" rx="${free?23:28}" fill="url(#wood)"/><rect x="${free?28:24}" y="${free?29:25}" width="${free?732:740}" height="${free?390:398}" rx="16" fill="none" stroke="#aa773c" stroke-width="1.5"/><rect x="35" y="36" width="718" height="376" rx="12" fill="url(#rubber)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#cloth)"/><rect data-cloth-nap="pyramid" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#classicClothNap)" pointer-events="none"/>${tableLightingMarkup({x,y,w,h})}`)+shadows+wear+(models?pocketWearMarkup(['TL','TM','TR','BL','BM','BR'].map(id=>pocketVisualGeometry(id,geometry))):'')+(detail?closeupCloth(field):'')+markings
++tableWoodLighting(field)+pockets+rail+numbers
 +`<rect id="zone" fill="#b3df79" fill-opacity=".2" stroke="#def5a9" stroke-dasharray="5 4"/><polyline id="path" stroke="#dcf8ba" opacity=".65" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#arrow)"/>`
 +playerMarkup(cueMarkup())
 +keys.map((k,i)=>`<g id="${k}" data-ball="${k}"><circle r="15" fill="transparent"/><ellipse cx="${ballRadius*.28}" cy="${ballRadius*.46}" rx="${ballRadius*1.40}" ry="${ballRadius*1.22}" fill="url(#ballShadow)" pointer-events="none"/><circle r="${ballRadius}" fill="url(#${i?'white':'yellow'})" stroke="${i?ballEdge.white:ballEdge.yellow}" stroke-width=".28"/><path d="M ${-ballRadius*.66} ${-ballRadius*.17} Q ${-ballRadius*.65} ${-ballRadius*.65} ${-ballRadius*.16} ${-ballRadius*.72}" stroke="#fff" stroke-width="${ballRadius*.10}" stroke-linecap="round" opacity=".47" fill="none" pointer-events="none"/><ellipse data-small-ball-gloss="1" cx="${-ballRadius*.30}" cy="${-ballRadius*.35}" rx="${ballRadius*.24}" ry="${ballRadius*.14}" fill="#fff" opacity=".75" pointer-events="none"/><path d="M ${ballRadius*.25} ${ballRadius*.83} Q ${ballRadius*.70} ${ballRadius*.65} ${ballRadius*.83} ${ballRadius*.27}" stroke="#fff" opacity=".17" stroke-width=".35" fill="none" pointer-events="none"/><path data-burgundy-gloss="1" d="M ${-ballRadius*.70} ${-ballRadius*.26} Q ${-ballRadius*.53} ${-ballRadius*.68} ${-ballRadius*.07} ${-ballRadius*.73} Q ${ballRadius*.14} ${-ballRadius*.70} ${ballRadius*.43} ${-ballRadius*.53} L ${ballRadius*.18} ${-ballRadius*.16} Q ${-ballRadius*.19} ${-ballRadius*.37} ${-ballRadius*.55} ${-ballRadius*.19} Z" fill="#ffe5f0" opacity=".58" display="none" pointer-events="none"/>${detail?closeupBall(ballRadius):''}<text data-ball-number="1" y="-12" fill="#fff" stroke="#17445f" stroke-width="2.5" paint-order="stroke" font-size="14" font-weight="700" text-anchor="middle" pointer-events="none">${i||''}</text></g>`).join('');

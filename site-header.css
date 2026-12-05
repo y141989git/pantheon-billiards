@@ -1,0 +1,18 @@
+/* Shared chrome for the simulator and Academy. Each static page uses the
+   same header markup without depending on an extra fetch before paint. */
+body>.siteHeader.onbSiteHeader{box-sizing:border-box;width:100%;margin:0;padding:8px clamp(10px,2.4vw,25px);background:var(--onbill-header-bg,linear-gradient(115deg,#075e9b,#228fc7 60%,#70c5ec));color:#fff;box-shadow:0 6px 24px #146a9d18}
+:root[data-theme=dark] body>.siteHeader.onbSiteHeader{background:var(--onbill-header-bg,linear-gradient(115deg,#172b3c,#25435a))}
+.siteHeader .brandRow,.siteHeader .siteBrand{display:flex;align-items:center;gap:8px;flex:none}
+.siteHeader .brandRow{order:0}
+.siteHeader .siteBrand img{box-sizing:border-box;display:block;width:103px;height:32px;padding:1px 5px;background:#fff;border-radius:6px}
+.siteHeader .siteTagline{color:#fff;font-size:clamp(13px,1.35vw,18px);font-weight:750;line-height:1.15;white-space:nowrap}
+.siteHeader .headerVersion{flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums;border:1px solid #ffffff65;background:#ffffff20;padding:4px 6px;border-radius:6px}
+@media (max-width:720px),(pointer:coarse) and (max-width:1000px){
+ body:not(.labImmersive)>.siteHeader.onbSiteHeader{display:grid;gap:7px 8px;align-items:center;padding:8px max(8px,env(safe-area-inset-right)) 9px max(8px,env(safe-area-inset-left))}
+ .siteHeader .brandRow{grid-area:brand;min-width:0;justify-content:flex-start;gap:6px;flex-wrap:nowrap}
+ .siteHeader .siteBrand{min-width:0;flex:0 1 auto;gap:6px}
+ .siteHeader .siteBrand img{width:clamp(72px,23vw,101px);height:auto;max-height:30px;flex:none}
+ .siteHeader .siteTagline{min-width:0;line-height:1.12;white-space:normal;overflow-wrap:normal;font-size:clamp(11px,3.35vw,15px)}
+ .siteHeader .headerVersion{font-size:clamp(10px,2.7vw,12px);padding:3px 4px;line-height:1}
+}
+@media(max-width:360px){.siteHeader .siteTagline{font-size:10px}.siteHeader .brandRow,.siteHeader .siteBrand{gap:4px}}

@@ -21,7 +21,7 @@ test('fine artwork does not change any ball radius or pocket path',()=>{
  const options={free:true,models:true,ballSet:'super-pro-67'},base=tableMarkup(['cue','one'],options);
  const zoom=tableMarkup(['cue','one'],{...options,closeup:true});
  const shapes=s=>[...s.matchAll(/data-pocket-surface="1" d="([^"]+)"|<circle r="([^"]+)" fill="url\(#(?:white|yellow)\)"/g)].map(m=>m.slice(1));
- assert.equal(shapes(base).length,26);
+ assert.equal(shapes(base).length,6*5+2); // 6 mouths × 5 skins, plus two ball radii
  assert.deepEqual(shapes(zoom),shapes(base));
  assert.equal((zoom.match(/<circle[^>]* stroke=/g)||[]).length,(base.match(/<circle[^>]* stroke=/g)||[]).length);
  assert.equal((zoom.match(/data-closeup-cloth/g)||[]).length,1);

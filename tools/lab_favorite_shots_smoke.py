@@ -75,7 +75,7 @@ def check_lab_favorite_shots(browser,url):
         expect(table).to_have_attribute("data-replay-phase","flight",timeout=12000)
         expect(page.locator("#labStatus")).to_have_text("Slow Mo · избранный удар")
         table.focus()
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         expect(table).not_to_have_attribute("data-replay-phase","flight")
         assert page.locator("#lab-cue").get_attribute("transform")==live
         assert page.evaluate("localStorage.getItem('pantheon-shots-v1')")==history

@@ -68,7 +68,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=root)) as se
             expect(page.locator("#lab-one")).to_be_hidden(timeout=12000)
             expect(page.locator("#labPocketReport")).to_contain_text(pocket)
             expect(page.locator("#lab-cue")).to_be_visible()
-            page.keyboard.press("p")
+            page.keyboard.press("q")
             expect(page.locator("#lab-one")).to_be_visible()
             expect(page.locator("#lab-cue")).to_have_attribute("transform", cue_before)
             expect(page.locator("#lab-one")).to_have_attribute("transform", white_before)

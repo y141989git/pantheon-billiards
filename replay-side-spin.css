@@ -1,0 +1,127 @@
+/* Side camera during Slow Mo: actual sphere rotation read from the replay. */
+#labPanel #labReplayDock .labReplaySideLens[hidden]{display:none}
+#labPanel #labReplayDock .labReplaySideLens{
+ display:grid;gap:0;min-width:0;margin:0;padding:0;overflow:hidden;
+ color:#f1f8f6;background:#142429;border:1px solid #536775;border-radius:8px;
+ font-size:clamp(10px,1vw,13px);line-height:1.26;
+}
+#labPanel .labReplaySideLens figcaption{
+ position:static;box-sizing:border-box;padding:4px 7px;background:#172932;color:#f7fbfa;
+ font-size:clamp(11px,1.05vw,16px);font-weight:700;
+}
+#labPanel .labSideSpinFollow{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;padding:3px 7px;min-width:0}
+#labPanel .labSideSpinFollow select{
+ flex:1 1 4em;min-width:0;max-width:100%;margin:0;padding:2px 3px;color:#eff8f8;
+ background:#203641;border:1px solid #536775;border-radius:4px;font:inherit;
+}
+#labPanel .labSideSpinCamera{background:radial-gradient(ellipse at 50% 45%,#29473a,#142a29 84%)}
+#labPanel .labSideSpinCamera svg{display:block;width:100%;height:clamp(42px,11vmin,95px)}
+#labPanel .labSideSpinStatus{display:flex;flex-direction:column;gap:1px;margin:0;padding:4px 7px;overflow-wrap:anywhere}
+#labPanel .labSideSpinStatus span{color:#c6ddd6}
+#labPanel .labSideSpinValues{display:grid;gap:1px;margin:0;padding:0 7px 5px}
+#labPanel .labSideSpinValues div{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:3px;
+ border-top:1px solid #fff2;padding:2px 0;
+}
+#labPanel .labSideSpinValues :is(dt,dd){margin:0;min-width:0;overflow-wrap:anywhere}
+#labPanel .labSideSpinValues dt{color:#c6ddd6}
+#labPanel .labSideSpinValues dd{color:#faf5dc;font-variant-numeric:tabular-nums}
+
+/* Each camera remains legible; all transport controls stay below the dock. */
+#labPanel #labReplayDock{--replay-camera-height:clamp(67px,calc((100dvh - 295px) / 3),155px)}
+#labPanel[data-replay-lenses] #labGameTools>#labReplayDock{gap:5px}
+#labPanel #labReplayDock :is(.labMissLens,.labReplaySideLens){overflow:visible;display:grid;grid-template-rows:auto auto;position:relative}
+#labPanel #labReplayDock :is(.labMissLens,.labReplaySideLens):has(details[open]){z-index:27}
+#labPanel #labReplayDock .labReplayPaneHead{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;grid-row:1;min-width:0;
+ background:#172932;border-radius:7px 7px 0 0;
+}
+#labPanel #labReplayDock .labReplayPaneHead figcaption{
+ flex:1 1 auto;display:block;min-width:0;min-height:0;block-size:auto;padding:3px 6px;
+ font-size:clamp(11px,1vw,14px);line-height:1.15;background:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#labPanel #labReplayDock .labReplayPaneSettings{position:relative;flex:0 0 auto;color:#edf6f1;margin:0}
+#labPanel #labReplayDock .labReplayPaneSettings summary{
+ box-sizing:border-box;list-style:none;display:grid;place-items:center;cursor:pointer;min-width:28px;min-height:23px;margin:0;
+ padding:1px 5px;color:#bbd7d1;font-size:15px;line-height:1;border:1px solid transparent;border-radius:5px;
+}
+#labPanel #labReplayDock .labReplayPaneSettings summary::-webkit-details-marker{display:none}
+#labPanel #labReplayDock .labReplayPaneSettings[open] summary,
+#labPanel #labReplayDock .labReplayPaneSettings summary:hover{border-color:#799d95;background:#274941;color:#fff4d2}
+#labPanel #labReplayDock .labReplayPaneSettings summary:focus-visible{outline:2px solid #ffd78b;outline-offset:1px}
+#labPanel #labReplayDock .labReplayPaneMenu{
+ position:absolute;z-index:2;inset:calc(100% + 3px) 2px auto auto;min-width:min(170px,78vw);max-width:250px;
+ background:#172932;color:#eff8f8;border:1px solid #68878d;border-radius:7px;box-shadow:0 5px 16px #0008;
+ font-size:12px;line-height:1.2;padding:3px;
+}
+#labPanel #labReplayDock .labReplayPaneMenu label{margin:0;min-height:26px;font-size:inherit;cursor:pointer}
+#labPanel #labReplayDock .labReplayPaneMenu [hidden],
+#labPanel #labReplayDock #labContactLensClose[hidden]{display:none!important}
+#labPanel #labReplayDock .labReplayPaneMenu label:hover{background:#244039}
+#labPanel #labReplayDock .labMissLens>svg,
+#labPanel #labReplayDock .labSideSpinCamera svg{height:var(--replay-camera-height)}
+#labPanel #labReplayDock .labReplayPaneStatus{
+ background:#142429;color:#c6ddd6;padding:2px 6px;font-size:.73rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#labPanel #labReplayDock .labReplayPaneStatus[hidden]{display:none}
+#labPanel #labReplayDock .labReplaySideLens .labSideSpinStatus{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 5px;padding:2px 6px}
+#labPanel #labReplayDock .labSideSpinValues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 5px 3px}
+#labPanel #labReplayDock .labSideSpinValues div{display:block;font-size:.84em;line-height:1.12}
+#labPanel #labReplayDock .labReplaySideLens[data-hide-side-metrics] .labSideSpinValues{display:none}
+#labPanel #labReplayDock .labReplayControls{padding:4px;gap:3px}
+#labPanel #labReplayDock #labMissLensClose{margin-left:auto}
+@media(max-width:620px){
+ #labPanel #labReplayDock{--replay-camera-height:clamp(80px,22vmin,120px)}
+ #labPanel #labReplayDock .labReplayPaneSettings summary{min-width:33px;min-height:30px}
+ #labPanel #labReplayDock .labSideSpinValues{grid-template-columns:1fr}
+ #labPanel #labReplayDock .labSideSpinValues div{display:grid;grid-template-columns:1fr 1fr}
+}
+/* Short desktop windows have a narrow tools lane; reserve space for wrapped labels. */
+@media(min-width:840px) and (max-height:740px){
+ #labPanel #labReplayDock{--replay-camera-height:clamp(54px,calc((100dvh - 405px) / 3),110px)}
+ #labPanel #labReplayDock .labReplayTransport label{flex-wrap:nowrap}
+ #labPanel #labReplayDock .labReplayTransport label select{width:auto}
+}
+#labPanel #labReplayDock .labSidePerspective{margin:0;padding:2px 6px;border-top:1px solid #fff2;background:#203e34;color:#f9f0c4;font-size:.81em;line-height:1.2}
+#labPanel #labReplayDock .labSidePerspective[hidden]{display:none}
+
+/* Keep transport anchored while speed, captions, and live spin text change.
+   Camera status keeps its line in flow even if no message is needed yet. */
+#labPanel #labReplayDock :is(.labReplayPaneStatus,.labSidePerspective){
+ box-sizing:border-box;line-height:1.2;block-size:calc(1.2em + 5px);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#labPanel #labReplayDock :is(.labReplayPaneStatus,.labSidePerspective)[hidden]{
+ display:block!important;visibility:hidden;
+}
+#labPanel #labReplayDock .labReplaySideLens .labSideSpinStatus{
+ box-sizing:border-box;display:flex;flex-flow:row nowrap;align-items:baseline;line-height:1.22;
+ block-size:calc(1.22em + 4px);
+}
+#labPanel #labReplayDock .labSideSpinStatus :is(strong,span){
+ min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#labPanel #labReplayDock .labSideSpinStatus strong{max-width:39%;flex:none}
+#labPanel #labReplayDock .labSideSpinValues :is(dt,dd){
+ line-height:1.15;block-size:1.15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#labPanel #labReplayDock .labSideSpinFollow label{
+ min-height:0;margin:0;padding:0;white-space:nowrap;
+}
+#labPanel #labReplayDock .labReplayScrub{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,55%);
+ align-items:center;
+}
+#labPanel #labReplayDock .labReplayScrub output{
+ text-align:end;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+#labPanel #labReplayDock .labReplayScrub input{grid-column:1/-1}
+#labPanel #labReplayDock .labMissLens .labInteriorContactLabel{
+ position:absolute;z-index:1;right:4px;left:auto;bottom:calc(1.2em + 7px);
+ max-width:calc(100% - 8px);padding:1px 5px;
+ background:#122126e8;color:#daeee6;border-radius:4px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+}
+#labPanel #labReplayDock .labMissLens [data-pocket-overflight]{
+ bottom:calc(2.5em + 9px);
+}

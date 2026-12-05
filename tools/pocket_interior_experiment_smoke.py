@@ -28,7 +28,7 @@ def check_pocket_interior_experiment(browser, url):
             const h=JSON.parse(localStorage.getItem('pantheon-shots-v1')||'[]').at(-1);
             return h?.before?.params?.pocketInterior==='planar-interior-v1';
         }""")
-        page.keyboard.press("s")
+        page.keyboard.press("r")
         lens=page.locator("#labMissLens")
         expect(lens).to_be_visible(timeout=12000)
         opt=lens.locator("#labPocketInteriorLens")

@@ -48,3 +48,15 @@ test('4.5 automatic stroke draws back farther and slower, holds longer and appro
  for(let i=0;i<4;i++)assert.ok(preparedStrokeAt(b,t+b.holdMs+b.forwardMs*i/4)>preparedStrokeAt(b,t+b.holdMs+b.forwardMs*(i+1)/4));
  assert.equal(preparedStrokeAt(b,b.contactMs),0);
 });
+
+test('a settled in-off bridge adds only a stationary lead-in before otherwise identical cue motion',()=>{
+ const ordinary=preparedStrokePlan(2.16,2.4,5,250),pause=140;
+ const self=preparedStrokePlan(2.16,2.4,5,250,Infinity,pause);
+ assert.equal(self.contactMs-ordinary.contactMs,pause);
+ assert.equal(self.backMs,ordinary.backMs);
+ assert.equal(self.holdMs,ordinary.holdMs);
+ assert.equal(self.forwardMs,ordinary.forwardMs);
+ for(const t of [0,20,120,pause])assert.equal(preparedStrokeAt(self,t),ordinary.from);
+ for(let t=0;t<=ordinary.contactMs;t+=7.5)assert.equal(preparedStrokeAt(self,pause+t),preparedStrokeAt(ordinary,t));
+ assert.equal(preparedStrokeAt(self,self.contactMs),0);
+});

@@ -163,3 +163,20 @@
 .masters-coaching-list li{padding:.49rem .58rem;border:1px solid var(--masters-edge);border-radius:.55rem;min-width:0}
 .masters .masters-coaching-list h3{margin:.27rem 0 0;font-size:.92rem}
 @media(max-width:620px){.masters-coaching-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Only the site sidebar uses the global sticky vertical nav. Catalog links
+   must occupy their own row and scroll away, never float above the episode. */
+.masters .masters-catalog{
+ position:static;inset:auto;display:flex;flex-direction:row;align-items:stretch;
+ flex-wrap:wrap;width:auto;z-index:auto;
+}
+.masters .masters-catalog a{display:inline-flex;align-items:center;text-align:center;justify-content:center}
+.masters-reading{margin:.65rem 0 .85rem;padding:.68rem .82rem;border:1px solid var(--masters-edge);border-radius:.7rem;line-height:1.42;background:var(--masters-paper)}
+.masters .masters-reading h3{margin:0 0 .4rem;font-size:.95rem}
+.masters-reading p{font-size:.84rem;margin:.36rem 0}
+.masters-result-summary{font-weight:770}
+.masters-reading p:empty{display:none}
+.masters-reading dl{display:flex;gap:.45rem 1.15rem;flex-wrap:wrap;border-top:1px solid var(--masters-edge);margin:.55rem 0 0;padding-top:.45rem}
+.masters-reading dt{font-size:.72rem;opacity:.8}
+.masters-reading dd{font-size:.82rem;margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.masters-reading .masters-limits{font-size:.77rem;margin:.45rem 0 0}

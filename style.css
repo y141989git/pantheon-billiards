@@ -516,3 +516,8 @@ body>.siteHeader{display:flex;flex-flow:row wrap;align-items:center;gap:6px 12px
  body>.siteHeader{padding-block:3px}
  .siteHeader #coachToggle{min-height:42px}
 }
+
+/* Cue-eye cut readout: direction and actual lateral offset share the badge. */
+#labPanel #labCutValue,#labPanel #labQuietCutValue{line-height:1.04}
+#labPanel .labCutSideText{display:block;font:650 clamp(7px,.73em,11px)/1.13 system-ui;white-space:nowrap;margin-bottom:2px;letter-spacing:0}
+#labPanel .labCutSideText[hidden]{display:none}

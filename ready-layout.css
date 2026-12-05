@@ -1,0 +1,39 @@
+/* Ready-setup catalogue: compact view toggle, independent of shot controls. */
+#labReadyCatalog .labReadyHeaderTools{
+ flex:0 0 auto;display:flex;align-items:center;gap:7px;
+}
+#labReadyCatalog .labReadyViewToggle{
+ display:flex;align-items:center;gap:2px;box-sizing:border-box;padding:2px;
+ border:1px solid var(--line,#c8dde7);border-radius:8px;
+}
+#labReadyCatalog .labReadyViewButton{
+ display:grid;place-items:center;box-sizing:border-box;min-width:28px;min-height:28px;
+ width:28px;height:28px;margin:0;padding:0;border:1px solid transparent;border-radius:5px;
+ background:transparent;color:inherit;cursor:pointer;line-height:1;
+}
+#labReadyCatalog .labReadyViewButton svg{display:block;width:14px;height:14px;pointer-events:none}
+#labReadyCatalog .labReadyViewButton:hover{border-color:currentColor}
+#labReadyCatalog .labReadyViewButton[aria-pressed="true"]{
+ background:#dcefaf;border-color:#78964a;color:#243715;
+}
+#labReadyCatalog .labReadyViewButton:focus-visible{outline:2px solid #87b63b;outline-offset:1px}
+#labPanel.labQuiet #labReadyCatalog .labReadyViewToggle{border-color:var(--lab-quiet-line,#5c726c)}
+#labReadyCatalog .labReadyGrid button{grid-template-rows:auto 1fr}
+#labReadyCatalog .labReadyCardText{display:grid;align-content:start;min-width:0;gap:4px}
+#labReadyCatalog .labReadyGrid[data-view="list"]{grid-template-columns:minmax(0,1fr)}
+#labReadyCatalog .labReadyGrid[data-view="list"] button{
+ grid-template-columns:clamp(86px,38%,145px) minmax(0,1fr);
+ grid-template-rows:auto;align-items:center;column-gap:9px;
+}
+#labReadyCatalog .labReadyGrid[data-view="list"] svg{margin:0}
+@media(max-width:350px){
+ #labReadyCatalog .labReadyHeaderTools{gap:4px}
+ #labReadyCatalog .labReadyViewToggle{gap:0}
+}
+#labReadyCatalog .labReadySearch{padding:0 10px 6px;min-width:0}
+#labReadyCatalog .labReadySearch>div{display:flex;align-items:center;gap:4px}
+#labReadyCatalog .labReadySearch label{display:block;font-size:.73rem;font-weight:650;margin-bottom:3px}
+#labReadyCatalog .labReadySearch input{width:100%;min-width:0;box-sizing:border-box;min-height:32px;padding:4px 8px;border:1px solid var(--line,#aaa);border-radius:8px;background:var(--panel,#fff);color:var(--text,#20392f);font:inherit;font-size:.82rem}
+#labReadyCatalog .labReadySearchClear:not([hidden]){display:grid;place-items:center;min-height:30px;min-width:30px;padding:1px;flex:none}
+#labReadyCatalog .labReadySearchCount:not([hidden]){display:block;font-size:.75rem;padding-top:3px}
+#labReadyCatalog .labReadyGrid button[data-ready-exercise] svg.exerciseThumb{max-height:none;max-width:none;min-width:0;width:100%}

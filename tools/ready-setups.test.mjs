@@ -138,7 +138,11 @@ test('any-own and any-object generate a diverse, nonrepeating sequence across re
     assert.ok(d[0]>=.094||d[1]>=.074,'a few millimetres do not make a new drill');
    }
    assert.equal(s.preset.side,0);
-   assert.ok(Math.abs(s.preset.vertical-(id==='any-self'?.0125/c.radius:0))<1e-10);
+   if(id==='any-self')assert.ok(Math.abs(s.preset.vertical-.0125/c.radius)<1e-10);
+   else if(s.preset.vertical!==0){
+    assert.ok(Math.abs(s.preset.vertical+.0125/c.radius)<1e-10);
+    assert.equal(s.preset.power,2.5);
+   }
    assert.ok(verifyReadyVariant(id,s,c));
    scenes.push(s);history=rememberPracticePosition(history,s);previous=s.selection;
    if(i===7){history=normalizePracticeHistory(JSON.parse(JSON.stringify(history)));previous=null;}
@@ -149,6 +153,16 @@ test('any-own and any-object generate a diverse, nonrepeating sequence across re
  }
 });
 
+test('generated foreign practice verifies the current full tip below at 2.5 when available',()=>{
+ const c={...defaults('super-pro-67'),squirtDegrees:1.8,cueTipDiameter:.01265};
+ let seed=4912;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const plan=planReadyVariant('any-object',c,[],keys,null,[],random);
+ assert.ok(plan.verified);
+ assert.equal(plan.preset.power,2.5);
+ assert.equal(plan.preset.side,0);
+ assert.equal(plan.preset.vertical,-.01265/c.radius);
+ assert.ok(verifyReadyVariant('any-object',plan,c));
+});
 test('service worker parses and includes the versioned rotating catalog and its worker',()=>{
  const script=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  const listened=[];

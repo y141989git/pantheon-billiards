@@ -34,3 +34,27 @@ export function guidedPocketHeading(raw,gesture,report,key){
  const anchor=gesture.anchor;
  return anchor?easePocketHeading(raw,anchor.heading,spanFor(anchor),anchor.near?.72:.68):turn(raw);
 }
+
+// Use only the first straight leg off the object. A deep or distant
+// cut can miss the nominal corner by more than half the home zone, but
+// the rim-adjacent corridor still produces only a candidate, not a pot.
+export function inferEnterPocket(object,ghost,bounds,middleHint=null){
+ if(!object||!ghost)return null;
+ const [x,y]=object,dx=x-ghost[0],dy=y-ghost[1];
+ if(Math.hypot(dx,dy)<=1e-8)return null;
+ const {x:left,y:top,w,h}=bounds,right=left+w,bottom=top+h;
+ const tx=Math.abs(dx)>1e-8?((dx<0?left:right)-x)/dx:Infinity;
+ const ty=Math.abs(dy)>1e-8?((dy<0?top:bottom)-y)/dy:Infinity;
+ const shortCorridor=w*5/32,longCorridor=w/8;
+ if(tx>=0&&tx<=ty){
+  const at=y+tx*dy,edge=dx<0?'L':'R';
+  if(at-top<=shortCorridor)return 'T'+edge;
+  if(bottom-at<=shortCorridor)return 'B'+edge;
+ }else if(ty>=0&&ty<tx){
+  const at=x+ty*dx,edge=dy<0?'T':'B';
+  if(at-left<=longCorridor)return edge+'L';
+  if(right-at<=longCorridor)return edge+'R';
+  if(middleHint===edge+'M')return edge+'M';
+ }
+ return null;
+}

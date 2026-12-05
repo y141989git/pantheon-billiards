@@ -1,6 +1,6 @@
 import {makeWorld,strike,step,firstAimContact,pocketGeometry} from './physics-russian.js?v=184';
 import {variantSeeds} from './ready-variant-seeds.js?v=1';
-import {targetedPracticeLayout} from './practice-layout.js?v=212-random';
+import {targetedPracticeLayout} from './practice-layout.js?v=full-tip';
 
 export const READY_VARIANTS=Object.freeze({
  'any-duplet':{title:'Любой дуплет',hint:'Чужой от одного длинного борта в верхнюю или нижнюю среднюю лузу.'},

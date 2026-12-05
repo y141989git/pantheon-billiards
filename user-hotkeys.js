@@ -1,5 +1,7 @@
 const STORAGE='onbill-hotkeys-v1';
 const TABLE_HOTKEY_SCHEMA='_tableHotkeyV2';
+const AIM_HOTKEY_SCHEMA='_aimCorrectionV1';
+const SHOT_HOTKEY_SCHEMA='_shotHotkeyV1';
 const latin='QWERTYUIOPASDFGHJKLZXCVBNM';
 const cyrillic='ЙЦУКЕНГШЩЗФЫВАПРОЛДЯЧСМИТ';
 const structuralHints=Object.freeze({
@@ -10,10 +12,11 @@ const structuralHints=Object.freeze({
 });
 const commands=Object.freeze({
  labStrike:{key:'Space',title:'Удар'},
- labStrikeAlt:{key:'Enter',title:'Удар (вторая клавиша)'},
- labRepeatShot:{key:'KeyR',title:'Повторить последний удар'},
- labReset:{key:'KeyP',title:'Вернуть позицию'},
- labReplay:{key:'KeyS',title:'Замедленный повтор'},
+ labStrikeAlt:{key:'',title:'Удар (дополнительная клавиша)'},
+ labAimCorrection:{key:'Enter',title:'Подобрать лузу или довести резку чужого'},
+ labRepeatShot:{key:'KeyE',title:'Повторить последний удар'},
+ labReset:{key:'KeyQ',title:'Вернуть позицию'},
+ labReplay:{key:'KeyR',title:'Замедленный повтор'},
  labRemove:{key:'KeyB',title:'Убрать шар'},
  labTableMode:{key:'KeyG',title:'Режим «Стол»',targets:['labQuietToggle','labQuietToggleMobile']},
  labFullscreen:{key:'KeyF',title:'Полноэкранный режим',targets:['labFullscreen','labExitFullscreen','labFocusExit']},
@@ -21,16 +24,15 @@ const commands=Object.freeze({
  // Keep the stored command ID so existing custom bindings stay assigned.
  labLegacyAddBall:{key:'KeyH',title:'Убрать один шар (тренировка)'},
  labCueAimLock:{key:'KeyZ',title:'Удерживать привязку прицела'},
+ labTargetAimLock:{key:'KeyX',title:'Перемещать прицельный шар с сохранением резки'},
  labLiftCue:{key:'MetaLeft',title:'Поднять кий со стола'},
  labShotBack:{key:'BracketLeft',title:'Предыдущий удар'},
  labShotForward:{key:'BracketRight',title:'Следующий удар'},
  labGuideModeCycle:{key:'KeyL',title:'Режим стрелок: выключены, короткие, полные'},
 });
-const presetId=i=>'labPreset'+(i+1);
-const presetDefaults=Object.fromEntries(Array.from({length:5},(_,i)=>[presetId(i),'Digit'+(i+1)]));
 export const defaultHotkeys=Object.freeze({
  ...Object.fromEntries(Object.entries(commands).map(([id,{key}])=>[id,key])),
- ...presetDefaults,labContactGuides:'',
+ labContactGuides:'',
 });
 const namedKeys=Object.freeze({
  Space:{label:'Пробел',aria:'Space',symbol:'␣'},
@@ -40,7 +42,8 @@ const namedKeys=Object.freeze({
  BracketRight:{label:']',aria:']',symbol:']'},
 });
 export const allowedCode=code=>typeof code==='string'&&(/^(Key[A-Z]|Digit[0-9])$/.test(code)||Object.hasOwn(namedKeys,code));
-export const allowedAssignment=(id,code)=>allowedCode(code)&&(code!=='MetaLeft'||id==='labLiftCue');
+const pocketDigits=/^Digit[1-5]$/;
+export const allowedAssignment=(id,code)=>allowedCode(code)&&!pocketDigits.test(code)&&(code!=='MetaLeft'||id==='labLiftCue');
 export function keyCodeFor(e,action=''){
  // Physical left Command has precisely one use. Never let a generic key
  // handler match Meta, including synthetic events without a physical code.
@@ -56,6 +59,13 @@ export function keyCodeFor(e,action=''){
  if(/^[A-Z]$/.test(key))return 'Key'+key;
  const index=key.length===1?cyrillic.indexOf(key):-1;
  return index<0?'':'Key'+latin[index];
+}
+const tipArrows=Object.freeze({KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyW:'ArrowUp',KeyS:'ArrowDown'});
+// An assigned simulator action always owns its key. WASD are structural
+// fallbacks and cannot silently take over a user's existing assignment.
+export function cueTipLetterArrow(e,assigned=''){
+ if(assigned||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return null;
+ return tipArrows[keyCodeFor(e)]??null;
 }
 const keySymbol=code=>Object.hasOwn(namedKeys,code)?namedKeys[code].symbol:code.startsWith('Digit')?code.slice(5):/^Key[A-Z]$/.test(code)?code.slice(3):'';
 const ariaHotkey=code=>Object.hasOwn(namedKeys,code)?namedKeys[code].aria:keySymbol(code);
@@ -73,19 +83,37 @@ function migrateTableHotkey(raw){
  if(!Object.hasOwn(raw,'labTableMode')&&choices.labContactGuides==='KeyG')choices.labContactGuides='';
  return choices;
 }
+function migrateShotHotkeys(raw){
+ if(!raw||typeof raw!=='object'||raw[SHOT_HOTKEY_SCHEMA])return raw;
+ const choices={...raw,[SHOT_HOTKEY_SCHEMA]:true};
+ const free=(code,omit)=>!Object.entries(choices).some(([id,value])=>!omit.includes(id)&&value===code);
+ // Old complete snapshots stored default assignments along with explicit
+ // edits. Only the exact old S/R pair is treated as the old default pair.
+ if(raw.labReplay==='KeyS'&&raw.labRepeatShot==='KeyR'&&
+    free('KeyE',['labReplay','labRepeatShot'])&&free('KeyR',['labReplay','labRepeatShot'])){
+  choices.labReplay='KeyR';choices.labRepeatShot='KeyE';
+ }
+ if(raw.labReset==='KeyP'&&free('KeyQ',['labReset']))choices.labReset='KeyQ';
+ return choices;
+}
+function migrateAimHotkey(raw){
+ if(!raw||typeof raw!=='object'||raw[AIM_HOTKEY_SCHEMA])return raw;
+ return {...raw,[AIM_HOTKEY_SCHEMA]:true,...(raw.labStrikeAlt==='Enter'?{labStrikeAlt:''}:{})};
+}
+const migrateHotkeys=raw=>migrateAimHotkey(migrateShotHotkeys(migrateTableHotkey(raw)));
 export function loadHotkeyChoices(raw,ids){
- const result={},used=new Set(),options=migrateTableHotkey(raw)??{};
+ const result={},used=new Set(),options=migrateHotkeys(raw)??{};
  const configured=id=>Object.hasOwn(options,id);
- const newDefault=id=>['labStrikeAlt','labRepeatShot','labGuideModeCycle','labTableMode'].includes(id)&&!configured(id);
+ const newDefault=id=>['labStrikeAlt','labAimCorrection','labRepeatShot','labReplay','labReset','labGuideModeCycle','labTableMode','labTargetAimLock'].includes(id)&&!configured(id);
  for(const id of [...ids.filter(id=>!newDefault(id)),...ids.filter(newDefault)]){
-  const value=configured(id)?options[id]:(defaultHotkeys[id]??'');
+  const value=configured(id)&&!pocketDigits.test(options[id])?options[id]:(defaultHotkeys[id]??'');
   const code=allowedAssignment(id,value)&&!used.has(value)?value:'';
   result[id]=code;if(code)used.add(code);
  }
  return result;
 }
 
-export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
+export function mountUserHotkeys(root,{onAction}){
  const get=id=>root.querySelector('#'+id);
  const host=get('labCustomKeys'),list=get('labCustomKeysList'),status=get('labCustomKeysStatus'),guideMenu=get('labHotkeyGuideCustom');
  function name(input){
@@ -93,10 +121,6 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
   if(!label)return input.getAttribute('aria-label')||input.id;
   const copy=label.cloneNode(true);copy.querySelectorAll('input,select,small').forEach(x=>x.remove());
   return copy.textContent.replace(/\s*·\s*G\s*$/,'').trim();
- }
- function presetTitle(button){
-  return [...button.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim()
-    ||button.getAttribute('aria-label')||'Расстановка';
  }
  const switches=[...root.querySelectorAll('input[type=checkbox][id]:not([data-sidebar-check])')].map(target=>({id:target.id,target,title:name(target),type:'toggle'}));
  const lamp=get('labLampToggle');
@@ -106,16 +130,15 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
   if(index>0)switches.unshift(switches.splice(index,1)[0]);
  }
  const core=Object.entries(commands).map(([id,entry])=>({id,...entry,type:'command'}));
- const presets=straightButtons.map((target,i)=>({id:presetId(i),target,title:presetTitle(target),type:'preset'}));
- const ordered=[...core,...presets,...switches];
+ const ordered=[...core,...switches];
  const ids=ordered.map(({id})=>id);
  let raw;try{raw=JSON.parse(localStorage.getItem(STORAGE));}catch(_){}
- const migrated=migrateTableHotkey(raw);
+ const migrated=migrateHotkeys(raw);
  if(migrated!==raw)try{localStorage.setItem(STORAGE,JSON.stringify(migrated));}catch(_){}
  let codes=loadHotkeyChoices(migrated,ids),byKey=new Map();
  const shortcuts=['', 'Space','Enter','BracketLeft','BracketRight',...[...latin].sort().map(x=>'Key'+x),...[...'0123456789'].map(x=>'Digit'+x)];
  const warning=value=>{status.textContent=value;};
- const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify({...codes,[TABLE_HOTKEY_SCHEMA]:true}));}catch(_){}};
+ const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify({...codes,[TABLE_HOTKEY_SCHEMA]:true,[SHOT_HOTKEY_SCHEMA]:true,[AIM_HOTKEY_SCHEMA]:true}));}catch(_){}};
  const getHint=id=>Object.hasOwn(structuralHints,id)?structuralHints[id]:Object.hasOwn(codes,id)?formatHotkey(codes[id]):undefined;
  const buttonBindings={
   labStrike:['labStrike'],
@@ -173,14 +196,6 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
    const id=el.dataset.commandKey,label=getHint(id);
    if(label!==undefined)updateHintText(el,id,label);
   }
-  presets.forEach(({id,target})=>setShortcuts(target,codes[id]));
-  const presetLegend=get('labPresetNumbers');
-  if(presetLegend)presetLegend.replaceChildren(...presets.map(({id,title,target})=>{
-   const li=document.createElement('li');
-   const shortcut=document.createElement('strong');shortcut.textContent=formatHotkey(codes[id])||'Не назначена';
-   li.append(shortcut,' · '+title+' '+(target.querySelector('small')?.textContent??''));
-   return li;
-  }));
   if(emit)root.dispatchEvent(new CustomEvent('onbill:hotkeys-changed',{bubbles:true}));
  }
  function show(){
@@ -193,6 +208,7 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
    select.value=codes[id];
    select.addEventListener('change',()=>{
     const next=select.value;
+    if(pocketDigits.test(next)){select.value=codes[id];warning('Клавиша '+formatHotkey(next)+' уже назначена для вариантов в выбранную лузу.');return;}
     const other=next&&byKey.get(next);
     if(other&&other.id!==id){select.value=codes[id];warning('Клавиша '+formatHotkey(next)+' уже назначена: «'+other.title+'».');return;}
     if(next===codes[id])return;
@@ -213,12 +229,12 @@ export function mountUserHotkeys(root,straightButtons,{canLoadPreset,onAction}){
    const entry=byKey.get(keyCodeFor(e));
    if(!entry||entry.type==='command')return false;
    const source=entry.target;
-   if(entry.type==='preset'){if(!source.disabled&&canLoadPreset()){source.click();return true;}return false;}
    if(source.disabled||!source.closest('#labPanel')||source.hidden)return false;
    source.click();onAction(entry.title,source.type==='checkbox'?source.checked:source.getAttribute('aria-pressed')==='true');
    return true;
   },
   hint:getHint,
+  owner:e=>byKey.get(keyCodeFor(e))?.id??'',
   code:id=>codes[id]??'',
   matches:(id,e)=>!!codes[id]&&codes[id]===keyCodeFor(e,id),
  };

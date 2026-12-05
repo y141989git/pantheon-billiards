@@ -18,7 +18,7 @@ const SOURCES=[
  ['#labAnalysis','Лаборатория удара'],['#labPocketLab','Лаборатория луз'],['#labRisk','Риск удара'],
  ['.labAimToolbar [data-reality]','Режим игры']
 ];
-const aliases={labCueOnCloth:'оставить кий сукно поднять левый command команд тренировка игра',labReplayZoom:'замедленный повтор приближение увеличение камера касание',labMatchProfile:'видео матч физика коэффициенты',labRoll:'раскатка пробег остановка',labRail:'отскок резина отражение',labCueElevation:'поднять наклон массэ',labSquirt:'сброс боковой винт'};
+const aliases={labCueOnCloth:'оставить кий сукно поднять левый command команд тренировка игра',labReplayZoom:'замедленный повтор приближение увеличение камера касание',labMatchProfile:'видео матч физика коэффициенты',labRoll:'раскатка пробег остановка',labCushionPreset:'борты упругость отскок резина турнирные пробитые',labRail:'отскок резина отражение',labCueElevation:'поднять наклон массэ',labSquirt:'сброс боковой винт'};
 const isSetting='label,input:not([type=hidden]),select,summary,button';
 const ignored='.labMobileMenu, .labExtrasHead, #labMobileQuickActions, .labSearchControl, .labLegacyTip';
 const tidy=value=>String(value??'').replace(/\s+/g,' ').trim();
@@ -28,10 +28,10 @@ function labelText(label){
  copy.querySelectorAll('select,input,textarea,output,button,svg').forEach(n=>n.remove());
  return tidy(copy.textContent);
 }
-function recordFor(el,defaultSection){
+function recordFor(el,defaultSection,global=false){
  if(el.closest(ignored))return null;
  const hidden=el.closest('[hidden]');
- if(hidden&&!hidden.matches('#labExtras,#labClothMenu,#labStrokeDetails,#labAnalysisBody'))return null;
+ if(hidden&&!(global&&['labPanel','labHotkeys','labMouseStrokePanel','labMixedShelf'].includes(hidden.id))&&!hidden.matches('#labExtras,#labClothMenu,#labStrokeDetails,#labAnalysisBody'))return null;
  if(el.tagName==='LABEL'){
   const control=el.control??el.querySelector('input,select');
   return control?null:{target:el,title:tidy(el.textContent),section:defaultSection,keywords:el.title};
@@ -48,19 +48,24 @@ function recordFor(el,defaultSection){
  return {target:el,title,section:section===title?defaultSection:section,
   keywords:[description,el.closest('label')?.title,options,defaultSection,aliases[el.id]].map(tidy).join(' ')};
 }
-function catalog(){
+export function settingsCatalog(doc=document,global=false){
  const seen=new Set(),keys=new Set(),all=[];
- for(const [selector,section] of SOURCES)for(const root of document.querySelectorAll(selector)){
+ const sources=global?[...SOURCES,['#labPanel .labRealityModes','Физика'],['#labPanel [data-session-type]','Режим симулятора'],['#labGameTools .labSettings','Параметры удара'],['#labTheory','Теория удара'],['#labHotkeys','Горячие клавиши'],['#labCutPanel','Резка'],['#labMouseStrokePanel','Удар мышью'],['#labSidebarQuick','Прицел']]:SOURCES;
+ for(const [selector,section] of sources)for(const root of doc.querySelectorAll(selector)){
   for(const el of root.matches(isSetting)?[root]:root.querySelectorAll(isSetting)){
    if(seen.has(el))continue;
    seen.add(el);
-   const rec=recordFor(el,section);
+   const rec=recordFor(el,section,global);
    if(!rec)continue;
    const key=words(rec.title+' '+rec.section).join(' ');
    if(!keys.has(key)){keys.add(key);all.push(rec);}
   }
  }
  return all;
+}
+
+export function settingSearchId(record){
+ return record.target.id||(record.target.matches('summary')?record.target.parentElement?.id:null)||'setting:'+words(record.section+' '+record.title).join('-').slice(0,145);
 }
 
 export function mountSettingsSearch(hosts,reveal){
@@ -72,7 +77,7 @@ export function mountSettingsSearch(hosts,reveal){
   input.type='search';input.placeholder='Например: скоростной режим, сукно';
   input.autocomplete='off';input.spellcheck=false;label.append(input);
   fields.set(host,input);
-  if(host.tagName==='DIALOG')input.autofocus=true;
+
   status.setAttribute('role','status');status.hidden=results.hidden=true;
   results.setAttribute('aria-label','Найденные настройки');
   scope.append(label,status,results);host.firstElementChild.after(scope);
@@ -82,7 +87,7 @@ export function mountSettingsSearch(hosts,reveal){
   function render(){
    availability.disconnect();quickStates.clear();
    if(!input.value.trim()){status.hidden=results.hidden=true;results.replaceChildren();return;}
-   const hits=findSettings(catalog(),input.value);
+   const hits=findSettings(settingsCatalog(),input.value);
    status.hidden=false;results.hidden=!hits.length;
    status.textContent=hits.length?'Результаты · '+hits.length:'Ничего не найдено. Попробуйте другое слово.';
    results.replaceChildren(...hits.map(match=>{

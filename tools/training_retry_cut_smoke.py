@@ -27,7 +27,7 @@ def check_training_retry_cut(browser,url):
             expect(page.locator("#labRailReplay")).to_have_attribute("data-rail-pocket","TM")
             expect(badge).to_be_hidden()
             table.focus()
-            page.keyboard.press("KeyP")
+            page.keyboard.press("KeyQ")
         miss_and_restore()
         expect(badge).to_be_visible(timeout=5000)
         expect(badge).to_have_attribute("data-rail-pocket","TM")
