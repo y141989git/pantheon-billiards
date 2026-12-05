@@ -1,0 +1,2 @@
+# Generated third-party code embeds byte data; keep upstream bytes unchanged.
+vendor/onbill/*.min.mjs -diff

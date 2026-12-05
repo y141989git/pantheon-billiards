@@ -1,0 +1,53 @@
+html:has(#labPanel[data-hd-video]),body:has(#labPanel[data-hd-video]){
+ margin:0!important;background:#101915!important;overflow:hidden!important;
+}
+#labPanel[data-hd-video]{background:#101915!important}
+#labPanel[data-hd-video]>*{visibility:hidden!important}
+#labPanel[data-hd-video="normal"]>#labTable, #labPanel[data-hd-video="normal"]>#labTable *{
+ visibility:visible!important;
+}
+#labPanel[data-hd-video="normal"]>#labTable{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;margin:0!important;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock:not([hidden]),
+#labPanel[data-hd-video="slow"]>#labReplayDock:not([hidden]) *{visibility:visible!important}
+#labPanel[data-hd-video="slow"]>#labReplayDock:not([hidden]){
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ margin:0!important;padding:12px!important;gap:12px!important;box-sizing:border-box!important;
+ background:#101915!important;z-index:90;--replay-camera-height:100%;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock>figure{
+ min-height:0!important;min-width:0!important;max-width:none!important;width:100%!important;height:100%!important;
+ display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;grid-template-columns:minmax(0,1fr)!important;
+ position:relative!important;inset:auto!important;margin:0!important;overflow:hidden!important;
+ border-radius:12px;background:#142620!important;border:1px solid #3d5a50!important;box-sizing:border-box!important;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock>figure[hidden]{display:none!important}
+#labPanel[data-hd-video="slow"]>#labReplayDock .labReplayPaneHead{
+ grid-row:1!important;position:static!important;padding:4px 16px!important;background:#192e27!important;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock :is(figcaption,.labReplayPaneHead figcaption){
+ font-size:clamp(20px,1.7vw,34px)!important;
+ line-height:1.15!important;height:auto!important;min-height:0!important;padding:4px 0!important;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock .labMissLens>svg,
+#labPanel[data-hd-video="slow"]>#labReplayDock :is(.labSideSpinCamera,.labReplayCueEyeCamera){
+ grid-row:2!important;width:100%!important;height:100%!important;min-height:0!important;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock :is(canvas,svg){
+ max-width:100%!important;max-height:100%!important;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock :is(.labSideSpinCamera,.labReplayCueEyeCamera) :is(canvas,svg){
+ width:100%!important;height:100%!important;min-height:0!important;
+}
+#labPanel[data-hd-video="slow"]>#labReplayDock :is(.labReplayControls,.labReplayPaneSettings,.labReplayPaneStatus,.labSideSpinStatus,.labSideSpinValues,.labSidePerspective,.labInteriorContactLabel,.labSideSpinFollow,.labReplayCueEyeStatus,figcaption small,figure button){
+ display:none!important;
+}
+#labPanel[data-hd-video="slow"] .labHdPaneMetric{
+ grid-row:3!important;min-height:42px;padding:8px 16px;box-sizing:border-box;color:#fff4d3;background:#1a3229;
+ font-size:clamp(17px,1.35vw,27px);font-weight:680;line-height:1.05;font-variant-numeric:tabular-nums;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
