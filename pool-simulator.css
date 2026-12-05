@@ -1,0 +1,16 @@
+.gameCategories{display:flex;position:static;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.gameCategories[hidden],#poolPlayControls[hidden]{display:none}
+.gameCategories span{font-size:.78rem;color:var(--muted);margin-inline-end:4px}
+.gameCategories button{flex:0 0 auto;padding:5px 10px;border:1px solid var(--line);border-radius:20px;color:var(--text);background:var(--panel);font-size:.85rem}
+.gameCategories button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+body.labImmersive #labPanel>.gameCategories{display:none}
+#poolCueInfo{display:none}#poolWorkspace[data-simulator=true] #poolCueInfo{display:inline}
+#poolWorkspace[data-simulator=true] #poolTable .poolGrid,
+#poolWorkspace[data-simulator=true] #poolReference {display:none}
+#poolStrike{background:var(--accent);color:white}
+#poolStrike:disabled{opacity:.5}
+.poolSliders{display:flex;flex-wrap:wrap;gap:5px 18px;margin:4px 0}
+.poolSliders label{display:flex;align-items:center;gap:6px;font-size:.85rem}
+.poolSliders input{max-width:115px}
+#poolPlayResult{color:var(--muted);min-height:1.2em;font-size:.85rem;margin:.2rem 0}
+@media(max-width:760px){#poolPanel>.gameCategories{margin-inline:10px}}
