@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mountPocketJawFlex,pocketJawFrame} from '../pocket-interior-view.js';
+import {pocketVisualGeometry,field,scale} from '../table.js';
+import {makeWorld,strike,step} from '../physics-russian.js';
+
+const coords=({x,y})=>[field.x+x*scale*1000,field.y+y*scale*1000];
+test('real rejected ball deforms its own middle jaw, not the opposite lip, only after contact',()=>{
+ const w=makeWorld([{id:'cue',x:1.77,y:.93},{id:'one',x:1.77,y:.14}]);
+ strike(w,'cue',-Math.PI/2,3,0,0);
+ while(w.running)step(w);
+ const ev=w.events.find(e=>e.kind==='jaw'&&e.pocket==='TM');
+ assert.ok(ev);
+ const focus={id:ev.ids[0],pocket:ev.pocket};
+ const g=pocketVisualGeometry(ev.pocket,w.c),r=w.balls.find(b=>b.id===focus.id).radius;
+ const frame=t=>pocketJawFrame(w.events,focus,ev.time+t,g,coords,r,scale*1000);
+ const active=frame(0);
+ assert.ok(active);
+ assert.equal(active.side,1);
+ assert.ok(active.depth<=1.75&&active.depth>=.38);
+ assert.notEqual(active.cavity,g.cavity);
+ assert.notEqual(active.edge,g.edge);
+ assert.equal(active.edge.split(' M ')[0],g.edge.split(' M ')[0]);
+ assert.ok(frame(.018)?.depth<active.depth);
+ assert.equal(frame(-.001),null);
+ assert.equal(pocketJawFrame([ev],focus,ev.time+.1,g,coords,r,scale*1000),null);
+ assert.equal(pocketJawFrame([{...ev,surface:'inside-right'}],focus,ev.time,g,coords,r,scale*1000),null);
+});
+test('mount paints only original mouth paths and restores on seek or reduced motion',()=>{
+ const path=(d,surface=false)=>({d,getAttribute(){return this.d;},setAttribute(_,v){this.d=v;},hasAttribute(){return surface;}});
+ const g={id:'TR',edge:'edge',cavity:'cavity'},frame={edge:'flex',cavity:'wide',side:0};
+ const nodes=[path('edge'),path('cavity',true),path('rim'),path('cavity')];
+ const shape={dataset:{},querySelectorAll:()=>nodes};
+ let reduced=false;
+ const painter=mountPocketJawFlex({querySelector:()=>shape},()=>reduced);
+ painter.paint(frame,g);
+ assert.deepEqual(nodes.map(p=>p.d),['flex','wide','rim','cavity']);
+ assert.equal(shape.dataset.jawFlex,'0');
+ painter.paint(null,g);
+ assert.deepEqual(nodes.map(p=>p.d),['edge','cavity','rim','cavity']);
+ painter.paint(frame,g);reduced=true;painter.paint(frame,g);
+ assert.equal(shape.dataset.jawFlex,undefined);
+ assert.equal(nodes[0].d,'edge');
+});

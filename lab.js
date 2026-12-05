@@ -16,7 +16,7 @@ import {mountReadyCards,planReadyInsertion,readyCards} from './ready-setups.js?v
 import {createTrainingTray,mountTrainingTray,trayPairAvailable,trainingTrayPreferredSpot} from './training-tray.js?v=4';
 import {createTrainingPairs,mountTrainingPairs,pairAvailable} from './training-pairs.js?v=2';
 import {inferEnterPocket,guidedPocketHeading,relevantPocketPots,POCKET_ASSIST_NEAR_DISTANCE} from './pocket-aim-assist.js?v=259';
-import {releases} from './history.js?v=268';
+import {releases} from './history.js?v=269';
 import {createBallFrameSampler,createBallVisualPainter} from './ball-animation.js?v=188';
 import {matchTvModel,matchTvFelt,matchTvCushion} from './match-tv-table.js?v=206';
 import {academyPosition,classifyAcademyContact} from './academy-shots.js?v=pocket-audit';
@@ -63,7 +63,7 @@ import {mountMotionTrail} from './motion-trail.js?v=084';
 import {recordTrainingMarks,validTrainingMarks} from './training-marks.js?v=083';
 import {sampleExecution} from './risk-model.js?v=155';
 import {shotVariation,aimFrameStep} from './shot-variation.js?v=155';
-import {mountInteriorPaint,pocketInteriorEvents} from './pocket-interior-view.js?v=round-rim';
+import {mountInteriorPaint,pocketInteriorEvents,mountPocketJawFlex,pocketJawFrame} from './pocket-interior-view.js?v=jaw-flex';
 import {makePocketDrop,pocketDropFrame,pocketDropOrientation} from './pocket-drop.js?v=259';
 import {mountReferenceLab} from './lab-reference.js?v=155';
 import {mountPocketLab} from './lab-pocket.js?v=155';
@@ -910,7 +910,7 @@ function paintReplayPane(pane,d,freeze=null){
  lensBox.toggleAttribute('data-camera-ready',!!d.center);
  const insideMode=pane===pocketLens&&world.c.pocketInterior===POCKET_INTERIORS_EXPERIMENTAL;
  if(pane===pocketLens)interiorLabel.hidden=!insideMode;
- if(!d.center){pane.pocketInteriorArt?.paint(null);if(pane===pocketLens)interiorContactLabel.hidden=pocketOverflight.hidden=true;return;}
+ if(!d.center){pane.jawFlex?.reset();pane.pocketInteriorArt?.paint(null);if(pane===pocketLens)interiorContactLabel.hidden=pocketOverflight.hidden=true;return;}
  if(!lensSvg.firstElementChild){
   lensSvg.innerHTML=tableMarkup(keys,{free:true,models:true,ballSet,fieldMarkings:fieldMarkingsInput.checked}).replace(/id="([^"]+)"/g,(_,id)=>'id="'+prefix+id+'"').replace(/url\(#([^)]+)\)/g,(_,id)=>'url(#'+prefix+id+')');
   paintAmberCueGradient(lensSvg,prefix);
@@ -927,7 +927,11 @@ function paintReplayPane(pane,d,freeze=null){
    node.style.display='none';
   }
   pane.spinEffect=mountSpinEffect(lensSvg,keys,coords,S);
-  if(pane===pocketLens)pane.pocketInteriorArt=mountInteriorPaint(lensSvg);
+  if(pane===pocketLens){
+   pane.pocketInteriorArt=mountInteriorPaint(lensSvg);
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   pane.jawFlex=mountPocketJawFlex(lensSvg,()=>reduced.matches);
+  }
  }
  if(pane.world!==world){
   pane.world=world;for(const node of lensNodes.values())node.style.display='none';
@@ -949,10 +953,18 @@ function paintReplayPane(pane,d,freeze=null){
  }
  if(pane.size){
   const [w,h]=pane.size;
+  if(pane.worldConfig!==world.c){pane.jawFlex?.reset();pane.jawGeometry=new Map();pane.worldConfig=world.c;}
   renderPocketProfile(lensSvg,world.c,prefix);
   const room=Math.max(renderedBallRadius(d.id??d.target),...Object.keys(d.centers??{}).map(id=>renderedBallRadius(id)));
   const [cx,cy]=replayZoomCenter(d,w/S,h/S,room),[x,y]=coords({x:cx,y:cy});
   const k=[x-w/2,y-h/2,w,h].join(' ');if(pane.key!==k){pane.key=k;lensSvg.setAttribute('viewBox',k);}
+ }
+ if(pane===pocketLens){
+  const hasJaw=d.pocket&&d.id&&['jaw','hang','pocket'].includes(d.kind);
+  const cache=pane.jawGeometry??=new Map();
+  if(hasJaw&&!cache.has(d.pocket))cache.set(d.pocket,pocketVisualGeometry(d.pocket,world.c));
+  const g=hasJaw?cache.get(d.pocket):null;
+  pane.jawFlex.paint(g&&pocketJawFrame(world.events,d,world.time,g,coords,renderedBallRadius(d.id),S),g);
  }
  const insidePocket=insideMode&&interiorToggle.checked&&d.pocket?world.pockets.find(p=>p.id===d.pocket):null;
  const {contact:innerContact,pot:innerPot}=pocketInteriorEvents(world.events,insidePocket?d:null,world.time);
@@ -1234,11 +1246,23 @@ const dropVisuals=new Map();for(const k of keys){const g=get(k);g.querySelector(
 const paintShotPower=mountShotPowerPalette({fill:$('labPullFill'),track:$('labPowerTrack'),strike:$('labStrike'),max:MAX_POWER});
 for(const node of [svg,$('labShelf'),$('labCutGraphic')]){node.addEventListener('selectstart',e=>e.preventDefault());node.addEventListener('dragstart',e=>e.preventDefault());node.addEventListener('contextmenu',e=>e.preventDefault());}
 const pocketRenderSignatures=new WeakMap();
+let liveJawFlex,liveJawConfig,liveJawGeometry=new Map();
+function paintLivePocketJaw(){
+ if(!world||replaying){liveJawFlex?.reset();return;}
+ if(liveJawConfig!==world.c){liveJawFlex?.reset();liveJawGeometry.clear();liveJawConfig=world.c;}
+ const hit=world.events.findLast(e=>e.kind==='jaw'&&e.pocket&&e.ids?.length&&e.time<=world.time&&e.time>world.time-.078);
+ if(!hit){liveJawFlex?.reset();return;}
+ if(!liveJawFlex){const media=matchMedia('(prefers-reduced-motion: reduce)');liveJawFlex=mountPocketJawFlex(svg,()=>media.matches);}
+ if(!liveJawGeometry.has(hit.pocket))liveJawGeometry.set(hit.pocket,pocketVisualGeometry(hit.pocket,world.c));
+ const id=hit.ids[0],g=liveJawGeometry.get(hit.pocket);
+ liveJawFlex.paint(pocketJawFrame(world.events,{id,pocket:hit.pocket},world.time,g,coords,renderedBallRadius(id),S,.58),g);
+}
 function renderPocketProfile(board,params,prefix){
  if(!board.firstElementChild)return;
  const signature=[params.pocketProfile,params.corner,params.middle,params.jawDepth,params.jawFlare,params.jawRound].join('/');
  if(pocketRenderSignatures.get(board)===signature)return;
  pocketRenderSignatures.set(board,signature);
+ if(board===svg)liveJawFlex?.reset();
  updateTablePocketGeometry(board,params,prefix);
  if(board===svg)pocketGeometry(params).forEach((p,i)=>Object.assign(pocketDefs[i],p));
 }
@@ -3572,7 +3596,7 @@ let sidebar=null,lastHudAt=0;function draw(motionOnly=false){hdPaintMetrics();se
   return !world?.trails&&start?Object.fromEntries(Object.entries(start).map(([id,[x,y]])=>[id,[(x-field.x)/S,(y-field.y)/S]])):null;
  });
  trainingRailReview.setEnabled(railReviewVisible);
- const railMax=motionOnly?currentRailPower():refreshRailPower();renderPocketProfile(svg,world?.c??livePocketParams(),'lab-');const visualPower=strokeRun?.force??(world?lastShot?.power:null)??Number($('labPower').value);const lite=motionOnly===true&&!mouseStroke.pose(world?.time??0)?.following&&!get('stick').hasAttribute('data-cue-flex');let tip={side,vertical,limited:false};paintReviewLens();if(!lite){paintStopSpin();const shownId=replayView?.snap.striker??$('labStriker').value,shownMeta=mixedMeta(shownId,playbackMeta()),shownBall=shownMeta?MIXED_PROFILES[shownMeta.profile]:(world?ballSetProfile(world.c.ballSet??snapshotBallSet(lastShot)):ballSpec);
+ const railMax=motionOnly?currentRailPower():refreshRailPower();renderPocketProfile(svg,world?.c??livePocketParams(),'lab-');paintLivePocketJaw();const visualPower=strokeRun?.force??(world?lastShot?.power:null)??Number($('labPower').value);const lite=motionOnly===true&&!mouseStroke.pose(world?.time??0)?.following&&!get('stick').hasAttribute('data-cue-flex');let tip={side,vertical,limited:false};paintReviewLens();if(!lite){paintStopSpin();const shownId=replayView?.snap.striker??$('labStriker').value,shownMeta=mixedMeta(shownId,playbackMeta()),shownBall=shownMeta?MIXED_PROFILES[shownMeta.profile]:(world?ballSetProfile(world.c.ballSet??snapshotBallSet(lastShot)):ballSpec);
  $('labBallDimensions').textContent='Шар '+shownBall.diameterMm+' мм · '+shownBall.massG+' г · наклейка '+String(cueSpec().tipDiameterMm).replace('.',',')+' мм';
  mouseStroke.setPower(visualPower);$('labExerciseInfo').hidden=!source;if(source){$('labExerciseTitle').textContent='№'+source.id+' · '+source.title;$('labExerciseDescription').textContent=source.description;$('labExerciseGoal').textContent=source.goal;}renderRuler();renderTrainingMarks();railLimited=false;const p0=layout[$('labStriker').value];tip=!world&&p0?accessibleTip({x:(p0[0]-field.x)/S,y:(p0[1]-field.y)/S},heading,side,vertical,config()):{side,vertical,limited:false};railLimited=tip.limited;renderMarks();}mouseStroke.paint();const visualNow=performance.now(),placing=trainingPlacementPoseAt(visualNow);chalk.update(visualNow);spinEffect.paint(replayView?.pre?null:world,spinToggle.checked,sessionType==='sandbox');motionTrail.paint(world,trailToggle.checked,lastShot?.striker??$('labStriker').value,visualNow);renderImpactEffects(visualNow);const running=!!world?.running;const busy=!!world||!!spaceCharge||!!strokeRun||!!seriesOriginal;const map=world?ballMap(world):null,ballMeta=playbackMeta();
 for(const k of keys){
